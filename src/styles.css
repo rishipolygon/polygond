@@ -1809,3 +1809,169 @@ h1, h2, h3 {
   line-height: 1.65;
   color: var(--muted);
 }
+
+/* ════════════════════════════════════════════════
+   v2 · The Desk (December 2026)
+   Plain research-platform hero over a slow dot-wave field, then research notes.
+   One accent: Flare, used only to mean "look here".
+   ════════════════════════════════════════════════ */
+
+:root { --flare: #ff5b1f; --serif: 'Instrument Serif', 'Times New Roman', serif; }
+:root[data-theme='light'] { --flare: #d9430a; }
+
+.up { color: var(--fg); }
+.dn { color: var(--muted); }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.dk-serif { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; }
+
+.dk-chip {
+  display: inline-block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 0.3rem 0.55rem;
+  white-space: nowrap;
+}
+
+/* ——— Hero ——— */
+
+.dk-hero {
+  position: relative;
+  min-height: min(92svh, 780px);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  isolation: isolate;
+}
+
+/* slow dot-wave field behind the headline */
+.dk-field { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* fades the field out behind the headline and at the edges */
+.dk-hero-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 52% 34% at 50% 44%, var(--bg) 25%, transparent 85%),
+    linear-gradient(to bottom, var(--bg) 0%, transparent 22%, transparent 80%, var(--bg) 100%);
+}
+
+.dk-hero-copy {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+  text-align: center;
+  padding: 8rem 1.25rem 6rem;
+  pointer-events: none;
+}
+
+.dk-hero-copy > * { pointer-events: auto; }
+
+.dk-hero-copy h1 {
+  font-family: 'Sora Variable', sans-serif;
+  font-weight: 480;
+  font-size: clamp(2.2rem, 5.2vw, 4.2rem);
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+
+.dk-hero-copy p { max-width: 52ch; color: var(--muted); font-size: 0.98rem; line-height: 1.6; }
+
+.dk-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.4rem; }
+
+.dk-btn {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 0.85rem 1.15rem;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.dk-btn:hover { border-color: var(--fg); }
+.dk-btn-solid { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.dk-btn-solid:hover { background: var(--flare); border-color: var(--flare); color: #0b0c0e; }
+
+/* ——— Research notes on the home page ——— */
+
+.dk-sec-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; }
+.dk-sec-head h2 { font-size: clamp(2rem, 3.6vw, 2.9rem); line-height: 1.05; }
+
+.dk-notes { max-width: 1320px; margin: 0 auto; padding: 0 clamp(1.25rem, 4vw, 3rem) clamp(3rem, 7vw, 6rem); }
+main > .dk-notes { padding-top: clamp(3rem, 6vw, 5rem); }
+.dk-sec-head { justify-content: space-between; padding-bottom: 1rem; border-bottom: 1px solid var(--line-strong); }
+
+.dk-more { display: inline-block; margin-top: 1.2rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.64rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.dk-sec-head .dk-more { margin-top: 0; }
+.dk-more:hover { color: var(--fg); }
+
+.dk-note-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2rem, 3.5vw, 3rem) clamp(1rem, 2.5vw, 2rem); padding-top: 1.8rem; }
+.dk-note { display: grid; gap: 0.9rem; align-content: start; justify-items: start; }
+.dk-note-cover { width: 100%; aspect-ratio: 16 / 10; border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; transition: border-color 0.2s ease; }
+.dk-note-cover svg { width: 100%; height: 100%; }
+.dk-note:hover .dk-note-cover { border-color: var(--line-strong); }
+.dk-note h3 { font-size: 1.15rem; font-weight: 450; line-height: 1.3; }
+.dk-note p { color: var(--muted); font-size: 0.86rem; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ——— Briefs pages + research filter ——— */
+
+.pillar-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.6rem; }
+.pillar-tabs button {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0.5rem 0.75rem;
+  background: none;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.pillar-tabs button.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+
+@media (max-width: 980px) {
+  .dk-note-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .dk-hero-copy { padding-top: 6rem; }
+}
+
+
+/* ——— Shared page shell: Research, About and note pages match the home page ——— */
+
+.dk-page { max-width: 1320px; margin: 0 auto; padding: 9.5rem clamp(1.25rem, 4vw, 3rem) clamp(3rem, 7vw, 6rem); min-height: 80svh; }
+.dk-page-head { display: grid; gap: 1rem; justify-items: start; padding-bottom: 2rem; margin-bottom: 1.8rem; border-bottom: 1px solid var(--line-strong); }
+.dk-page-head h1 { font-size: clamp(2.6rem, 5.4vw, 4.2rem); line-height: 1; }
+.dk-page-head p { max-width: 58ch; color: var(--muted); font-size: 0.98rem; line-height: 1.6; }
+.dk-page .pillar-tabs { margin-bottom: 0.4rem; }
+.dk-empty { color: var(--muted); padding: 3rem 0; }
+
+.dk-about { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; padding-top: 1rem; }
+.dk-about .about-body { max-width: 60ch; }
+.dk-about .about-bio { margin-top: 0; padding-top: 0; border-top: 0; align-items: flex-start; }
+
+.dk-article { padding-top: 9.5rem; }
+.dk-article .article-cover { border-radius: 0; margin-top: 1.6rem; }
+.dk-article .article-head { margin: 2rem 0 3.2rem; }
+.dk-article .article-head h1 { font-size: clamp(1.8rem, 4.2vw, 2.5rem); letter-spacing: -0.03em; line-height: 1.12; margin-top: 1.1rem; text-wrap: balance; }
+.dk-article .post-nav-link .dk-chip { align-self: flex-start; }
+.dk-article .post-nav-next .dk-chip { align-self: flex-end; }
+
+@media (max-width: 980px) {
+  .dk-about { grid-template-columns: minmax(0, 1fr); }
+}

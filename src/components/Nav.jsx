@@ -44,8 +44,7 @@ export default function Nav() {
       </Link>
       <nav className="nav-links">
         <NavLink to="/" end>Home</NavLink>
-        <NavLink to="/blog">Blog</NavLink>
-        <NavLink to="/markets">Markets</NavLink>
+        <NavLink to="/blog">Research</NavLink>
         <NavLink to="/about">About</NavLink>
         <ThemeToggle />
       </nav>

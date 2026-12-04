@@ -1,0 +1,12 @@
+{
+  "id": "example-number-lng-exports",
+  "publish_at": "2099-01-01T12:00:00-07:00",
+  "format": "single",
+  "pillar": "oil-gas",
+  "source": "East Daley Analytics",
+  "caption": ["US LNG exports average 16.3 Bcf/d this year.", "That is up from 11.9 just two years ago.", "Every new train pulls on the same supply data centers want.", "Two demand shocks, one pipeline."],
+  "hashtags": ["#LNG", "#naturalgas", "#energymarkets"],
+  "slides": [
+    { "type": "number", "value": "16.3 Bcf/d", "label": "Average US LNG exports in 2026", "context": "Up from 11.9 Bcf/d in 2024. That is 37% more gas leaving the country in two years." }
+  ]
+}

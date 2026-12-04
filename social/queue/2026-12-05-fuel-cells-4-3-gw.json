@@ -1,0 +1,17 @@
+{
+  "id": "2026-12-05-fuel-cells-4-3-gw",
+  "publish_at": "2026-12-05T12:00:00-07:00",
+  "format": "single",
+  "pillar": "ai-infra",
+  "source": "TCEQ permit filing, via Bloomberg",
+  "caption": [
+    "One AI campus in Texas. 4.3 gigawatts of planned on-site power.",
+    "Not from the grid. From natural gas fuel cells, per a state permit filing.",
+    "It is a plan, not a build. But the direction is hard to miss.",
+    "The data center is becoming its own power plant."
+  ],
+  "hashtags": ["#datacenters", "#AIinfrastructure", "#naturalgas", "#energy"],
+  "slides": [
+    { "type": "number", "value": "4.3 GW", "label": "Planned fuel cell capacity at one Texas AI campus", "context": "Filed with Texas regulators on November 13. The fuel cells run on natural gas, and the campus would not wait for the grid." }
+  ]
+}

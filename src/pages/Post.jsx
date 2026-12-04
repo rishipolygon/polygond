@@ -1,9 +1,10 @@
 import { createElement } from 'react'
 import { useParams, Link, Navigate } from 'react-router-dom'
 import { marked } from 'marked'
-import { posts, formatDate } from '../lib/posts.js'
+import { posts } from '../lib/posts.js'
 import Cover from '../lib/covers.jsx'
 import Share from '../components/Share.jsx'
+import { noteChip } from '../components/NoteCard.jsx'
 import { charts, CHART_TOKEN } from '../components/charts/index.js'
 
 marked.setOptions({ gfm: true })
@@ -34,18 +35,15 @@ export default function Post() {
   const older = posts[idx + 1]
 
   return (
-    <section className="page page-narrow">
-      <Link to="/blog" className="back-link">← All notes</Link>
+    <section className="page page-narrow dk-article">
+      <Link to="/blog" className="dk-more">← All research</Link>
 
       <div className="article-cover" aria-hidden="true">
         <Cover slug={post.slug} />
       </div>
 
       <header className="article-head">
-        <span className="kicker">
-          {formatDate(post.date)} · RISHI B.
-          {post.tags.length > 0 && <> · {post.tags.join(' · ').toUpperCase()}</>}
-        </span>
+        <span className="dk-chip">{noteChip(post)} · RISHI B.</span>
         <h1>{post.title}</h1>
       </header>
 
@@ -64,13 +62,13 @@ export default function Post() {
       <nav className="post-nav">
         {older ? (
           <Link to={`/blog/${older.slug}`} className="post-nav-link">
-            <span className="kicker">← OLDER</span>
+            <span className="dk-chip">← OLDER</span>
             {older.title}
           </Link>
         ) : <span />}
         {newer ? (
           <Link to={`/blog/${newer.slug}`} className="post-nav-link post-nav-next">
-            <span className="kicker">NEWER →</span>
+            <span className="dk-chip">NEWER →</span>
             {newer.title}
           </Link>
         ) : <span />}

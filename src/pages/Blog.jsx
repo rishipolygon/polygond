@@ -1,56 +1,37 @@
-import { Link } from 'react-router-dom'
-import { posts, formatDate } from '../lib/posts.js'
-import Cover from '../lib/covers.jsx'
+import { useState } from 'react'
+import { PILLARS, pillarOf } from '../lib/energy.js'
+import { posts } from '../lib/posts.js'
+import NoteCard from '../components/NoteCard.jsx'
 
 export default function Blog() {
-  if (posts.length === 0) {
-    return (
-      <section className="page">
-        <div className="coming-soon">
-          <span className="kicker">RESEARCH NOTES</span>
-          <h1>Coming soon</h1>
-          <p className="page-lede">
-            Breakdowns, deep dives, and research notes are on the way. The first
-            notes publish here shortly.
-          </p>
-        </div>
-      </section>
-    )
-  }
+  const [pillar, setPillar] = useState('all')
+  const shown = pillar === 'all' ? posts : posts.filter((p) => pillarOf(p) === pillar)
 
   return (
-    <section className="page">
-      <header className="page-head">
-        <span className="kicker">RESEARCH NOTES</span>
-        <h1>The blog</h1>
-        <p className="page-lede">
-          Breakdowns, deep dives, and research notes, told with conviction.
+    <section className="dk-page">
+      <header className="dk-page-head">
+        <span className="dk-chip">TWO NOTES A WEEK</span>
+        <h1 className="dk-serif">Research</h1>
+        <p>
+          In-depth notes on oil and gas, power markets and the infrastructure behind AI.
+          Every note states a view, shows the numbers and says what would change our mind.
         </p>
       </header>
 
-      <div className="post-list">
-        {posts.map((post, i) => (
-          <Link
-            key={post.slug}
-            to={`/blog/${post.slug}`}
-            className="post-row"
-          >
-            <span className="post-num">{String(i + 1).padStart(2, '0')}</span>
-            <span className="post-cover" aria-hidden="true">
-              <Cover slug={post.slug} />
-            </span>
-            <div className="post-row-main">
-              <h2>{post.title}</h2>
-              {post.summary && <p>{post.summary}</p>}
-            </div>
-            <span className="post-row-meta">
-              <span>{formatDate(post.date)}</span>
-              {post.tags.length > 0 && <span>{post.tags[0]}</span>}
-            </span>
-            <span className="post-arrow" aria-hidden="true">→</span>
-          </Link>
+      <div className="pillar-tabs">
+        <button type="button" className={pillar === 'all' ? 'on' : ''} onClick={() => setPillar('all')}>All</button>
+        {PILLARS.map((p) => (
+          <button key={p.key} type="button" className={pillar === p.key ? 'on' : ''} onClick={() => setPillar(p.key)}>{p.label}</button>
         ))}
       </div>
+
+      {shown.length === 0 ? (
+        <p className="dk-empty">No notes in this area yet.</p>
+      ) : (
+        <div className="dk-note-grid">
+          {shown.map((post) => <NoteCard key={post.slug} post={post} />)}
+        </div>
+      )}
     </section>
   )
 }

@@ -1,0 +1,137 @@
+{
+ "id": "2026-12-04-the-turbine-queue",
+ "publish_at": "2026-12-04T12:00:00-07:00",
+ "format": "carousel",
+ "pillar": "ai-infra",
+ "note": "the-turbine-queue",
+ "source": "GE Vernova, Cleanview, RBC, GR1D",
+ "caption": [
+  "AI's power problem is not a fuel problem. It is a factory problem.",
+  "The big gas turbines are sold out for years, so campuses are buying what ships.",
+  "Engines, small turbines and fuel cells. Faster, but about twice the cost of grid power.",
+  "We measured the queue and what the detour costs."
+ ],
+ "hashtags": [
+  "#datacenters",
+  "#AIinfrastructure",
+  "#naturalgas",
+  "#powermarkets",
+  "#energy"
+ ],
+ "slides": [
+  {
+   "type": "cover",
+   "kicker": "Research note",
+   "title": "The turbine queue",
+   "stat": {
+    "value": "122 GW",
+    "label": "GE Vernova gas turbine backlog and reservations"
+   },
+   "dek": "AI's power problem is a factory problem."
+  },
+  {
+   "type": "text",
+   "heading": "There is enough gas. There are not enough turbines.",
+   "body": "GE Vernova has 122 GW of gas equipment under contract or reserved and shipped 5 GW last quarter. At that pace the book takes about six years to clear. Siemens Energy says lead times now run three years or more.",
+   "source": "GE Vernova Q3 2026, Utility Dive"
+  },
+  {
+   "type": "chart",
+   "title": "Of 115 GW planned, under 5 GW is running",
+   "subtitle": "On-site gas power for US data centers, GW",
+   "chart": {
+    "type": "hbar",
+    "unit": " GW",
+    "data": [
+     {
+      "label": "Planned",
+      "value": 115,
+      "display": "115+ GW"
+     },
+     {
+      "label": "Under construction",
+      "value": 15.8
+     },
+     {
+      "label": "Operating",
+      "value": 4.9
+     }
+    ],
+    "highlight": 2
+   },
+   "source": "Cleanview via MIT Technology Review"
+  },
+  {
+   "type": "text",
+   "heading": "So the build is being re-routed",
+   "body": "Developers who cannot wait are buying engines, small turbines and fuel cells. Caterpillar's power generation sales rose 29% in a quarter. Bloom Energy's revenue rose 166%. One Texas permit filing lists 4.3 GW of fuel cells for a single site.",
+   "source": "Company filings, Bloomberg reporting"
+  },
+  {
+   "type": "chart",
+   "title": "On-site power costs about twice the grid",
+   "subtitle": "Estimated cost, $ per MWh, midpoint of range",
+   "chart": {
+    "type": "hbar",
+    "data": [
+     {
+      "label": "Grid, ERCOT",
+      "value": 52.5,
+      "display": "$45-60"
+     },
+     {
+      "label": "Engines",
+      "value": 105,
+      "display": "$88-122"
+     },
+     {
+      "label": "Small turbines",
+      "value": 114.5,
+      "display": "$103-126"
+     },
+     {
+      "label": "Fuel cells",
+      "value": 123,
+      "display": "$94-152"
+     }
+    ],
+    "highlight": 0
+   },
+   "source": "GR1D estimates, November 2026"
+  },
+  {
+   "type": "stats",
+   "title": "The numbers behind the queue",
+   "highlight": 0,
+   "items": [
+    {
+     "value": "122 GW",
+     "label": "GE Vernova backlog plus reservations"
+    },
+    {
+     "value": "69 GW",
+     "label": "Siemens Energy gas turbine backlog"
+    },
+    {
+     "value": "4.9 GW",
+     "label": "On-site gas for data centers operating"
+    },
+    {
+     "value": "~2x",
+     "label": "On-site power cost against grid power"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "heading": "What would change our view",
+   "body": "The shortage is ending when turbine makers ship more than they sign. GE Vernova signed 11 GW and shipped 5 GW last quarter. Watch that ratio, and watch whether the 60% of projects that are only announcements turn into orders.",
+   "source": "GE Vernova, Cleanview"
+  },
+  {
+   "type": "cta",
+   "title": "Read the full note",
+   "line": "Sources, charts and what would change our view at polygond.com"
+  }
+ ]
+}

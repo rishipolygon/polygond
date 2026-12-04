@@ -1,0 +1,13 @@
+{
+  "paused": false,
+  "mode": "publish",
+  "timezone": "America/Edmonton",
+  "site_url": "https://polygond.com",
+  "instagram_handle": "@polygondigital",
+  "author": "Rishi B.",
+  "pillars": ["oil-gas", "power", "ai-infra", "capital"],
+  "notes_per_week": 2,
+  "note_days": ["Tue", "Fri"],
+  "instagram_daily": true,
+  "strict_checks_from": "2026-12-07"
+}
