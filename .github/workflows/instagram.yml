@@ -1,0 +1,41 @@
+name: Publish to Instagram
+
+# Posts every spec in social/queue whose publish_at has passed, then records it
+# in social/published.json. Needs repository secrets IG_USER_ID and
+# IG_ACCESS_TOKEN. Without them the job runs as a dry run and changes nothing.
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 19:10 and 21:10 UTC = just after noon and 2pm in Alberta (second run is the retry)
+    - cron: '10 19,21 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/ig/publish.mjs
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
+      - name: Record what was published
+        run: |
+          if ! git diff --quiet social/published.json; then
+            git config user.name "polygon-autopilot"
+            git config user.email "autopilot@users.noreply.github.com"
+            git add social/published.json
+            git commit -m "Autopilot: record Instagram posts [skip ci]"
+            git push
+          fi
