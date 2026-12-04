@@ -6,7 +6,26 @@
 
 /* Dark is the default on every device — applied even before JS runs, so the
    site never opens light. Light is opt-in via the toggle (data-theme='light'). */
+:root {
+  --display: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --text: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --label: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+}
+
+/* Light is the default. Dark is opt-in via the toggle (data-theme='dark'). */
 :root,
+:root[data-theme='light'] {
+  --bg: #ececee;
+  --fg: #27272a;
+  --muted: #71717a;
+  --line: rgba(24, 24, 27, 0.1);
+  --line-strong: rgba(24, 24, 27, 0.28);
+  --nav-bg: rgba(255, 255, 255, 0.75);
+  --surface: #ffffff;
+  --navy: #18181b;
+  color-scheme: light;
+}
+
 :root[data-theme='dark'] {
   --bg: #0b0c0e;
   --fg: #f5f4f1;
@@ -14,17 +33,9 @@
   --line: rgba(245, 244, 241, 0.11);
   --line-strong: rgba(245, 244, 241, 0.4);
   --nav-bg: rgba(11, 12, 14, 0.85);
+  --surface: #131519;
+  --navy: #9cc3ee;
   color-scheme: dark;
-}
-
-:root[data-theme='light'] {
-  --bg: #f5f4f1;
-  --fg: #0b0c0e;
-  --muted: #6f6e69;
-  --line: rgba(11, 12, 14, 0.09);
-  --line-strong: rgba(11, 12, 14, 0.35);
-  --nav-bg: rgba(245, 244, 241, 0.85);
-  color-scheme: light;
 }
 
 * {
@@ -41,7 +52,7 @@ html {
 }
 
 body {
-  font-family: 'Manrope Variable', system-ui, sans-serif;
+  font-family: var(--text);
   font-weight: 380;
   background: var(--bg);
   color: var(--fg);
@@ -61,14 +72,14 @@ a {
 }
 
 h1, h2, h3 {
-  font-family: 'Sora Variable', sans-serif;
+  font-family: var(--display);
   font-weight: 480;
   letter-spacing: -0.015em;
   line-height: 1.15;
 }
 
 .kicker {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.62rem;
   font-weight: 500;
   letter-spacing: 0.24em;
@@ -100,7 +111,7 @@ h1, h2, h3 {
 }
 
 .nav-wordmark {
-  font-family: 'Sora Variable', sans-serif;
+  font-family: var(--display);
   font-weight: 500;
   font-size: 1.05rem;
   letter-spacing: -0.02em;
@@ -110,7 +121,7 @@ h1, h2, h3 {
 }
 
 .nav-sub {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.58rem;
   font-weight: 500;
   letter-spacing: 0.32em;
@@ -124,7 +135,7 @@ h1, h2, h3 {
 }
 
 .nav-links a {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.66rem;
   font-weight: 500;
   letter-spacing: 0.22em;
@@ -211,7 +222,7 @@ h1, h2, h3 {
 
 .hero-corner {
   position: absolute;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.58rem;
   font-weight: 500;
   letter-spacing: 0.22em;
@@ -279,7 +290,7 @@ h1, h2, h3 {
 }
 
 .hero-link {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.68rem;
   font-weight: 500;
   letter-spacing: 0.22em;
@@ -345,7 +356,7 @@ h1, h2, h3 {
   align-items: baseline;
   gap: 0.55rem;
   margin-right: 2.4rem;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.62rem;
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -378,7 +389,7 @@ h1, h2, h3 {
   padding: 0.2rem clamp(1.25rem, 4vw, 3rem) 0.2rem clamp(1.25rem, 4vw, 3rem);
   padding-right: 1.5rem;
   background: linear-gradient(to right, var(--bg) 78%, transparent);
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.56rem;
   font-weight: 500;
   letter-spacing: 0.26em;
@@ -438,14 +449,14 @@ h1, h2, h3 {
 }
 
 .snap-price {
-  font-family: 'Sora Variable', sans-serif;
+  font-family: var(--display);
   font-weight: 480;
   font-size: 1.55rem;
   letter-spacing: -0.02em;
 }
 
 .snap-chg {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.7rem;
   font-weight: 500;
 }
@@ -463,7 +474,7 @@ h1, h2, h3 {
 }
 
 .snap-range {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.52rem;
   letter-spacing: 0.2em;
   color: var(--muted);
@@ -482,7 +493,7 @@ h1, h2, h3 {
   border: none;
   cursor: pointer;
   padding: 0 0 0.65rem;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.66rem;
   font-weight: 500;
   letter-spacing: 0.2em;
@@ -517,7 +528,7 @@ h1, h2, h3 {
   align-items: baseline;
   padding: 0.75rem 0;
   border-bottom: 1px solid var(--line);
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.74rem;
 }
 
@@ -589,7 +600,7 @@ h1, h2, h3 {
 }
 
 .chart-readout {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.62rem;
   font-weight: 500;
   letter-spacing: 0.14em;
@@ -609,7 +620,7 @@ h1, h2, h3 {
 .chart-axis {
   display: flex;
   justify-content: space-between;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.56rem;
   letter-spacing: 0.12em;
   color: var(--muted);
@@ -650,7 +661,7 @@ h1, h2, h3 {
 }
 
 .macro-value {
-  font-family: 'Sora Variable', sans-serif;
+  font-family: var(--display);
   font-weight: 480;
   font-size: 1.45rem;
   letter-spacing: -0.02em;
@@ -663,7 +674,7 @@ h1, h2, h3 {
 }
 
 .macro-date {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.58rem;
   letter-spacing: 0.12em;
   color: var(--muted);
@@ -723,7 +734,7 @@ h1, h2, h3 {
 }
 
 .news-tag {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.56rem;
   font-weight: 500;
   letter-spacing: 0.16em;
@@ -740,7 +751,7 @@ h1, h2, h3 {
 }
 
 .news-meta {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.6rem;
   letter-spacing: 0.1em;
   color: var(--muted);
@@ -755,7 +766,7 @@ h1, h2, h3 {
 }
 
 .dash-disclaimer {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.58rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -811,7 +822,7 @@ h1, h2, h3 {
   background: none;
   border: none;
   outline: none;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.85rem;
   color: var(--fg);
   padding: 0.5rem 0;
@@ -826,7 +837,7 @@ h1, h2, h3 {
   background: none;
   border: none;
   cursor: pointer;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.68rem;
   font-weight: 500;
   letter-spacing: 0.22em;
@@ -939,7 +950,7 @@ h1, h2, h3 {
 }
 
 .post-num {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.75rem;
   color: var(--muted);
 }
@@ -962,7 +973,7 @@ h1, h2, h3 {
   flex-direction: column;
   align-items: flex-end;
   gap: 0.25rem;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.68rem;
   letter-spacing: 0.08em;
   color: var(--muted);
@@ -1007,7 +1018,7 @@ h1, h2, h3 {
 }
 
 .home-latest-all {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.72rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1031,7 +1042,7 @@ h1, h2, h3 {
 /* ——— Article ——— */
 
 .back-link {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.66rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -1107,7 +1118,7 @@ h1, h2, h3 {
 }
 
 .article code {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.86em;
 }
 
@@ -1128,7 +1139,7 @@ h1, h2, h3 {
   border-collapse: collapse;
   margin: 1.75rem 0;
   font-size: 0.88rem;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
 }
 
 .article th {
@@ -1183,7 +1194,7 @@ h1, h2, h3 {
   padding: 0.55rem 1rem;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.72rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -1265,7 +1276,7 @@ h1, h2, h3 {
   flex-direction: column;
   gap: 0.4rem;
   max-width: 45%;
-  font-family: 'Sora Variable', sans-serif;
+  font-family: var(--display);
   font-weight: 500;
   font-size: 0.95rem;
   transition: opacity 0.2s ease;
@@ -1341,7 +1352,7 @@ h1, h2, h3 {
   padding: 0.5rem 0.9rem;
   border: 1px solid var(--line-strong, var(--line));
   border-radius: 999px;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1414,7 +1425,7 @@ h1, h2, h3 {
 }
 
 .footer-mono {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.62rem;
   letter-spacing: 0.2em;
   color: var(--muted);
@@ -1500,7 +1511,7 @@ h1, h2, h3 {
 
 /* dek under the article title */
 .article-dek {
-  font-family: 'Sora Variable', sans-serif;
+  font-family: var(--display);
   font-weight: 400;
   font-size: clamp(1.02rem, 2.4vw, 1.18rem);
   line-height: 1.5;
@@ -1532,14 +1543,14 @@ h1, h2, h3 {
   border-bottom: 1px solid var(--line);
 }
 .stat-band .stat-v {
-  font-family: 'Sora Variable', sans-serif;
+  font-family: var(--display);
   font-weight: 480;
   font-size: clamp(1.5rem, 4vw, 1.9rem);
   letter-spacing: -0.02em;
   line-height: 1;
 }
 .stat-band .stat-l {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.62rem;
   letter-spacing: 0.1em;
   line-height: 1.45;
@@ -1560,14 +1571,14 @@ h1, h2, h3 {
   padding: 1.4rem 1.4rem 1.1rem;
 }
 .article figure.fig .fig-title {
-  font-family: 'Sora Variable', sans-serif;
+  font-family: var(--display);
   font-weight: 500;
   font-size: 1rem;
   letter-spacing: -0.01em;
   margin: 0 0 0.2rem;
 }
 .article figure.fig .fig-sub {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.62rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1581,14 +1592,14 @@ h1, h2, h3 {
   color: var(--fg); /* charts draw with currentColor */
 }
 .article figure.fig svg text {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   fill: currentColor;
 }
 .article figure.fig figcaption {
   margin-top: 1rem;
   padding-top: 0.85rem;
   border-top: 1px solid var(--line);
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.58rem;
   letter-spacing: 0.06em;
   line-height: 1.6;
@@ -1602,7 +1613,7 @@ h1, h2, h3 {
   flex-wrap: wrap;
   gap: 0.5rem 1.4rem;
   margin-top: 1rem;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.62rem;
   letter-spacing: 0.04em;
   color: var(--muted);
@@ -1632,21 +1643,21 @@ h1, h2, h3 {
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.62rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
 }
 .live-ctl-head b {
-  font-family: 'Sora Variable', sans-serif;
+  font-family: var(--display);
   font-size: 1.05rem;
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--fg);
 }
 .live-ctl-foot {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.58rem;
   line-height: 1.5;
   letter-spacing: 0.03em;
@@ -1706,7 +1717,7 @@ h1, h2, h3 {
   border-bottom: 1px solid var(--line);
 }
 .live-v {
-  font-family: 'Sora Variable', sans-serif;
+  font-family: var(--display);
   font-weight: 480;
   font-size: clamp(1.15rem, 3.2vw, 1.5rem);
   letter-spacing: -0.02em;
@@ -1714,7 +1725,7 @@ h1, h2, h3 {
   font-variant-numeric: tabular-nums;
 }
 .live-l {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.58rem;
   letter-spacing: 0.08em;
   line-height: 1.45;
@@ -1737,7 +1748,7 @@ h1, h2, h3 {
 }
 .article .callout .callout-tag {
   display: block;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.58rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -1765,14 +1776,14 @@ h1, h2, h3 {
   position: absolute;
   left: 0;
   top: 0.95rem;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.68rem;
   color: var(--muted);
 }
 
 /* ——— citations & references ——— */
 .article sup.cite { font-size: 0.62em; line-height: 0; margin-left: 0.05em; }
-.article sup.cite a { border-bottom: none; font-family: 'IBM Plex Mono', monospace; }
+.article sup.cite a { border-bottom: none; font-family: var(--label); }
 .article ol.refs {
   list-style: none;
   margin: 1.25rem 0 0;
@@ -1795,7 +1806,7 @@ h1, h2, h3 {
   top: 0.8rem;
   width: 1.6rem;
   text-align: right;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.66rem;
   color: var(--muted);
 }
@@ -1816,8 +1827,8 @@ h1, h2, h3 {
    One accent: Flare, used only to mean "look here".
    ════════════════════════════════════════════════ */
 
-:root { --flare: #ff5b1f; --serif: 'Instrument Serif', 'Times New Roman', serif; }
-:root[data-theme='light'] { --flare: #d9430a; }
+:root { --flare: #e8480c; --serif: var(--display); }
+:root[data-theme='dark'] { --flare: #ff5b1f; }
 
 .up { color: var(--fg); }
 .dn { color: var(--muted); }
@@ -1827,7 +1838,7 @@ h1, h2, h3 {
 
 .dk-chip {
   display: inline-block;
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.6rem;
   font-weight: 500;
   letter-spacing: 0.2em;
@@ -1877,7 +1888,7 @@ h1, h2, h3 {
 .dk-hero-copy > * { pointer-events: auto; }
 
 .dk-hero-copy h1 {
-  font-family: 'Sora Variable', sans-serif;
+  font-family: var(--display);
   font-weight: 480;
   font-size: clamp(2.2rem, 5.2vw, 4.2rem);
   letter-spacing: -0.035em;
@@ -1891,7 +1902,7 @@ h1, h2, h3 {
 .dk-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.4rem; }
 
 .dk-btn {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.64rem;
   font-weight: 500;
   letter-spacing: 0.2em;
@@ -1915,7 +1926,7 @@ h1, h2, h3 {
 main > .dk-notes { padding-top: clamp(3rem, 6vw, 5rem); }
 .dk-sec-head { justify-content: space-between; padding-bottom: 1rem; border-bottom: 1px solid var(--line-strong); }
 
-.dk-more { display: inline-block; margin-top: 1.2rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.64rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.dk-more { display: inline-block; margin-top: 1.2rem; font-family: var(--label); font-size: 0.64rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
 .dk-sec-head .dk-more { margin-top: 0; }
 .dk-more:hover { color: var(--fg); }
 
@@ -1931,7 +1942,7 @@ main > .dk-notes { padding-top: clamp(3rem, 6vw, 5rem); }
 
 .pillar-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.6rem; }
 .pillar-tabs button {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: var(--label);
   font-size: 0.6rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -1978,5 +1989,32 @@ main > .dk-notes { padding-top: clamp(3rem, 6vw, 5rem); }
 
 /* hero: one big word, a three-part tagline, one line of description */
 .dk-hero-copy h1 { text-transform: uppercase; font-weight: 600; font-size: clamp(1.85rem, 6.4vw, 5.4rem); letter-spacing: 0.01em; line-height: 1; max-width: 17ch; text-wrap: balance; }
-.dk-hero-tag { font-family: 'Sora Variable', sans-serif; font-weight: 600; font-size: clamp(1rem, 2.4vw, 1.7rem); letter-spacing: 0.08em; text-transform: uppercase; }
+.dk-hero-tag { font-family: var(--display); font-weight: 600; font-size: clamp(1rem, 2.4vw, 1.7rem); letter-spacing: 0.08em; text-transform: uppercase; }
 .dk-hero-copy p { font-size: clamp(1rem, 1.5vw, 1.2rem); color: var(--fg); opacity: 0.82; }
+
+/* ——— Home: numbers from the latest note, and the featured note ——— */
+.dk-numbers { max-width: 1320px; margin: 0 auto; padding: clamp(2.5rem, 5vw, 4rem) clamp(1.25rem, 4vw, 3rem) 0; }
+.dk-numbers-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.4rem; }
+.dk-numbers-head .dk-more { margin-top: 0; }
+.dk-numbers-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2.5vw, 2rem); }
+.dk-number { display: grid; gap: 0.6rem; align-content: start; padding-bottom: 1.2rem; border-bottom: 1px solid var(--line-strong); }
+.dk-number-v { font-family: var(--display); font-weight: 500; font-size: clamp(1.9rem, 3.6vw, 3rem); letter-spacing: -0.03em; line-height: 1; }
+.dk-number:first-child .dk-number-v { color: var(--flare); }
+.dk-number-l { color: var(--muted); font-size: 0.86rem; line-height: 1.45; max-width: 30ch; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+
+.dk-bento { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 2.5rem); padding: 1.8rem 0 clamp(2rem, 4vw, 3rem); border-bottom: 1px solid var(--line); }
+.dk-feature { display: grid; gap: 1.4rem; align-content: start; padding: clamp(1rem, 2vw, 1.6rem); border: 1px solid var(--line); transition: border-color 0.2s ease; }
+.dk-feature:hover { border-color: var(--line-strong); }
+.dk-bento-side { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); align-content: start; }
+.dk-bento-side .dk-note p { -webkit-line-clamp: 2; }
+.dk-feature-copy { display: grid; gap: 1rem; justify-items: start; }
+.dk-feature h3 { font-size: clamp(1.5rem, 2.6vw, 2.2rem); font-weight: 480; letter-spacing: -0.025em; line-height: 1.15; text-wrap: balance; }
+.dk-feature p { color: var(--muted); font-size: 0.95rem; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.dk-feature .dk-more { margin-top: 0.2rem; }
+.dk-feature:hover .dk-note-cover { border-color: var(--line-strong); }
+.dk-feature:hover .dk-more { color: var(--fg); }
+
+@media (max-width: 980px) {
+  .dk-numbers-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dk-bento { grid-template-columns: minmax(0, 1fr); }
+}
