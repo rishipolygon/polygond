@@ -11,11 +11,10 @@ export default function Home() {
         <EnergyField />
         <div className="dk-hero-veil" aria-hidden="true" />
         <div className="dk-hero-copy">
-          <h1>Energy, power and AI infrastructure research.</h1>
+          <h1>Energy</h1>
+          <span className="dk-hero-tag">Data. Charts. A clear view.</span>
           <p>
-            Polygon Digital is an independent research platform covering oil and gas,
-            power markets and the infrastructure behind AI. Two in-depth notes a week,
-            with the data and charts behind every view.
+            Researching oil and gas, power markets and the infrastructure behind AI.
           </p>
           <div className="dk-cta">
             <Link to="/blog" className="dk-btn dk-btn-solid">Read the research</Link>

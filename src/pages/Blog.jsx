@@ -10,7 +10,7 @@ export default function Blog() {
   return (
     <section className="dk-page">
       <header className="dk-page-head">
-        <span className="dk-chip">TWO NOTES A WEEK</span>
+        <span className="dk-chip">RESEARCH NOTES</span>
         <h1 className="dk-serif">Research</h1>
         <p>
           In-depth notes on oil and gas, power markets and the infrastructure behind AI.

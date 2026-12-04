@@ -19,8 +19,8 @@ export default function About() {
           the end of it.
         </p>
         <p>
-          We publish two in-depth research notes a week. Each one takes a
-          single question, states a clear view, and shows the data and charts
+          We publish in-depth research notes. Each one takes a single
+          question, states a clear view, and shows the data and charts
           behind it. Every figure is sourced, and every note says what would
           change our mind.
         </p>
