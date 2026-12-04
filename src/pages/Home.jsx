@@ -11,10 +11,10 @@ export default function Home() {
         <EnergyField />
         <div className="dk-hero-veil" aria-hidden="true" />
         <div className="dk-hero-copy">
-          <h1>Energy</h1>
+          <h1>Energy, Power and AI Infrastructure</h1>
           <span className="dk-hero-tag">Data. Charts. A clear view.</span>
           <p>
-            Researching oil and gas, power markets and the infrastructure behind AI.
+            Researching the economics and investment trends in oil and gas, power markets and the infrastructure behind AI.
           </p>
           <div className="dk-cta">
             <Link to="/blog" className="dk-btn dk-btn-solid">Read the research</Link>
