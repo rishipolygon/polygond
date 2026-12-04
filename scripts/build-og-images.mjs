@@ -350,7 +350,22 @@ function artKeyMan() {
     <circle cx="${hx}" cy="${hy}" r="13" fill="${INK}"/>`
 }
 
+function artTurbineQueue() {
+  let out = `<line x1="700" y1="400" x2="1150" y2="400" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>`
+  for (let i = 0; i < 4; i++) {
+    const x = 760 + i * 112, y = 315, o = i === 0 ? 1 : Math.max(0.2, 0.62 - i * 0.12)
+    let blades = ''
+    for (let k = 0; k < 10; k++) {
+      const a = (Math.PI * 2 * k) / 10
+      blades += `<line x1="${(x + Math.cos(a) * 12).toFixed(1)}" y1="${(y + Math.sin(a) * 12).toFixed(1)}" x2="${(x + Math.cos(a + 0.5) * 40).toFixed(1)}" y2="${(y + Math.sin(a + 0.5) * 40).toFixed(1)}"/>`
+    }
+    out += `<g stroke="${INK}" stroke-opacity="${o}" stroke-width="${i === 0 ? 2.6 : 1.6}" fill="none"><circle cx="${x}" cy="${y}" r="44"/>${blades}<line x1="${x}" y1="${y + 44}" x2="${x}" y2="400"${i === 0 ? '' : ' stroke-dasharray="5 6"'}/></g>`
+  }
+  return out + `<circle cx="760" cy="315" r="12" fill="${INK}"/>`
+}
+
 const ART = {
+  'the-turbine-queue': artTurbineQueue,
   'the-key-man': artKeyMan,
   'the-borrowed-hand': artBorrowedHand,
   'the-token-economy': artTokenEconomy,

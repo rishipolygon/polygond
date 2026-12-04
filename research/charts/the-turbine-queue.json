@@ -1,0 +1,23 @@
+[
+  {
+    "title": "Of 115 GW planned, under 5 GW is running",
+    "subtitle": "On-site gas power tied to US data centers, gigawatts, October 2026",
+    "source": "Cleanview data as reported by MIT Technology Review, November 24, 2026",
+    "note": "Planned includes announcements with no permit or equipment order.",
+    "spec": { "type": "hbar", "unit": " GW", "data": [ { "label": "Planned", "value": 115, "display": "115+ GW" }, { "label": "Under construction", "value": 15.8 }, { "label": "Operating", "value": 4.9 } ], "highlight": 2 }
+  },
+  {
+    "title": "Turbines still dominate the plans, but engines are already a fifth",
+    "subtitle": "Announced on-site gas capacity for US data centers by equipment type, gigawatts",
+    "source": "RBC Capital Markets, May 14, 2026 (Bloomberg, company reports)",
+    "note": "RBC's categories sum to about 104 GW against its 101 GW headline. Fuel cells are not broken out.",
+    "spec": { "type": "hbar", "unit": " GW", "data": [ { "label": "Gas turbines", "value": 70, "display": "~70 GW" }, { "label": "Engines", "value": 18, "display": "~18 GW" }, { "label": "Not disclosed", "value": 13 }, { "label": "Mixed", "value": 3 } ], "highlight": 1 }
+  },
+  {
+    "title": "Every on-site option costs about twice what the grid does",
+    "subtitle": "Estimated levelized cost of power, dollars per megawatt-hour, bar drawn at the midpoint of each range",
+    "source": "GR1D estimates, November 2026 (capital recovered over 10 years at 8%, gas at $3.34 to $4.50 per MMBtu, 85% load factor)",
+    "note": "Fuel cell range assumes $3,000 to $4,000 per kW installed. Excludes gas laterals, land, taxes and incentives.",
+    "spec": { "type": "hbar", "data": [ { "label": "Grid power, ERCOT", "value": 52.5, "display": "$45 to $60" }, { "label": "Engines", "value": 105, "display": "$88 to $122" }, { "label": "Small turbines", "value": 114.5, "display": "$103 to $126" }, { "label": "Fuel cells", "value": 123, "display": "$94 to $152" } ], "highlight": 0 }
+  }
+]

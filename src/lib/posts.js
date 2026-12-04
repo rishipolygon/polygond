@@ -46,6 +46,7 @@ export const posts = Object.entries(files)
       date: meta.date || '',
       summary: meta.summary || '',
       tags: meta.tags ? meta.tags.split(',').map((t) => t.trim()) : [],
+      pillar: meta.pillar || '',
       body,
     }
   })

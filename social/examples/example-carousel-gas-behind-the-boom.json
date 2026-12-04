@@ -1,0 +1,24 @@
+{
+  "id": "example-gas-behind-the-boom",
+  "publish_at": "2099-01-01T12:00:00-07:00",
+  "format": "carousel",
+  "pillar": "oil-gas",
+  "note": "the-gas-behind-the-boom",
+  "source": "East Daley, RBC, S&P Global, GE Vernova",
+  "caption": [
+    "Everyone talks about chips. The real bottleneck for AI is a firm gigawatt.",
+    "Grid queues run five years, so hyperscalers are building their own gas plants.",
+    "And LNG exporters are chasing the very same molecule at the same time.",
+    "We broke down how much gas the boom burns and who gets paid."
+  ],
+  "hashtags": ["#naturalgas", "#LNG", "#datacenters", "#AIinfrastructure", "#energy"],
+  "slides": [
+    { "type": "cover", "kicker": "Research note", "title": "The gas behind the boom", "stat": { "value": "101 GW", "label": "Announced behind-the-meter gas for US data centers" }, "dek": "Data centers and LNG exports are fighting for the same molecule." },
+    { "type": "text", "heading": "Why gas, and why now", "body": "Grid interconnection queues in much of the US now run five years or longer. A hyperscaler racing a rival cannot wait. Gas is the only source that is dispatchable, gigawatt scale and buildable now, so developers are generating power on site and skipping the queue.", "source": "Utility Dive" },
+    { "type": "chart", "title": "This year, LNG is the bigger demand shock", "subtitle": "Incremental US gas demand, Bcf/d", "chart": { "type": "hbar", "data": [ { "label": "Data centers 2026", "value": 0.5 }, { "label": "LNG exports 2026", "value": 3.7 }, { "label": "Data centers 2030", "value": 6, "display": "3 to 6" } ], "highlight": 1 }, "source": "East Daley Analytics, RBC" },
+    { "type": "stats", "title": "The numbers behind the squeeze", "highlight": 0, "items": [ { "value": "3–6", "label": "Bcf/d of new data center gas demand by 2030" }, { "value": "16.3", "label": "Bcf/d average US LNG exports in 2026" }, { "value": "100 GW", "label": "GE Vernova gas turbine backlog" }, { "value": "+66%", "label": "Rise in gas plant build costs since 2023" } ] },
+    { "type": "number", "value": "0.5 Bcf/d", "label": "Data center gas demand added in 2026", "context": "Small today. By 2030 it is a 2.5% to 5% addition to all US gas production.", "source": "East Daley Analytics, RBC" },
+    { "type": "text", "heading": "Who gets paid", "body": "Turbine makers, gas producers, pipelines and LNG logistics collect no matter whose model trains on the power. The models get the headlines. The molecule gets the margin.", "source": "Polygon Digital analysis" },
+    { "type": "cta", "title": "Read the full note", "line": "Sources, charts and what would change our view at polygond.com" }
+  ]
+}

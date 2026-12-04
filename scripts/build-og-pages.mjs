@@ -10,12 +10,12 @@
 //
 //   1. Crawlers get real per-page metadata instead of the generic site card.
 //   2. GitHub Pages returns 200 instead of falling through to 404.html. Only genuinely
-//      unknown URLs should 404. A 404 status on /markets or /about keeps the page out
+//      unknown URLs should 404. A 404 status on /blog or /about keeps the page out
 //      of the back/forward cache, tells crawlers the page does not exist, and makes
 //      browsers apply heuristic caching to the document.
 //
 // Each page is written twice, as <route>.html and <route>/index.html, because those
-// resolve differently on static hosts. Emitting both means /markets, /markets/ and
+// resolve differently on static hosts. Emitting both means /about, /about/ and
 // /blog/<slug> all answer 200 directly, with no redirect hop to a trailing slash.
 //
 // Runs as part of `npm run build`, after `vite build`.
@@ -103,19 +103,13 @@ const ROUTES = [
     route: 'blog',
     title: 'Research notes · Polygon Digital',
     description:
-      'Every Polygon Digital note. Market analysis with conviction, on energy, compute and the money moving between them.',
-  },
-  {
-    route: 'markets',
-    title: 'Market dashboard · Polygon Digital',
-    description:
-      'The Polygon Index. Where markets sit, what rates are saying, what is moving and what the tape is trading on, the day on one page.',
+      'Every Polygon Digital research note, on oil and gas, power markets and the infrastructure behind AI.',
   },
   {
     route: 'about',
     title: 'About · Polygon Digital',
     description:
-      'Polygon Digital is market analysis with conviction. We tell you what we think is happening and why it matters.',
+      'Polygon Digital is an independent research platform covering oil and gas, power markets and the infrastructure behind AI.',
   },
 ]
 

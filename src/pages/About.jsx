@@ -1,39 +1,42 @@
-import Mark from '../components/Mark.jsx'
-
 export default function About() {
   return (
-    <section className="page page-narrow">
-      <header className="page-head">
-        <span className="kicker">ABOUT</span>
-        <h1>Polygon Digital</h1>
+    <section className="dk-page">
+      <header className="dk-page-head">
+        <span className="dk-chip">ABOUT</span>
+        <h1 className="dk-serif">Polygon Digital</h1>
+        <p>
+          An independent research platform covering oil and gas, power markets
+          and the infrastructure behind AI.
+        </p>
       </header>
 
+      <div className="dk-about">
       <div className="article about-body">
         <p>
-          Polygon Digital is an independent research platform covering
-          equities, macro, energy, crypto, and AI.
+          AI runs on electricity, and most new electricity in North America
+          starts as natural gas. Polygon follows that whole chain: the wells
+          and pipelines, the power plants and grids, and the data centers at
+          the end of it.
         </p>
         <p>
-          It started as a project to build real financial acumen in public
-          and help people understand what is actually moving in the markets.
-          Most coverage tells you what happened. Polygon tells you what is
-          happening, why it matters, and where the trade goes next.
+          We publish two in-depth research notes a week. Each one takes a
+          single question, states a clear view, and shows the data and charts
+          behind it. Every figure is sourced, and every note says what would
+          change our mind.
         </p>
         <p>
-          The early work broke down what other coverage assumes you already
-          know. How prices get set. What moves them. Why a number on a
-          screen means something different to the people trading against it.
+          Polygon started as a blog that explained what was moving markets.
+          The questions kept leading back to energy, so that is now the whole
+          focus. No bank owns the view and no desk needs it to land a certain
+          way.
         </p>
+        <h2>What we cover</h2>
         <p>
-          That project became a research platform. The lens does not change
-          across sectors. Every piece carries a position, names the trade,
-          and shows the reasoning. No bank owns the view. No desk needs the
-          call to land a certain way.
+          <strong>Oil and gas.</strong> Supply, demand, prices, LNG and Western Canada.<br />
+          <strong>Power.</strong> Load growth, turbines, grids and nuclear.<br />
+          <strong>AI infrastructure.</strong> Data centers and the power they need.<br />
+          <strong>Capital.</strong> Deals, project finance and policy across all three.
         </p>
-        <blockquote>
-          Understand the flow and the price makes sense. That is the
-          arbitrage.
-        </blockquote>
       </div>
 
       <div className="about-bio">
@@ -48,11 +51,10 @@ export default function About() {
         <div className="about-bio-text">
           <h2>Rishi B.</h2>
           <blockquote className="about-bio-quote">
-            “I started Polygon to do one thing well. Read the market honestly
-            and say what I actually think. No desk, no house view to protect:
-            just the reasoning, the position, and why it matters. I cover
-            equities, macro, energy, and AI, and I care most about the questions
-            the headlines skip.”
+            “I started Polygon to do one thing well: read a market honestly
+            and say what I actually think. Today that market is energy, and
+            the power and infrastructure that AI depends on. No desk and no
+            house view to protect, just the numbers and the reasoning.”
           </blockquote>
           <div className="about-bio-links">
             <a
@@ -77,8 +79,6 @@ export default function About() {
         </div>
       </div>
 
-      <div className="about-mark">
-        <Mark size={48} />
       </div>
     </section>
   )

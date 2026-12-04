@@ -631,6 +631,28 @@ function KeyMan() {
   )
 }
 
+// The turbine queue: a line of rotors waiting, only the first one delivered.
+function TurbineQueue() {
+  const n = 6
+  const rotors = Array.from({ length: n }, (_, i) => ({ x: 120 + i * 112, y: 225, o: i === 0 ? 1 : Math.max(0.18, 0.62 - i * 0.1) }))
+  const blades = Array.from({ length: 10 }, (_, k) => (Math.PI * 2 * k) / 10)
+  return (
+    <Frame>
+      <line x1="60" y1="300" x2="740" y2="300" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      {rotors.map((r, i) => (
+        <g key={i} stroke="currentColor" strokeOpacity={r.o} strokeWidth={i === 0 ? 2.4 : 1.6} fill="none">
+          <circle cx={r.x} cy={r.y} r="44" />
+          {blades.map((a, k) => (
+            <line key={k} x1={r.x + Math.cos(a) * 12} y1={r.y + Math.sin(a) * 12} x2={r.x + Math.cos(a + 0.5) * 40} y2={r.y + Math.sin(a + 0.5) * 40} />
+          ))}
+          <line x1={r.x} y1={r.y + 44} x2={r.x} y2="300" strokeDasharray={i === 0 ? undefined : '5 6'} />
+        </g>
+      ))}
+      <circle cx={rotors[0].x} cy={rotors[0].y} r="12" fill="currentColor" />
+    </Frame>
+  )
+}
+
 const covers = {
   'the-token-economy': TokenEconomy,
   'the-measuring-stick': MeasuringStick,
@@ -643,6 +665,7 @@ const covers = {
   'the-crown-jewel': CrownJewel,
   'the-borrowed-hand': BorrowedHand,
   'the-key-man': KeyMan,
+  'the-turbine-queue': TurbineQueue,
 }
 
 export function hasCover(slug) {
