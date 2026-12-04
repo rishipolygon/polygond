@@ -2,7 +2,6 @@ import { createElement } from 'react'
 import { useParams, Link, Navigate } from 'react-router-dom'
 import { marked } from 'marked'
 import { posts } from '../lib/posts.js'
-import Cover from '../lib/covers.jsx'
 import Share from '../components/Share.jsx'
 import { noteChip } from '../components/NoteCard.jsx'
 import { charts, CHART_TOKEN } from '../components/charts/index.js'
@@ -37,10 +36,6 @@ export default function Post() {
   return (
     <section className="page page-narrow dk-article">
       <Link to="/blog" className="dk-more">← All research</Link>
-
-      <div className="article-cover" aria-hidden="true">
-        <Cover slug={post.slug} />
-      </div>
 
       <header className="article-head">
         <span className="dk-chip">{noteChip(post)} · RISHI B.</span>

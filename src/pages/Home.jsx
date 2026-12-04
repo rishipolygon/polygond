@@ -1,36 +1,102 @@
 import { Link } from 'react-router-dom'
+import { Flame, Zap, Cpu, Landmark, ArrowRight, FileText } from 'lucide-react'
 import Subscribe from '../components/Subscribe.jsx'
-import EnergyField from '../components/EnergyField.jsx'
-import { posts } from '../lib/posts.js'
+import { posts, formatDate } from '../lib/posts.js'
 import NoteCard from '../components/NoteCard.jsx'
+import { PILLARS, pillarOf } from '../lib/energy.js'
+
+const TOPICS = {
+  'oil-gas': { icon: Flame, text: 'Supply, demand, prices, LNG and Western Canada.' },
+  power: { icon: Zap, text: 'Load growth, turbines, grids and nuclear.' },
+  'ai-infra': { icon: Cpu, text: 'Data centers and the power they need.' },
+  capital: { icon: Landmark, text: 'Deals, project finance and policy across all three.' },
+}
 
 export default function Home() {
+  const latest = posts[0]
+
   return (
     <>
-      <section className="dk-hero">
-        <EnergyField />
-        <div className="dk-hero-veil" aria-hidden="true" />
-        <div className="dk-hero-copy">
-          <h1>Energy, Power and AI Infrastructure</h1>
-          <span className="dk-hero-tag">Data. Charts. A clear view.</span>
-          <p>
+      <section className="au-hero">
+        <div className="au-hero-bg" aria-hidden="true">
+          <span className="au-blob au-blob-1" />
+          <span className="au-blob au-blob-2" />
+          <span className="au-blob au-blob-3" />
+          <span className="au-blob au-blob-4" />
+          <span className="au-blob au-blob-5" />
+        </div>
+        <div className="au-hero-copy">
+          {latest && (
+            <Link to={`/blog/${latest.slug}`} className="au-badge au-rise">
+              <FileText size={15} />
+              <span className="au-badge-hot">Independent research</span>
+              <i />
+              <span className="au-badge-dim"><b />New note</span>
+            </Link>
+          )}
+          <h1 className="au-rise au-d1">
+            Energy, power and{' '}
+            <span className="au-h1-line">
+              AI infrastructure
+              <span className="au-h1-pill" aria-hidden="true">
+                <span className="au-tile au-tile-1"><Flame /></span>
+                <span className="au-tile au-tile-2"><Cpu /></span>
+                <span className="au-tile au-tile-3"><Zap /></span>
+              </span>
+            </span>
+          </h1>
+          <p className="au-rise au-d2">
             Researching the economics and investment trends in oil and gas, power markets and the infrastructure behind AI.
           </p>
-          <div className="dk-cta">
-            <Link to="/blog" className="dk-btn dk-btn-solid">Read the research</Link>
-            <Link to="/about" className="dk-btn">About Polygon</Link>
+          <div className="au-cta au-rise au-d3">
+            <Link to="/blog" className="au-pill au-pill-dark">Read the research</Link>
+            <Link to="/about" className="au-pill au-pill-light">About Polygon</Link>
+          </div>
+        </div>
+        {latest && (
+          <div className="au-hero-stat" aria-hidden="true">
+            <FileText size={15} />
+            <span>{posts.length} research notes · latest {formatDate(latest.date)}</span>
+          </div>
+        )}
+      </section>
+
+      <section className="au-sec au-sec-alt">
+        <div className="au-wrap">
+          <div className="au-sec-head">
+            <span className="au-eyebrow">Coverage</span>
+            <h2>Four areas we cover. One energy system.</h2>
+          </div>
+          <div className="au-topics">
+            {PILLARS.map((p) => {
+              const Icon = TOPICS[p.key].icon
+              const count = posts.filter((x) => pillarOf(x) === p.key).length
+              return (
+                <Link key={p.key} to={`/blog?topic=${p.key}`} className="au-card au-topic">
+                  <span className="au-icon"><Icon size={22} /></span>
+                  <h3>{p.label}</h3>
+                  <p>{TOPICS[p.key].text}</p>
+                  <span className="au-topic-foot">{count === 0 ? 'First note in preparation' : `${count} ${count === 1 ? 'note' : 'notes'}`} <ArrowRight size={15} /></span>
+                </Link>
+              )
+            })}
           </div>
         </div>
       </section>
 
       {posts.length > 0 && (
-        <section className="dk-notes">
-          <div className="dk-sec-head">
-            <h2 className="dk-serif">Research notes</h2>
-            <Link to="/blog" className="dk-more">All research <span className="arrow">→</span></Link>
-          </div>
-          <div className="dk-note-grid">
-            {posts.slice(0, 6).map((post) => <NoteCard key={post.slug} post={post} />)}
+        <section className="au-sec">
+          <div className="au-wrap">
+            <div className="au-sec-head au-sec-head-row">
+              <div>
+                <span className="au-eyebrow">Library</span>
+                <h2>Recent research</h2>
+              </div>
+              <Link to="/blog" className="au-pill au-pill-light">All research <ArrowRight size={17} /></Link>
+            </div>
+            <div className="au-note-grid">
+              {posts.slice(0, 6).map((post) => <NoteCard key={post.slug} post={post} />)}
+            </div>
           </div>
         </section>
       )}

@@ -2,7 +2,7 @@ export default function About() {
   return (
     <section className="dk-page">
       <header className="dk-page-head">
-        <span className="dk-chip">ABOUT</span>
+        <span className="dk-chip">About</span>
         <h1 className="dk-serif">Polygon Digital</h1>
         <p>
           An independent research platform covering oil and gas, power markets
@@ -14,7 +14,7 @@ export default function About() {
       <div className="article about-body">
         <p>
           AI runs on electricity, and most new electricity in North America
-          starts as natural gas. Polygon follows that whole chain: the wells
+          starts as natural gas. Polygon follows all of it: the wells
           and pipelines, the power plants and grids, and the data centers at
           the end of it.
         </p>
