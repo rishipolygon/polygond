@@ -64,32 +64,26 @@ Every piece carries exactly one primary pillar tag (and optional secondary tags)
 
 ## 5. Visual identity
 
-The v1 monochrome Swiss system stays. It is distinctive and it reads as serious
-research. v2 adds exactly one accent color, used only to mark the data point
-that matters.
+The thinking behind these rules is in `DESIGN.md`: show the work.
+Black, white and grey only. No accent colour on the site, slides or charts.
+Emphasis comes from size, weight and contrast.
 
 | Token | Value | Use |
 |---|---|---|
-| Ink | `#0B0C0E` | Default background (dark first) |
-| Paper | `#F5F4F1` | Text on ink, background in light mode |
-| Muted | `#8E9095` | Secondary text, gridlines, labels |
-| **Flare** | `#FF5B1F` | The one highlighted series, bar or number per graphic. Never body text, never decoration |
-| Rule | Paper at 11% | Hairlines and dividers |
+| Page | soft grey | Website background, with white cards for content |
+| Text | `#18181b` | What matters on the website |
+| Supporting | `#52525b` | Secondary text on the website |
+| Ink | `#0B0C0E` | Instagram slide background |
+| Paper | `#F5F4F1` | Text and the emphasised data point on slides |
+| Muted | `#8E9095` | Secondary text and labels on slides |
 
-Flare is named after a gas flare. It means "look here", so a graphic gets one
-flare element, never more.
-
-**Type**
-- Sora: headlines and big numbers
-- Instrument Serif: display accents on the website only (section titles and the
-  quiet first line of the hero, set against a bold Sora line)
-- Manrope: body text
-- IBM Plex Mono: kickers, labels, units, sources, data tables (uppercase, tracked +0.2em)
+**Type:** Plus Jakarta Sans everywhere, medium weight for headlines and big
+numbers, regular for body text.
 
 **Mark:** the existing nested hexagon. On Instagram it sits bottom left at 44 px with
-the wordmark `POLYGON DIGITAL` in Plex Mono.
+the wordmark `POLYGON DIGITAL`.
 
-**Pillar glyphs** (used as small mono labels, never as icons):
+**Pillar labels** (small uppercase labels, never icons):
 `OIL & GAS` · `POWER` · `AI INFRA` · `CAPITAL`
 
 ## 6. Chart rules
@@ -97,21 +91,23 @@ the wordmark `POLYGON DIGITAL` in Plex Mono.
 1. One message per chart. The title states the finding, not the topic:
    "Data centers will burn more gas than Mexico imports" beats "US gas demand".
 2. Subtitle states the unit and the period.
-3. Ink and paper only, plus one Flare series for the point being made.
+3. No colour. The one series that makes the point is solid, the rest are faded.
 4. No 3D, no pies, no dual axes, no legends if direct labels fit.
-5. Source line under every chart, in Plex Mono: `SOURCE: EIA STEO, DEC 2026`.
+5. Source line under every chart, in small uppercase: `SOURCE: EIA STEO, DEC 2026`.
 6. Every number in a chart must also appear in the note's source list.
 
 ## 7. Instagram system
 
-- Canvas 1080 x 1350 (4:5). Dark ink background. 72 px safe margin.
+- Canvas 1080 x 1350 (4:5). Dark ink background (the one deliberate difference
+  from the light website). 72 px safe margin.
 - Formats (templates live in `scripts/ig/templates.mjs`):
   - **Number:** one big figure, one line of context, source.
   - **Chart:** a headline finding plus one chart.
   - **Breakdown carousel:** 5 to 8 slides: cover, context, chart, stats, what it means, what would change our mind, follow.
   - **Week in energy carousel:** Sundays: 5 numbers from the week, one slide each.
 - Every slide carries the pillar label top left, a slide counter top right, the
-  mark and handle bottom left, and the source bottom right.
+  mark and wordmark bottom left, and the source bottom right. The handle appears
+  on the closing slide.
 - Captions: 4 short lines in a human voice, then 3 to 6 hashtags from the
   approved list in `EDITORIAL.md`.
 
@@ -119,9 +115,9 @@ the wordmark `POLYGON DIGITAL` in Plex Mono.
 
 Polygon Digital is a research platform, not a news site, and the homepage says
 so plainly:
-1. **Hero.** One plain headline ("Energy, power and AI infrastructure
-   research."), two sentences on what the platform is, and a slow dot-wave
-   field behind it. No tickers, no hover widgets, no scrolling tape.
+1. **Hero.** One plain headline ("Energy, power and AI infrastructure"), two
+   sentences on what the platform is, and a soft grey glow behind it. The hero
+   is the only place for decoration. No tickers, hover widgets or scrolling tape.
 2. **Research notes**: they are the product, and the only place our own
    views are published. There is no daily brief.
 3. Subscribe.

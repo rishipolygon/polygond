@@ -9,20 +9,18 @@
 //   type       'hbar' | 'bar' | 'line'
 //   data       hbar/bar: [{ label, value, display? }]
 //              line:     { x: ['2020', ...], series: [{ name, values: [..], highlight? }] }
-//   highlight  index of the bar to paint Flare (bar charts). Lines: series.highlight = true
+//   highlight  index of the bar to emphasise (bar charts). Lines: series.highlight = true
 //   unit       suffix for value labels, e.g. ' Bcf/d'
 //   decimals   value label precision (default: auto)
 //   width/height  viewBox size (defaults suit the site; Instagram passes its own)
 //   theme      'site' (currentColor, inherits light/dark) | 'ink' (Instagram dark)
 //
-// Rules from BRAND.md: one Flare element per chart, direct labels, no legends
-// unless unavoidable, no dual axes.
-
-export const FLARE = '#FF5B1F'
+// Rules from BRAND.md: one emphasised element per chart (solid, the rest faded),
+// no colour, direct labels, no legends unless unavoidable, no dual axes.
 
 const THEMES = {
-  site: { fg: 'currentColor', muted: 'currentColor', mutedOpacity: 0.55, grid: 'currentColor', gridOpacity: 0.12, base: 'currentColor', baseOpacity: 0.32, font: "'IBM Plex Mono', monospace", labelFont: "'Manrope Variable', sans-serif" },
-  ink: { fg: '#F5F4F1', muted: '#8E9095', mutedOpacity: 1, grid: '#F5F4F1', gridOpacity: 0.12, base: '#F5F4F1', baseOpacity: 0.32, font: 'IBM Plex Mono', labelFont: 'Sora' },
+  site: { hot: 'currentColor', fg: 'currentColor', muted: 'currentColor', mutedOpacity: 0.55, grid: 'currentColor', gridOpacity: 0.12, base: 'currentColor', baseOpacity: 0.32, font: "'IBM Plex Mono', monospace", labelFont: "'Manrope Variable', sans-serif" },
+  ink: { hot: '#F5F4F1', fg: '#F5F4F1', muted: '#8E9095', mutedOpacity: 1, grid: '#F5F4F1', gridOpacity: 0.12, base: '#F5F4F1', baseOpacity: 0.32, font: 'Plus Jakarta Sans', labelFont: 'Plus Jakarta Sans' },
 }
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
@@ -58,8 +56,8 @@ function hbar(spec, t, W, H, s) {
     const w = Math.max(2, (d.value / max) * plotW)
     const hot = i === highlight
     out += `<text x="${labelW - 14}" y="${y + barH / 2 + fs * 0.35}" text-anchor="end" font-family="${t.labelFont}" font-size="${fs}" font-weight="600" fill="${t.fg}">${esc(d.label)}</text>`
-    out += `<rect x="${labelW}" y="${y}" width="${w}" height="${barH}" fill="${hot ? FLARE : t.base}"${hot ? '' : ` fill-opacity="${t.baseOpacity}"`}/>`
-    out += `<text x="${labelW + w + 10}" y="${y + barH / 2 + fs * 0.35}" font-family="${t.font}" font-size="${fs}" font-weight="500" fill="${hot ? FLARE : t.fg}">${esc(d.display ?? fmt(d.value, decimals) + unit)}</text>`
+    out += `<rect x="${labelW}" y="${y}" width="${w}" height="${barH}" fill="${hot ? t.hot : t.base}"${hot ? '' : ` fill-opacity="${t.baseOpacity}"`}/>`
+    out += `<text x="${labelW + w + 10}" y="${y + barH / 2 + fs * 0.35}" font-family="${t.font}" font-size="${fs}" font-weight="500" fill="${hot ? t.hot : t.fg}">${esc(d.display ?? fmt(d.value, decimals) + unit)}</text>`
   })
   return out
 }
@@ -84,8 +82,8 @@ function bar(spec, t, W, H, s) {
     const x = left + i * slot + (slot - bw) / 2
     const y = top + plotH - h
     const hot = i === highlight
-    out += `<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${hot ? FLARE : t.base}"${hot ? '' : ` fill-opacity="${t.baseOpacity}"`}/>`
-    out += `<text x="${x + bw / 2}" y="${y - 8 * s}" text-anchor="middle" font-family="${t.font}" font-size="${fs}" fill="${hot ? FLARE : t.fg}">${esc(d.display ?? fmt(d.value, decimals) + unit)}</text>`
+    out += `<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${hot ? t.hot : t.base}"${hot ? '' : ` fill-opacity="${t.baseOpacity}"`}/>`
+    out += `<text x="${x + bw / 2}" y="${y - 8 * s}" text-anchor="middle" font-family="${t.font}" font-size="${fs}" fill="${hot ? t.hot : t.fg}">${esc(d.display ?? fmt(d.value, decimals) + unit)}</text>`
     out += `<text x="${x + bw / 2}" y="${H - 8 * s}" text-anchor="middle" font-family="${t.font}" font-size="${fs}" fill="${t.muted}"${t.mutedOpacity < 1 ? ` fill-opacity="${t.mutedOpacity}"` : ''}>${esc(d.label)}</text>`
   })
   return out
@@ -116,17 +114,17 @@ function line(spec, t, W, H, s) {
     if (i % every && i !== n - 1) return
     out += `<text x="${X(i)}" y="${H - 8 * s}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}" font-family="${t.font}" font-size="${fs}" fill="${t.muted}"${t.mutedOpacity < 1 ? ` fill-opacity="${t.mutedOpacity}"` : ''}>${esc(lab)}</text>`
   })
-  // non-highlighted series first so Flare sits on top
+  // non-highlighted series first so the emphasised one sits on top
   const ordered = [...data.series].sort((a, b) => (a.highlight ? 1 : 0) - (b.highlight ? 1 : 0))
   for (const se of ordered) {
     const pts = se.values.map((v, i) => (v == null ? null : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`)).filter(Boolean)
-    const color = se.highlight ? FLARE : t.base
+    const color = se.highlight ? t.hot : t.base
     const op = se.highlight ? '' : ` stroke-opacity="${Math.min(1, t.baseOpacity * 2)}"`
     out += `<polyline points="${pts.join(' ')}" fill="none" stroke="${color}"${op} stroke-width="${(se.highlight ? 3 : 2) * s}" stroke-linejoin="round"${se.dashed ? ` stroke-dasharray="${6 * s} ${6 * s}"` : ''}/>`
     const lastI = se.values.map((v, i) => (v == null ? -1 : i)).filter((i) => i >= 0).pop()
     const lv = se.values[lastI]
-    if (se.highlight) out += `<circle cx="${X(lastI)}" cy="${Y(lv)}" r="${5 * s}" fill="${FLARE}"/>`
-    out += `<text x="${X(lastI) + 10 * s}" y="${Y(lv) - 10 * s}" text-anchor="end" font-family="${t.labelFont}" font-size="${fs}" font-weight="600" fill="${se.highlight ? FLARE : t.fg}">${esc(se.name)} ${esc(fmt(lv, decimals) + unit)}</text>`
+    if (se.highlight) out += `<circle cx="${X(lastI)}" cy="${Y(lv)}" r="${5 * s}" fill="${t.hot}"/>`
+    out += `<text x="${X(lastI) + 10 * s}" y="${Y(lv) - 10 * s}" text-anchor="end" font-family="${t.labelFont}" font-size="${fs}" font-weight="600" fill="${se.highlight ? t.hot : t.fg}">${esc(se.name)} ${esc(fmt(lv, decimals) + unit)}</text>`
   }
   return out
 }

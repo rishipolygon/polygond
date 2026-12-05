@@ -23,7 +23,7 @@ charts and 5 sources, and queue its Instagram carousel.
 4. **Make the charts.** Write the chart specs to `research/charts/<slug>.json`
    (an array of `{title, subtitle, source, note, spec}`) and run
    `node scripts/charts/svg.mjs research/charts/<slug>.json` to get the
-   `<figure class="fig">` blocks. Chart titles state the finding. One Flare
+   `<figure class="fig">` blocks. Chart titles state the finding. One emphasised
    element per chart. Every plotted value must be in your figure table.
 5. **Write the note** to the structure in `EDITORIAL.md` section 2. Match the
    markup of `src/posts/the-gas-behind-the-boom.md` (article-dek, lead,
