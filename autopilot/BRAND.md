@@ -100,7 +100,11 @@ the wordmark `POLYGON DIGITAL`.
 
 - Canvas 1080 x 1350 (4:5). Dark ink background (the one deliberate difference
   from the light website). 72 px safe margin.
+- The cover is a headline a stranger understands, readable from the profile grid
+  (see `GROWTH.md`). Photos are black and white and only ones we may use.
 - Formats (templates live in `scripts/ig/templates.mjs`):
+  - **Headline:** the daily trend post, with or without a photo.
+  - **Ranking:** a short list people save and send.
   - **Number:** one big figure, one line of context, source.
   - **Chart:** a headline finding plus one chart.
   - **Breakdown carousel:** 5 to 8 slides: cover, context, chart, stats, what it means, what would change our mind, follow.
@@ -108,7 +112,7 @@ the wordmark `POLYGON DIGITAL`.
 - Every slide carries the pillar label top left, a slide counter top right, the
   mark and wordmark bottom left, and the source bottom right. The handle appears
   on the closing slide.
-- Captions: 4 short lines in a human voice, then 3 to 6 hashtags from the
+- Captions: 4 short lines in a human voice, then 3 to 5 hashtags from the
   approved list in `EDITORIAL.md`.
 
 ## 8. Website

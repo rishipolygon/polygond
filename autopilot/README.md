@@ -42,6 +42,7 @@ Three layers, each replaceable:
 | `npm run chart -- spec.json` | Print `<figure>` blocks for a post from chart specs |
 | `npm run ig` | Render every queued Instagram spec to PNG |
 | `npm run ig:publish -- --dry-run` | Show what would be posted to Instagram now |
+| `npm run ig:approve -- <id>` | Approve a held trend post, then commit and push |
 | `npm run check` | The quality gate. Must pass before any commit |
 | `npm run build` | Build the site |
 

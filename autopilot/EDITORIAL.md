@@ -72,9 +72,10 @@ Generated from the same research, so the feed and the site always agree.
   `social/published.json`.
 - **Caption format:** exactly 4 lines in a human voice, no em dashes, then a blank
   line, then "Full note at polygond.com" (on note carousels), then hashtags.
-- **Approved hashtags (choose 3 to 6):** #energy #oilandgas #naturalgas #LNG
+- **Approved hashtags (choose 3 to 5, the platform limit is 5):** #energy #oilandgas #naturalgas #LNG
   #powergrid #datacenters #AIinfrastructure #energytransition #electricity
   #crudeoil #utilities #nuclear #Alberta #energymarkets #infrastructure
+  #AI #investing
 
 ## 4. Weekly review (Sunday)
 

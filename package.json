@@ -14,6 +14,7 @@
     "check:post": "node scripts/check-post.mjs",
     "ig": "node scripts/ig/render.mjs",
     "ig:publish": "node scripts/ig/publish.mjs",
+    "ig:approve": "node scripts/ig/approve.mjs",
     "check": "node scripts/autopilot/check.mjs",
     "chart": "node scripts/charts/svg.mjs"
   },
