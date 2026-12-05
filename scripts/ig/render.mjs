@@ -35,7 +35,7 @@ for (const file of specs) {
     const svg = renderSlide(spec, i)
     const png = new Resvg(svg, {
       fitTo: { mode: 'width', value: W },
-      font: { fontFiles, loadSystemFonts: false, defaultFontFamily: 'Sora' },
+      font: { fontFiles, loadSystemFonts: false, defaultFontFamily: 'Plus Jakarta Sans' },
     }).render().asPng()
     writeFileSync(join(outDir, `${String(i + 1).padStart(2, '0')}.png`), png)
     if (args.includes('--svg')) writeFileSync(join(outDir, `${String(i + 1).padStart(2, '0')}.svg`), svg)

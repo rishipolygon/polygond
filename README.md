@@ -98,4 +98,4 @@ public/           ← favicons + CNAME
 _legacy/          ← the old static Polygond site (pre-June 2026), kept for reference
 ```
 
-Brand: Ink `#0B0C0E` · Paper `#F5F4F1` · Sora / Manrope / IBM Plex Mono.
+Brand: black, white and grey · Plus Jakarta Sans. See `autopilot/DESIGN.md`.
