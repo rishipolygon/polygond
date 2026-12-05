@@ -4,7 +4,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { LIMITS } from '../ig/templates.mjs'
+import { LIMITS, PHOTO_DIR, photoCredits } from '../ig/templates.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const config = JSON.parse(readFileSync(join(root, 'autopilot', 'config.json'), 'utf8'))
@@ -49,6 +49,7 @@ for (const f of list('src/posts', '.md')) {
 
 
 // Instagram specs
+const KINDS = new Set(['trend', 'note', 'evergreen', 'week'])
 for (const dir of ['social/queue', 'social/examples']) for (const f of list(dir, '.json')) {
   const file = `${dir}/${f}`
   let spec
@@ -59,7 +60,9 @@ for (const dir of ['social/queue', 'social/examples']) for (const f of list(dir,
   if (EM.test(JSON.stringify(spec))) bad(file, 'contains an em dash')
   const lines = Array.isArray(spec.caption) ? spec.caption : [spec.caption]
   if (lines.length !== 4) bad(file, `caption must be exactly 4 lines, found ${lines.length}`)
-  if ((spec.hashtags || []).length < 3 || (spec.hashtags || []).length > 6) bad(file, 'use 3 to 6 hashtags')
+  if ((spec.hashtags || []).length < 3 || (spec.hashtags || []).length > 5) bad(file, 'use 3 to 5 hashtags')
+  // Specs from this date must say what they are, so trend posts can be held for approval.
+  if (dir === 'social/queue' && spec.id >= '2026-12-06' && !KINDS.has(spec.kind)) bad(file, `kind must be one of ${[...KINDS].join(', ')}`)
   const n = spec.slides?.length || 0
   if (n < 1 || n > 10) bad(file, `Instagram allows 1 to 10 slides, found ${n}`)
   ;(spec.slides || []).forEach((s, i) => {
@@ -69,7 +72,13 @@ for (const dir of ['social/queue', 'social/examples']) for (const f of list(dir,
       if (k === 'items') { if ((s.items || []).length > max) bad(file, `slide ${i + 1}: at most ${max} items`); continue }
       if (s[k] && String(s[k]).length > max) bad(file, `slide ${i + 1}: ${k} is ${String(s[k]).length} chars, limit ${max}`)
     }
-    if (s.type === 'stats') for (const it of s.items || []) {
+    if (s.photo) {
+      const name = String(s.photo).split('/').pop()
+      if (!/\.(jpe?g|png)$/i.test(name) || !existsSync(join(PHOTO_DIR, name))) bad(file, `slide ${i + 1}: photo "${name}" is not a jpg or png in social/photos`)
+      else if (!photoCredits()[name]?.credit || !photoCredits()[name]?.licence) bad(file, `slide ${i + 1}: photo "${name}" needs credit and licence in social/photos/credits.json`)
+    }
+    if ((s.type === 'stats' || s.type === 'ranking') && !s.items?.length) bad(file, `slide ${i + 1}: needs items`)
+    if (s.type === 'stats' || s.type === 'ranking') for (const it of s.items || []) {
       if (String(it.value).length > lim.value) bad(file, `slide ${i + 1}: stat value "${it.value}" too long`)
       if (String(it.label).length > lim.label) bad(file, `slide ${i + 1}: stat label too long`)
     }

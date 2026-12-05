@@ -100,11 +100,19 @@ async function publish(spec, urls, caption) {
 
 const ledger = existsSync(ledgerFile) ? JSON.parse(readFileSync(ledgerFile, 'utf8')) : []
 const done = new Set(ledger.map((e) => e.id))
+// Trend posts dated up to config.trend_approval_until wait for a person to approve
+// them (npm run ig:approve -- <id>). Keyed on publish_at, so a held post stays held.
+const lastGated = config.trend_approval_until || ''
+const held = (s) => s.kind === 'trend' && !s.approved && s.publish_at.slice(0, 10) <= lastGated
 const now = Date.now()
 const due = readdirSync(queueDir)
   .filter((f) => f.endsWith('.json'))
   .map((f) => JSON.parse(readFileSync(join(queueDir, f), 'utf8')))
   .filter((s) => !done.has(s.id) && Date.parse(s.publish_at) <= now)
+  .filter((s) => {
+    if (held(s)) console.log(`held for approval: ${s.id}`)
+    return !held(s)
+  })
   .sort((a, b) => Date.parse(a.publish_at) - Date.parse(b.publish_at))
   .slice(0, MAX_PER_RUN)
 

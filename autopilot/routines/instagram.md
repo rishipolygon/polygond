@@ -4,14 +4,29 @@ Follow `autopilot/routines/_common.md` first. This file is used two ways: as a
 reference by the daily research and note routines, and as its own run on Saturday (best
 chart of the week) and Sunday (week in energy).
 
+The thinking is in `autopilot/GROWTH.md`: one fact, seen from the profile grid.
+
 ## What to queue on which day
-| Day | Format | Built from |
-|---|---|---|
-| Mon, Thu | `number` single | Today's top idea-bank finding with a clean headline figure |
-| Wed | `chart` single | An idea-bank finding with plottable data (3 to 8 points) |
-| Tue, Fri | carousel, 6 to 8 slides | The research note published that morning |
-| Sat | `chart` single | The best chart from this week's notes |
-| Sun | carousel, 6 slides, pillar `week` | Cover, then one `number` slide for each of the 5 numbers of the week from `research/weekly/`, then `cta` |
+| Day | kind | Format | Built from |
+|---|---|---|---|
+| Mon, Wed, Thu | `trend` | `headline` single | The day's top scoring story (below) |
+| Tue, Fri | `note` | carousel, 6 to 8 slides, opening with `headline` | The research note published that morning |
+| Sat | `evergreen` | `ranking` or `chart` single | The best data from this week's notes |
+| Sun | `week` | carousel, 6 slides, pillar `week` | Cover, one `number` slide for each of the 5 numbers in `research/weekly/`, then `cta` |
+
+## Picking the trend
+List the stories from the last 24 hours (72 on a Monday). Score each 0 to 2 on:
+would someone outside energy care; is there a known company, person or place; is
+there a sourced number; does it fit one of the four pillars; would someone send
+it to a colleague. Queue the top story if it scores 7 or more. Otherwise queue an
+`evergreen` ranking or chart. Report what happened, not what the price will do.
+No crash language, no gossip, nothing about anyone's private life.
+
+## Approval
+Never add `approved` to a spec and never run `ig:approve`: only a person approves.
+A `trend` post dated up to `config.trend_approval_until` is not posted without it.
+End your run report with each held post: its id, headline, caption and source
+links, and the line "Reply approve to publish".
 
 ## The spec
 Write `social/queue/<id>.json` where `<id>` is `YYYY-MM-DD-<short-slug>`:
@@ -20,6 +35,7 @@ Write `social/queue/<id>.json` where `<id>` is `YYYY-MM-DD-<short-slug>`:
 {
   "id": "2026-12-08-henry-hub-480",
   "publish_at": "2026-12-08T12:00:00-07:00",
+  "kind": "trend",
   "format": "single",
   "pillar": "oil-gas",
   "note": "optional-post-slug",
@@ -32,13 +48,22 @@ Write `social/queue/<id>.json` where `<id>` is `YYYY-MM-DD-<short-slug>`:
 
 Slide types and their fields (limits are enforced by `npm run check`):
 - `cover`: `kicker`, `title`, optional `stat {value, label}`, `dek`
-- `number`: `value` (10 chars max, include the unit), `label`, `context`
+- `headline`: `title` (a full sentence a stranger understands, 60 chars max,
+  with a known name or a number), `sub` (70 max), optional `photo`
+- `number`: `value` (10 chars max), optional `unit` word on its own line
+  (such as "gigawatts"), `label`, `context`
+- `ranking`: `title`, `subtitle` (unit and period), `items` (up to 5 of
+  `{value, label}`, label 22 chars max)
 - `chart`: `title` (the finding), `subtitle` (unit and period), `chart` (a spec
   for `scripts/charts/svg.mjs`: `hbar`, `bar` or `line`, with one `highlight`)
 - `stats`: `title`, `items` (up to 4 of `{value, label}`), `highlight`
 - `text`: `heading`, `body` (360 chars max)
 - `cta`: `title`, `line`
 Any slide may carry its own `source`.
+
+`photo` is a file name from `social/photos/` that is listed in `credits.json`.
+Use one only if it fits the story. Never download an image or use one that is not
+already listed there; without a photo the headline layout works on its own.
 
 ## Rules
 - A carousel tells the note's argument in order: cover, why now, the chart, the
@@ -50,3 +75,6 @@ Any slide may carry its own `source`.
 - After writing specs run `npm run ig` and look at the PNGs in
   `public/ig/<id>/`. If text is cut off or overlaps, shorten it and render
   again with `node scripts/ig/render.mjs social/queue/<id>.json --force`.
+- Hashtags: 3 to 5 from the list in `EDITORIAL.md`. The first caption line holds
+  the hook and the words someone would search for.
+- On carousels, the last slide gives a reason to send it to someone.

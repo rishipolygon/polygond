@@ -9,5 +9,6 @@
   "notes_per_week": 2,
   "note_days": ["Tue", "Fri"],
   "instagram_daily": true,
+  "trend_approval_until": "2026-12-18",
   "strict_checks_from": "2026-12-07"
 }

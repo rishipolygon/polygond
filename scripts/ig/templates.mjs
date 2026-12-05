@@ -1,7 +1,13 @@
 // Instagram slide templates: spec -> SVG string (1080 x 1350, 4:5).
 // Design rules live in autopilot/DESIGN.md and BRAND.md. Black, white and grey only.
 
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { dirname, join, extname, basename } from 'node:path'
 import { chart } from '../charts/svg.mjs'
+
+export const PHOTO_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'social', 'photos')
+export const photoCredits = () => JSON.parse(readFileSync(join(PHOTO_DIR, 'credits.json'), 'utf8'))
 
 export const W = 1080
 export const H = 1350
@@ -23,7 +29,9 @@ export const PILLARS = {
 // Text limits the validator enforces, so a slide never overflows.
 export const LIMITS = {
   cover: { title: 90, dek: 160, kicker: 40 },
-  number: { value: 10, label: 60, context: 140 },
+  headline: { title: 60, sub: 70 },
+  number: { value: 10, unit: 14, label: 60, context: 140 },
+  ranking: { title: 44, subtitle: 50, items: 5, value: 10, label: 22 },
   chart: { title: 80, subtitle: 70 },
   stats: { title: 70, items: 4, value: 9, label: 60 },
   text: { heading: 70, body: 360 },
@@ -70,14 +78,28 @@ function mark(x, y, s) {
     `<polygon points="${pt([[50, 26], [70.8, 38], [70.8, 62], [50, 74], [29.2, 62], [29.2, 38]])}" fill="${PAPER}"/>`
 }
 
+function photoLayer(name) {
+  if (!name) return ''
+  const type = extname(name).toLowerCase() === '.png' ? 'png' : 'jpeg'
+  const data = readFileSync(join(PHOTO_DIR, basename(name))).toString('base64')
+  return `<defs><filter id="grey"><feColorMatrix type="saturate" values="0"/></filter>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0.3" stop-color="${INK}" stop-opacity="0"/><stop offset="0.8" stop-color="${INK}"/></linearGradient>
+<linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${INK}" stop-opacity="0.75"/><stop offset="1" stop-color="${INK}" stop-opacity="0"/></linearGradient></defs>
+<image x="0" y="0" width="${W}" height="1100" preserveAspectRatio="xMidYMid slice" filter="url(#grey)" href="data:image/${type};base64,${data}"/>
+<rect width="${W}" height="1102" fill="url(#fade)"/><rect width="${W}" height="220" fill="url(#top)"/>`
+}
+
 function frame(spec, idx, total, inner) {
   const pillar = PILLARS[spec.pillar] || String(spec.pillar || '').toUpperCase()
   const counter = total > 1 ? `${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}` : ''
+  const { photo } = spec.slides[idx]
   const source = spec.slides[idx].source || spec.source || ''
-  const src = source ? `SOURCE: ${source.toUpperCase()}` : ''
+  const credit = photo ? photoCredits()[basename(photo)]?.credit : ''
+  const src = [source && `SOURCE: ${source}`, credit && `PHOTO: ${credit}`].filter(Boolean).join(' · ').toUpperCase()
   const srcLines = wrap(src, 19, 600, 2, 'caps')
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <rect width="${W}" height="${H}" fill="${INK}"/>
+${photoLayer(photo)}
 <text x="${M}" y="${M + 22}" font-family="${FACE}" font-size="22" font-weight="500" fill="${PAPER}" letter-spacing="4.4">${esc(pillar)}</text>
 <text x="${W - M}" y="${M + 22}" font-family="${FACE}" font-size="22" fill="${MUTED}" text-anchor="end" letter-spacing="2">${esc(counter)}</text>
 <line x1="${M}" x2="${W - M}" y1="${M + 50}" y2="${M + 50}" stroke="${RULE}" stroke-width="2"/>
@@ -115,14 +137,48 @@ const SLIDES = {
     return out
   },
 
+  // Headline: the daily post. Sits at the bottom so a photo has room above.
+  headline(s) {
+    const tl = wrap(s.title, 92, CW, 4)
+    const sl = s.sub ? wrap(s.sub, 34, CW, 2) : []
+    const y = BOTTOM - 60 - sl.length * 48 - (tl.length - 1) * 92 * 1.14
+    let out = textBlock(tl, { x: M, y, size: 92, lh: 1.14, weight: 500 })
+    out += textBlock(sl, { x: M, y: y + (tl.length - 1) * 92 * 1.14 + 78, size: 34, lh: 1.4, fill: '#B9BAB8' })
+    return out
+  },
+
+  // Big number: one figure, its unit on the next line, one line of meaning.
   number(s) {
-    const size = fitSize(s.value, 250, CW)
-    let y = TOP + 420
-    let out = textBlock([s.value], { x: M, y, size, fill: PAPER, weight: 500 })
-    y += 70
-    if (s.label) out += textBlock(wrap(s.label.toUpperCase(), 26, CW, 2, 'caps'), { x: M, y, size: 26, lh: 1.4, fill: PAPER, tracking: 2 })
-    y += 150
-    if (s.context) out += textBlock(wrap(s.context, 50, CW, 6), { x: M, y, size: 50, lh: 1.25 })
+    const size = fitSize(s.value, 320, CW)
+    let y = TOP + 140 + size * 0.8
+    let out = textBlock([s.value], { x: M, y, size, weight: 500 })
+    if (s.unit) { y += 170; out += textBlock([s.unit], { x: M, y, size: fitSize(s.unit, 150, CW), weight: 500 }) }
+    y += 100
+    if (s.label) {
+      const ll = wrap(s.label, 48, CW, 3)
+      out += textBlock(ll, { x: M, y, size: 48, lh: 1.35 })
+      y += ll.length * 65 + 40
+    }
+    if (s.context) out += textBlock(wrap(s.context, 34, CW, 4), { x: M, y, size: 34, lh: 1.4, fill: '#B9BAB8' })
+    return out
+  },
+
+  // Ranking: a short list people save and send.
+  ranking(s) {
+    let y = TOP + 120
+    const tl = wrap(s.title, 72, CW, 2)
+    let out = textBlock(tl, { x: M, y, size: 72, lh: 1.14, weight: 500 })
+    y += (tl.length - 1) * 72 * 1.14 + 62
+    if (s.subtitle) out += textBlock([s.subtitle], { x: M, y, size: 30, fill: MUTED })
+    y += 50
+    const items = s.items.slice(0, 5)
+    const rowH = Math.min(180, (BOTTOM - 30 - y) / items.length)
+    items.forEach((it, i) => {
+      const top = y + i * rowH
+      out += `<line x1="${M}" x2="${W - M}" y1="${top}" y2="${top}" stroke="${PAPER}" stroke-opacity="0.25" stroke-width="2"/>`
+      out += textBlock([it.label], { x: M, y: top + rowH / 2 + 16, size: 44 })
+      out += textBlock([it.value], { x: W - M, y: top + rowH / 2 + 22, size: 64, weight: 500, anchor: 'end' })
+    })
     return out
   },
 

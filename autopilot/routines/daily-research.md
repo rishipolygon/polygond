@@ -31,7 +31,7 @@ analysis: our own views appear only in research notes.
    also append the figure and its source URL to `research/notes/<slug>.md` so
    the note routine starts with a figure table.
 3. Queue today's Instagram post in `social/queue/` following
-   `autopilot/routines/instagram.md` (Mon and Thu: number post, Wed: chart post.
-   On Tue and Fri the research note routine queues the carousel instead, so
+   `autopilot/routines/instagram.md` (Mon, Wed and Thu: the trend post, `kind: "trend"`,
+   which waits for approval. On Tue and Fri the research note routine queues the carousel instead, so
    queue nothing here on those days).
 4. Run `npm run ig` to render, then `npm run check`, then commit per `_common.md`.
