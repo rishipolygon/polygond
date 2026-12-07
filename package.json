@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/build-rss.mjs && vite build && node scripts/build-og-pages.mjs",
+    "build": "node scripts/check-html.mjs && node scripts/build-rss.mjs && vite build && node scripts/build-og-pages.mjs",
     "preview": "vite preview",
     "rss": "node scripts/build-rss.mjs",
     "og": "node scripts/build-og-images.mjs",
@@ -16,7 +16,7 @@
     "ig": "node scripts/ig/render.mjs",
     "ig:publish": "node scripts/ig/publish.mjs",
     "ig:approve": "node scripts/ig/approve.mjs",
-    "check": "node scripts/autopilot/check.mjs",
+    "check": "node scripts/check-html.mjs && node scripts/autopilot/check.mjs",
     "chart": "node scripts/charts/svg.mjs"
   },
   "dependencies": {
