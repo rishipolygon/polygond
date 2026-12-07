@@ -13,7 +13,7 @@ follows are in `routines/`.
       v
  scan last 24h -> research/signals.jsonl (idea bank) -> pick topic
       |
-      +----> src/posts/<slug>.md   (one note a day, never two)
+      +----> src/posts/<slug>.md   (two notes a day: morning and evening)
       |
       +----> social/queue/*.json  --npm run ig-->  public/ig/<id>/NN.png
                                                         |

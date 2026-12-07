@@ -5,17 +5,11 @@ Read with `BRAND.md`.
 
 ## The weekly rhythm (all times America/Edmonton)
 
-One automated run a day, at 07:00, does everything (routine
-`routines/research-note.md`):
+Two automated runs a day, each publishing by about 7am and 7pm Eastern (routine
+`routines/research-note.md`). Each scans trends, writes one research note and
+queues its Instagram carousel.
 
-| Every day | What happens |
-|---|---|
-| 07:00 Research | Scan the last 24 hours, feed the idea bank |
-| 07:00 Website | **One research note** picked from the idea bank, published |
-| 12:00 Instagram | **Breakdown carousel** of that day's note |
-
-Output per week: 7 research notes, 7 Instagram carousels. (Until December 2026
-the cadence was 2 notes a week, Tue and Fri, with separate trend posts.)
+Output per week: 14 research notes, 14 Instagram carousels.
 
 ## 1. Daily research (every day, inside the note run)
 
@@ -29,7 +23,7 @@ product. There is no daily brief and no news page. Each run starts with groundwo
 or a capex plan?) + `novelty` (0 to 3: is it not already consensus?) +
 `chartability` (0 to 3: is there data we can plot?). 7 or more is a note candidate.
 
-## 2. Research notes (one a day)
+## 2. Research notes (two a day)
 
 The flagship. 1,200 to 2,000 words. File: `src/posts/<slug>.md`.
 

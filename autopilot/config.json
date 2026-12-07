@@ -11,7 +11,8 @@
     "ai-infra",
     "capital"
   ],
-  "notes_per_week": 7,
+  "notes_per_week": 14,
+  "notes_per_day": 2,
   "note_days": [
     "Mon",
     "Tue",
