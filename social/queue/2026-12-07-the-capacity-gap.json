@@ -40,11 +40,6 @@
     "type": "bar",
     "data": [
      {
-      "label": "2026/27",
-      "value": 0.21,
-      "display": "0.2"
-     },
-     {
       "label": "2027/28",
       "value": 6.52,
       "display": "6.5"
@@ -65,7 +60,7 @@
       "display": "9.5"
      }
     ],
-    "highlight": 3
+    "highlight": 2
    },
    "source": "PJM, Polygon"
   },
