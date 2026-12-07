@@ -4,15 +4,14 @@
    Sora (display) · Manrope (text) · IBM Plex Mono (labels)
    ———————————————————————————————————————————————— */
 
-/* Dark is the default on every device — applied even before JS runs, so the
-   site never opens light. Light is opt-in via the toggle (data-theme='light'). */
+/* Theme: index.html sets data-theme before first paint from the visitor's
+   saved choice or OS setting; the nav toggle (ThemeToggle.jsx) switches it. */
 :root {
   --display: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
   --text: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
   --label: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
 }
 
-/* Light is the default. Dark is opt-in via the toggle (data-theme='dark'). */
 :root,
 :root[data-theme='light'] {
   --bg: #ececee;

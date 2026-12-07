@@ -26,10 +26,17 @@
     <link rel="apple-touch-icon" href="/app-icon-180.png" />
     <link rel="alternate" type="application/rss+xml" title="Polygon Digital" href="/rss.xml" />
     <script>
-      // Set theme before first paint to avoid a flash of the wrong background
+      // Set theme before first paint to avoid a flash of the wrong background:
+      // the visitor's saved choice (ThemeToggle.jsx), else their OS setting.
       (function () {
-        var t = 'light';
+        var t = null;
+        try { t = localStorage.getItem('pd-theme'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') {
+          t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
         document.documentElement.dataset.theme = t;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'dark' ? '#0b0c0e' : '#ececee');
       })();
     </script>
     <script>

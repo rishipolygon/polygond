@@ -56,7 +56,14 @@ async function graph(path, params) {
   const body = new URLSearchParams({ ...params, access_token: IG_ACCESS_TOKEN })
   const res = await fetch(`${API}/${path}`, { method: 'POST', body })
   const json = await res.json()
-  if (!res.ok || json.error) throw new Error(`${path}: ${json.error?.message || res.status}`)
+  if (!res.ok || json.error) {
+    // Keep Meta's code/subcode/trace id: "API access blocked" and token errors
+    // share vague messages and are only told apart by these.
+    const e = json.error || {}
+    const ids = [`http ${res.status}`, e.type, e.code != null && `code ${e.code}`, e.error_subcode != null && `subcode ${e.error_subcode}`, e.fbtrace_id && `trace ${e.fbtrace_id}`].filter(Boolean)
+    // Strip the numeric user id from the path so logs stay readable when it is masked.
+    throw new Error(`${path.replace(/^\d+\//, '')}: ${e.message || 'request failed'} (${ids.join(', ')})`)
+  }
   return json
 }
 

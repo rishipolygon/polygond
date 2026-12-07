@@ -1,5 +1,6 @@
 import { NavLink, Link } from 'react-router-dom'
 import Mark from './Mark.jsx'
+import ThemeToggle from './ThemeToggle.jsx'
 
 export default function Nav() {
   return (
@@ -14,7 +15,10 @@ export default function Nav() {
           <NavLink to="/blog">Research</NavLink>
           <NavLink to="/about">About</NavLink>
         </div>
-        <Link to="/blog" className="au-pill au-pill-dark au-pill-sm">Read research</Link>
+        <div className="au-nav-end">
+          <ThemeToggle />
+          <Link to="/blog" className="au-pill au-pill-dark au-pill-sm">Read research</Link>
+        </div>
       </nav>
     </header>
   )
