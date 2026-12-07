@@ -669,6 +669,22 @@ function CapacityGap() {
   )
 }
 
+// The storage hole: caverns drawn down well below their usual line.
+function StorageHole() {
+  const levels = [205, 225, 262, 296, 240]
+  return (
+    <Frame>
+      <line x1="60" y1="170" x2="740" y2="170" stroke="currentColor" strokeWidth="2.4" strokeDasharray="9 8" />
+      {levels.map((y, i) => (
+        <g key={i}>
+          <rect x={100 + i * 128} y="110" width="88" height="250" rx="40" fill="none" stroke="currentColor" strokeOpacity={i === 3 ? 1 : 0.35} strokeWidth="1.8" />
+          <rect x={112 + i * 128} y={y} width="64" height={348 - y} rx="24" fill="currentColor" fillOpacity={i === 3 ? 0.9 : 0.2} />
+        </g>
+      ))}
+    </Frame>
+  )
+}
+
 const covers = {
   'the-token-economy': TokenEconomy,
   'the-measuring-stick': MeasuringStick,
@@ -683,6 +699,7 @@ const covers = {
   'the-key-man': KeyMan,
   'the-turbine-queue': TurbineQueue,
   'the-capacity-gap': CapacityGap,
+  'the-storage-hole': StorageHole,
 }
 
 export function hasCover(slug) {

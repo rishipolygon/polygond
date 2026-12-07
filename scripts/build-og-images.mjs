@@ -366,7 +366,14 @@ function artCapacityGap() {
   return out
 }
 
+function artStorageHole() {
+  const levels = [300, 318, 352, 390, 330]
+  const tanks = levels.map((y, i) => `<rect x="${730 + i * 82}" y="200" width="58" height="230" rx="28" fill="none" stroke="${INK}" stroke-opacity="${i === 3 ? 1 : 0.35}" stroke-width="2"/><rect x="${738 + i * 82}" y="${y}" width="42" height="${422 - y}" rx="18" fill="${INK}" fill-opacity="${i === 3 ? 0.9 : 0.2}"/>`).join('')
+  return `<line x1="710" x2="1140" y1="266" y2="266" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/>${tanks}`
+}
+
 const ART = {
+  'the-storage-hole': artStorageHole,
   'the-capacity-gap': artCapacityGap,
   'the-turbine-queue': artTurbineQueue,
   'the-key-man': artKeyMan,
