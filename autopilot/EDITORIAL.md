@@ -5,22 +5,22 @@ Read with `BRAND.md`.
 
 ## The weekly rhythm (all times America/Edmonton)
 
-| Day | 06:00 Research | 07:00 Website | 12:00 Instagram |
-|---|---|---|---|
-| Mon | Idea bank | None | **Number** post |
-| Tue | Idea bank | **Research note #1** | **Breakdown carousel** of note #1 |
-| Wed | Idea bank | None | **Chart** post |
-| Thu | Idea bank | None | **Number** post |
-| Fri | Idea bank | **Research note #2** | **Breakdown carousel** of note #2 |
-| Sat | None | None | **Chart** post (best chart of the week) |
-| Sun | Weekly review and planning | None | **Week in energy carousel** |
+One automated run a day, at 07:00, does everything (routine
+`routines/research-note.md`):
 
-Output per week: 2 research notes, 7 Instagram posts.
+| Every day | What happens |
+|---|---|
+| 07:00 Research | Scan the last 24 hours, feed the idea bank |
+| 07:00 Website | **One research note** picked from the idea bank, published |
+| 12:00 Instagram | **Breakdown carousel** of that day's note |
 
-## 1. Daily research (Mon to Fri)
+Output per week: 7 research notes, 7 Instagram carousels. (Until December 2026
+the cadence was 2 notes a week, Tue and Fri, with separate trend posts.)
+
+## 1. Daily research (every day, inside the note run)
 
 Polygon is a research platform, not a news site. The research note is the
-product. There is no daily brief and no news page. The weekday run does groundwork:
+product. There is no daily brief and no news page. Each run starts with groundwork:
 
 - **Idea bank** (`research/signals.jsonl`, internal): each day's findings, scored
   (below), with the figure and source. Research notes are picked from it.
@@ -29,7 +29,7 @@ product. There is no daily brief and no news page. The weekday run does groundwo
 or a capex plan?) + `novelty` (0 to 3: is it not already consensus?) +
 `chartability` (0 to 3: is there data we can plot?). 7 or more is a note candidate.
 
-## 2. Research notes (Tue and Fri)
+## 2. Research notes (one a day)
 
 The flagship. 1,200 to 2,000 words. File: `src/posts/<slug>.md`.
 

@@ -9,10 +9,17 @@ The thinking is in `autopilot/GROWTH.md`: one fact, seen from the profile grid.
 ## What to queue on which day
 | Day | kind | Format | Built from |
 |---|---|---|---|
-| Mon, Wed, Thu | `trend` | `headline` single | The day's top scoring story (below) |
-| Tue, Fri | `note` | carousel, 6 to 8 slides, opening with `headline` | The research note published that morning |
-| Sat | `evergreen` | `ranking` or `chart` single | The best data from this week's notes |
-| Sun | `week` | carousel, 6 slides, pillar `week` | Cover, one `number` slide for each of the 5 numbers in `research/weekly/`, then `cta` |
+| Every day | `note` | carousel, 6 to 8 slides, opening with `headline` | The research note published that morning |
+
+Since December 2026 a note ships every day, so the daily note carousel is the
+Instagram post. The other kinds below (`trend`, `evergreen`, `week`) are kept
+for manual use and are not queued by the scheduled run.
+
+| Kind | Format | Built from |
+|---|---|---|
+| `trend` | `headline` single | The day's top scoring story (below) |
+| `evergreen` | `ranking` or `chart` single | The best data from this week's notes |
+| `week` | carousel, 6 slides, pillar `week` | Cover, one `number` slide for each of the 5 numbers in `research/weekly/`, then `cta` |
 
 ## Picking the trend
 List the stories from the last 24 hours (72 on a Monday). Score each 0 to 2 on:

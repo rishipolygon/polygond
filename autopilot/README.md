@@ -8,13 +8,12 @@ follows are in `routines/`.
 ## How it works
 
 ```
- 06:00 weekdays          07:00 Tue + Fri            08:00 Sat + Sun
- daily-research          research-note              weekend social + weekly review
-      |                        |                           |
-      v                        v                           v
- web research  ->  src/posts/*.md  research/weekly/*.md
-      |                        |                           |
-      +----> research/signals.jsonl (idea bank) <----------+
+ 07:00 every day: research-note (one scheduled task, "Polygon daily research note")
+      |
+      v
+ scan last 24h -> research/signals.jsonl (idea bank) -> pick topic
+      |
+      +----> src/posts/<slug>.md   (one note a day, never two)
       |
       +----> social/queue/*.json  --npm run ig-->  public/ig/<id>/NN.png
                                                         |
@@ -78,14 +77,18 @@ mode. Nothing is public until these are done.
       job fails loudly and posts simply wait in the queue.
    6. Set `instagram_handle` in `autopilot/config.json` to the real handle.
    Until the secrets exist, `instagram.yml` runs as a harmless dry run.
-4. **Give the scheduled tasks permission to run unattended.** In the Claude
-   desktop app open Scheduled, open each Polygon task, click Run now once and
-   approve the tools it asks for. Those approvals stick for later runs.
-5. **Optional: run with the laptop closed.** The tasks above run on this Mac
-   while the Claude app is open. To run in the cloud instead, type `/schedule`
-   in Claude Code and create three cloud tasks on `rishipolygon/polygond` with
-   the same prompts (they are in `~/.claude/scheduled-tasks/polygon-*/SKILL.md`)
-   and the same times, then disable the local ones.
+4. **The daily task.** One Claude scheduled task, "Polygon daily research note"
+   (`~/.claude/scheduled-tasks/polygon-daily-note/SKILL.md`), runs every day at
+   07:00 on the Windows desktop while the Claude app is open and the PC is
+   awake. If the app is closed at 07:00 it runs at the next launch; the
+   once-a-day guard in the routine stops a second note the same day. Give it
+   permission to run unattended: in the Claude desktop app open Scheduled,
+   open the task, click Run now once and approve the tools it asks for. Those
+   approvals stick for later runs.
+5. **Optional: run with the PC off.** To run in the cloud instead, type
+   `/schedule` in Claude Code and create a cloud task on
+   `rishipolygon/polygond` with the same prompt and time, then disable the
+   local one.
 
 ## Where things live
 
