@@ -653,6 +653,22 @@ function TurbineQueue() {
   )
 }
 
+function CapacityGap() {
+  const bars = [150, 168, 186, 204, 222]
+  return (
+    <Frame>
+      <line x1="60" y1="360" x2="740" y2="360" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <line x1="60" y1="110" x2="740" y2="110" stroke="currentColor" strokeWidth="2.4" strokeDasharray="9 8" />
+      {bars.map((y, i) => (
+        <g key={i}>
+          <rect x={110 + i * 124} y={y} width="84" height={360 - y} fill="currentColor" fillOpacity={i === 4 ? 0.9 : 0.2} />
+          <rect x={110 + i * 124} y="110" width="84" height={y - 110} fill="none" stroke="currentColor" strokeOpacity={i === 4 ? 1 : 0.35} strokeWidth="1.6" />
+        </g>
+      ))}
+    </Frame>
+  )
+}
+
 const covers = {
   'the-token-economy': TokenEconomy,
   'the-measuring-stick': MeasuringStick,
@@ -666,6 +682,7 @@ const covers = {
   'the-borrowed-hand': BorrowedHand,
   'the-key-man': KeyMan,
   'the-turbine-queue': TurbineQueue,
+  'the-capacity-gap': CapacityGap,
 }
 
 export function hasCover(slug) {

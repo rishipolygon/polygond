@@ -1,0 +1,114 @@
+{
+ "id": "2026-12-07-the-capacity-gap",
+ "publish_at": "2026-12-07T12:00:00-07:00",
+ "kind": "note",
+ "format": "carousel",
+ "pillar": "power",
+ "note": "the-capacity-gap",
+ "source": "PJM, Monitoring Analytics",
+ "caption": [
+  "PJM's power auction opens this week, and the price has a ceiling.",
+  "So watch the missing megawatts: 6.8 GW last time.",
+  "We estimate roughly 6 to 9.5 GW in two simple scenarios.",
+  "Send it to whoever follows data centers and power bills."
+ ],
+ "hashtags": [
+  "#powergrid",
+  "#datacenters",
+  "#electricity",
+  "#utilities",
+  "#energy"
+ ],
+ "slides": [
+  {
+   "type": "headline",
+   "title": "The biggest US grid is 6.8 GW short of power capacity",
+   "sub": "Its next auction is set to open December 9",
+   "source": "PJM"
+  },
+  {
+   "type": "text",
+   "heading": "The price has a ceiling",
+   "body": "PJM buys capacity years ahead. December's price cannot exceed $337.83 per megawatt-day, and the market monitor expects it to hit that ceiling. So the news is in how much capacity PJM fails to buy.",
+   "source": "PJM, Monitoring Analytics"
+  },
+  {
+   "type": "chart",
+   "title": "The gap may stay above 6 GW",
+   "subtitle": "Shortfall, GW. A and B are our scenarios",
+   "chart": {
+    "type": "bar",
+    "data": [
+     {
+      "label": "2026/27",
+      "value": 0.21,
+      "display": "0.2"
+     },
+     {
+      "label": "2027/28",
+      "value": 6.52,
+      "display": "6.5"
+     },
+     {
+      "label": "2028/29",
+      "value": 6.83,
+      "display": "6.8"
+     },
+     {
+      "label": "29/30 A",
+      "value": 6.23,
+      "display": "6.2"
+     },
+     {
+      "label": "29/30 B",
+      "value": 9.53,
+      "display": "9.5"
+     }
+    ],
+    "highlight": 3
+   },
+   "source": "PJM, Polygon"
+  },
+  {
+   "type": "stats",
+   "title": "What the auction faces",
+   "highlight": 0,
+   "items": [
+    {
+     "value": "158.7 GW",
+     "label": "Capacity needed for 2029/30"
+    },
+    {
+     "value": "+2.7 GW",
+     "label": "Rise in the requirement"
+    },
+    {
+     "value": "0.5 GW",
+     "label": "New and upgraded supply cleared in July"
+    },
+    {
+     "value": "$29.4B",
+     "label": "Monitor's data center cost, 4 auctions"
+    }
+   ],
+   "source": "PJM, Monitoring Analytics"
+  },
+  {
+   "type": "text",
+   "heading": "A higher cap would not have filled it",
+   "body": "PJM reran July's auction with no cap. Price rose from $325 to $555. Capacity cleared rose by less than 80 MW. There was almost nothing left to buy in that auction.",
+   "source": "PJM, July 2026"
+  },
+  {
+   "type": "text",
+   "heading": "What would change our view",
+   "body": "If December secures over 3.3 GW more capacity than July, the gap falls below our range. A FERC delay or a smaller data center forecast would also reset the math.",
+   "source": "PJM, Polygon"
+  },
+  {
+   "type": "cta",
+   "title": "Read the full note",
+   "line": "Send it to someone who pays a power bill in PJM. polygond.com"
+  }
+ ]
+}

@@ -6,6 +6,12 @@
    "slug": "the-turbine-queue",
    "pillar": "ai-infra",
    "signal": "A 4.3 GW fuel cell plant is planned for one AI campus in Texas"
+  },
+  {
+   "date": "2026-12-07",
+   "slug": "the-capacity-gap",
+   "pillar": "power",
+   "signal": "PJM December capacity auction: the shortfall matters more than the capped price"
   }
  ]
 }
