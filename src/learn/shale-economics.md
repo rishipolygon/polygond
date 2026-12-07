@@ -2,7 +2,7 @@
 title: Shale economics
 industry: oil-gas
 order: 4
-track: deeper
+track: core
 summary: Why shale wells decline fast, what breakeven really means, and why US shale reacts to prices faster than any other supply.
 resources: baker-hughes, eia-steo, aer
 ---

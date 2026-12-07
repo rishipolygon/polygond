@@ -2,7 +2,7 @@
 title: Heat rate and the merit order
 industry: power
 order: 3
-track: start
+track: core
 summary: How fuel efficiency sets a plant's running cost, and how the cheapest plants to run set the order in which the grid dispatches them.
 resources: eia-epm, eia-steo, ercot
 ---

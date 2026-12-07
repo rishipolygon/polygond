@@ -69,7 +69,7 @@ export default function Share({ slug, title }) {
 
   return (
     <section className="share">
-      <span className="kicker">SHARE THIS NOTE</span>
+      <span className="kicker">Share this note</span>
 
       <div className="share-row">
         {canShare && (

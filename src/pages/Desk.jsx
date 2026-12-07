@@ -13,8 +13,9 @@ export default function Desk() {
   const asked = params.get('industry')
   const industry = INDUSTRIES.some((i) => i.key === asked) ? asked : 'all'
 
-  function pick(key) {
+  function pick(key, jump = false) {
     setParams(key === 'all' ? {} : { industry: key }, { replace: true, preventScrollReset: true })
+    if (jump) document.getElementById('explainers')?.scrollIntoView({ behavior: 'smooth' })
   }
 
   const groups = INDUSTRIES.filter((i) => industry === 'all' || i.key === industry)
@@ -59,11 +60,16 @@ export default function Desk() {
                   </div>
                 </header>
                 {TRACKS.map((t) => {
-                  const inTrack = list.filter((e) => e.track === t.key)
+                  // On the overview, each industry shows only its basics.
+                  if (industry === 'all' && t.key !== 'start') return null
+                  const inTrack = list.filter((e) => e.track === t.key).slice(0, industry === 'all' ? 3 : undefined)
                   if (inTrack.length === 0) return null
                   return (
                     <div key={t.key} className="lr-track">
-                      <h3 className="lr-track-label">{t.label}</h3>
+                      <div className="lr-track-head">
+                        <h3 className="lr-track-label">{t.label}</h3>
+                        <span>{t.text}</span>
+                      </div>
                       <div className="lr-grid">
                         {inTrack.map((e) => (
                           <Link key={e.slug} to={`/desk/${e.slug}`} className="au-card lr-card">
@@ -77,6 +83,11 @@ export default function Desk() {
                     </div>
                   )
                 })}
+                {industry === 'all' && (
+                  <button type="button" className="au-pill au-pill-light lr-all" onClick={() => pick(g.key, true)}>
+                    All {list.length} {g.label} explainers <ArrowRight size={16} />
+                  </button>
+                )}
               </div>
             )
           })}

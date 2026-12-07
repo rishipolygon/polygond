@@ -2,7 +2,7 @@
 title: Contango and backwardation
 industry: finance
 order: 5
-track: deeper
+track: core
 summary: How to read the shape of a futures curve and what it says about supply, storage and the market's expectations.
 resources: cme-henry-hub, eia-wpsr, eia-storage
 ---

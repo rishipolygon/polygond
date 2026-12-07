@@ -2,7 +2,7 @@
 title: Interconnection queues
 industry: power
 order: 4
-track: deeper
+track: core
 summary: The line every new power plant and large customer joins before connecting to the grid, and why it has become a bottleneck.
 resources: lbnl-queues, ferc, eia-860m
 ---

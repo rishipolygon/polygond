@@ -2,7 +2,7 @@
 title: How LNG works
 industry: oil-gas
 order: 5
-track: deeper
+track: core
 summary: How natural gas is chilled into a liquid, shipped across oceans and turned back into gas, and how the business is structured.
 resources: eia-ngwu, ferc, cer
 ---
