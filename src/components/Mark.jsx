@@ -1,5 +1,7 @@
-// The Polygon Digital hexagon mark, inlined so it inherits currentColor
-// and flips with the theme. Geometry from the official SVG master.
+import { FACETS } from '../lib/mark.js'
+
+// The Polygon Digital "Ridge" mark, inlined so it inherits currentColor
+// and flips with the theme. Geometry lives in src/lib/mark.js.
 export default function Mark({ size = 28, className = '', ...props }) {
   return (
     <svg
@@ -10,14 +12,14 @@ export default function Mark({ size = 28, className = '', ...props }) {
       aria-hidden="true"
       {...props}
     >
-      <polygon
-        points="50,4 89.8,27 89.8,73 50,96 10.2,73 10.2,27"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="5.4"
-        strokeLinejoin="miter"
-      />
-      <polygon points="50,26 70.8,38 70.8,62 50,74 29.2,62 29.2,38" fill="currentColor" />
+      {FACETS.map(({ points, opacity }, i) => (
+        <polygon
+          key={i}
+          points={points.map((p) => p.join(',')).join(' ')}
+          fill="currentColor"
+          fillOpacity={opacity}
+        />
+      ))}
     </svg>
   )
 }

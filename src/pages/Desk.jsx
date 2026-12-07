@@ -4,7 +4,7 @@ import Subscribe from '../components/Subscribe.jsx'
 import { INDUSTRIES, TRACKS, explainers, industryOf } from '../lib/learn.js'
 import { RESOURCES } from '../lib/resources.js'
 
-// The Desk: plain-language explainers on how each industry works, filterable
+// The Desk: explainers on how each industry works, filterable
 // by industry. Each industry runs from basics (Start here) to current issues
 // (Go deeper). The source library sits folded away at the foot of the page.
 
@@ -29,7 +29,7 @@ export default function Desk() {
             <span className="au-eyebrow">The Desk</span>
             <h1 className="ab-title">Learn how the industry works</h1>
             <p className="ab-lead">
-              Short, plain-language explainers on the ideas behind our research. Pick an industry, begin
+              Short explainers on the ideas behind our research. Pick an industry, begin
               with the basics, then go deeper into the issues shaping it now.
             </p>
           </div>

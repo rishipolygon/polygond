@@ -11,6 +11,7 @@
     "og": "node scripts/build-og-images.mjs",
     "stories": "node scripts/build-story-cards.mjs",
     "cards": "node scripts/build-og-images.mjs && node scripts/build-story-cards.mjs",
+    "icons": "node scripts/build-icons.mjs",
     "check:post": "node scripts/check-post.mjs",
     "ig": "node scripts/ig/render.mjs",
     "ig:publish": "node scripts/ig/publish.mjs",

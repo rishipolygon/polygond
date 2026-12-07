@@ -3,7 +3,7 @@ title: How AI models are built
 industry: ai
 order: 8
 track: start
-summary: Data, parameters, training and fine-tuning explained in plain words, and why each step needs so much computing power.
+summary: Data, parameters, training and fine-tuning explained, and why each step needs so much computing power.
 resources: epoch, iea-energy-ai
 ---
 

@@ -31,7 +31,7 @@ export const INDUSTRIES = [
 ]
 
 export const TRACKS = [
-  { key: 'start', label: 'Start here', text: 'The basics, in plain words.' },
+  { key: 'start', label: 'Start here', text: 'The basics, from the ground up.' },
   { key: 'core', label: 'How it works', text: 'The machinery behind the headlines.' },
   { key: 'deeper', label: 'Go deeper', text: 'The issues shaping the industry now.' },
 ]

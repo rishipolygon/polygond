@@ -115,7 +115,7 @@ const ROUTES = [
     route: 'desk',
     title: 'The Desk · Polygon Digital',
     description:
-      'Plain-language explainers on AI, power, oil and gas and energy finance, from the basics to the issues shaping each industry now.',
+      'Explainers on AI, power, oil and gas and energy finance, from the basics to the issues shaping each industry now.',
   },
 ]
 

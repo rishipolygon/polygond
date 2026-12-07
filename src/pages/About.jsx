@@ -98,7 +98,7 @@ export default function About() {
               <span className="au-icon"><BookOpen size={22} /></span>
               <h3>The Desk</h3>
               <p>
-                Plain-language explainers on how AI infrastructure, power, oil and gas and energy
+                Explainers on how AI infrastructure, power, oil and gas and energy
                 finance work, organised from the basics to the issues shaping each industry now.
               </p>
               <span className="au-topic-foot">{explainers.length} explainers · start learning <ArrowRight size={15} /></span>
