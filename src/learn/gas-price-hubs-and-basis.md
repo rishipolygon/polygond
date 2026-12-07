@@ -2,7 +2,7 @@
 title: Gas price hubs and basis
 industry: oil-gas
 order: 3
-track: start
+track: core
 summary: Why natural gas has many prices instead of one, what Henry Hub and AECO are, and how basis connects them.
 resources: cme-henry-hub, eia-ngwu, eia-storage
 ---

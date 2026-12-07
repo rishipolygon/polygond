@@ -7,7 +7,7 @@ export default function Subscribe() {
     <section className="subscribe">
       <div className="subscribe-inner">
         <div className="subscribe-copy">
-          <span className="kicker">SUBSCRIBE</span>
+          <span className="kicker">Subscribe</span>
           <h2>Get the next note.</h2>
           <p>
             No spam, no schedule promises. Just an email when something new
@@ -29,7 +29,7 @@ export default function Subscribe() {
                 onChange={(e) => setEmail(e.target.value)}
               />
               <button type="submit" disabled={status === 'sending'}>
-                {status === 'sending' ? 'SENDING…' : 'SUBSCRIBE →'}
+                {status === 'sending' ? 'Sending…' : 'Subscribe'}
               </button>
             </form>
           )}

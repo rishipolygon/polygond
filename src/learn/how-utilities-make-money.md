@@ -2,7 +2,7 @@
 title: How utilities make money
 industry: finance
 order: 3
-track: start
+track: core
 summary: Rate base, allowed returns and rate cases. Why a regulated utility earns more by investing more, and what that means for the AI build-out.
 resources: ferc, eia-epm, fred
 ---

@@ -2,7 +2,7 @@
 title: Project finance and PPAs
 industry: finance
 order: 4
-track: deeper
+track: core
 summary: How large energy projects are funded against their own future cash flows, and why long-term power contracts make that possible.
 resources: lazard-lcoe, iea-wei, fred
 ---
