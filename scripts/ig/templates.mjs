@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join, extname, basename } from 'node:path'
 import { chart } from '../charts/svg.mjs'
+import { markSvg } from '../../src/lib/mark.js'
 
 export const PHOTO_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'social', 'photos')
 export const photoCredits = () => JSON.parse(readFileSync(join(PHOTO_DIR, 'credits.json'), 'utf8'))
@@ -73,9 +74,7 @@ function fitSize(text, max, width) {
 
 function mark(x, y, s) {
   const k = s / 100
-  const pt = (pts) => pts.map(([a, b]) => `${(x + a * k).toFixed(1)},${(y + b * k).toFixed(1)}`).join(' ')
-  return `<polygon points="${pt([[50, 4], [89.8, 27], [89.8, 73], [50, 96], [10.2, 73], [10.2, 27]])}" fill="none" stroke="${PAPER}" stroke-width="${6 * k}"/>` +
-    `<polygon points="${pt([[50, 26], [70.8, 38], [70.8, 62], [50, 74], [29.2, 62], [29.2, 38]])}" fill="${PAPER}"/>`
+  return markSvg(PAPER, (a, b) => [x + a * k, y + b * k])
 }
 
 function photoLayer(name) {

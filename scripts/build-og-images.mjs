@@ -10,6 +10,7 @@ import { Resvg } from '@resvg/resvg-js'
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { markSvg } from '../src/lib/mark.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = join(__dirname, '..')
@@ -78,19 +79,11 @@ function wrapTitle(title, size, maxWidth, maxLines) {
   return lines
 }
 
-// ——— the Polygon Digital hexagon mark (geometry from src/components/Mark.jsx) ———
+// ——— the Polygon Digital Ridge mark (geometry from src/lib/mark.js) ———
 function hexMark(cx, cy, s) {
   // s = radius in the 100-unit master; scale points
   const sc = s / 50
-  const map = (px, py) => `${cx + (px - 50) * sc},${cy + (py - 50) * sc}`
-  const outer = ['50,4', '89.8,27', '89.8,73', '50,96', '10.2,73', '10.2,27']
-    .map((p) => map(...p.split(',').map(Number)))
-    .join(' ')
-  const inner = ['50,26', '70.8,38', '70.8,62', '50,74', '29.2,62', '29.2,38']
-    .map((p) => map(...p.split(',').map(Number)))
-    .join(' ')
-  return `<polygon points="${outer}" fill="none" stroke="${INK}" stroke-width="${5.4 * sc}" stroke-linejoin="miter"/>
-    <polygon points="${inner}" fill="${INK}"/>`
+  return markSvg(INK, (px, py) => [cx + (px - 50) * sc, cy + (py - 50) * sc])
 }
 
 // ——— per-post art motifs, fitted to the plate at (700,158) size 436x314 ———

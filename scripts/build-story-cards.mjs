@@ -10,6 +10,7 @@ import { Resvg } from '@resvg/resvg-js'
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { markSvg } from '../src/lib/mark.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = join(__dirname, '..')
@@ -67,10 +68,7 @@ function fmtDate(iso) {
 
 function hexMark(cx, cy, s) {
   const sc = s / 50
-  const map = (px, py) => `${cx + (px - 50) * sc},${cy + (py - 50) * sc}`
-  const outer = ['50,4', '89.8,27', '89.8,73', '50,96', '10.2,73', '10.2,27'].map((p) => map(...p.split(',').map(Number))).join(' ')
-  const inner = ['50,26', '70.8,38', '70.8,62', '50,74', '29.2,62', '29.2,38'].map((p) => map(...p.split(',').map(Number))).join(' ')
-  return `<polygon points="${outer}" fill="none" stroke="${FG}" stroke-width="${5.4 * sc}" stroke-linejoin="miter"/><polygon points="${inner}" fill="${FG}"/>`
+  return markSvg(FG, (px, py) => [cx + (px - 50) * sc, cy + (py - 50) * sc])
 }
 
 // ——— per-post motifs (authored in REGION), foreground = FG ———

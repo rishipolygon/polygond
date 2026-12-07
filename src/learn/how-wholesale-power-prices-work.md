@@ -3,7 +3,7 @@ title: How wholesale power prices work
 industry: power
 order: 8
 track: start
-summary: Day-ahead and real-time markets, locational marginal pricing and congestion, explained in plain words.
+summary: Day-ahead and real-time markets, locational marginal pricing and congestion, and how they set the price of power.
 resources: ercot, pjm-rpm, ferc
 ---
 

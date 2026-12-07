@@ -49,7 +49,7 @@ export default function Home() {
             </span>
           </h1>
           <p className="au-rise au-d2">
-            Independent research and plain-language explainers on oil and gas, power markets and the infrastructure behind AI.
+            Independent research and explainers on oil and gas, power markets and the infrastructure behind AI.
           </p>
           <div className="au-cta au-rise au-d3">
             <Link to="/blog" className="au-pill au-pill-dark">Read the research</Link>
@@ -127,7 +127,7 @@ export default function Home() {
               <span className="hm-way-count">{explainers.length} explainers</span>
               <h3>The Desk</h3>
               <p>
-                Short, plain-language explainers on how each industry works, from what a barrel is to
+                Short explainers on how each industry works, from what a barrel is to
                 how a power market sets its price. No background needed.
               </p>
               <span className="au-topic-foot">Start learning <ArrowRight size={15} /></span>
