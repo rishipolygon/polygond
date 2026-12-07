@@ -1,0 +1,72 @@
+import { useParams, Link, Navigate } from 'react-router-dom'
+import { marked } from 'marked'
+import { ArrowUpRight } from 'lucide-react'
+import { explainers, industryOf } from '../lib/learn.js'
+import { resourceById } from '../lib/resources.js'
+import { posts } from '../lib/posts.js'
+import { pillarOf } from '../lib/energy.js'
+import NoteCard from '../components/NoteCard.jsx'
+
+marked.setOptions({ gfm: true })
+
+export default function Explainer() {
+  const { slug } = useParams()
+  const e = explainers.find((x) => x.slug === slug)
+  if (!e) return <Navigate to="/desk" replace />
+
+  const ind = industryOf(e.industry)
+  const siblings = explainers.filter((x) => x.industry === e.industry)
+  const idx = siblings.indexOf(e)
+  const next = siblings[idx + 1] || siblings[0]
+  const sources = e.resources.map(resourceById).filter(Boolean)
+  const related = posts.filter((p) => pillarOf(p) === ind?.pillar).slice(0, 3)
+
+  return (
+    <section className="page page-narrow dk-article">
+      <Link to={`/desk?industry=${e.industry}`} className="dk-more">← {ind?.label} explainers</Link>
+
+      <header className="article-head">
+        <span className="dk-chip">THE DESK · {ind?.label.toUpperCase()} · {e.minutes} MIN READ</span>
+        <h1>{e.title}</h1>
+        <p className="lr-dek">{e.summary}</p>
+      </header>
+
+      <article className="article" dangerouslySetInnerHTML={{ __html: marked.parse(e.body) }} />
+
+      {sources.length > 0 && (
+        <aside className="lr-sources">
+          <h2>Further reading</h2>
+          <ul>
+            {sources.map((r) => (
+              <li key={r.id}>
+                <a href={r.url} target="_blank" rel="noopener noreferrer">
+                  {r.name} <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+                <span>{r.org}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+
+      {next && next !== e && (
+        <nav className="post-nav">
+          <span />
+          <Link to={`/desk/${next.slug}`} className="post-nav-link post-nav-next">
+            <span className="dk-chip">NEXT IN {ind?.label.toUpperCase()} →</span>
+            {next.title}
+          </Link>
+        </nav>
+      )}
+
+      {related.length > 0 && (
+        <div className="lr-related">
+          <h2>Related research</h2>
+          <div className="lr-related-grid">
+            {related.map((p) => <NoteCard key={p.slug} post={p} />)}
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}

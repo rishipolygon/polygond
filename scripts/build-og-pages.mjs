@@ -111,6 +111,12 @@ const ROUTES = [
     description:
       'Polygon Digital is an independent research platform covering oil and gas, power markets and the infrastructure behind AI.',
   },
+  {
+    route: 'desk',
+    title: 'The Desk · Polygon Digital',
+    description:
+      'Plain-language explainers on AI, power, oil and gas and energy finance, from the basics to the issues shaping each industry now.',
+  },
 ]
 
 for (const { route, title, description } of ROUTES) {
@@ -149,6 +155,25 @@ for (const { slug, meta } of posts) {
   writeRoute(join('blog', slug), html)
   count++
   console.log('wrote', `dist/blog/${slug}.html + dist/blog/${slug}/index.html`)
+}
+
+// —— one page per Desk explainer ——
+const learnDir = join(root, 'src', 'learn')
+for (const f of readdirSync(learnDir).filter((f) => f.endsWith('.md'))) {
+  const slug = f.replace(/\.md$/, '')
+  const meta = parseFrontmatter(readFileSync(join(learnDir, f), 'utf8'))
+  writeRoute(
+    join('desk', slug),
+    render({
+      title: `${meta.title || slug} · The Desk · Polygon Digital`,
+      description: meta.summary || '',
+      url: `${SITE}/desk/${slug}`,
+      image: `${SITE}/og/default.png`,
+      type: 'article',
+    })
+  )
+  count++
+  console.log('wrote', `dist/desk/${slug}.html + dist/desk/${slug}/index.html`)
 }
 
 console.log(`build-og-pages: ${count} page(s) generated`)

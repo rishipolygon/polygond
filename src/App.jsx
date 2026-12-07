@@ -7,12 +7,18 @@ import Home from './pages/Home.jsx'
 import Blog from './pages/Blog.jsx'
 import Post from './pages/Post.jsx'
 import About from './pages/About.jsx'
+import Desk from './pages/Desk.jsx'
+import Explainer from './pages/Explainer.jsx'
 
+// New page: start at the top, or at the #anchor when the link has one
+// (e.g. /desk?industry=power#library).
 function ScrollToTop() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
+    const el = hash && document.getElementById(decodeURIComponent(hash.slice(1)))
+    if (el) el.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [pathname, hash])
   return null
 }
 
@@ -28,6 +34,8 @@ export default function App() {
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<Post />} />
           <Route path="/about" element={<About />} />
+          <Route path="/desk" element={<Desk />} />
+          <Route path="/desk/:slug" element={<Explainer />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </main>

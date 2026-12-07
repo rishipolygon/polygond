@@ -11,8 +11,9 @@ export default function Nav() {
           <span>Polygon Digital</span>
         </Link>
         <div className="au-links">
-          <NavLink to="/" end>Home</NavLink>
+          <NavLink to="/" end className="au-link-home">Home</NavLink>
           <NavLink to="/blog">Research</NavLink>
+          <NavLink to="/desk">Desk</NavLink>
           <NavLink to="/about">About</NavLink>
         </div>
         <div className="au-nav-end">
