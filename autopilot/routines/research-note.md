@@ -1,7 +1,7 @@
-# Routine: daily research note (every day 07:00)
+# Routine: research note (twice a day, 7am and 7pm Eastern)
 
 Follow `autopilot/routines/_common.md` first. This is the flagship and it runs
-every day: one research note per day on polygond.com. Take the time to get it
+every day: two research notes per day on polygond.com. Take the time to get it
 right: a thin note is worse than no note.
 
 ## Goal
@@ -9,14 +9,22 @@ Publish one research note at `src/posts/<slug>.md` with at least 2 original
 charts and 5 sources, and queue its Instagram carousel.
 
 ## Steps
-0. **Once a day only.** If any file in `src/posts/` already has today's date
-   (`date:` in its frontmatter, in `config.timezone`), a note has shipped today:
-   append `YYYY-MM-DD HH:MM | research-note | skipped, today's note already published`
-   to `research/runlog.md`, commit and push that line per `_common.md`, and stop.
+0. **Two slots a day.** Count the files in `src/posts/` whose `date:` is today
+   (in `config.timezone`). Stop if there are already 2, or if there is 1 and the
+   local time is before 15:00. When you stop, append
+   `YYYY-MM-DD HH:MM | research-note | skipped, this slot is already published`
+   to `research/runlog.md`, commit and push that line per `_common.md`.
 1. **Scan the last 24 hours** (72 on a Monday) across the four pillars, as in
    steps 1 and 2 of `autopilot/routines/daily-research.md`, and append what is
    worth keeping to `research/signals.jsonl`. This keeps the idea bank fresh now
    that the note runs daily.
+1b. **Check what is trending.** Search for the stories getting the most coverage
+   in the four pillars in the last 24 hours. Score each 0 to 2 on: would someone
+   outside energy care; is there a known company, person or place; is there a
+   sourced number; would someone send it to a colleague. Save the strong ones to
+   `research/signals.jsonl`. Prefer a trending story that scores 6 or more and
+   can carry a real thesis; otherwise use the idea bank. The second note of the
+   day must be a different story and a different pillar from the first.
 2. **Pick the topic.** Read `research/signals.jsonl` and `research/calendar.json`.
    If the calendar has a planned topic for today, use it. Otherwise take the
    highest-scoring unused note candidate from the last 14 days, skipping a
