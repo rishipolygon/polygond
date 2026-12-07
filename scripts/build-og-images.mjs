@@ -364,7 +364,17 @@ function artTurbineQueue() {
   return out + `<circle cx="760" cy="315" r="12" fill="${INK}"/>`
 }
 
+function artCapacityGap() {
+  let out = `<line x1="700" y1="420" x2="1150" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><line x1="700" y1="220" x2="1150" y2="220" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/>`
+  ;[250, 264, 278, 292, 306].forEach((y, i) => {
+    const x = 722 + i * 84
+    out += `<rect x="${x}" y="${y}" width="56" height="${420 - y}" fill="${INK}" fill-opacity="${i === 4 ? 0.9 : 0.2}"/><rect x="${x}" y="220" width="56" height="${y - 220}" fill="none" stroke="${INK}" stroke-opacity="${i === 4 ? 1 : 0.35}" stroke-width="1.6"/>`
+  })
+  return out
+}
+
 const ART = {
+  'the-capacity-gap': artCapacityGap,
   'the-turbine-queue': artTurbineQueue,
   'the-key-man': artKeyMan,
   'the-borrowed-hand': artBorrowedHand,

@@ -6,6 +6,13 @@
     <description>Market analysis with conviction. We tell you what we think is happening and why it matters.</description>
     <language>en</language>
     <item>
+      <title>The capacity gap: watch the megawatts, not the price, in PJM's December auction</title>
+      <link>https://polygond.com/blog/the-capacity-gap</link>
+      <guid isPermaLink="true">https://polygond.com/blog/the-capacity-gap</guid>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <description>PJM, the largest US grid operator, is scheduled to take bids from December 9 for power capacity in 2029/30. The price has a ceiling and the market monitor expects the auction to hit it. The number that will carry new information is the shortfall, which was 6.8 gigawatts last time. Our arithmetic puts a plausible repeat between about 6 and 9.5 gigawatts.</description>
+    </item>
+    <item>
       <title>The turbine queue: AI's power problem is a factory problem</title>
       <link>https://polygond.com/blog/the-turbine-queue</link>
       <guid isPermaLink="true">https://polygond.com/blog/the-turbine-queue</guid>
@@ -53,13 +60,6 @@
       <guid isPermaLink="true">https://polygond.com/blog/the-barrel-of-intelligence</guid>
       <pubDate>Mon, 27 Jul 2026 12:00:00 GMT</pubDate>
       <description>Moonshot released Kimi K3 on July 16 and published the weights this morning. The model placed fourth of 189 on the independent intelligence index, and it listed at $3 per million input tokens, roughly triple what the previous Kimi costs. Moonshot did not raise anyone's prices. It launched a model a full weight class up and charged accordingly. Here is what that says about what a unit of intelligence is actually worth, why the deflation everyone is waiting for arrives through downloads rather than rate cards, and why the grade of the barrel matters more than the price of it.</description>
-    </item>
-    <item>
-      <title>The crude squeeze: why oil ran 10% in a week, and why the move was so violent</title>
-      <link>https://polygond.com/blog/the-crude-squeeze</link>
-      <guid isPermaLink="true">https://polygond.com/blog/the-crude-squeeze</guid>
-      <pubDate>Sat, 25 Jul 2026 12:00:00 GMT</pubDate>
-      <description>WTI jumped about 10% last week and Brent tapped $100 for the first time since May. The headline was the Middle East, but that only explains the direction. The reason the move was so violent is that a genuine supply scare landed on a market positioned short, with inventories already tight. Here is how we read it, using the EIA's own framework for treating oil as both a physical barrel and a financial asset.</description>
     </item>
     <item>
       <title>The Kimi shock: China's largest open model reprices the AI trade</title>
