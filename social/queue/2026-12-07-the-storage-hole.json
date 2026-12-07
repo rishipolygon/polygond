@@ -1,0 +1,103 @@
+{
+ "id": "2026-12-07-the-storage-hole",
+ "publish_at": "2026-12-07T12:00:00-07:00",
+ "kind": "note",
+ "format": "carousel",
+ "pillar": "oil-gas",
+ "note": "the-storage-hole",
+ "source": "GIE AGSI+, EIA",
+ "caption": [
+  "Europe's gas storage is far below normal for December.",
+  "The gap equals about 41 days of all US LNG exports, by our math.",
+  "More cargoes help, but weather and demand now carry the winter.",
+  "Send it to someone watching European energy bills."
+ ],
+ "hashtags": [
+  "#naturalgas",
+  "#LNG",
+  "#energy",
+  "#energymarkets"
+ ],
+ "slides": [
+  {
+   "type": "headline",
+   "title": "Europe's gas storage is only 61% full this December",
+   "sub": "The five-year average for the same day is 81%",
+   "source": "GIE AGSI+"
+  },
+  {
+   "type": "text",
+   "heading": "Why it matters now",
+   "body": "EU storage fell 4.2 points in the week to December 5. Germany was at 48%. The benchmark gas price was about €79 a megawatt-hour on December 7, against about €30 a year earlier.",
+   "source": "GIE AGSI+, Oilprice.com"
+  },
+  {
+   "type": "chart",
+   "title": "A hole of about 726 Bcf",
+   "subtitle": "Billion cubic feet. US bar: 90 days of added exports",
+   "chart": {
+    "type": "hbar",
+    "data": [
+     {
+      "label": "Gap to average",
+      "value": 726,
+      "display": "726"
+     },
+     {
+      "label": "Gap to 2025",
+      "value": 417,
+      "display": "417"
+     },
+     {
+      "label": "Added US",
+      "value": 126,
+      "display": "126"
+     }
+    ],
+    "highlight": 0
+   },
+   "source": "GIE, EIA, Polygon"
+  },
+  {
+   "type": "stats",
+   "title": "The supply side",
+   "highlight": 0,
+   "items": [
+    {
+     "value": "41 days",
+     "label": "All US LNG exports needed to equal the gap"
+    },
+    {
+     "value": "19.9",
+     "label": "Bcf/d into US export plants, early December"
+    },
+    {
+     "value": "Half",
+     "label": "Qatar's November shipments vs pre-war"
+    },
+    {
+     "value": "+2.6%",
+     "label": "US storage vs five-year average"
+    }
+   ],
+   "source": "EIA, Kedia, Bloomberg, Polygon"
+  },
+  {
+   "type": "text",
+   "heading": "What it means",
+   "body": "US export plants are already running near record rates, so extra cargoes for Europe mostly come from other buyers. The winter now turns on the weather and on how much gas Europe stops using.",
+   "source": "EIA, Polygon"
+  },
+  {
+   "type": "text",
+   "heading": "What would change our view",
+   "body": "If the gap to the five-year average shrinks below 10 points by the end of February, or Qatar's shipments return close to pre-war levels, we would revisit this.",
+   "source": "Polygon"
+  },
+  {
+   "type": "cta",
+   "title": "Read the full note",
+   "line": "Send it to someone who watches energy bills. polygond.com"
+  }
+ ]
+}

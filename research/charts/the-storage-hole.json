@@ -1,0 +1,6 @@
+[
+ {"title":"Europe entered December far emptier than usual","subtitle":"EU and German gas storage, percent full, gas day December 5","source":"Voltstack, from GIE AGSI+","note":"Five-year average is the mean fill on this day over the previous five years.",
+  "spec":{"type":"hbar","data":[{"label":"EU 5-year average","value":80.9,"display":"80.9%"},{"label":"EU 2025","value":72.6,"display":"72.6%"},{"label":"EU 2026","value":61.3,"display":"61.3%"},{"label":"Germany 2026","value":48,"display":"48.0%"}],"highlight":2}},
+ {"title":"The hole dwarfs the extra gas US plants are set to add","subtitle":"Billion cubic feet: EU storage gaps on December 5 against 90 days of higher US exports","source":"GIE AGSI+ via Voltstack; EIA; Polygon calculation","note":"US bar: EIA's 18.7 Bcf/d for the first half of 2027 less 17.3 Bcf/d for the second half of 2026, times 90 days.",
+  "spec":{"type":"hbar","data":[{"label":"Gap to average","value":726,"display":"726"},{"label":"Gap to 2025","value":417,"display":"417"},{"label":"Added US exports","value":126,"display":"126"}],"highlight":0}}
+]
