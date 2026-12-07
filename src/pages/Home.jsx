@@ -1,16 +1,11 @@
 import { Link } from 'react-router-dom'
-import { Flame, Zap, Cpu, Landmark, ArrowRight, FileText } from 'lucide-react'
+import { Flame, Zap, Cpu, ArrowRight, FileText } from 'lucide-react'
 import Subscribe from '../components/Subscribe.jsx'
 import { posts, formatDate } from '../lib/posts.js'
 import NoteCard from '../components/NoteCard.jsx'
+import EnergyField from '../components/EnergyField.jsx'
 import { PILLARS, pillarOf } from '../lib/energy.js'
-
-const TOPICS = {
-  'oil-gas': { icon: Flame, text: 'Supply, demand, prices, LNG and Western Canada.' },
-  power: { icon: Zap, text: 'Load growth, turbines, grids and nuclear.' },
-  'ai-infra': { icon: Cpu, text: 'Data centers and the power they need.' },
-  capital: { icon: Landmark, text: 'Deals, project finance and policy across all three.' },
-}
+import { TOPICS } from '../lib/topics.js'
 
 export default function Home() {
   const latest = posts[0]
@@ -24,6 +19,7 @@ export default function Home() {
           <span className="au-blob au-blob-3" />
           <span className="au-blob au-blob-4" />
           <span className="au-blob au-blob-5" />
+          <EnergyField />
         </div>
         <div className="au-hero-copy">
           {latest && (
