@@ -1,7 +1,7 @@
 /* Site skin: soft grey page, floating pill nav, blurred orange glow in the
    hero, rounded white cards, one dark band. Loaded after styles.css. */
 
-body { font-family: var(--text); font-weight: 400; line-height: 1.6; color: var(--fg); background: var(--bg); transition: none; }
+body { font-family: var(--text); font-weight: 400; line-height: 1.6; color: var(--fg); background: transparent; transition: none; }
 h1, h2, h3 { font-family: var(--display); font-weight: 500; letter-spacing: -0.03em; }
 .fig svg text { font-family: var(--text); }
 /* ——— Theme tokens ———
@@ -16,7 +16,9 @@ h1, h2, h3 { font-family: var(--display); font-weight: 500; letter-spacing: -0.0
   --au-text-3: #52525b;
   --au-text-5: #a1a1aa;
   --au-sec: #ececee;
-  --au-sec-alt: #f5f5f6;
+  --au-sec-alt: rgba(245, 245, 246, 0.6);
+  --au-amb-dot: rgba(24, 24, 27, 0.24);
+  --au-amb-orb: rgba(113, 113, 122, 0.26);
   --au-card: #fff;
   --au-card-edge: rgba(255, 255, 255, 0.8);
   --au-glass: rgba(255, 255, 255, 0.75);
@@ -54,7 +56,9 @@ h1, h2, h3 { font-family: var(--display); font-weight: 500; letter-spacing: -0.0
   --au-text-3: #a1a1aa;
   --au-text-5: #71717a;
   --au-sec: #0b0c0e;
-  --au-sec-alt: #101114;
+  --au-sec-alt: rgba(16, 17, 20, 0.55);
+  --au-amb-dot: rgba(245, 244, 241, 0.16);
+  --au-amb-orb: rgba(161, 161, 170, 0.13);
   --au-card: #16171b;
   --au-card-edge: rgba(255, 255, 255, 0.06);
   --au-glass: rgba(22, 23, 27, 0.72);
@@ -107,10 +111,32 @@ h1, h2, h3 { font-family: var(--display); font-weight: 500; letter-spacing: -0.0
 .au-pill-light { background: var(--au-card); color: var(--au-ink-2); border: 1px solid var(--au-border); box-shadow: var(--au-shadow-sm); }
 .au-pill-sm { font-size: 0.88rem; padding: 0.6rem 1.25rem; }
 
+/* ——— Ambient background (every page) ———
+   Fixed behind the content; sections are transparent so it shows through.
+   Transform-only animation so it stays on the compositor. */
+.au-ambient { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.au-ambient-grid { position: absolute; inset: -32px; background-image: radial-gradient(var(--au-amb-dot) 1px, transparent 1.5px); background-size: 32px 32px; -webkit-mask-image: radial-gradient(ellipse 95% 75% at 50% 35%, #000 15%, transparent 85%); mask-image: radial-gradient(ellipse 95% 75% at 50% 35%, #000 15%, transparent 85%); animation: au-grid-drift 26s linear infinite; }
+.au-ambient-orb { position: absolute; width: 62vmax; height: 62vmax; border-radius: 50%; background: radial-gradient(circle, var(--au-amb-orb) 0%, transparent 65%); will-change: transform; }
+.au-ambient-orb-1 { top: -26vmax; left: -22vmax; animation: au-orb-a 38s ease-in-out infinite alternate; }
+.au-ambient-orb-2 { bottom: -30vmax; right: -22vmax; animation: au-orb-b 46s ease-in-out infinite alternate; }
+@keyframes au-grid-drift { to { transform: translate(32px, 32px); } }
+@keyframes au-orb-a { to { transform: translate(26vw, 22vh) scale(1.15); } }
+@keyframes au-orb-b { to { transform: translate(-24vw, -20vh) scale(0.9); } }
+
+/* ——— Theme switch animation ———
+   View Transitions: ThemeToggle.jsx grows the new theme as a circle from the
+   button, so the default cross-fade is turned off. Other browsers get a short
+   colour fade via .theme-fade. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.theme-fade, html.theme-fade * { transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease, box-shadow 0.45s ease !important; }
+.theme-icon { animation: au-icon-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes au-icon-in { from { transform: rotate(-120deg) scale(0.4); opacity: 0; } }
+
 /* ——— Hero ——— */
 .au-hero { position: relative; min-height: 100svh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .au-hero-bg { position: absolute; inset: 0; pointer-events: none; background: var(--au-hero-bg); }
 .au-blob { position: absolute; border-radius: 50%; }
+.au-hero-bg .dk-field { opacity: 0.55; -webkit-mask-image: linear-gradient(to bottom, transparent 28%, #000 72%); mask-image: linear-gradient(to bottom, transparent 28%, #000 72%); }
 .au-blob-1 { left: -10rem; top: 2.5rem; width: 36rem; height: 36rem; background: var(--au-blob-1); filter: blur(120px); animation: au-drift-a 16s ease-in-out infinite alternate; }
 .au-blob-2 { left: -14rem; top: 33%; width: 28rem; height: 28rem; background: var(--au-blob-2); filter: blur(100px); animation: au-drift-b 20s ease-in-out infinite alternate; }
 .au-blob-3 { right: -8rem; top: 0; width: 24rem; height: 42rem; background: var(--au-blob-3); filter: blur(110px); rotate: 12deg; animation: au-drift-b 18s ease-in-out infinite alternate; }
@@ -146,7 +172,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 500; letter-spacing: -0.0
 @keyframes au-rise { from { opacity: 0; transform: translateY(1rem); } }
 
 /* ——— Sections ——— */
-.au-sec { padding: clamp(4.5rem, 9vw, 8rem) 0; background: var(--au-sec); }
+.au-sec { padding: clamp(4.5rem, 9vw, 8rem) 0; background: transparent; }
 .au-sec-alt { background: var(--au-sec-alt); }
 .au-sec-head { max-width: 44rem; margin: 0 auto clamp(2.4rem, 5vw, 3.6rem); text-align: center; display: grid; gap: 0.9rem; justify-items: center; }
 .au-sec-head-row { max-width: none; display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; text-align: left; }
@@ -180,14 +206,14 @@ a.au-card:hover { transform: translateY(-4px); box-shadow: var(--au-shadow-card-
 .au-note:hover .au-note-go { opacity: 1; transform: none; }
 
 /* ——— Subscribe and footer ——— */
-.subscribe { background: var(--au-sec); border: 0; padding: clamp(3rem, 7vw, 6rem) 1.5rem; }
+.subscribe { background: transparent; border: 0; padding: clamp(3rem, 7vw, 6rem) 1.5rem; }
 .subscribe-inner { max-width: 1132px; margin: 0 auto; padding: clamp(2rem, 5vw, 3.5rem); background: var(--au-card); border: 1px solid var(--au-card-edge); border-radius: 2rem; box-shadow: var(--au-shadow-card); }
 .subscribe .kicker { font-family: var(--text); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em; text-transform: none; color: var(--flare); }
 .subscribe-copy h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); letter-spacing: -0.035em; }
 .subscribe-form { border: 1px solid var(--au-border); border-radius: 999px; padding: 0.35rem 0.35rem 0.35rem 1.2rem; background: var(--au-field); }
 .subscribe-form input { border: 0; background: none; color: var(--fg); font-family: var(--text); font-size: 0.98rem; }
 .subscribe-form button { border-radius: 999px; background: var(--au-solid); color: var(--au-solid-fg); font-family: var(--text); font-size: 0.86rem; font-weight: 600; letter-spacing: 0.02em; padding: 0.75rem 1.4rem; border: 0; }
-.footer { background: var(--au-sec); border-top: 1px solid var(--line); }
+.footer { background: transparent; border-top: 1px solid var(--line); }
 .footer-mono { font-family: var(--text); letter-spacing: 0.04em; }
 
 /* ——— Research, About and note pages ——— */
@@ -226,9 +252,59 @@ a.au-card:hover { transform: translateY(-4px); box-shadow: var(--au-shadow-card-
   .au-pill-sm { padding: 0.55rem 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .au-blob, .au-tile, .au-badge-dim b, .au-rise { animation: none; }
+  .au-blob, .au-tile, .au-badge-dim b, .au-rise, .au-ambient-grid, .au-ambient-orb, .theme-icon { animation: none; }
 }
 
 /* black and white: section labels in grey, on dark in light grey */
 .au-eyebrow, .dk-page-head .dk-chip, .subscribe .kicker, .dk-article .dk-chip, .post-nav .dk-chip { color: var(--muted); }
 .au-badge { color: var(--au-ink); }
+
+/* ——— About page ———
+   Seven sections in the order a first-time visitor asks: what is this, what
+   does it follow, how did it start, what does it cover, how does it work, who
+   is behind it, where do I start. Every block is an .au-card on the shared grid. */
+.ab-intro { padding-top: clamp(8rem, 14vw, 10rem); }
+.ab-intro ~ .au-sec { padding: clamp(3.5rem, 7vw, 5.5rem) 0; }
+.ab-title { font-size: clamp(2.4rem, 6vw, 4.4rem); line-height: 1.05; font-weight: 500; letter-spacing: -0.04em; color: var(--au-ink-2); text-wrap: balance; }
+.ab-lead, .ab-sub { max-width: 38rem; font-size: 1.08rem; line-height: 1.6; color: var(--au-text-3); }
+
+.ab-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; max-width: 980px; margin: 0 auto; }
+.ab-fact { display: grid; gap: 0.35rem; padding: 1.4rem 1.5rem; }
+.ab-fact dt { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.ab-fact dd { font-family: var(--display); font-size: 1.7rem; font-weight: 500; letter-spacing: -0.03em; line-height: 1.15; color: var(--au-ink-2); }
+
+.ab-chain, .ab-story, .ab-rules { list-style: none; display: grid; gap: 1.25rem; }
+.ab-chain, .ab-story { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ab-rules { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ab-card { position: relative; display: grid; gap: 0.8rem; align-content: start; padding: 1.75rem; }
+.ab-card h3 { margin-top: 0.4rem; font-size: 1.25rem; letter-spacing: -0.025em; color: var(--au-ink-2); }
+.ab-card p { font-size: 0.95rem; line-height: 1.55; color: var(--muted); }
+.ab-chain-arrow { position: absolute; z-index: 1; right: -1.25rem; top: 50%; translate: 0 -50%; width: 2.2rem; height: 2.2rem; padding: 0.55rem; border-radius: 50%; background: var(--au-card); color: var(--au-ink); box-shadow: var(--au-shadow-sm); }
+.ab-step { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; color: var(--muted); }
+
+.ab-founder { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: start; padding: clamp(1.5rem, 4vw, 2.75rem); }
+.ab-founder-photo { width: 160px; height: 160px; object-fit: cover; border-radius: 1.4rem; filter: grayscale(1) contrast(1.02); }
+.ab-founder-text h3 { font-size: 1.6rem; letter-spacing: -0.03em; color: var(--au-ink-2); }
+.ab-founder-role { display: block; margin-top: 0.2rem; font-size: 0.9rem; color: var(--muted); }
+.ab-founder-text blockquote { margin-top: 1.1rem; font-size: 1.05rem; line-height: 1.65; color: var(--au-text-2); }
+.ab-founder-links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+
+.ab-start { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding: clamp(1.75rem, 4vw, 3rem); }
+.ab-start h2 { margin-top: 0.6rem; font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -0.035em; color: var(--au-ink-2); }
+.ab-start p { margin-top: 0.6rem; color: var(--muted); }
+.ab-start-link { font-weight: 600; color: var(--au-ink); text-decoration: underline; text-decoration-color: var(--au-border-strong); text-underline-offset: 3px; }
+.ab-start-cta { flex: none; display: flex; flex-wrap: wrap; gap: 0.7rem; }
+
+@media (max-width: 980px) {
+  .ab-facts, .ab-rules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ab-chain, .ab-story { grid-template-columns: minmax(0, 1fr); }
+  .ab-chain-arrow { right: auto; top: auto; left: 50%; bottom: -1.65rem; translate: -50% 0; rotate: 90deg; }
+  .ab-start { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 640px) {
+  .ab-fact { padding: 1.1rem 1.2rem; }
+  .ab-fact dd { font-size: 1.35rem; }
+  .ab-rules { grid-template-columns: minmax(0, 1fr); }
+  .ab-founder { grid-template-columns: minmax(0, 1fr); }
+  .ab-founder-photo { width: 112px; height: 112px; }
+}
