@@ -1,42 +1,55 @@
 import { Link } from 'react-router-dom'
-import { Flame, Zap, Cpu, ArrowRight, Target, Compass, BarChart3, RefreshCw } from 'lucide-react'
+import { Flame, Zap, Cpu, ArrowRight, FileText, BookOpen, Plus } from 'lucide-react'
 import Subscribe from '../components/Subscribe.jsx'
 import { posts, formatDate } from '../lib/posts.js'
-import { PILLARS, pillarOf } from '../lib/energy.js'
-import { TOPICS } from '../lib/topics.js'
+import { PILLARS } from '../lib/energy.js'
+import { explainers } from '../lib/learn.js'
 
-// About: written for someone landing here for the first time. Each section
-// answers one question in order: what is this, how did it start, what does
-// it cover, how does it work, who is behind it, where do I start.
+// About: for someone landing here for the first time. In order: what this is,
+// what it publishes, why energy, how the work is done, who is behind it,
+// common questions, and where to start.
 
 const CHAIN = [
-  { icon: Flame, title: 'Wells and pipelines', text: 'Most new electricity in North America starts as natural gas.' },
-  { icon: Zap, title: 'Power plants and grids', text: 'Turbines, transmission and the load growth they have to meet.' },
-  { icon: Cpu, title: 'Data centers', text: 'Where AI runs, and where all that electricity ends up.' },
+  { icon: Flame, title: 'Gas and oil', text: 'Most new electricity in North America starts as natural gas.' },
+  { icon: Zap, title: 'Power and grids', text: 'Plants, transmission and the load growth they have to meet.' },
+  { icon: Cpu, title: 'Data centers', text: 'Where AI runs, and where that electricity ends up.' },
 ]
 
-const PRINCIPLES = [
-  { icon: Target, title: 'One question', text: 'Each note takes a single question and stays on it.' },
-  { icon: Compass, title: 'A clear view', text: 'Every note states what we think, not just what happened.' },
-  { icon: BarChart3, title: 'Sourced data and charts', text: 'Every figure is sourced and the charts behind the view are shown.' },
-  { icon: RefreshCw, title: 'What would change our mind', text: 'Every note says what evidence would prove it wrong.' },
+const RULES = [
+  { title: 'One question per note', text: 'Each note takes a single question and stays on it.' },
+  { title: 'A clear view', text: 'Every note says what we think, not just what happened.' },
+  { title: 'Every figure sourced', text: 'Numbers come from primary sources, and the charts behind the view are shown.' },
+  { title: 'What would change our mind', text: 'Every note names the evidence that would prove it wrong.' },
+]
+
+const FAQ = [
+  {
+    q: 'Is this investment advice?',
+    a: 'No. Everything here is research and education. It is not a recommendation to buy or sell anything, and it is not tailored to anyone’s situation.',
+  },
+  {
+    q: 'Where do the numbers come from?',
+    a: 'From primary sources wherever possible: government agencies, grid operators, regulators, exchanges and company filings. Each research note lists its sources at the end.',
+  },
+  {
+    q: 'Do I need a background in energy or finance?',
+    a: 'No. The Desk explainers start from the basics and assume no prior knowledge. The research notes build on them and link back where a term needs explaining.',
+  },
+  {
+    q: 'How do I get new research?',
+    a: 'Subscribe by email at the bottom of this page, or follow Polygon Digital on LinkedIn.',
+  },
 ]
 
 export default function About() {
   const latest = posts[0]
   const first = posts[posts.length - 1]
 
-  const story = [
-    { step: first ? formatDate(first.date) : 'The start', title: 'A blog about markets', text: 'Polygon started as a blog that explained what was moving markets.' },
-    { step: 'Along the way', title: 'The questions led to energy', text: 'The questions kept leading back to energy: gas, power, and the data centers that need both.' },
-    { step: 'Today', title: 'Independent energy research', text: 'Energy is now the whole focus. No bank owns the view and no desk needs it to land a certain way.' },
-  ]
-
   const facts = [
     { v: posts.length, l: 'Research notes' },
+    { v: explainers.length, l: 'Explainers' },
     { v: PILLARS.length, l: 'Coverage areas' },
-    first && { v: new Date(first.date).getUTCFullYear(), l: 'First note published' },
-    latest && { v: formatDate(latest.date), l: 'Latest note' },
+    first && { v: new Date(first.date).getUTCFullYear(), l: 'Publishing since' },
   ].filter(Boolean)
 
   return (
@@ -48,106 +61,101 @@ export default function About() {
             <span className="au-eyebrow">About Polygon</span>
             <h1 className="ab-title">Independent research on the energy behind AI</h1>
             <p className="ab-lead">
-              Polygon Digital is an independent research platform covering oil and gas,
-              power markets and the infrastructure behind AI.
+              Polygon Digital explains and analyses oil and gas, power markets and the infrastructure
+              behind AI, for people who want to understand how the energy system really works.
             </p>
           </div>
-          <dl className="ab-facts">
+          <dl className="au-card ab-stats">
             {facts.map((f) => (
-              <div key={f.l} className="au-card ab-fact">
-                <dt>{f.l}</dt>
+              <div key={f.l}>
                 <dd>{f.v}</dd>
+                <dt>{f.l}</dt>
               </div>
             ))}
           </dl>
         </div>
       </section>
 
-      {/* 2. What does it follow? */}
+      {/* 2. What does it publish? */}
       <section className="au-sec au-sec-alt">
         <div className="au-wrap">
           <div className="au-sec-head">
-            <span className="au-eyebrow">What Polygon is</span>
+            <span className="au-eyebrow">What we publish</span>
+            <h2>Research for the view. The Desk for the basics.</h2>
+          </div>
+          <div className="ab-offer">
+            <Link to="/blog" className="au-card ab-offer-card">
+              <span className="au-icon"><FileText size={22} /></span>
+              <h3>Research notes</h3>
+              <p>
+                In-depth analysis of one question at a time: a capacity auction, a turbine shortage,
+                a deal. Written for readers who follow the industry and want a clear argument with
+                the numbers shown.
+              </p>
+              <span className="au-topic-foot">{posts.length} notes · read the research <ArrowRight size={15} /></span>
+            </Link>
+            <Link to="/desk" className="au-card ab-offer-card">
+              <span className="au-icon"><BookOpen size={22} /></span>
+              <h3>The Desk</h3>
+              <p>
+                Plain-language explainers on how AI infrastructure, power, oil and gas and energy
+                finance work, organised from the basics to the issues shaping each industry now.
+              </p>
+              <span className="au-topic-foot">{explainers.length} explainers · start learning <ArrowRight size={15} /></span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Why energy? */}
+      <section className="au-sec">
+        <div className="au-wrap">
+          <div className="au-sec-head">
+            <span className="au-eyebrow">Why energy</span>
             <h2>AI runs on electricity. We follow the whole chain.</h2>
-            <p className="ab-sub">From the gas in the ground to the data centers at the end of the line.</p>
+            <p className="ab-sub">
+              The AI build-out is often told as a story about chips. Underneath it is a story about
+              power: where it comes from, how it reaches a data center, and who pays to build it.
+            </p>
           </div>
-          <ol className="ab-chain">
+          <ol className="ab-flow">
             {CHAIN.map(({ icon: Icon, title, text }, i) => (
-              <li key={title} className="au-card ab-card">
+              <li key={title}>
                 <span className="au-icon"><Icon size={22} /></span>
-                <h3>{title}</h3>
-                <p>{text}</p>
-                {i < CHAIN.length - 1 && <ArrowRight className="ab-chain-arrow" size={20} aria-hidden="true" />}
+                <div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
+                {i < CHAIN.length - 1 && <ArrowRight className="ab-flow-arrow" size={18} aria-hidden="true" />}
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      {/* 3. How did it start? */}
-      <section className="au-sec">
-        <div className="au-wrap">
-          <div className="au-sec-head">
-            <span className="au-eyebrow">How it started</span>
-            <h2>From a markets blog to energy research</h2>
-          </div>
-          <ol className="ab-story">
-            {story.map((s, i) => (
-              <li key={s.title} className="au-card ab-card">
-                <span className="ab-step">{String(i + 1).padStart(2, '0')} · {s.step}</span>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* 4. What does it cover? */}
+      {/* 4. How is it done? */}
       <section className="au-sec au-sec-alt">
         <div className="au-wrap">
           <div className="au-sec-head">
-            <span className="au-eyebrow">What we cover</span>
-            <h2>Four areas. One energy system.</h2>
+            <span className="au-eyebrow">How we work</span>
+            <h2>The same four rules, every note</h2>
           </div>
-          <div className="au-topics">
-            {PILLARS.map((p) => {
-              const Icon = TOPICS[p.key].icon
-              const count = posts.filter((x) => pillarOf(x) === p.key).length
-              return (
-                <Link key={p.key} to={`/blog?topic=${p.key}`} className="au-card au-topic">
-                  <span className="au-icon"><Icon size={22} /></span>
-                  <h3>{p.label}</h3>
-                  <p>{TOPICS[p.key].text}</p>
-                  <span className="au-topic-foot">{count === 0 ? 'First note in preparation' : `${count} ${count === 1 ? 'note' : 'notes'}`} <ArrowRight size={15} /></span>
-                </Link>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 5. How does it work? */}
-      <section className="au-sec">
-        <div className="au-wrap">
-          <div className="au-sec-head">
-            <span className="au-eyebrow">How every note works</span>
-            <h2>The same four rules, every time</h2>
-          </div>
-          <ol className="ab-rules">
-            {PRINCIPLES.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="au-card ab-card">
-                <span className="au-icon"><Icon size={22} /></span>
-                <h3>{title}</h3>
-                <p>{text}</p>
+          <ol className="au-card ab-rules2">
+            {RULES.map((r, i) => (
+              <li key={r.title}>
+                <span className="ab-num">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3>{r.title}</h3>
+                  <p>{r.text}</p>
+                </div>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      {/* 6. Who is behind it? */}
-      <section className="au-sec au-sec-alt">
+      {/* 5. Who is behind it? */}
+      <section className="au-sec">
         <div className="au-wrap">
           <div className="au-sec-head">
             <span className="au-eyebrow">Who is behind it</span>
@@ -158,6 +166,11 @@ export default function About() {
             <div className="ab-founder-text">
               <h3>Rishi B.</h3>
               <span className="ab-founder-role">Founder, Polygon Digital</span>
+              <p className="ab-founder-story">
+                Polygon began as a blog that explained what was moving markets. The questions kept
+                leading back to energy: gas, power, and the data centers that need both. Energy is now
+                the whole focus.
+              </p>
               <blockquote>
                 “I started Polygon to do one thing well: read a market honestly and say what I
                 actually think. Today that market is energy, and the power and infrastructure that
@@ -184,23 +197,44 @@ export default function About() {
         </div>
       </section>
 
+      {/* 6. Common questions */}
+      <section className="au-sec au-sec-alt">
+        <div className="au-wrap">
+          <div className="au-sec-head">
+            <span className="au-eyebrow">Questions</span>
+            <h2>Good to know</h2>
+          </div>
+          <div className="ab-faq">
+            {FAQ.map((f) => (
+              <details key={f.q} className="au-card">
+                <summary>
+                  {f.q}
+                  <Plus size={18} aria-hidden="true" />
+                </summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* 7. Where do I start? */}
       <section className="au-sec">
         <div className="au-wrap">
           <div className="au-card ab-start">
             <div>
               <span className="au-eyebrow">Where to start</span>
-              <h2>Read the latest note</h2>
+              <h2>Read the latest note, or learn the basics first</h2>
               {latest && (
                 <p>
-                  <Link to={`/blog/${latest.slug}`} className="ab-start-link">{latest.title}</Link>
+                  Latest: <Link to={`/blog/${latest.slug}`} className="ab-start-link">{latest.title}</Link>
                   <span className="ab-start-date"> · {formatDate(latest.date)}</span>
                 </p>
               )}
             </div>
             <div className="ab-start-cta">
               {latest && <Link to={`/blog/${latest.slug}`} className="au-pill au-pill-dark">Read it <ArrowRight size={17} /></Link>}
-              <Link to="/blog" className="au-pill au-pill-light">All research</Link>
+              <Link to="/desk" className="au-pill au-pill-light">Start learning</Link>
             </div>
           </div>
         </div>
