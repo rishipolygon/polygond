@@ -1,15 +1,21 @@
 import { Link } from 'react-router-dom'
-import { Flame, Zap, Cpu, ArrowRight, FileText } from 'lucide-react'
+import { Flame, Zap, Cpu, ArrowRight, FileText, BookOpen } from 'lucide-react'
 import Subscribe from '../components/Subscribe.jsx'
 import { posts, formatDate } from '../lib/posts.js'
-import NoteCard from '../components/NoteCard.jsx'
 import EnergyField from '../components/EnergyField.jsx'
-import { PILLARS, pillarOf } from '../lib/energy.js'
-import { TOPICS } from '../lib/topics.js'
+import { pillarLabel, pillarOf } from '../lib/energy.js'
+import Cover from '../lib/covers.jsx'
+import { readMinutes } from '../components/NoteCard.jsx'
 import { INDUSTRIES, explainers } from '../lib/learn.js'
+
+// Home: what Polygon is in one screen, then the newest research, the two ways
+// to use the site (read the research, learn the basics), each area of
+// coverage, and a starting point for someone new to the industry.
 
 export default function Home() {
   const latest = posts[0]
+  const recent = posts.slice(1, 5)
+  const starters = INDUSTRIES.map((i) => explainers.find((e) => e.industry === i.key)).filter(Boolean)
 
   return (
     <>
@@ -43,86 +49,149 @@ export default function Home() {
             </span>
           </h1>
           <p className="au-rise au-d2">
-            Researching the economics and investment trends in oil and gas, power markets and the infrastructure behind AI.
+            Independent research and plain-language explainers on oil and gas, power markets and the infrastructure behind AI.
           </p>
           <div className="au-cta au-rise au-d3">
             <Link to="/blog" className="au-pill au-pill-dark">Read the research</Link>
-            <Link to="/about" className="au-pill au-pill-light">About Polygon</Link>
+            <Link to="/desk" className="au-pill au-pill-light">Start learning</Link>
           </div>
         </div>
         {latest && (
           <div className="au-hero-stat" aria-hidden="true">
             <FileText size={15} />
-            <span>{posts.length} research notes · latest {formatDate(latest.date)}</span>
+            <span>{posts.length} research notes · {explainers.length} explainers · updated {formatDate(latest.date)}</span>
           </div>
         )}
       </section>
 
-      <section className="au-sec au-sec-alt">
-        <div className="au-wrap">
-          <div className="au-sec-head">
-            <span className="au-eyebrow">Coverage</span>
-            <h2>Four areas we cover. One energy system.</h2>
-          </div>
-          <div className="au-topics">
-            {PILLARS.map((p) => {
-              const Icon = TOPICS[p.key].icon
-              const count = posts.filter((x) => pillarOf(x) === p.key).length
-              return (
-                <Link key={p.key} to={`/blog?topic=${p.key}`} className="au-card au-topic">
-                  <span className="au-icon"><Icon size={22} /></span>
-                  <h3>{p.label}</h3>
-                  <p>{TOPICS[p.key].text}</p>
-                  <span className="au-topic-foot">{count === 0 ? 'First note in preparation' : `${count} ${count === 1 ? 'note' : 'notes'}`} <ArrowRight size={15} /></span>
-                </Link>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      {posts.length > 0 && (
-        <section className="au-sec">
+      {/* The newest research */}
+      {latest && (
+        <section className="au-sec au-sec-alt">
           <div className="au-wrap">
             <div className="au-sec-head au-sec-head-row">
               <div>
-                <span className="au-eyebrow">Library</span>
-                <h2>Recent research</h2>
+                <span className="au-eyebrow">Latest research</span>
+                <h2>New from the research desk</h2>
               </div>
-              <Link to="/blog" className="au-pill au-pill-light">All research <ArrowRight size={17} /></Link>
+              <Link to="/blog" className="au-pill au-pill-light au-pill-sm">All research <ArrowRight size={16} /></Link>
             </div>
-            <div className="au-note-grid">
-              {posts.slice(0, 6).map((post) => <NoteCard key={post.slug} post={post} />)}
+            <div className="hm-latest">
+              <Link to={`/blog/${latest.slug}`} className="au-card hm-feature">
+                <span className="hm-feature-cover" aria-hidden="true"><Cover slug={latest.slug} /></span>
+                <span className="hm-meta">
+                  {pillarOf(latest) && <span className="au-tag">{pillarLabel(pillarOf(latest))}</span>}
+                  <span>{formatDate(latest.date)} · {readMinutes(latest)} min read</span>
+                </span>
+                <h3>{latest.title}</h3>
+                {latest.summary && <p>{latest.summary}</p>}
+                <span className="au-topic-foot">Read the note <ArrowRight size={15} /></span>
+              </Link>
+              <ul className="au-card hm-list">
+                {recent.map((p) => (
+                  <li key={p.slug}>
+                    <Link to={`/blog/${p.slug}`}>
+                      <span className="hm-meta">
+                        {pillarOf(p) && <span className="au-tag">{pillarLabel(pillarOf(p))}</span>}
+                        <span>{formatDate(p.date)}</span>
+                      </span>
+                      <span className="hm-list-title">{p.title}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
       )}
 
+      {/* Two ways to use the site */}
+      <section className="au-sec">
+        <div className="au-wrap">
+          <div className="au-sec-head">
+            <span className="au-eyebrow">Two ways in</span>
+            <h2>Read the analysis, or learn the basics</h2>
+          </div>
+          <div className="hm-ways">
+            <Link to="/blog" className="au-card hm-way">
+              <span className="au-icon"><FileText size={22} /></span>
+              <span className="hm-way-count">{posts.length} notes</span>
+              <h3>Research</h3>
+              <p>
+                In-depth notes that take one question at a time. Each one states a view, shows the
+                numbers behind it and says what would change our mind.
+              </p>
+              <span className="au-topic-foot">Read the research <ArrowRight size={15} /></span>
+            </Link>
+            <Link to="/desk" className="au-card hm-way">
+              <span className="au-icon"><BookOpen size={22} /></span>
+              <span className="hm-way-count">{explainers.length} explainers</span>
+              <h3>The Desk</h3>
+              <p>
+                Short, plain-language explainers on how each industry works, from what a barrel is to
+                how a power market sets its price. No background needed.
+              </p>
+              <span className="au-topic-foot">Start learning <ArrowRight size={15} /></span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Each area, with both its research and its explainers */}
       <section className="au-sec au-sec-alt">
         <div className="au-wrap">
-          <div className="au-sec-head au-sec-head-row">
-            <div>
-              <span className="au-eyebrow">The Desk</span>
-              <h2>Learn how the industry works</h2>
-            </div>
-            <Link to="/desk" className="au-pill au-pill-light">Open the desk <ArrowRight size={17} /></Link>
+          <div className="au-sec-head">
+            <span className="au-eyebrow">Coverage</span>
+            <h2>Four areas. One energy system.</h2>
+            <p className="ab-sub">AI runs on electricity, most new electricity runs on gas, and capital decides what gets built.</p>
           </div>
-          <div className="au-topics">
+          <div className="hm-areas">
             {INDUSTRIES.map((i) => {
               const Icon = i.icon
-              const n = explainers.filter((e) => e.industry === i.key).length
+              const notes = posts.filter((p) => pillarOf(p) === i.pillar).length
+              const learn = explainers.filter((e) => e.industry === i.key).length
               return (
-                <Link key={i.key} to={`/desk?industry=${i.key}`} className="au-card au-topic">
+                <div key={i.key} className="au-card hm-area">
                   <span className="au-icon"><Icon size={22} /></span>
                   <h3>{i.label}</h3>
                   <p>{i.text}</p>
-                  <span className="au-topic-foot">{n} {n === 1 ? 'explainer' : 'explainers'} <ArrowRight size={15} /></span>
-                </Link>
+                  <div className="hm-area-links">
+                    <Link to={`/blog?topic=${i.pillar}`}>{notes} {notes === 1 ? 'note' : 'notes'} <ArrowRight size={14} /></Link>
+                    <Link to={`/desk?industry=${i.key}`}>{learn} explainers <ArrowRight size={14} /></Link>
+                  </div>
+                </div>
               )
             })}
           </div>
         </div>
       </section>
+
+      {/* A starting point for someone new */}
+      {starters.length > 0 && (
+        <section className="au-sec">
+          <div className="au-wrap">
+            <div className="au-card hm-start">
+              <div className="hm-start-copy">
+                <span className="au-eyebrow">New to the industry?</span>
+                <h2>Start with these four</h2>
+                <p>One short explainer from each area, about {starters.reduce((n, e) => n + e.minutes, 0)} minutes of reading in all.</p>
+                <Link to="/desk" className="au-pill au-pill-dark au-pill-sm">See all explainers <ArrowRight size={16} /></Link>
+              </div>
+              <ol className="hm-start-list">
+                {starters.map((e) => (
+                  <li key={e.slug}>
+                    <Link to={`/desk/${e.slug}`}>
+                      <span className="hm-start-tag">{INDUSTRIES.find((i) => i.key === e.industry)?.label}</span>
+                      <span className="hm-start-title">{e.title}</span>
+                      <span className="hm-start-min">{e.minutes} min</span>
+                      <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </section>
+      )}
 
       <Subscribe />
     </>
