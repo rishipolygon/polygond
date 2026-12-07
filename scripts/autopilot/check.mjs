@@ -28,12 +28,16 @@ function frontmatter(text) {
 const list = (dir, ext) => (existsSync(join(root, dir)) ? readdirSync(join(root, dir)).filter((f) => f.endsWith(ext)) : [])
 
 // Research notes
+const notesByDate = {}
 for (const f of list('src/posts', '.md')) {
   const file = `src/posts/${f}`
   const { meta, body } = frontmatter(readFileSync(join(root, file), 'utf8'))
   for (const k of ['title', 'date', 'summary', 'tags']) if (!meta[k]) bad(file, `missing frontmatter "${k}"`)
   if (meta.date > today) bad(file, `date ${meta.date} is in the future`)
   if (!meta.date || meta.date < STRICT_FROM) continue // v1 posts are grandfathered
+  // The daily run publishes one note a day; a second one means a run repeated.
+  if (notesByDate[meta.date]) bad(file, `a note for ${meta.date} already exists (${notesByDate[meta.date]}); one note per day`)
+  notesByDate[meta.date] = file
   if (EM.test(body) || EM.test(meta.title + meta.summary)) bad(file, 'contains an em dash')
   if (!PILLARS.has(meta.pillar)) bad(file, `pillar must be one of ${[...PILLARS].join(', ')}`)
   const figs = (body.match(/<figure class="fig/g) || []).length + (body.match(/\[\[chart:/g) || []).length
