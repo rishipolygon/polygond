@@ -6,6 +6,7 @@ import NoteCard from '../components/NoteCard.jsx'
 import EnergyField from '../components/EnergyField.jsx'
 import { PILLARS, pillarOf } from '../lib/energy.js'
 import { TOPICS } from '../lib/topics.js'
+import { INDUSTRIES, explainers } from '../lib/learn.js'
 
 export default function Home() {
   const latest = posts[0]
@@ -96,6 +97,32 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      <section className="au-sec au-sec-alt">
+        <div className="au-wrap">
+          <div className="au-sec-head au-sec-head-row">
+            <div>
+              <span className="au-eyebrow">The Desk</span>
+              <h2>Learn how the industry works</h2>
+            </div>
+            <Link to="/desk" className="au-pill au-pill-light">Open the desk <ArrowRight size={17} /></Link>
+          </div>
+          <div className="au-topics">
+            {INDUSTRIES.map((i) => {
+              const Icon = i.icon
+              const n = explainers.filter((e) => e.industry === i.key).length
+              return (
+                <Link key={i.key} to={`/desk?industry=${i.key}`} className="au-card au-topic">
+                  <span className="au-icon"><Icon size={22} /></span>
+                  <h3>{i.label}</h3>
+                  <p>{i.text}</p>
+                  <span className="au-topic-foot">{n} {n === 1 ? 'explainer' : 'explainers'} <ArrowRight size={15} /></span>
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+      </section>
 
       <Subscribe />
     </>

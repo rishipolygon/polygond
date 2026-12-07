@@ -5,6 +5,7 @@ import { posts } from '../lib/posts.js'
 import Share from '../components/Share.jsx'
 import { noteChip } from '../components/NoteCard.jsx'
 import { charts, CHART_TOKEN } from '../components/charts/index.js'
+import SubscribeNudge from '../components/SubscribeNudge.jsx'
 
 marked.setOptions({ gfm: true })
 
@@ -68,6 +69,8 @@ export default function Post() {
           </Link>
         ) : <span />}
       </nav>
+
+      <SubscribeNudge key={post.slug} />
     </section>
   )
 }
