@@ -13,19 +13,27 @@ import ProfilePanel from './ProfilePanel.jsx'
 import TermsGate from './TermsGate.jsx'
 import { LEGAL_VERSION } from '../lib/legal.js'
 import { marketStatus } from './markets.js'
+import Technicals from './Technicals.jsx'
+import Outlook from './Outlook.jsx'
 import { displayName, initials, profileOf, profileDone } from './profile.js'
 import { ARRIVE_KEY } from './Login.jsx'
 import { soundOn, setSound, playTick } from './sound.js'
 
 // Polygon Intel terminal, in the research site's design language: floating
 // pill nav, rounded cards with soft shadows, Plus Jakarta throughout.
-// Views (?v=): overview, markets, balances, macro, odds.
+// Views (?v=): overview, markets, technicals, outlook, balances, macro, odds.
 
 const INSTRUMENTS = [
   { group: 'Crude', rows: [
     { id: 'wti', code: 'WTI', name: 'WTI Cushing' },
     { id: 'brent', code: 'Brent', name: 'Brent' },
     { id: 'wcs', code: 'WCS', name: 'WCS Hardisty', note: 'Monthly' },
+  ] },
+  { group: 'Futures (NYMEX)', rows: [
+    { id: 'wti_f1', code: 'CL1', name: 'WTI futures, front month' },
+    { id: 'ng_f1', code: 'NG1', name: 'Henry Hub futures, front month' },
+    { id: 'wti_m1m4', code: 'CL1–CL4', name: 'WTI calendar spread, M1–M4' },
+    { id: 'ng_m1m4', code: 'NG1–NG4', name: 'Henry Hub calendar spread, M1–M4' },
   ] },
   { group: 'Spreads', rows: [
     { id: 'wcs_wti', code: 'WCS–WTI', name: 'WCS differential', note: 'Monthly' },
@@ -60,10 +68,14 @@ const byId = Object.fromEntries(ALL.map((x) => [x.id, x]))
 const VIEWS = [
   ['overview', 'Overview'],
   ['markets', 'Markets'],
+  ['technicals', 'Technicals'],
+  ['outlook', 'Outlook'],
   ['balances', 'Balances'],
   ['macro', 'Macro'],
   ['odds', 'Odds'],
 ]
+// Short labels for the phone's bottom bar (seven views)
+const DOCK = { overview: 'Home', technicals: 'Charts', balances: 'Supply' }
 const RANGES = [['1M', 1], ['3M', 3], ['6M', 6], ['1Y', 12], ['2Y', 24], ['Max', 0]]
 
 // —— helpers ——
@@ -176,7 +188,7 @@ export default function Terminal() {
 
       <nav className="iv-dock" aria-label="Views">
         {VIEWS.map(([k, l]) => (
-          <button key={k} type="button" aria-current={view === k ? 'page' : undefined} className={view === k ? 'on' : ''} onClick={() => go({ v: k })}>{l}</button>
+          <button key={k} type="button" aria-current={view === k ? 'page' : undefined} aria-label={l} className={view === k ? 'on' : ''} onClick={() => go({ v: k })}>{DOCK[k] || l}</button>
         ))}
       </nav>
 
@@ -196,16 +208,18 @@ export default function Terminal() {
 
         {data && view === 'overview' && <Overview data={data} livePoly={livePoly} go={go} interests={interests} onEdit={() => setEditing(true)} />}
         {data && view === 'markets' && <Markets data={data} sel={sel} go={go} />}
+        {data && view === 'technicals' && <Technicals data={data} list={ALL.filter((x) => data.series[x.id]?.data?.length)} sel={data.series[sel.id] ? sel : byId.wti} go={go} Card={Card} />}
+        {data && view === 'outlook' && <Outlook data={data} Card={Card} go={go} />}
         {data && view === 'balances' && <Balances data={data} />}
         {data && view === 'macro' && <Macro data={data} go={go} />}
         {data && view === 'odds' && <Odds data={data} livePoly={livePoly} />}
 
         <div className="iv-fine">
           <p><b>Not investment advice.</b> Polygon Intel gives general market information only. It is not a recommendation to buy, sell or hold
-            any security, commodity or contract. Insights are statistics from past data, not forecasts. Prediction-market odds are what traders
+            any security, commodity or contract. Insights and technical signals are statistics and rules applied to past data, not forecasts. Capital market assumptions are the named firm's long-run estimates. Prediction-market odds are what traders
             on those platforms price, not our view. Talk to a registered adviser before you act.</p>
           <p>Prices from FRED, EIA and the Government of Alberta are end-of-day or period averages and lag the market. Polymarket odds refresh
-            live; Kalshi odds refresh with each data job. Exchange settlements (NYMEX, ICE, NGX) need a licence and are not shown.</p>
+            live; Kalshi odds refresh with each data job. NYMEX futures come from the EIA's public republication, a few days behind; CFTC positioning is weekly. Live exchange data (CME, ICE, NGX) needs a licence and is not shown.</p>
           <p className="iv-fine-links"><Link to="/disclaimer">Disclaimer</Link><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link></p>
         </div>
       </main>
@@ -476,10 +490,10 @@ function Markets({ data, sel, go }) {
   return (
     <div className="iv-row iv-row-mk">
       <Card title="Markets" sub="Select to chart" className="iv-list-card">
-        {INSTRUMENTS.map((g) => (
+        {INSTRUMENTS.filter((g) => g.rows.some((r) => data.series[r.id])).map((g) => (
           <div key={g.group} className="iv-grp">
             <h3>{g.group}</h3>
-            {g.rows.map((r) => {
+            {g.rows.filter((r) => data.series[r.id]).map((r) => {
               const qs = quote(data.series[r.id])
               return (
                 <button key={r.id} type="button" className={`iv-li${sel.id === r.id ? ' on' : ''}`} onClick={() => go({ s: r.id })}>
@@ -526,7 +540,7 @@ function Markets({ data, sel, go }) {
           )}
         </Card>
 
-        {q && <Insights s={s} id={sel.id} markets={data.predictions?.markets} />}
+        {q && <Insights s={s} id={sel.id} markets={data.predictions?.markets} onTech={() => go({ v: 'technicals', s: sel.id })} />}
 
         {q && (
           <div className="iv-row iv-row-2">
@@ -551,7 +565,7 @@ function Markets({ data, sel, go }) {
 }
 
 // Three insights on the selected series, plus the market view when one is linked.
-function Insights({ s, id, markets, compact }) {
+function Insights({ s, id, markets, compact, onTech }) {
   const list = useMemo(() => insights(s, id), [s, id])
   const mv = useMemo(() => marketView(id, markets), [id, markets])
   if (!list.length) return null
@@ -575,7 +589,8 @@ function Insights({ s, id, markets, compact }) {
   )
   if (compact) return body
   return (
-    <Card title="Insights" sub="Computed from this series' own history. Not investment advice.">
+    <Card title="Insights" sub="Computed from this series' own history. Not investment advice."
+      action={onTech && <button type="button" className="iv-link" onClick={onTech}>Technical analysis <ArrowRight size={15} /></button>}>
       {body}
     </Card>
   )
