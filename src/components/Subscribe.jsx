@@ -10,7 +10,7 @@ export default function Subscribe() {
           <span className="kicker">Subscribe</span>
           <h2>Get the weekly brief.</h2>
           <p>
-            One page each week: the three changes in energy and AI power that
+            One page every Monday: the three changes in energy and AI power that
             mattered, why, and the dates to watch. Unsubscribe in one click.
           </p>
         </div>
