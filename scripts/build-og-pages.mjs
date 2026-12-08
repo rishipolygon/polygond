@@ -116,20 +116,20 @@ const ROUTES = [
   }, */
   {
     route: 'intel',
-    title: 'Polygon Intel · Market intelligence for energy desks',
+    title: 'Polygon Intel · Market intelligence on one screen',
     description:
-      'Polygon Intel: WTI, WCS, Brent, crack spreads, Henry Hub, Alberta gas, US storage and Canadian pipeline egress in one terminal, each with its source and a CSV download.',
+      'Polygon Intel: prices, rates, FX, balances and prediction-market odds in one live terminal.',
   },
   {
     route: 'polygon-intel',
-    title: 'Polygon Intel · Market intelligence for energy desks',
+    title: 'Polygon Intel · Market intelligence on one screen',
     description:
-      'Crude differentials, gas, Canadian pipeline egress and power in one terminal. Every number sourced, every series downloads as CSV. Free during early access.',
+      'Prices, rates, FX, balances and prediction-market odds in one live terminal, for analysts, trade teams and executives. Free during early access.',
   },
   {
     route: 'intel/login',
     title: 'Sign in · Polygon Intel',
-    description: 'Sign in to Polygon Intel, market intelligence for energy desks.',
+    description: 'Sign in to Polygon Intel, market intelligence on one screen.',
   },
   {
     route: 'about',

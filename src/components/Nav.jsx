@@ -1,11 +1,15 @@
-import { NavLink, Link } from 'react-router-dom'
+import { NavLink, Link, useLocation } from 'react-router-dom'
 import Mark from './Mark.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 import { BRIEFS_PAGE_ENABLED } from '../lib/briefs.js'
 
+// On the Polygon Intel page the nav folds into one small green Polygon button
+// and opens on hover (pointer devices only; touch keeps the full nav).
 export default function Nav() {
+  const { pathname } = useLocation()
+  const intel = pathname.startsWith('/polygon-intel')
   return (
-    <header className="au-nav-wrap">
+    <header className={`au-nav-wrap${intel ? ' au-nav-intel' : ''}`}>
       <nav className="au-nav">
         <Link to="/" className="au-brand">
           <Mark size={24} />
@@ -21,7 +25,10 @@ export default function Nav() {
         <div className="au-nav-end">
           <ThemeToggle />
           <Link to="/blog" className="au-pill au-pill-dark au-pill-sm">Read research</Link>
-          <Link to="/polygon-intel" className="au-pill au-pill-green au-pill-sm"><span className="pil-nav-long">Polygon </span>Intel</Link>
+          <Link to={intel ? '/intel' : '/polygon-intel'} className="au-intel-btn" aria-label={intel ? 'Open the Polygon Intel terminal' : 'Polygon Intelligence'}>
+            <span className="au-intel-ico"><Mark size={18} /></span>
+            <span className="au-intel-txt">{intel ? 'Open terminal' : 'Polygon Intelligence'}</span>
+          </Link>
         </div>
       </nav>
     </header>
