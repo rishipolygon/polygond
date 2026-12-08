@@ -12,6 +12,7 @@ import Onboarding from './Onboarding.jsx'
 import ProfilePanel from './ProfilePanel.jsx'
 import TermsGate from './TermsGate.jsx'
 import { LEGAL_VERSION } from '../lib/legal.js'
+import { marketStatus } from './markets.js'
 import { displayName, initials, profileOf, profileDone } from './profile.js'
 import { ARRIVE_KEY } from './Login.jsx'
 import { soundOn, setSound, playTick } from './sound.js'
@@ -183,11 +184,14 @@ export default function Terminal() {
         <div className="iv-head">
           <div>
             <h1>{greeting()}{name ? `, ${name}` : ''}</h1>
-            <p>{updated ? <>Data job {updated}</> : failed ? 'The data could not load.' : 'Loading the latest data…'}</p>
+            <Clock />
           </div>
-          <span className={`iv-live${failed ? ' off' : ''}`} title={`The screen refreshes every ${REFRESH_MS / 1000} seconds`}>
-            <i />Live · {since == null ? '—' : since < 2 ? 'just now' : `${since}s ago`}
-          </span>
+          <div className="iv-head-r">
+            <MarketPills />
+            <span className={`iv-live${failed ? ' off' : ''}`} title={failed ? 'The data could not load.' : `Data updated ${updated || '…'}. The screen refreshes every ${REFRESH_MS / 1000} seconds.`}>
+              <i />Live · {since == null ? '—' : since < 2 ? 'just now' : `${since}s ago`}
+            </span>
+          </div>
         </div>
 
         {data && view === 'overview' && <Overview data={data} livePoly={livePoly} go={go} interests={interests} onEdit={() => setEditing(true)} />}
@@ -217,6 +221,30 @@ export default function Terminal() {
         <Onboarding initial={interests} onClose={() => setEditing(false)}
           onSave={async (list) => { await saveInterests(list); setEditing(false); go({ v: 'overview' }) }} />
       )}
+    </div>
+  )
+}
+
+// Today's date and the time, ticking each second, in the user's time zone.
+const CLOCK = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+const TIME = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZoneName: 'short' })
+function Clock() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => { const i = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(i) }, [])
+  return <p className="iv-clock"><span>{CLOCK.format(now)}</span><b>{TIME.format(now)}</b></p>
+}
+
+// Open / closed pills for NYMEX, NYSE and TSX, refreshed each 30 seconds.
+function MarketPills() {
+  const [st, setSt] = useState(() => marketStatus())
+  useEffect(() => { const i = setInterval(() => setSt(marketStatus()), 30000); return () => clearInterval(i) }, [])
+  return (
+    <div className="iv-mkts" aria-label="Market hours">
+      {st.map((m) => (
+        <span key={m.id} className={`iv-mkt${m.isOpen ? ' open' : ''}`} title={`${m.note}. ${m.isOpen ? 'Open' : 'Closed'}, ${m.label}.`}>
+          <i />{m.name}<em>{m.isOpen ? 'Open' : 'Closed'}</em><small>{m.label}</small>
+        </span>
+      ))}
     </div>
   )
 }
