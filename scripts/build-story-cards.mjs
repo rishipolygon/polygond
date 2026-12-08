@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { markSvg } from '../src/lib/mark.js'
+import { cardPhoto, coverImage } from './photos/card-photo.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = join(__dirname, '..')
@@ -159,12 +160,39 @@ const ART = {
   'the-deepseek-discount': artDeepseek,
 }
 
+const PILLAR_LABEL = { 'oil-gas': 'OIL & GAS', power: 'POWER', 'ai-infra': 'AI INFRASTRUCTURE', capital: 'CAPITAL' }
+const TAG_TO_PILLAR = { energy: 'oil-gas', oil: 'oil-gas', gas: 'oil-gas', power: 'power', ai: 'ai-infra', macro: 'capital', credit: 'capital', markets: 'capital' }
+
+// header for the photo version: white wordmark and a pillar tag, legible on any photo
+function photoHeader(post) {
+  const label = PILLAR_LABEL[post.pillar || post.tags.map((t) => TAG_TO_PILLAR[t]).find(Boolean)] || 'RESEARCH NOTE'
+  const pillW = Math.round(label.length * 12.4 + 48)
+  return `${markSvg('#FFFFFF', (px, py) => [112 + (px - 50) * 0.44, 150 + (py - 50) * 0.44])}
+  <text x="148" y="163" font-family="Plus Jakarta Sans" font-size="38" font-weight="500" fill="#FFFFFF">Polygon Digital</text>
+  <rect x="${W - 76 - pillW}" y="124" width="${pillW}" height="52" rx="26" fill="#FFFFFF" fill-opacity="0.94"/>
+  <text x="${W - 76 - pillW / 2}" y="158" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="20" font-weight="500" letter-spacing="2" fill="#18181b">${esc(label)}</text>`
+}
+
 function buildStory(post) {
   const art = ART[post.slug] || artDefault
   const kicker = post.tags.length ? `RESEARCH NOTE · ${post.tags[0].toUpperCase()}` : 'RESEARCH NOTE'
 
   // plate
   const px = 76, pw = 928, py = 300, ph = 600
+  const photo = cardPhoto(post.slug)
+  // with a photo: full-bleed image across the top 1100px, fading into the ink ground
+  const plate = photo
+    ? `<defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="${BG}" stop-opacity="0.7"/>
+        <stop offset="0.22" stop-color="${BG}" stop-opacity="0.05"/>
+        <stop offset="0.7" stop-color="${BG}" stop-opacity="0.2"/>
+        <stop offset="1" stop-color="${BG}" stop-opacity="1"/>
+      </linearGradient></defs>
+      ${coverImage(photo, 0, 0, W, 960)}
+      <rect x="0" y="0" width="${W}" height="962" fill="url(#fade)"/>
+      <text x="${W - 50}" y="944" text-anchor="end" font-family="IBM Plex Mono" font-size="15" fill="${FG}" fill-opacity="0.55">${esc(photo.credit)}</text>`
+    : `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="${FG}" fill-opacity="0.04" stroke="${FG}" stroke-opacity="0.12"/>
+  <svg x="${px}" y="${py}" width="${pw}" height="${ph}" viewBox="${REGION.x} ${REGION.y} ${REGION.w} ${REGION.h}" preserveAspectRatio="xMidYMid meet">${art()}</svg>`
 
   // title
   const titleStartY = 1050
@@ -181,16 +209,17 @@ function buildStory(post) {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <rect width="${W}" height="${H}" fill="${BG}"/>
+  ${photo ? plate : ''}
   <rect x="34" y="34" width="${W - 68}" height="${H - 68}" fill="none" stroke="${FG}" stroke-opacity="0.14"/>
-  <!-- header -->
+  ${photo ? photoHeader(post) : `  <!-- header -->
   ${hexMark(112, 150, 22)}
   <text x="152" y="163" font-family="Sora" font-size="40" font-weight="600" fill="${FG}">Polygon</text>
   <text x="318" y="163" font-family="IBM Plex Mono Medium" font-size="20" letter-spacing="4" fill="${MUTED}">DIGITAL</text>
   <text x="${W - 76}" y="163" text-anchor="end" font-family="IBM Plex Mono Medium" font-size="18" letter-spacing="4" fill="${MUTED}">${esc(kicker)}</text>
   <line x1="76" y1="214" x2="${W - 76}" y2="214" stroke="${FG}" stroke-opacity="0.14"/>
+`}
   <!-- art plate -->
-  <rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="${FG}" fill-opacity="0.04" stroke="${FG}" stroke-opacity="0.12"/>
-  <svg x="${px}" y="${py}" width="${pw}" height="${ph}" viewBox="${REGION.x} ${REGION.y} ${REGION.w} ${REGION.h}" preserveAspectRatio="xMidYMid meet">${art()}</svg>
+  ${photo ? '' : plate}
   <!-- title + summary -->
   <text x="${px}" y="${py + ph + 78}" font-family="IBM Plex Mono Medium" font-size="20" letter-spacing="3" fill="${MUTED}">${esc(fmtDate(post.date))}</text>
   <text font-family="Sora" font-size="62" font-weight="500" fill="${FG}" letter-spacing="-1">${titleSpans}</text>
@@ -206,7 +235,7 @@ function buildStory(post) {
 </svg>`
 }
 
-const fontFiles = [join(fontDir, 'Sora.ttf'), join(fontDir, 'PlexMono-500.ttf'), join(fontDir, 'PlexMono-400.ttf')]
+const fontFiles = [join(fontDir, 'Sora.ttf'), join(fontDir, 'PlusJakartaSans-400.ttf'), join(fontDir, 'PlusJakartaSans-500.ttf'), join(fontDir, 'PlexMono-500.ttf'), join(fontDir, 'PlexMono-400.ttf')]
 
 function findManropeFont() {
   // Manrope isn't in og-assets; resvg falls back to Sora for the summary, which
@@ -227,6 +256,7 @@ for (const f of files) {
     summary: meta.summary || '',
     date: meta.date || '',
     tags: meta.tags ? meta.tags.split(',').map((t) => t.trim()) : [],
+    pillar: meta.pillar || '',
   }
   const svg = buildStory(post)
   const r = new Resvg(svg, {
