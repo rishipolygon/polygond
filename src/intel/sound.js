@@ -8,14 +8,31 @@ export const soundOn = () => {
 }
 export const setSound = (on) => { try { localStorage.setItem(KEY, on ? 'on' : 'off') } catch { /* private mode */ } }
 
+// Phones: 'ambient' lets our sounds mix with the user's music instead of pausing it
+// (Safari 16.4+), and a silent buffer on the first tap unlocks audio on older iOS.
 function ac() {
   if (typeof window === 'undefined') return null
   const A = window.AudioContext || window.webkitAudioContext
   if (!A) return null
-  if (!ctx) ctx = new A()
-  if (ctx.state === 'suspended') ctx.resume()
+  if (!ctx) {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'ambient' } catch { /* not supported */ }
+    ctx = new A({ latencyHint: 'interactive' })
+    try {
+      const b = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource()
+      src.buffer = b; src.connect(ctx.destination); src.start(0)
+    } catch { /* ignore */ }
+    // Save battery: stop the audio clock while the tab is in the background.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && ctx.state === 'running') ctx.suspend()
+    })
+  }
+  if (ctx.state === 'suspended' || ctx.state === 'interrupted') ctx.resume()
   return ctx
 }
+
+const touch = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+// A very short buzz on Android phones (iOS has no vibration API for the web).
+function haptic(ms = 8) { try { if (soundOn() && touch()) navigator.vibrate?.(ms) } catch { /* ignore */ } }
 
 function note(a, freq, start, dur, gain = 0.06, type = 'sine') {
   const o = a.createOscillator(), g = a.createGain()
@@ -47,7 +64,8 @@ export function playLaunch() {
 export function playTick() {
   if (!soundOn()) return
   const a = ac(); if (!a) return
-  note(a, 1320, a.currentTime, 0.08, 0.025, 'triangle')
+  if (touch()) { note(a, 990, a.currentTime, 0.08, 0.035, 'triangle'); haptic(6) }
+  else note(a, 1320, a.currentTime, 0.08, 0.025, 'triangle')
 }
 
 // A very soft blip when the pointer moves onto a button or card.
@@ -65,8 +83,11 @@ export function playPress() {
   if (!soundOn()) return
   const a = ac(); if (!a) return
   const t = a.currentTime
-  note(a, 880, t, 0.07, 0.03, 'triangle')
-  note(a, 1320, t + 0.045, 0.1, 0.022, 'triangle')
+  // Phone speakers are small and harsh on high notes: go lower and a bit louder.
+  const m = touch() ? [660, 990, 0.045, 0.032] : [880, 1320, 0.03, 0.022]
+  note(a, m[0], t, 0.07, m[2], 'triangle')
+  note(a, m[1], t + 0.045, 0.1, m[3], 'triangle')
+  haptic(8)
 }
 
 // A bright rising chord for the main call to action (sign up, sign in).
@@ -74,7 +95,9 @@ export function playOpen() {
   if (!soundOn()) return
   const a = ac(); if (!a) return
   const t = a.currentTime
-  ;[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => note(a, f, t + i * 0.055, 0.45, 0.03))
+  const g = touch() ? 0.04 : 0.03
+  ;[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => note(a, f, t + i * 0.055, 0.45, g))
+  haptic(14)
 }
 
 // Attach hover and click sounds to every link, button and card inside root.
@@ -90,14 +113,24 @@ export function bindUiSounds(root) {
     cur = el
     if (el && root.contains(el) && fine) playHover()
   }
-  const down = (e) => {
+  const play = (e) => {
     const el = e.target.closest?.(SEL)
-    if (!el || !root.contains(el)) { ac(); return }
+    if (!el || !root.contains(el) || el.dataset.sound === 'none') { ac(); return }
     if (el.dataset.sound === 'open') playOpen()
     else if (el.matches('a, button, [role="button"]')) playPress()
     else ac()
   }
+  // Mouse: sound on press, so it feels instant. Touch: sound on the tap itself
+  // (click), so scrolling past a button stays silent; the first touch still
+  // unlocks audio.
+  const down = (e) => { if (e.pointerType === 'mouse') play(e); else ac() }
+  const click = (e) => {
+    const pt = e.pointerType // 'touch', 'pen', 'mouse', '' (keyboard), or undefined (older Safari)
+    if (pt === 'mouse' || (pt === undefined && !touch())) return
+    play(e)
+  }
   root.addEventListener('pointerover', over)
-  root.addEventListener('pointerdown', down)
-  return () => { root.removeEventListener('pointerover', over); root.removeEventListener('pointerdown', down) }
+  root.addEventListener('pointerdown', down, { passive: true })
+  root.addEventListener('click', click, true)
+  return () => { root.removeEventListener('pointerover', over); root.removeEventListener('pointerdown', down); root.removeEventListener('click', click, true) }
 }

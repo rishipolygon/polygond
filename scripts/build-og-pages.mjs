@@ -138,7 +138,7 @@ const ROUTES = [
     route: 'about',
     title: 'About · Polygon Digital',
     description:
-      'Polygon Digital is an independent research platform covering oil and gas, power markets and the infrastructure behind AI.',
+      'Polygon Digital is an independent research platform covering oil and gas, power markets and the infrastructure behind AI, and the maker of Polygon Intel, a live market terminal.',
   },
   {
     route: 'desk',
