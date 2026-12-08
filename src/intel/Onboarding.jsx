@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check } from 'lucide-react'
 import Mark from '../components/Mark.jsx'
 import { TOPICS, MIN_PICK } from './interests.js'
+import { playTick } from './sound.js'
 
 // First sign-in: the user picks the topics they follow. The overview is built from them.
 export default function Onboarding({ initial, onSave, onClose }) {
@@ -9,7 +10,7 @@ export default function Onboarding({ initial, onSave, onClose }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const editing = Boolean(initial?.length)
-  const toggle = (id) => setPick((p) => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n })
+  const toggle = (id) => playTick() || setPick((p) => { const n = new Set(p); n.has(id) ? n.delete(id) : n.add(id); return n })
 
   async function save(list) {
     setBusy(true); setErr('')
