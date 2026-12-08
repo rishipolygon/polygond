@@ -68,6 +68,19 @@ npm run avdata
 
 Each run costs 7 of the ~25 free daily AV requests (calls are auto-spaced for the 5/min limit, so it takes ~90 seconds). The deploy cron runs 3×/day to stay under the cap. If a run fails, the previous data ships.
 
+## Subscribe and the weekly brief
+
+- **Signup** (`src/lib/subscribe.js`): every signup emails you through Web3Forms.
+  Set `BUTTONDOWN_USERNAME` to your Buttondown username and signups also join the
+  Buttondown list, which sends the confirmation email and handles unsubscribes (CASL).
+- **The brief** lives in `src/briefs/<date>.md` and is published at `/brief/<date>`,
+  with its own share card (`public/og/brief/`). The Sunday weekly-review routine
+  writes it; see `autopilot/routines/weekly-review.md`.
+- **The email**: when a new brief reaches `main`, `.github/workflows/weekly-brief.yml`
+  creates a Buttondown draft (needs the `BUTTONDOWN_API_KEY` repository secret).
+  Review it in Buttondown and press Send. Preview locally with
+  `node scripts/brief/email.mjs src/briefs/<date>.md`.
+
 ## Local development
 
 ```

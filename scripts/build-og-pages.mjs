@@ -106,6 +106,12 @@ const ROUTES = [
       'Every Polygon Digital research note, on oil and gas, power markets and the infrastructure behind AI.',
   },
   {
+    route: 'brief',
+    title: 'The weekly brief · Polygon Digital',
+    description:
+      'One page a week: the three changes in energy and AI power that mattered, why each one matters, and the dates to watch.',
+  },
+  {
     route: 'about',
     title: 'About · Polygon Digital',
     description:
@@ -174,6 +180,26 @@ for (const f of readdirSync(learnDir).filter((f) => f.endsWith('.md'))) {
   )
   count++
   console.log('wrote', `dist/desk/${slug}.html + dist/desk/${slug}/index.html`)
+}
+
+// —— one page per weekly brief ——
+const briefDir = join(root, 'src', 'briefs')
+if (existsSync(briefDir)) {
+  for (const f of readdirSync(briefDir).filter((f) => f.endsWith('.md'))) {
+    const slug = f.replace(/\.md$/, '')
+    const meta = parseFrontmatter(readFileSync(join(briefDir, f), 'utf8'))
+    writeRoute(
+      join('brief', slug),
+      render({
+        title: `${meta.title || slug} · Polygon Digital`,
+        description: meta.summary || '',
+        url: `${SITE}/brief/${slug}`,
+        image: existsSync(join(root, 'public', 'og', 'brief', `${slug}.png`)) ? `${SITE}/og/brief/${slug}.png` : `${SITE}/og/default.png`,
+        type: 'article',
+      })
+    )
+    count++
+  }
 }
 
 console.log(`build-og-pages: ${count} page(s) generated`)
