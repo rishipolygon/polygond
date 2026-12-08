@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, Download, LogOut, Search, SlidersHorizontal, UserRound, Volume2, VolumeX } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, LogOut, Search, SlidersHorizontal, UserRound, Volume2, VolumeX } from 'lucide-react'
 import { useAuth } from './auth.jsx'
 import Mark from '../components/Mark.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
@@ -10,6 +10,8 @@ import { layoutFor } from './interests.js'
 import { insights, marketView } from './insights.js'
 import Onboarding from './Onboarding.jsx'
 import ProfilePanel from './ProfilePanel.jsx'
+import ExportMenu from './ExportMenu.jsx'
+import { seriesExport } from './exports.js'
 import TermsGate from './TermsGate.jsx'
 import { LEGAL_VERSION } from '../lib/legal.js'
 import { marketStatus } from './markets.js'
@@ -535,7 +537,7 @@ function Markets({ data, sel, go }) {
               </div>
               <div className="iv-chart-bar">
                 <Seg value={range} onChange={setRange} items={RANGES.map(([r]) => [r, r])} />
-                <a className="iv-link" href={`/data/${s.id}.csv`} download><Download size={14} /> CSV</a>
+                <ExportMenu what={sel.name} make={() => seriesExport({ s, meta: sel, stats, q })} />
               </div>
               <TermChart lines={[{ key: s.id, name: sel.name, data: cut(s.data, months, monthly) }]} unit={s.unit} monthly={monthly} up={(q.chg ?? 0) >= 0} height={360} />
             </>

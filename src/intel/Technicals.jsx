@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import ExportMenu from './ExportMenu.jsx'
+import { technicalsExport } from './exports.js'
 import { fmt } from './TermChart.jsx'
 import { analyse, screen } from './ta.js'
 
@@ -38,7 +40,7 @@ export default function Technicals({ data, list, sel, go, Card }) {
         {!a ? <Card><p className="iv-empty">Not enough history for technical analysis of {sel.name}.</p></Card> : (
           <>
             <Summary a={a} sel={sel} />
-            <Card className="iv-chart-card ta-chart-card" title={`${sel.name}: price, averages and bands`} sub={`${a.freq} closes · ${a.p.fast}/${a.p.mid}/${a.p.slow}-${a.p.unit} averages · Bollinger ${a.p.bb}, 2σ`}>
+            <Card className="iv-chart-card ta-chart-card" title={`${sel.name}: price, averages and bands`} action={<ExportMenu what={`${sel.name} technical analysis`} make={() => technicalsExport({ a, sel, s: data.series[sel.id] })} />} sub={`${a.freq} closes · ${a.p.fast}/${a.p.mid}/${a.p.slow}-${a.p.unit} averages · Bollinger ${a.p.bb}, 2σ`}>
               <TAChart a={a} unit={data.series[sel.id].unit} />
             </Card>
             <Strategies a={a} unit={data.series[sel.id].unit} Card={Card} />
