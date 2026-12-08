@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useNavigate, useSearchParams, Link } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Database, Fuel, Landmark, Percent, SlidersHorizontal } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Database, Eye, EyeOff, Fuel, Landmark, MailCheck, Percent, SlidersHorizontal } from 'lucide-react'
 import { useAuth } from './auth.jsx'
 import Mark from '../components/Mark.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
@@ -37,9 +37,22 @@ export default function Login() {
   const [prof, setProf] = useState({ first_name: '', last_name: '', role: '', company: '', phone: '', industry: '', heard_from: '' })
   const setP = (k, v) => setProf((p) => ({ ...p, [k]: v }))
   const [consent, setConsent] = useState({ terms: false, marketing: false })
-  const switchMode = (m) => { setMode(m); setStep(1); setMsg(null) }
+  const [show, setShow] = useState(false) // show the password as text
+  const [caps, setCaps] = useState(false) // Caps Lock is on while typing the password
+  const [sent, setSent] = useState(null) // { title, text } after an email was sent
+  const [moved, setMoved] = useState(false) // the user changed screen: focus the first field
+  const switchMode = (m) => { setMode(m); setStep(1); setMsg(null); setSent(null); setShow(false); setMoved(true) }
+  const edit = (fn) => (e) => { fn(e.target.value); if (msg?.kind === 'err') setMsg(null) }
+  const capsCheck = (e) => setCaps(Boolean(e.getModifierState?.('CapsLock')))
 
-  if (auth.user && mode !== 'newpass' && !launch) return <Navigate to="/intel" replace />
+  // Escape leaves the link, reset and "check your inbox" screens.
+  useEffect(() => {
+    const esc = (e) => { if (e.key === 'Escape' && (sent || mode === 'link' || mode === 'reset')) switchMode('signin') }
+    document.addEventListener('keydown', esc)
+    return () => document.removeEventListener('keydown', esc)
+  })
+
+  if (auth.user && mode !== 'newpass' && !launch && !sent) return <Navigate to="/intel" replace />
 
   // The launch: sound, a green wave from the button, then the terminal.
   function go() {
@@ -55,7 +68,7 @@ export default function Login() {
     setMsg(null)
     try {
       if (mode === 'signin') { setLaunch('pending'); await auth.signIn(email, password); go(); return }
-      if (mode === 'signup' && step === 1) { setStep(2); return }
+      if (mode === 'signup' && step === 1) { setStep(2); setMoved(true); return }
       if (mode === 'signup') {
         setLaunch('pending')
         const clean = Object.fromEntries(Object.entries(prof).map(([k, v]) => [k, v.trim()]))
@@ -64,11 +77,11 @@ export default function Login() {
         const data = await auth.signUp(email, password, { ...clean, signed_up_at: now, terms_version: LEGAL_VERSION, terms_accepted_at: now, marketing_opt_in: consent.marketing })
         if (data.session) { go(); return }
         setLaunch(null)
-        setMsg({ kind: 'ok', text: 'Check your inbox and confirm your email to finish.' })
+        setSent({ title: 'Confirm your email', text: 'Open the link in it to finish creating your account.' })
       }
-      if (mode === 'link') { await auth.magicLink(email); setMsg({ kind: 'ok', text: 'We sent a sign-in link to your email.' }) }
-      if (mode === 'reset') { await auth.resetPassword(email); setMsg({ kind: 'ok', text: 'We sent a reset link to your email.' }) }
-      if (mode === 'newpass') { await auth.updatePassword(password); setMsg({ kind: 'ok', text: 'Password changed.' }); setMode('signin') }
+      if (mode === 'link') { await auth.magicLink(email); setSent({ title: 'Check your inbox', text: 'Open the link in it to sign in. The link works once.' }) }
+      if (mode === 'reset') { await auth.resetPassword(email); setSent({ title: 'Check your inbox', text: 'Open the link in it to choose a new password.' }) }
+      if (mode === 'newpass') { setLaunch('pending'); await auth.updatePassword(password); go() }
     } catch (err) {
       setLaunch(null)
       setMsg({ kind: 'err', text: friendlyAuthError(err) })
@@ -87,6 +100,10 @@ export default function Login() {
   const about = mode === 'signup' && step === 2
   const needsPassword = !about && (mode === 'signin' || mode === 'signup' || mode === 'newpass')
   const needsEmail = !about && mode !== 'newpass'
+  const back = mode === 'link' || mode === 'reset' ? ['Cancel', () => switchMode('signin')]
+    : about ? ['Back', () => { setStep(1); setMsg(null); setMoved(true) }]
+    : mode === 'newpass' ? ['Cancel', async () => { await auth.signOut(); switchMode('signin') }]
+    : null
   const label = { signin: 'Sign in', signup: step === 1 ? 'Continue' : 'Create account', link: 'Send link', reset: 'Send reset link', newpass: 'Save password' }[mode]
 
   return (
@@ -119,12 +136,25 @@ export default function Login() {
         </section>
 
         <form className="au-card lg-card lg-r lg-d1" onSubmit={submit}>
-          <span className="lg-card-mark"><Mark size={24} /></span>
-          {mode === 'signup' && <span className="lg-steps"><i className="on" /><i className={step === 2 ? 'on' : ''} />Step {step} of 2</span>}
-          <h2>{about ? 'Tell us about you' : titles[mode][0]}</h2>
-          <p className="lg-sub">{about ? 'This helps us build the right markets for you.' : titles[mode][1]}</p>
+          {!sent && <>
+            <span className="lg-card-mark"><Mark size={24} /></span>
+            {mode === 'signup' && <span className="lg-steps"><i className="on" /><i className={step === 2 ? 'on' : ''} />Step {step} of 2</span>}
+            <h2>{about ? 'Tell us about you' : titles[mode][0]}</h2>
+            <p className="lg-sub">{about ? 'This helps us build the right markets for you.' : titles[mode][1]}</p>
+          </>}
 
-          {!auth.configured ? (
+          {sent ? (
+            <div className="lg-sent" role="status">
+              <span className="lg-sent-ico"><MailCheck size={26} /></span>
+              <h2>{sent.title}</h2>
+              <p>We sent an email to <b>{email}</b>. {sent.text}</p>
+              <p className="lg-sent-tip">Not there after a minute? Check your spam folder.</p>
+              <button type="button" className="lg-btn" onClick={() => switchMode('signin')} autoFocus><ArrowLeft size={17} /><span>Back to sign in</span></button>
+              <div className="lg-alt lg-alt-c">
+                <button type="button" onClick={() => { setSent(null); setMoved(true) }}>Use a different email</button>
+              </div>
+            </div>
+          ) : !auth.configured ? (
             <div className="lg-notice">
               <p>Sign-in is not switched on yet. Polygon Intel opens to early users soon.</p>
               {import.meta.env.DEV && <button type="button" className="lg-btn lg-btn-ghost" onClick={() => { auth.preview(); go() }}>Preview the terminal (local only)</button>}
@@ -133,34 +163,41 @@ export default function Login() {
             <>
               {needsEmail && (
                 <label className="lg-field">
-                  <span>Work email</span>
-                  <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" />
+                  <span>Email</span>
+                  <input key={mode} type="email" required autoComplete="email" autoFocus={moved} value={email} onChange={edit(setEmail)} placeholder="you@company.com" />
                 </label>
               )}
               {about && <ProfileFields v={prof} set={setP} />}
               {about && <Consent v={consent} set={(k, x) => setConsent((p) => ({ ...p, [k]: x }))} />}
               {needsPassword && (
-                <label className="lg-field">
-                  <span>{mode === 'newpass' ? 'New password' : 'Password'}</span>
-                  <input type="password" required minLength={8} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" />
-                </label>
+                <div className="lg-field">
+                  <label htmlFor="lg-pw">{mode === 'newpass' ? 'New password' : 'Password'}{mode === 'signin' && <button type="button" className="lg-forgot" onClick={() => switchMode('reset')}>Forgot password?</button>}</label>
+                  <span className="lg-pw">
+                    <input id="lg-pw" type={show ? 'text' : 'password'} required minLength={8} autoFocus={moved && mode === 'newpass'}
+                      autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={password} onChange={edit(setPassword)}
+                      onKeyUp={capsCheck} onKeyDown={capsCheck} onBlur={() => setCaps(false)}
+                      placeholder={mode === 'signin' ? 'Your password' : 'At least 8 characters'} />
+                    <button type="button" className="lg-eye" onClick={() => setShow((x) => !x)} aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show} title={show ? 'Hide password' : 'Show password'}>
+                      {show ? <EyeOff size={17} /> : <Eye size={17} />}
+                    </button>
+                  </span>
+                  {caps && <small className="lg-caps">Caps Lock is on</small>}
+                </div>
               )}
-              <button className="lg-btn" type="submit" disabled={busy || launch === 'go'}>
-                <span>{busy ? 'Working…' : label}</span>{!busy && <ArrowRight size={17} />}
-                {launch === 'go' && <i className="lg-wave" aria-hidden="true" />}
-              </button>
+              {msg && <p className={`lg-msg lg-msg-${msg.kind}`} role={msg.kind === 'err' ? 'alert' : 'status'}>{msg.text}</p>}
+              <div className={back ? 'lg-actions' : 'lg-actions one'}>
+                {back && <button type="button" className="lg-btn lg-btn-ghost" onClick={back[1]} disabled={busy}>{back[0] === 'Back' && <ArrowLeft size={16} />}{back[0]}</button>}
+                <button className="lg-btn" type="submit" disabled={busy || launch === 'go'}>
+                  <span>{busy ? 'Working…' : label}</span>{!busy && <ArrowRight size={17} />}
+                  {launch === 'go' && <i className="lg-wave" aria-hidden="true" />}
+                </button>
+              </div>
               {import.meta.env.DEV && mode === 'signin' && (
                 <button type="button" className="lg-btn lg-btn-ghost" onClick={() => { auth.preview(); go() }}>Preview the terminal (local only)</button>
               )}
-              {msg && <p className={`lg-msg lg-msg-${msg.kind}`} role="status">{msg.text}</p>}
-              <div className="lg-alt">
-                {mode === 'signin' && <>
-                  <button type="button" onClick={() => switchMode('link')}>Email me a sign-in link</button>
-                  <button type="button" onClick={() => switchMode('reset')}>Forgot password?</button>
-                </>}
-                {about && <button type="button" onClick={() => { setStep(1); setMsg(null) }}>← Back</button>}
-                {mode !== 'signin' && !about && <button type="button" onClick={() => switchMode('signin')}>Back to sign in</button>}
-              </div>
+              {mode === 'signin' && (
+                <div className="lg-alt lg-alt-c"><button type="button" onClick={() => switchMode('link')}>Sign in with an email link instead</button></div>
+              )}
               <div className="lg-sep" />
               <p className="lg-switch">
                 {mode === 'signup'

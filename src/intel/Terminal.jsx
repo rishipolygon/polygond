@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, Download, LogOut, Search, SlidersHorizontal, UserRound, Volume2, VolumeX } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, LogOut, Search, SlidersHorizontal, UserRound, Volume2, VolumeX } from 'lucide-react'
 import { useAuth } from './auth.jsx'
 import Mark from '../components/Mark.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
@@ -10,22 +10,33 @@ import { layoutFor } from './interests.js'
 import { insights, marketView } from './insights.js'
 import Onboarding from './Onboarding.jsx'
 import ProfilePanel from './ProfilePanel.jsx'
+import ExportMenu from './ExportMenu.jsx'
+import { seriesExport } from './exports.js'
 import TermsGate from './TermsGate.jsx'
 import { LEGAL_VERSION } from '../lib/legal.js'
 import { marketStatus } from './markets.js'
+import Technicals from './Technicals.jsx'
+import Outlook from './Outlook.jsx'
+import WtiCma from './WtiCma.jsx'
 import { displayName, initials, profileOf, profileDone } from './profile.js'
 import { ARRIVE_KEY } from './Login.jsx'
 import { soundOn, setSound, playTick } from './sound.js'
 
 // Polygon Intel terminal, in the research site's design language: floating
 // pill nav, rounded cards with soft shadows, Plus Jakarta throughout.
-// Views (?v=): overview, markets, balances, macro, odds.
+// Views (?v=): overview, markets, technicals, outlook, balances, macro, odds.
 
 const INSTRUMENTS = [
   { group: 'Crude', rows: [
     { id: 'wti', code: 'WTI', name: 'WTI Cushing' },
     { id: 'brent', code: 'Brent', name: 'Brent' },
     { id: 'wcs', code: 'WCS', name: 'WCS Hardisty', note: 'Monthly' },
+  ] },
+  { group: 'Futures (NYMEX)', rows: [
+    { id: 'wti_f1', code: 'CL1', name: 'WTI futures, front month' },
+    { id: 'ng_f1', code: 'NG1', name: 'Henry Hub futures, front month' },
+    { id: 'wti_m1m4', code: 'CL1–CL4', name: 'WTI calendar spread, M1–M4' },
+    { id: 'ng_m1m4', code: 'NG1–NG4', name: 'Henry Hub calendar spread, M1–M4' },
   ] },
   { group: 'Spreads', rows: [
     { id: 'wcs_wti', code: 'WCS–WTI', name: 'WCS differential', note: 'Monthly' },
@@ -60,10 +71,15 @@ const byId = Object.fromEntries(ALL.map((x) => [x.id, x]))
 const VIEWS = [
   ['overview', 'Overview'],
   ['markets', 'Markets'],
+  ['technicals', 'Technicals'],
+  ['cma', 'CMA'],
+  ['outlook', 'Outlook'],
   ['balances', 'Balances'],
   ['macro', 'Macro'],
   ['odds', 'Odds'],
 ]
+// Short labels for the phone's bottom bar (seven views)
+const DOCK = { overview: 'Home', technicals: 'Charts', balances: 'Supply' }
 const RANGES = [['1M', 1], ['3M', 3], ['6M', 6], ['1Y', 12], ['2Y', 24], ['Max', 0]]
 
 // —— helpers ——
@@ -136,6 +152,8 @@ export default function Terminal() {
   const needTerms = Boolean(user) && !user.preview && user.user_metadata?.terms_version !== LEGAL_VERSION
   const needProfile = !needTerms && Boolean(user) && !profileDone(user)
   const [editing, setEditing] = useState(false)
+  const closeProf = useCallback(() => setProfOpen(false), [])
+  const closeTopics = useCallback(() => setEditing(false), [])
   const [arrive, setArrive] = useState(() => sessionStorage.getItem(ARRIVE_KEY) === '1')
   useEffect(() => {
     if (!arrive) return
@@ -148,6 +166,11 @@ export default function Terminal() {
   const since = useSince(tick)
   const view = VIEWS.find(([k]) => k === params.get('v'))?.[0] || 'overview'
   const sel = byId[params.get('s')] || byId.wti
+  // phones: keep the active tab in view in the scrolling dock
+  useEffect(() => {
+    const dock = document.querySelector('.iv-dock'), on = dock?.querySelector('.on')
+    if (dock && on) dock.scrollTo({ left: on.offsetLeft - (dock.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' })
+  }, [view])
   const go = (next) => setParams({ ...Object.fromEntries(params), ...next }, { replace: false })
 
   const updated = data && new Date(data.generated).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Edmonton', timeZoneName: 'short' })
@@ -176,7 +199,7 @@ export default function Terminal() {
 
       <nav className="iv-dock" aria-label="Views">
         {VIEWS.map(([k, l]) => (
-          <button key={k} type="button" aria-current={view === k ? 'page' : undefined} className={view === k ? 'on' : ''} onClick={() => go({ v: k })}>{l}</button>
+          <button key={k} type="button" aria-current={view === k ? 'page' : undefined} aria-label={l} className={view === k ? 'on' : ''} onClick={() => go({ v: k })}>{DOCK[k] || l}</button>
         ))}
       </nav>
 
@@ -196,16 +219,19 @@ export default function Terminal() {
 
         {data && view === 'overview' && <Overview data={data} livePoly={livePoly} go={go} interests={interests} onEdit={() => setEditing(true)} />}
         {data && view === 'markets' && <Markets data={data} sel={sel} go={go} />}
+        {data && view === 'technicals' && <Technicals data={data} list={ALL.filter((x) => data.series[x.id]?.data?.length)} sel={data.series[sel.id] ? sel : byId.wti} go={go} Card={Card} />}
+        {data && view === 'cma' && <WtiCma data={data} Card={Card} />}
+        {data && view === 'outlook' && <Outlook data={data} Card={Card} go={go} />}
         {data && view === 'balances' && <Balances data={data} />}
         {data && view === 'macro' && <Macro data={data} go={go} />}
         {data && view === 'odds' && <Odds data={data} livePoly={livePoly} />}
 
         <div className="iv-fine">
           <p><b>Not investment advice.</b> Polygon Intel gives general market information only. It is not a recommendation to buy, sell or hold
-            any security, commodity or contract. Insights are statistics from past data, not forecasts. Prediction-market odds are what traders
+            any security, commodity or contract. Insights and technical signals are statistics and rules applied to past data, not forecasts. Agency forecasts are the named agency's view. CMA figures are calculated from public settles, not an official index. Prediction-market odds are what traders
             on those platforms price, not our view. Talk to a registered adviser before you act.</p>
           <p>Prices from FRED, EIA and the Government of Alberta are end-of-day or period averages and lag the market. Polymarket odds refresh
-            live; Kalshi odds refresh with each data job. Exchange settlements (NYMEX, ICE, NGX) need a licence and are not shown.</p>
+            live; Kalshi odds refresh with each data job. NYMEX futures come from the EIA's public republication, a few days behind; CFTC positioning is weekly. Live exchange data (CME, ICE, NGX) needs a licence and is not shown.</p>
           <p className="iv-fine-links"><Link to="/disclaimer">Disclaimer</Link><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link></p>
         </div>
       </main>
@@ -213,12 +239,12 @@ export default function Terminal() {
       {needTerms && <TermsGate onAccept={updateProfile} onSignOut={signOut} />}
 
       {!needTerms && (profOpen || needProfile) && (
-        <ProfilePanel user={user} required={needProfile} onSave={updateProfile}
-          onClose={() => setProfOpen(false)} onTopics={() => setEditing(true)} />
+        <ProfilePanel user={user} required={needProfile} onSave={updateProfile} onSignOut={signOut}
+          onClose={closeProf} onTopics={() => setEditing(true)} />
       )}
 
       {!needTerms && !needProfile && !profOpen && (editing || (user && !interests)) && (
-        <Onboarding initial={interests} onClose={() => setEditing(false)}
+        <Onboarding initial={interests} onClose={closeTopics}
           onSave={async (list) => { await saveInterests(list); setEditing(false); go({ v: 'overview' }) }} />
       )}
     </div>
@@ -476,10 +502,10 @@ function Markets({ data, sel, go }) {
   return (
     <div className="iv-row iv-row-mk">
       <Card title="Markets" sub="Select to chart" className="iv-list-card">
-        {INSTRUMENTS.map((g) => (
+        {INSTRUMENTS.filter((g) => g.rows.some((r) => data.series[r.id])).map((g) => (
           <div key={g.group} className="iv-grp">
             <h3>{g.group}</h3>
-            {g.rows.map((r) => {
+            {g.rows.filter((r) => data.series[r.id]).map((r) => {
               const qs = quote(data.series[r.id])
               return (
                 <button key={r.id} type="button" className={`iv-li${sel.id === r.id ? ' on' : ''}`} onClick={() => go({ s: r.id })}>
@@ -519,14 +545,14 @@ function Markets({ data, sel, go }) {
               </div>
               <div className="iv-chart-bar">
                 <Seg value={range} onChange={setRange} items={RANGES.map(([r]) => [r, r])} />
-                <a className="iv-link" href={`/data/${s.id}.csv`} download><Download size={14} /> CSV</a>
+                <ExportMenu what={sel.name} make={() => seriesExport({ s, meta: sel, stats, q })} />
               </div>
               <TermChart lines={[{ key: s.id, name: sel.name, data: cut(s.data, months, monthly) }]} unit={s.unit} monthly={monthly} up={(q.chg ?? 0) >= 0} height={360} />
             </>
           )}
         </Card>
 
-        {q && <Insights s={s} id={sel.id} markets={data.predictions?.markets} />}
+        {q && <Insights s={s} id={sel.id} markets={data.predictions?.markets} onTech={() => go({ v: 'technicals', s: sel.id })} />}
 
         {q && (
           <div className="iv-row iv-row-2">
@@ -551,7 +577,7 @@ function Markets({ data, sel, go }) {
 }
 
 // Three insights on the selected series, plus the market view when one is linked.
-function Insights({ s, id, markets, compact }) {
+function Insights({ s, id, markets, compact, onTech }) {
   const list = useMemo(() => insights(s, id), [s, id])
   const mv = useMemo(() => marketView(id, markets), [id, markets])
   if (!list.length) return null
@@ -575,7 +601,8 @@ function Insights({ s, id, markets, compact }) {
   )
   if (compact) return body
   return (
-    <Card title="Insights" sub="Computed from this series' own history. Not investment advice.">
+    <Card title="Insights" sub="Computed from this series' own history. Not investment advice."
+      action={onTech && <button type="button" className="iv-link" onClick={onTech}>Technical analysis <ArrowRight size={15} /></button>}>
       {body}
     </Card>
   )

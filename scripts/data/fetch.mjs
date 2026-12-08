@@ -25,6 +25,7 @@ if (process.env.HTTPS_PROXY && !process.env.NODE_USE_ENV_PROXY) {
 }
 
 import { predictions } from './predictions.mjs'
+import { futures, cot } from './cme.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const outDir = join(root, 'public', 'data')
@@ -44,7 +45,7 @@ const isoDay = (d) => d.slice(0, 10)
 const yearsAgo = (n) => { const d = new Date(); d.setFullYear(d.getFullYear() - n); return d.toISOString().slice(0, 10) }
 
 // ——— FRED (fredgraph.csv needs no key) ———
-async function fred(id, since = yearsAgo(2)) {
+async function fred(id, since = yearsAgo(3)) { // 3 years: enough for 200-day averages and strategy backtests
   const text = await get(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=${since}`)
   return text.trim().split('\n').slice(1)
     .map((l) => l.split(','))
@@ -177,6 +178,14 @@ await add('crack_321', { label: '3-2-1 crack, New York Harbor', unit: 'US$/bbl',
     return zip(gu, w, (p, wv) => p - wv)
   })
 await add('henry_hub', { label: 'Henry Hub natural gas, spot', unit: 'US$/MMBtu', freq: 'daily', source: fredSrc('DHHNGSP') }, () => fred('DHHNGSP'))
+// Bank of Canada daily average exchange rate (Valet API, no key). Canadian
+// crude contracts usually convert at this rate, not the New York noon rate.
+await add('usdcad_boc', { label: 'USD/CAD, Bank of Canada daily rate', unit: 'C$ per US$', freq: 'daily',
+  source: { name: 'Bank of Canada, daily exchange rates', url: 'https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/' } },
+  async () => {
+    const j = await get(`https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?start_date=${yearsAgo(3)}`, 'json')
+    return j.observations.map((o) => [o.d, Number(o.FXUSDCAD?.v)]).filter(([, v]) => Number.isFinite(v))
+  })
 await add('cad_usd', { label: 'Canadian dollars per US dollar', unit: 'C$ per US$', freq: 'daily', source: fredSrc('DEXCAUS') }, () => fred('DEXCAUS'))
 
 await add('wcs', { label: 'WCS, Hardisty (monthly average)', unit: 'US$/bbl', freq: 'monthly', source: abSrc('OilPrice') },
@@ -201,6 +210,30 @@ await add('can_10y', { label: 'Canada 10-year government bond yield', unit: '%',
 await add('umcsent', { label: 'University of Michigan consumer sentiment', unit: 'index', freq: 'monthly', source: fredSrc('UMCSENT') }, () => fred('UMCSENT', yearsAgo(6)))
 await add('mich_infl', { label: 'UMich 1-year inflation expectations', unit: '%', freq: 'monthly', source: fredSrc('MICH') }, () => fred('MICH', yearsAgo(6)))
 await add('us_gasoline', { label: 'US regular gasoline, retail', unit: 'US$/gal', freq: 'weekly', source: fredSrc('GASREGW') }, () => fred('GASREGW', yearsAgo(3)))
+
+// NYMEX futures (EIA) and CFTC positioning: scripts/data/cme.mjs
+let fut = null
+try {
+  fut = await futures(yearsAgo(3))
+} catch (e) {
+  errors.push(`futures: ${e.message}`)
+}
+const futSrc = (k) => fut?.[k]?.source || previous.futures?.[k]?.source || { name: 'EIA, NYMEX futures prices', url: 'https://www.eia.gov/dnav/pet/pet_pri_fut_s1_d.htm' }
+await add('wti_f1', { label: 'WTI crude futures, front month (NYMEX)', unit: 'US$/bbl', freq: 'daily', source: futSrc('wti') }, async () => fut.wti.m1)
+await add('ng_f1', { label: 'Henry Hub futures, front month (NYMEX)', unit: 'US$/MMBtu', freq: 'daily', source: futSrc('ng') }, async () => fut.ng.m1)
+await add('wti_m1m4', { label: 'WTI futures, month 1 minus month 4', unit: 'US$/bbl', freq: 'daily', source: futSrc('wti'), derived: 'Contract 1 minus contract 4. Above zero: backwardation (near barrels cost more)' }, async () => fut.wti.spread14)
+await add('ng_m1m4', { label: 'Henry Hub futures, month 1 minus month 4', unit: 'US$/MMBtu', freq: 'daily', source: futSrc('ng'), derived: 'Contract 1 minus contract 4. Above zero: backwardation' }, async () => fut.ng.spread14)
+let futures_ = previous.futures || null
+if (fut) futures_ = Object.fromEntries(Object.entries(fut).map(([k, v]) => [k, { name: v.name, unit: v.unit, source: v.source, curve: v.curve, stale: false }]))
+else if (futures_) for (const k in futures_) futures_[k].stale = true
+
+let positioning = previous.cot || null
+try {
+  positioning = { ...(await cot()), stale: false }
+} catch (e) {
+  errors.push(`cot: ${e.message}`)
+  if (positioning) positioning.stale = true
+}
 
 // EIA weekly petroleum balance: stocks, imports, exports
 let balance = previous.balance || null
@@ -232,7 +265,7 @@ try {
   if (markets) markets.stale = true
 }
 
-const out = { generated: new Date().toISOString(), series, storage, balance, predictions: markets, errors }
+const out = { generated: new Date().toISOString(), series, storage, balance, futures: futures_, cot: positioning, predictions: markets, errors }
 writeFileSync(outPath, JSON.stringify(out) + '\n')
 
 // one CSV per series, for download
