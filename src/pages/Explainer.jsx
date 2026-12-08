@@ -6,6 +6,7 @@ import { resourceById } from '../lib/resources.js'
 import { posts } from '../lib/posts.js'
 import { pillarOf } from '../lib/energy.js'
 import NoteCard from '../components/NoteCard.jsx'
+import IntelPromo from '../components/IntelPromo.jsx'
 
 marked.setOptions({ gfm: true })
 
@@ -48,6 +49,8 @@ export default function Explainer() {
           </ul>
         </aside>
       )}
+
+      <IntelPromo variant="nudge" />
 
       {next && next !== e && (
         <nav className="post-nav">
