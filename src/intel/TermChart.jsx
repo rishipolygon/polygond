@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 
 // Main terminal chart. Fills its container, price axis on the right (trading
 // convention), "nice" gridlines, month/quarter/year ticks, a crosshair with
@@ -20,32 +20,33 @@ function niceTicks(lo, hi, n = 5) {
 export const fmt = (v, unit) => {
   if (v == null || Number.isNaN(v)) return '—'
   const a = Math.abs(v)
-  const d = unit === 'kb/d' || a >= 1000 ? 0 : unit === 'C$ per US$' ? 4 : a >= 100 ? 1 : 2
+  const d = unit === 'kb/d' || a >= 1000 ? 0 : /per/.test(unit || '') ? 4 : unit === 'index' ? 1 : a >= 100 ? 1 : 2
   return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })
 }
 
 const ts = (iso) => Date.parse(iso + 'T00:00:00Z')
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-function timeTicks(t0, t1) {
-  const days = (t1 - t0) / 864e5
-  const stepM = days > 1100 ? 12 : days > 500 ? 3 : days > 200 ? 2 : 1
+function timeTicks(t0, t1, maxN = 8) {
+  const months = (t1 - t0) / (864e5 * 30.4)
+  const stepM = [1, 2, 3, 6, 12, 24, 60].find((s) => months / s <= maxN) || 120
   const d = new Date(t0); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + 1)
   while (d.getUTCMonth() % stepM) d.setUTCMonth(d.getUTCMonth() + 1)
   const out = []
   while (d.getTime() <= t1) {
     const m = d.getUTCMonth()
-    out.push({ t: d.getTime(), label: m === 0 || stepM === 12 ? String(d.getUTCFullYear()) : MON[m] })
+    out.push({ t: d.getTime(), label: m === 0 || stepM >= 12 ? String(d.getUTCFullYear()) : MON[m] })
     d.setUTCMonth(m + stepM)
   }
   return out
 }
 
-export default function TermChart({ lines, unit, monthly, height: tall = 380, up }) {
+export default function TermChart({ lines, unit, monthly, height: tall = 380, up, area = true }) {
+  const gid = useId().replace(/:/g, '')
   const box = useRef(null)
   const [w, setW] = useState(800)
   const [hover, setHover] = useState(null)
-  const height = w < 560 ? 240 : tall
+  const height = w < 560 ? Math.min(240, tall) : tall
 
   useEffect(() => {
     const el = box.current
@@ -70,7 +71,7 @@ export default function TermChart({ lines, unit, monthly, height: tall = 380, up
     const y = (v) => PAD.t + (1 - (v - lo) / (hi - lo)) * (height - PAD.t - PAD.b)
     const main = lines.find((l) => !l.ref) || lines[0]
     const dates = main.data.map((p) => p[0])
-    return { t0, t1, lo, hi, ticks, dec, x, y, main, dates, xt: timeTicks(t0, t1) }
+    return { t0, t1, lo, hi, ticks, dec, x, y, main, dates, xt: timeTicks(t0, t1, Math.max(3, Math.floor(w / 90))) }
   }, [lines, w, height])
 
   if (!g) return <div ref={box} className="tc-empty">No data in this range.</div>
@@ -110,13 +111,25 @@ export default function TermChart({ lines, unit, monthly, height: tall = 380, up
         <line x1={w - PAD.r} x2={w - PAD.r} y1={PAD.t} y2={height - PAD.b} className="tc-axis" />
         <line x1={PAD.l} x2={w - PAD.r} y1={height - PAD.b} y2={height - PAD.b} className="tc-axis" />
 
+        <defs>
+          <linearGradient id={`tcg${gid}`} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" className="tc-g0" />
+            <stop offset="100%" className="tc-g1" />
+          </linearGradient>
+        </defs>
+        {area && (() => {
+          const d = g.main.data
+          if (d.length < 2) return null
+          const base = height - PAD.b
+          return <path d={`${path(d)}L${g.x(ts(d[d.length - 1][0])).toFixed(1)},${base}L${g.x(ts(d[0][0])).toFixed(1)},${base}Z`} fill={`url(#tcg${gid})`} className="tc-area" />
+        })()}
         {lines.map((l) => <path key={l.key} d={path(l.data)} className={l.ref ? 'tc-line tc-ref' : 'tc-line'} />)}
 
         {/* last value */}
         <line x1={PAD.l} x2={w - PAD.r} y1={g.y(last[1])} y2={g.y(last[1])} className={`tc-lastline ${up ? 'up' : 'dn'}`} />
         <g className={`tc-tag ${up ? 'up' : 'dn'}`}>
-          <rect x={w - PAD.r + 1} y={g.y(last[1]) - 9} width={PAD.r - 2} height="18" rx="2" />
-          <text x={w - PAD.r + 7} y={g.y(last[1]) + 4}>{fmt(last[1], unit)}</text>
+          <rect x={w - PAD.r + 2} y={g.y(last[1]) - 10} width={PAD.r - 4} height="20" rx="10" />
+          <text x={w - PAD.r / 2} y={g.y(last[1]) + 4} textAnchor="middle">{fmt(last[1], unit)}</text>
         </g>
 
         {hover && (
@@ -126,12 +139,12 @@ export default function TermChart({ lines, unit, monthly, height: tall = 380, up
             {hv.map(({ l, v }) => v != null && <circle key={l.key} cx={hx} cy={g.y(v)} r="3" className={l.ref ? 'ref' : ''} />)}
             {hMain != null && (
               <g className="tc-htag">
-                <rect x={w - PAD.r + 1} y={g.y(hMain) - 9} width={PAD.r - 2} height="18" rx="2" />
-                <text x={w - PAD.r + 7} y={g.y(hMain) + 4}>{fmt(hMain, unit)}</text>
+                <rect x={w - PAD.r + 2} y={g.y(hMain) - 10} width={PAD.r - 4} height="20" rx="10" />
+                <text x={w - PAD.r / 2} y={g.y(hMain) + 4} textAnchor="middle">{fmt(hMain, unit)}</text>
               </g>
             )}
             <g className="tc-htag">
-              <rect x={Math.min(Math.max(hx - 38, PAD.l), w - PAD.r - 76)} y={height - PAD.b + 2} width="76" height="18" rx="2" />
+              <rect x={Math.min(Math.max(hx - 38, PAD.l), w - PAD.r - 76)} y={height - PAD.b + 2} width="76" height="20" rx="10" />
               <text x={Math.min(Math.max(hx, PAD.l + 38), w - PAD.r - 38)} y={height - PAD.b + 15} textAnchor="middle">{dlabel(hover)}</text>
             </g>
           </g>
@@ -156,5 +169,5 @@ export function Spark({ data, up, w = 64, h = 20 }) {
   const vs = data.map((p) => p[1])
   const lo = Math.min(...vs), hi = Math.max(...vs)
   const d = vs.map((v, i) => `${i ? 'L' : 'M'}${((i / (vs.length - 1)) * (w - 2) + 1).toFixed(1)},${(h - 2 - ((v - lo) / (hi - lo || 1)) * (h - 4)).toFixed(1)}`).join('')
-  return <svg width={w} height={h} className={`spark ${up ? 'up' : 'dn'}`} aria-hidden="true"><path d={d} /></svg>
+  return <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className={`spark ${up ? 'up' : 'dn'}`} aria-hidden="true"><path d={d} vectorEffect="non-scaling-stroke" /></svg>
 }

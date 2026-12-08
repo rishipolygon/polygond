@@ -8,6 +8,8 @@ export const supabase = intelConfigured
 
 const AuthContext = createContext(null)
 const PREVIEW_KEY = 'pi-preview'
+const INTERESTS_KEY = 'pi-interests'
+const localInterests = () => { try { return JSON.parse(localStorage.getItem(INTERESTS_KEY)) } catch { return null } }
 
 // Holds the signed-in user. In local development, when Supabase is not set up
 // yet, a "preview" session lets you see the terminal without an account.
@@ -31,8 +33,22 @@ export function AuthProvider({ children }) {
     return () => sub.subscription.unsubscribe()
   }, [])
 
+  // Topics the user follows: kept on the Supabase account (a local copy for the preview session).
+  const interests = user?.user_metadata?.interests ?? (user?.preview ? localInterests() : null)
+
   const value = useMemo(() => ({
     user,
+    interests,
+    async saveInterests(list) {
+      localStorage.setItem(INTERESTS_KEY, JSON.stringify(list))
+      if (supabase && user && !user.preview) {
+        const { data, error } = await supabase.auth.updateUser({ data: { interests: list } })
+        if (error) throw error
+        setUser(data.user)
+      } else {
+        setUser((u) => (u ? { ...u, user_metadata: { ...(u.user_metadata || {}), interests: list } } : u))
+      }
+    },
     ready,
     configured: Boolean(supabase),
     redirectTo: () => `${window.location.origin}/intel`,
@@ -67,7 +83,7 @@ export function AuthProvider({ children }) {
       sessionStorage.setItem(PREVIEW_KEY, '1')
       setUser({ email: 'preview@localhost', preview: true })
     },
-  }), [user, ready])
+  }), [user, ready, interests])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
