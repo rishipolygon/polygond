@@ -184,7 +184,7 @@ export default function About() {
                   </svg>
                   LinkedIn
                 </a>
-                <a className="au-pill au-pill-light au-pill-sm" href="mailto:rishabh.yyc@gmail.com">
+                <a className="au-pill au-pill-light au-pill-sm" href="mailto:contact@polygond.com">
                   <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                     <rect x="3" y="5" width="18" height="14" rx="2" />
                     <path d="m3 7 9 6 9-6" />
