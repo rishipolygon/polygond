@@ -71,7 +71,7 @@ export function problemsIn(markdown) {
 export function checkContent() {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..')
   const problems = []
-  for (const dir of ['src/posts', 'src/learn'])
+  for (const dir of ['src/posts', 'src/learn', 'src/briefs'])
     for (const f of readdirSync(join(root, dir)).filter((f) => f.endsWith('.md'))) {
       const text = readFileSync(join(root, dir, f), 'utf8').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '')
       for (const p of problemsIn(text)) problems.push(`${dir}/${f}: ${p}`)
