@@ -221,14 +221,12 @@ try {
   errors.push(`futures: ${e.message}`)
 }
 const futSrc = (k) => fut?.[k]?.source || previous.futures?.[k]?.source || { name: 'EIA, NYMEX futures prices', url: 'https://www.eia.gov/dnav/pet/pet_pri_fut_s1_d.htm' }
-await add('wti_f1', { label: 'WTI crude futures, front month (NYMEX)', unit: 'US$/bbl', freq: 'daily', source: futSrc('wti') }, async () => fut.wti.m1)
-await add('ng_f1', { label: 'Henry Hub futures, front month (NYMEX)', unit: 'US$/MMBtu', freq: 'daily', source: futSrc('ng') }, async () => fut.ng.m1)
-await add('wti_m1m4', { label: 'WTI futures, month 1 minus month 4', unit: 'US$/bbl', freq: 'daily', source: futSrc('wti'), derived: 'Contract 1 minus contract 4. Above zero: backwardation (near barrels cost more)' }, async () => fut.wti.spread14)
-await add('ng_m1m4', { label: 'Henry Hub futures, month 1 minus month 4', unit: 'US$/MMBtu', freq: 'daily', source: futSrc('ng'), derived: 'Contract 1 minus contract 4. Above zero: backwardation' }, async () => fut.ng.spread14)
-let futures_ = previous.futures || null
-if (fut) futures_ = { ...Object.fromEntries(Object.entries(futures_ || {}).map(([k, v]) => [k, { ...v, stale: true }])),
-  ...Object.fromEntries(Object.entries(fut).map(([k, v]) => [k, { name: v.name, unit: v.unit, source: v.source, curve: v.curve, stale: false }])) }
-else if (futures_) for (const k in futures_) futures_[k].stale = true
+if (fut?.wti) await add('wti_f1', { label: 'WTI crude futures, front month (NYMEX)', unit: 'US$/bbl', freq: 'daily', source: futSrc('wti') }, async () => fut.wti.m1)
+if (fut?.ng) await add('ng_f1', { label: 'Henry Hub futures, front month (NYMEX)', unit: 'US$/MMBtu', freq: 'daily', source: futSrc('ng') }, async () => fut.ng.m1)
+if (fut?.wti) await add('wti_m1m4', { label: 'WTI futures, month 1 minus month 4', unit: 'US$/bbl', freq: 'daily', source: futSrc('wti'), derived: 'Contract 1 minus contract 4. Above zero: backwardation (near barrels cost more)' }, async () => fut.wti.spread14)
+if (fut?.ng) await add('ng_m1m4', { label: 'Henry Hub futures, month 1 minus month 4', unit: 'US$/MMBtu', freq: 'daily', source: futSrc('ng'), derived: 'Contract 1 minus contract 4. Above zero: backwardation' }, async () => fut.ng.spread14)
+let futures_ = null // only current curves ship
+if (fut && Object.keys(fut).length) futures_ = Object.fromEntries(Object.entries(fut).map(([k, v]) => [k, { name: v.name, unit: v.unit, source: v.source, curve: v.curve, stale: false }]))
 
 let positioning = previous.cot || null
 try {
