@@ -13,14 +13,14 @@ export default function Briefs() {
           <span className="au-badge">Weekly brief</span>
           <h1>The weekly brief</h1>
           <p>
-            One page, once a week. The three changes in energy and AI power that mattered,
+            One page, every Monday. The three changes in energy and AI power that mattered,
             why each one matters, and the dates to watch. Written for people who run trading
             books, analysis teams and companies.
           </p>
         </header>
 
         {briefs.length === 0 ? (
-          <p className="dk-empty">The first brief is on its way.</p>
+          <p className="dk-empty">The first brief comes out on Monday. Subscribe below to get it by email.</p>
         ) : (
           <ol className="brief-list">
             {briefs.map((b) => (
