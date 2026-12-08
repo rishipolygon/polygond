@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Database, Fuel, Landmark, Percent, SlidersHorizontal } from 'lucide-react'
 import { useAuth } from './auth.jsx'
 import Mark from '../components/Mark.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
-import { playLaunch } from './sound.js'
+import { playLaunch, bindUiSounds } from './sound.js'
 import ProfileFields from './ProfileFields.jsx'
 import Consent from './Consent.jsx'
 import { LEGAL_VERSION } from '../lib/legal.js'
@@ -25,6 +25,7 @@ const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(pre
 export default function Login() {
   const auth = useAuth()
   const nav = useNavigate()
+  useEffect(() => bindUiSounds(document.body), [])
   const [params] = useSearchParams()
   const [mode, setMode] = useState(params.get('reset') ? 'newpass' : params.get('mode') === 'signup' ? 'signup' : 'signin')
   const [email, setEmail] = useState('')
