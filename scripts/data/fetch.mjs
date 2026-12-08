@@ -215,6 +215,8 @@ await add('us_gasoline', { label: 'US regular gasoline, retail', unit: 'US$/gal'
 let fut = null
 try {
   fut = await futures(yearsAgo(3))
+  for (const e of fut.errors || []) errors.push(`futures ${e}`)
+  delete fut.errors
 } catch (e) {
   errors.push(`futures: ${e.message}`)
 }
@@ -224,7 +226,8 @@ await add('ng_f1', { label: 'Henry Hub futures, front month (NYMEX)', unit: 'US$
 await add('wti_m1m4', { label: 'WTI futures, month 1 minus month 4', unit: 'US$/bbl', freq: 'daily', source: futSrc('wti'), derived: 'Contract 1 minus contract 4. Above zero: backwardation (near barrels cost more)' }, async () => fut.wti.spread14)
 await add('ng_m1m4', { label: 'Henry Hub futures, month 1 minus month 4', unit: 'US$/MMBtu', freq: 'daily', source: futSrc('ng'), derived: 'Contract 1 minus contract 4. Above zero: backwardation' }, async () => fut.ng.spread14)
 let futures_ = previous.futures || null
-if (fut) futures_ = Object.fromEntries(Object.entries(fut).map(([k, v]) => [k, { name: v.name, unit: v.unit, source: v.source, curve: v.curve, stale: false }]))
+if (fut) futures_ = { ...Object.fromEntries(Object.entries(futures_ || {}).map(([k, v]) => [k, { ...v, stale: true }])),
+  ...Object.fromEntries(Object.entries(fut).map(([k, v]) => [k, { name: v.name, unit: v.unit, source: v.source, curve: v.curve, stale: false }])) }
 else if (futures_) for (const k in futures_) futures_[k].stale = true
 
 let positioning = previous.cot || null
