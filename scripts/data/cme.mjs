@@ -42,16 +42,27 @@ export async function eiaDaily(url, since) {
 }
 
 const FUT = {
-  wti: { name: 'WTI crude (NYMEX CL)', unit: 'US$/bbl', url: (n) => `https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=RCLC${n}&f=D`, page: 'https://www.eia.gov/dnav/pet/pet_pri_fut_s1_d.htm' },
-  ng: { name: 'Henry Hub natural gas (NYMEX NG)', unit: 'US$/MMBtu', url: (n) => `https://www.eia.gov/dnav/ng/hist/LeafHandler.ashx?n=NG&s=RNGC${n}&f=D`, page: 'https://www.eia.gov/dnav/ng/ng_pri_fut_s1_d.htm' },
+  // Each series has two public addresses: the static history page and the LeafHandler view. Try both.
+  wti: { name: 'WTI crude (NYMEX CL)', unit: 'US$/bbl', page: 'https://www.eia.gov/dnav/pet/pet_pri_fut_s1_d.htm',
+    urls: (n) => [`https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=RCLC${n}&f=D`, `https://www.eia.gov/dnav/pet/hist/rclc${n}d.htm`] },
+  ng: { name: 'Henry Hub natural gas (NYMEX NG)', unit: 'US$/MMBtu', page: 'https://www.eia.gov/dnav/ng/ng_pri_fut_s1_d.htm',
+    urls: (n) => [`https://www.eia.gov/dnav/ng/hist/rngc${n}d.htm`, `https://www.eia.gov/dnav/ng/hist/LeafHandler.ashx?n=NG&s=RNGC${n}&f=D`, `https://www.eia.gov/dnav/ng/hist/LeafHandler.ashx?n=ng&s=rngc${n}&f=d`] },
+}
+
+async function firstOk(urls, since) {
+  const errs = []
+  for (const u of urls) { try { return await eiaDaily(u, since) } catch (e) { errs.push(e.message) } }
+  throw new Error(errs.join(' | '))
 }
 
 // The four contracts, joined by date; plus snapshots of the curve.
+// Each product stands alone: a failure in one does not stop the other.
 export async function futures(since) {
-  const out = {}
+  const out = {}, errors = []
   for (const [k, f] of Object.entries(FUT)) {
+   try {
     const cs = []
-    for (let n = 1; n <= 4; n++) cs.push(await eiaDaily(f.url(n), since))
+    for (let n = 1; n <= 4; n++) cs.push(await firstOk(f.urls(n), since))
     const maps = cs.map((c) => new Map(c))
     const dates = cs[0].map(([d]) => d).filter((d) => maps.every((mp) => mp.has(d)))
     const curveAt = (d) => maps.map((mp) => mp.get(d))
@@ -67,7 +78,10 @@ export async function futures(since) {
       spread12: dates.map((d) => [d, round(maps[0].get(d) - maps[1].get(d))]),
       curve: snaps,
     }
+   } catch (e) { errors.push(`${k}: ${e.message}`) }
   }
+  if (!Object.keys(out).length) throw new Error(errors.join('; '))
+  if (errors.length) out.errors = errors
   return out
 }
 
