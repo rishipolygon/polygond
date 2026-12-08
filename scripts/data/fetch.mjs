@@ -1,4 +1,4 @@
-// Free, keyless market data for the /dashboard page.
+// Free, keyless market data for the Polygon Intel terminal (/intel).
 //
 //   npm run data
 //
@@ -7,8 +7,9 @@
 // use; each series carries its source name and URL. If a source fails, the
 // series keeps its last good values from the previous dashboard.json, marked stale.
 //
-// Sources: FRED (St. Louis Fed), EIA, Alberta Economic Dashboard, Canada Energy
-// Regulator open data, AESO. Runs in the deploy workflow before each build.
+// Sources: FRED (St. Louis Fed), EIA (gas storage, weekly petroleum report),
+// Alberta Economic Dashboard, Kalshi and Polymarket (scripts/data/predictions.mjs).
+// Runs in the deploy workflow before each build.
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -22,6 +23,8 @@ if (process.env.HTTPS_PROXY && !process.env.NODE_USE_ENV_PROXY) {
   })
   process.exit(r.status ?? 1)
 }
+
+import { predictions } from './predictions.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const outDir = join(root, 'public', 'data')
@@ -70,36 +73,6 @@ async function alberta(table, type) {
 }
 const abSrc = (page) => ({ name: 'Alberta Economic Dashboard, Government of Alberta', url: `https://economicdashboard.alberta.ca/${page}` })
 
-// ——— CER pipeline throughput and capacity (monthly, kb/d) ———
-const M3_TO_KBD = 6.2898 // 1,000 m3/d -> kb/d
-// keyPoint: which measurement point represents the line (e.g. the export point)
-async function cerPipeline(file, keyPoint) {
-  const rows = parseCsv((await get(`https://www.cer-rec.gc.ca/open/energy/throughput-capacity/${file}-throughput-and-capacity.csv`)).replace(/^﻿/, ''))
-  const head = rows[0].map((h) => h.toLowerCase())
-  const col = (n) => head.findIndex((h) => h.startsWith(n))
-  const iDate = col('date'), iKey = col('key point'), iProd = col('product'), iThr = col('throughput')
-  const iCom = col('committed'), iUnc = col('uncommitted'), iCap = col('available capacity')
-  const num = (c, i) => (i >= 0 && c[i] !== '' && c[i] != null && !isNaN(+c[i]) ? +c[i] : null)
-  const byProduct = new Map(), totals = new Map(), cap = new Map()
-  for (const c of rows.slice(1)) {
-    const d = c[iDate]
-    if (!d || d < yearsAgo(4) || !keyPoint.test(c[iKey] || '')) continue
-    const prod = (c[iProd] || '').toLowerCase()
-    const t = num(c, iThr)
-    if (prod === 'total') {
-      const tot = t ?? (num(c, iCom) != null ? num(c, iCom) + (num(c, iUnc) || 0) : null)
-      if (tot != null) totals.set(d, tot)
-    } else if (t != null) {
-      byProduct.set(d, (byProduct.get(d) || 0) + t)
-    }
-    if (num(c, iCap) != null) cap.set(d, Math.max(cap.get(d) || 0, num(c, iCap)))
-  }
-  // a published total row wins; otherwise the sum of the product rows
-  const thr = new Map([...byProduct, ...totals])
-  const toSeries = (m) => [...m].sort(([x], [y]) => x.localeCompare(y)).map(([d, v]) => [d, round(v * M3_TO_KBD, 0)])
-  return { throughput: toSeries(thr), capacity: toSeries(cap) }
-}
-
 // RFC 4180 CSV: quoted fields may contain commas, quotes and line breaks
 function parseCsv(text) {
   const rows = []; let row = []; let cur = ''; let q = false
@@ -117,7 +90,6 @@ function parseCsv(text) {
   if (cur || row.length) { row.push(cur.trim()); rows.push(row) }
   return rows.filter((r) => r.length > 1)
 }
-const cerSrc = (file) => ({ name: 'Canada Energy Regulator, pipeline throughput and capacity', url: `https://www.cer-rec.gc.ca/open/energy/throughput-capacity/${file}-throughput-and-capacity.csv` })
 
 // ——— EIA weekly natural gas storage ———
 async function eiaStorage() {
@@ -138,20 +110,42 @@ async function eiaStorage() {
   }
 }
 
-// ——— AESO pool price (daily average of hourly prices) ———
-async function aesoPool() {
-  const end = new Date()
-  const start = new Date(end.getTime() - 90 * 864e5)
-  const f = (d) => `${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}${d.getFullYear()}`
-  const text = await get(`https://ets.aeso.ca/ets_web/ip/Market/Reports/HistoricalPoolPriceReportServlet?beginDate=${f(start)}&endDate=${f(end)}&contentType=csv`)
-  const days = new Map()
-  for (const l of text.split('\n')) {
-    const m = /^"?(\d{2})\/(\d{2})\/(\d{4}) \d{2}"?,"?([\d.]+)"?/.exec(l.trim())
-    if (!m) continue
-    const d = `${m[3]}-${m[1]}-${m[2]}`
-    const a = days.get(d) || []; a.push(+m[4]); days.set(d, a)
+// ——— EIA Weekly Petroleum Status Report: stocks and trade ———
+// ir.eia.gov/wpsr/tableN.csv: label columns, then this week, last week, ...
+// The header row names the week columns (m/d/yy); the third date is a year ago.
+async function wpsrTable(n) {
+  const rows = parseCsv((await get(`https://ir.eia.gov/wpsr/table${n}.csv`)).replace(/^﻿/, ''))
+  const head = rows[0]
+  const dates = head.map((h, i) => (/^\d{1,2}\/\d{1,2}\/\d{2}$/.test(h.trim()) ? i : -1)).filter((i) => i >= 0)
+  const val = (r, i) => { const v = (r[i] || '').replace(/,/g, '').trim(); return v === '' || isNaN(+v) ? null : +v }
+  const iso = (h) => { const [m, d, y] = h.trim().split('/'); return `20${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}` }
+  return {
+    week: iso(head[dates[0]]),
+    rows: rows.slice(1).map((r) => ({ label: r.slice(0, dates[0]).map((x) => x.trim()).filter((x) => x && isNaN(+x.replace(/,/g, ''))).pop() || '', cur: val(r, dates[0]), prev: val(r, dates[1]), yearAgo: val(r, dates[2]) })),
   }
-  return [...days].sort(([a], [b]) => a.localeCompare(b)).map(([d, a]) => [d, round(a.reduce((s, v) => s + v, 0) / a.length)])
+}
+async function wpsrBalance() {
+  const [t4, t7, t8, t9] = await Promise.all([wpsrTable(4), wpsrTable(7), wpsrTable(8), wpsrTable(9)])
+  const find = (t, label, from = 0) => { const i = t.rows.findIndex((r, j) => j >= from && r.label === label); if (i < 0) throw new Error(`wpsr: no row "${label}"`); return { ...t.rows[i], i } }
+  const crudeNet = find(t7, 'Crude Oil Net Imports (Incl. SPR)')
+  const row = (group, label, unit, r) => ({ group, label, unit, cur: r.cur, prev: r.prev, chg: r.cur != null && r.prev != null ? round(r.cur - r.prev, 3) : null, yearAgo: r.yearAgo })
+  return {
+    week: t4.week,
+    rows: [
+      row('Stocks', 'Crude oil, commercial', 'MMbbl', find(t4, 'Commercial (Excluding SPR)')),
+      row('Stocks', 'Cushing, Oklahoma', 'MMbbl', find(t4, 'Cushing')),
+      row('Stocks', 'Strategic Petroleum Reserve', 'MMbbl', find(t4, 'SPR')),
+      row('Stocks', 'Motor gasoline', 'MMbbl', find(t4, 'Total Motor Gasoline')),
+      row('Stocks', 'Distillate fuel oil', 'MMbbl', find(t4, 'Distillate Fuel Oil')),
+      row('Trade', 'Crude imports', 'kb/d', find(t7, 'Commercial', crudeNet.i)),
+      row('Trade', 'Crude imports from Canada', 'kb/d', find(t8, 'Canada')),
+      row('Trade', 'Crude exports', 'kb/d', find(t7, 'Exports', crudeNet.i)),
+      row('Trade', 'Crude net imports', 'kb/d', crudeNet),
+      row('Trade', 'Total exports, crude and products', 'kb/d', find(t7, 'Exports')),
+      row('Supply', 'US crude production', 'kb/d', find(t9, 'Domestic Production')),
+      row('Supply', 'Refinery crude inputs', 'kb/d', find(t9, 'Crude Oil Inputs')),
+    ],
+  }
 }
 
 // ——— assemble ———
@@ -192,17 +186,29 @@ await add('wcs_wti', { label: 'WCS minus WTI (monthly average)', unit: 'US$/bbl'
 await add('ab_gas', { label: 'Alberta natural gas price (monthly)', unit: 'C$/GJ', freq: 'monthly', source: abSrc('NaturalGasPrice') },
   async () => { const g = await alberta('NaturalGasPrices'); return Object.values(g)[0] })
 
-await add('aeso_pool', { label: 'Alberta pool price (daily average)', unit: 'C$/MWh', freq: 'daily', source: { name: 'AESO, historical pool price report', url: 'https://ets.aeso.ca/' } }, aesoPool)
+// FX
+await add('eur_usd', { label: 'US dollars per euro', unit: 'US$ per €', freq: 'daily', source: fredSrc('DEXUSEU') }, () => fred('DEXUSEU'))
+await add('usd_broad', { label: 'Broad US dollar index (Fed, nominal)', unit: 'index', freq: 'daily', source: fredSrc('DTWEXBGS') }, () => fred('DTWEXBGS'))
 
-for (const [id, file, label, point, where] of [
-  ['tmx', 'trans-mountain', 'Trans Mountain', /^system$/i, 'system total'],
-  ['mainline', 'enbridge-mainline', 'Enbridge Mainline', /^ex-gretna$/i, 'ex-Gretna, the export point'],
-  ['keystone', 'keystone', 'Keystone', /haskett/i, 'Haskett, the export point'],
-]) {
-  let p
-  const meta = { unit: 'kb/d', freq: 'monthly', source: cerSrc(file), derived: `Measured at ${where}. Converted from 1,000 m3/d at 6.29 bbl per m3` }
-  await add(`${id}_flow`, { ...meta, label: `${label} throughput` }, async () => (p ||= await cerPipeline(file, point)).throughput)
-  await add(`${id}_cap`, { ...meta, label: `${label} available capacity` }, async () => (p ||= await cerPipeline(file, point)).capacity)
+// interest rates
+await add('fed_funds', { label: 'Effective federal funds rate', unit: '%', freq: 'daily', source: fredSrc('DFF') }, () => fred('DFF'))
+await add('ust_2y', { label: 'US Treasury 2-year yield', unit: '%', freq: 'daily', source: fredSrc('DGS2') }, () => fred('DGS2'))
+await add('ust_10y', { label: 'US Treasury 10-year yield', unit: '%', freq: 'daily', source: fredSrc('DGS10') }, () => fred('DGS10'))
+await add('curve_2s10s', { label: 'US 10-year minus 2-year', unit: 'pp', freq: 'daily', source: fredSrc('T10Y2Y') }, () => fred('T10Y2Y'))
+await add('can_10y', { label: 'Canada 10-year government bond yield', unit: '%', freq: 'monthly', source: fredSrc('IRLTLT01CAM156N') }, () => fred('IRLTLT01CAM156N', yearsAgo(6)))
+
+// consumer sentiment and expectations (monthly, longer history)
+await add('umcsent', { label: 'University of Michigan consumer sentiment', unit: 'index', freq: 'monthly', source: fredSrc('UMCSENT') }, () => fred('UMCSENT', yearsAgo(6)))
+await add('mich_infl', { label: 'UMich 1-year inflation expectations', unit: '%', freq: 'monthly', source: fredSrc('MICH') }, () => fred('MICH', yearsAgo(6)))
+await add('us_gasoline', { label: 'US regular gasoline, retail', unit: 'US$/gal', freq: 'weekly', source: fredSrc('GASREGW') }, () => fred('GASREGW', yearsAgo(3)))
+
+// EIA weekly petroleum balance: stocks, imports, exports
+let balance = previous.balance || null
+try {
+  balance = { ...(await wpsrBalance()), stale: false, source: { name: 'EIA, Weekly Petroleum Status Report', url: 'https://www.eia.gov/petroleum/supply/weekly/' } }
+} catch (e) {
+  errors.push(`eia_wpsr: ${e.message}`)
+  if (balance) balance.stale = true
 }
 
 let storage = previous.storage || null
@@ -214,7 +220,19 @@ try {
   if (storage) storage.stale = true
 }
 
-const out = { generated: new Date().toISOString(), series, storage, errors }
+// prediction markets (Kalshi, Polymarket)
+let markets = previous.predictions || null
+try {
+  const fresh = await predictions()
+  for (const m of fresh.markets) if (m.error) errors.push(`${m.id}: ${m.error}`)
+  fresh.markets = fresh.markets.filter((m) => !m.error)
+  markets = fresh.markets.length ? fresh : previous.predictions ? { ...previous.predictions, stale: true } : fresh
+} catch (e) {
+  errors.push(`predictions: ${e.message}`)
+  if (markets) markets.stale = true
+}
+
+const out = { generated: new Date().toISOString(), series, storage, balance, predictions: markets, errors }
 writeFileSync(outPath, JSON.stringify(out) + '\n')
 
 // one CSV per series, for download

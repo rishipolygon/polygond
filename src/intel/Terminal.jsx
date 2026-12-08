@@ -1,289 +1,581 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Download, LogOut } from 'lucide-react'
-import LineChart, { fmtNum, fmtDate } from '../components/dash/LineChart.jsx'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { ArrowRight, ArrowUpRight, Download, LogOut, Search, SlidersHorizontal } from 'lucide-react'
 import { useAuth } from './auth.jsx'
-import IntelMark from './IntelMark.jsx'
+import Mark from '../components/Mark.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
+import TermChart, { Spark, fmt } from './TermChart.jsx'
+import { useLiveData, useSince, REFRESH_MS } from './live.js'
+import { layoutFor } from './interests.js'
+import Onboarding from './Onboarding.jsx'
 
-// Polygon Intel terminal. Reads public/data/dashboard.json, built by
-// `npm run data` (scripts/data/fetch.mjs) before each deploy.
+// Polygon Intel terminal, in the research site's design language: floating
+// pill nav, rounded cards with soft shadows, Plus Jakarta throughout.
+// Views (?v=): overview, markets, balances, macro, odds.
 
-const RANGES = [
-  { key: '6m', label: '6M', months: 6 },
-  { key: '1y', label: '1Y', months: 12 },
-  { key: '2y', label: '2Y', months: 24 },
+const INSTRUMENTS = [
+  { group: 'Crude', rows: [
+    { id: 'wti', code: 'WTI', name: 'WTI Cushing' },
+    { id: 'brent', code: 'Brent', name: 'Brent' },
+    { id: 'wcs', code: 'WCS', name: 'WCS Hardisty', note: 'Monthly' },
+  ] },
+  { group: 'Spreads', rows: [
+    { id: 'wcs_wti', code: 'WCS–WTI', name: 'WCS differential', note: 'Monthly' },
+    { id: 'brent_wti', code: 'Brent–WTI', name: 'Brent–WTI' },
+    { id: 'crack_321', code: '3-2-1', name: '3-2-1 crack' },
+  ] },
+  { group: 'Gas and products', rows: [
+    { id: 'henry_hub', code: 'HH', name: 'Henry Hub' },
+    { id: 'ab_gas', code: 'AB gas', name: 'Alberta gas', note: 'Monthly' },
+    { id: 'us_gasoline', code: 'US gasoline', name: 'US retail gasoline', note: 'Weekly' },
+  ] },
+  { group: 'FX', rows: [
+    { id: 'cad_usd', code: 'USD/CAD', name: 'US dollar / Canadian dollar' },
+    { id: 'eur_usd', code: 'EUR/USD', name: 'Euro / US dollar' },
+    { id: 'usd_broad', code: 'USD index', name: 'Broad US dollar index' },
+  ] },
+  { group: 'Rates', rows: [
+    { id: 'fed_funds', code: 'Fed funds', name: 'Effective fed funds' },
+    { id: 'ust_2y', code: 'UST 2Y', name: 'US 2-year yield' },
+    { id: 'ust_10y', code: 'UST 10Y', name: 'US 10-year yield' },
+    { id: 'curve_2s10s', code: '2s10s', name: 'US 10Y minus 2Y' },
+    { id: 'can_10y', code: 'Canada 10Y', name: 'Canada 10-year yield', note: 'Monthly' },
+  ] },
+  { group: 'Sentiment', rows: [
+    { id: 'umcsent', code: 'UMich', name: 'Consumer sentiment', note: 'Monthly' },
+    { id: 'mich_infl', code: 'Infl. exp.', name: '1-year inflation expectations', note: 'Monthly' },
+  ] },
 ]
+const ALL = INSTRUMENTS.flatMap((g) => g.rows.map((r) => ({ ...r, group: g.group })))
+const byId = Object.fromEntries(ALL.map((x) => [x.id, x]))
 
-const SECTIONS = [
-  {
-    key: 'crude', title: 'Crude and products',
-    cards: [
-      { id: 'wti', title: 'WTI crude', note: 'Cushing spot' },
-      { id: 'brent_wti', title: 'Brent – WTI', note: 'US crude export arbitrage', zero: true },
-      { id: 'crack_321', title: '3-2-1 crack', note: 'NYH spot products vs WTI' },
-      { id: 'wcs', title: 'WCS Hardisty', note: 'Monthly average' },
-      { id: 'wcs_wti', title: 'WCS – WTI', note: 'Heavy differential, monthly', zero: true },
-      { id: 'brent', title: 'Brent crude', note: 'North Sea spot' },
-    ],
-  },
-  {
-    key: 'gas', title: 'Natural gas',
-    cards: [
-      { id: 'henry_hub', title: 'Henry Hub', note: 'Louisiana spot' },
-      { id: 'ab_gas', title: 'Alberta gas', note: 'Monthly average, C$/GJ' },
-      { storage: true, title: 'US storage', note: 'Lower 48, weekly' },
-    ],
-  },
-  {
-    key: 'egress', title: 'Canadian crude egress',
-    lede: 'Throughput against available capacity. A full line backs barrels up in Alberta and widens the WCS discount.',
-    cards: [
-      { pipe: 'tmx', title: 'Trans Mountain', note: 'Westbound to Burnaby' },
-      { pipe: 'mainline', title: 'Enbridge Mainline', note: 'Export at Gretna' },
-      { pipe: 'keystone', title: 'Keystone', note: 'Export at Haskett' },
-    ],
-  },
-  {
-    key: 'power', title: 'Power and FX',
-    cards: [
-      { id: 'aeso_pool', title: 'Alberta pool price', note: 'Daily average of hourly prices' },
-      { id: 'cad_usd', title: 'USD/CAD', note: 'C$ per US$' },
-    ],
-  },
+const VIEWS = [
+  ['overview', 'Overview'],
+  ['markets', 'Markets'],
+  ['balances', 'Balances'],
+  ['macro', 'Macro'],
+  ['odds', 'Odds'],
 ]
+const RANGES = [['1M', 1], ['3M', 3], ['6M', 6], ['1Y', 12], ['2Y', 24], ['Max', 0]]
 
-const TICKER = [
-  ['wti', 'WTI'], ['brent', 'BRENT'], ['wcs', 'WCS'], ['wcs_wti', 'WCS–WTI'], ['crack_321', '3-2-1'],
-  ['henry_hub', 'HH'], ['ab_gas', 'AB GAS'], ['cad_usd', 'USD/CAD'],
-]
-
+// —— helpers ——
+const back = (iso, months) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() - months); return d.toISOString().slice(0, 10) }
 const cut = (data, months, monthly) => {
-  if (!data?.length) return []
-  const m = monthly ? Math.max(months, 12) : months
-  const end = new Date(data[data.length - 1][0] + 'T00:00:00')
-  end.setMonth(end.getMonth() - m)
-  const from = end.toISOString().slice(0, 10)
+  if (!data?.length || !months) return data || []
+  const from = back(data[data.length - 1][0], monthly ? Math.max(months, 12) : months)
   return data.filter(([d]) => d >= from)
 }
-const delta = (data) => (data?.length > 1 ? data[data.length - 1][1] - data[data.length - 2][1] : null)
-const dir = (v) => (v > 0 ? 'up' : v < 0 ? 'down' : 'flat')
+const at = (data, iso) => { let v = null; for (const p of data) { if (p[0] <= iso) v = p[1]; else break } return v }
+const sign = (v) => (v > 0 ? 'up' : v < 0 ? 'dn' : 'fl')
+const pm = (v, unit) => (v == null ? '—' : `${v > 0 ? '+' : ''}${fmt(v, unit)}`)
+const pct = (v, d = 2) => (v == null || !isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(d)}%`)
+const pp = (p) => (p == null ? '—' : `${(p * 100).toFixed(p < 0.01 && p > 0 ? 1 : 0)}%`)
+const dfmt = (iso, freq) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', freq === 'monthly' ? { month: 'short', year: 'numeric', timeZone: 'UTC' } : { month: 'short', day: 'numeric', timeZone: 'UTC' })
+const unitLabel = (u) => (u === 'index' ? '' : u === 'pp' ? 'pts' : u)
 
-function Chg({ v, unit, suffix }) {
+function quote(s) {
+  if (!s?.data?.length) return null
+  const d = s.data
+  const last = d[d.length - 1], prev = d.length > 1 ? d[d.length - 2] : null
+  const chg = prev ? last[1] - prev[1] : null
+  return { last, chg, chgPct: prev && prev[1] ? (chg / Math.abs(prev[1])) * 100 : null, vs: s.freq === 'monthly' ? 'm/m' : s.freq === 'weekly' ? 'w/w' : 'd/d' }
+}
+
+function greeting() {
+  const h = +new Date().toLocaleString('en-US', { hour: 'numeric', hour12: false, timeZone: 'America/Edmonton' })
+  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
+}
+
+// —— small pieces ——
+function Chg({ v, unit, p, vs }) {
   if (v == null) return null
   return (
-    <span className={`pi-chg pi-${dir(v)}`}>
-      <span aria-hidden="true">{v > 0 ? '▲' : v < 0 ? '▼' : '■'}</span> {v > 0 ? '+' : ''}{fmtNum(v, unit)}
-      {suffix && <span className="pi-chg-vs"> {suffix}</span>}
+    <span className={`iv-chg ${sign(v)}`}>
+      {v > 0 ? '▲' : v < 0 ? '▼' : '■'} {pm(v, unit)}{p != null && <> · {pct(p)}</>}{vs && <em> {vs}</em>}
     </span>
   )
 }
 
-function Foot({ s, extra = [] }) {
+function Card({ title, sub, action, children, className = '' }) {
   return (
-    <footer className="pi-foot">
-      <span className="pi-src">
-        SRC <a href={s.source.url} target="_blank" rel="noopener noreferrer">{s.source.name}</a>
-        {s.derived && <span className="pi-derived"> · {s.derived}</span>}
-      </span>
-      <span className="pi-csvs">
-        {[s, ...extra].map((x) => (
-          <a key={x.id} href={`/data/${x.id}.csv`} download className="pi-csv">
-            <Download size={12} aria-hidden="true" /> {extra.length ? (x.id.endsWith('_cap') ? 'CAP' : 'FLOW') : 'CSV'}
-          </a>
-        ))}
-      </span>
-    </footer>
-  )
-}
-
-function Panel({ title, note, children, stale }) {
-  return (
-    <article className="pi-panel">
-      <header className="pi-panel-head">
-        <h3>{title}</h3>
-        <span className="pi-note">{note}</span>
-        {stale && <span className="pi-stale">STALE</span>}
-      </header>
-      {children}
-    </article>
-  )
-}
-
-function SeriesPanel({ card, s, months }) {
-  if (!s) {
-    return (
-      <Panel title={card.title} note={card.note}>
-        <p className="pi-empty">No data at the last update. The source did not answer.</p>
-      </Panel>
-    )
-  }
-  const monthly = s.freq === 'monthly'
-  const last = s.data[s.data.length - 1]
-  return (
-    <Panel title={card.title} note={card.note} stale={s.stale}>
-      <div className="pi-quote">
-        <span className="pi-px">{fmtNum(last[1], s.unit)}</span>
-        <span className="pi-unit">{s.unit}</span>
-      </div>
-      <div className="pi-sub">
-        <Chg v={delta(s.data)} unit={s.unit} suffix={monthly ? 'm/m' : 'd/d'} />
-        <span className="pi-asof">{fmtDate(last[0], monthly)}</span>
-      </div>
-      <LineChart
-        area
-        lines={[{ key: s.id, data: cut(s.data, months, monthly) }]}
-        unit={s.unit}
-        monthly={monthly}
-        zero={card.zero}
-        label={`${card.title}, ${s.unit}, ${s.freq}. Latest ${fmtNum(last[1], s.unit)} on ${last[0]}.`}
-      />
-      <Foot s={s} />
-    </Panel>
-  )
-}
-
-function PipePanel({ card, flow, cap, months }) {
-  if (!flow || !cap) return <SeriesPanel card={card} s={null} />
-  const lf = flow.data[flow.data.length - 1]
-  const capAt = cap.data.find(([d]) => d === lf[0])?.[1] ?? cap.data[cap.data.length - 1][1]
-  const util = (lf[1] / capAt) * 100
-  return (
-    <Panel title={card.title} note={card.note} stale={flow.stale}>
-      <div className="pi-quote">
-        <span className="pi-px">{util.toFixed(0)}%</span>
-        <span className="pi-unit">utilised</span>
-      </div>
-      <div className="pi-util" aria-hidden="true"><span style={{ width: `${Math.min(util, 100)}%` }} className={util >= 95 ? 'pi-util-hot' : ''} /></div>
-      <div className="pi-sub">
-        <span className="pi-asof">{fmtNum(lf[1], 'kb/d')} / {fmtNum(capAt, 'kb/d')} kb/d</span>
-        <span className="pi-asof">{fmtDate(lf[0], true)}</span>
-      </div>
-      <LineChart
-        area
-        lines={[
-          { key: 'cap', short: 'CAP', data: cut(cap.data, months, true), muted: true },
-          { key: 'flow', short: 'FLOW', data: cut(flow.data, months, true) },
-        ]}
-        unit="kb/d"
-        monthly
-        label={`${card.title}: throughput ${lf[1]} kb/d against capacity ${capAt} kb/d in ${lf[0]}.`}
-      />
-      <Foot s={flow} extra={[cap]} />
-    </Panel>
-  )
-}
-
-function StoragePanel({ card, st }) {
-  if (!st) return <SeriesPanel card={card} s={null} />
-  const row = (k, v, cls) => <div><dt>{k}</dt><dd className={cls}>{v}</dd></div>
-  return (
-    <Panel title={card.title} note={card.note} stale={st.stale}>
-      <div className="pi-quote">
-        <span className="pi-px">{fmtNum(st.stocks, 'kb/d')}</span>
-        <span className="pi-unit">Bcf</span>
-      </div>
-      <div className="pi-sub">
-        <Chg v={st.net_change} unit="kb/d" suffix="Bcf w/w" />
-        <span className="pi-asof">Wk to {fmtDate(st.week)}</span>
-      </div>
-      <dl className="pi-stats">
-        {row('5-yr avg', `${fmtNum(st.five_year_avg, 'kb/d')} Bcf`)}
-        {row('vs 5-yr', `${st.vs_five_year_pct > 0 ? '+' : ''}${st.vs_five_year_pct}%`, `pi-${dir(st.vs_five_year_pct)}`)}
-        {row('Year ago', `${fmtNum(st.year_ago, 'kb/d')} Bcf`)}
-        {row('vs year ago', `${st.vs_year_ago_pct > 0 ? '+' : ''}${st.vs_year_ago_pct}%`, `pi-${dir(st.vs_year_ago_pct)}`)}
-      </dl>
-      <footer className="pi-foot"><span className="pi-src">SRC <a href={st.source.url} target="_blank" rel="noopener noreferrer">{st.source.name}</a></span></footer>
-    </Panel>
-  )
-}
-
-export default function Terminal() {
-  const { user, signOut } = useAuth()
-  const [data, setData] = useState(null)
-  const [failed, setFailed] = useState(false)
-  const [range, setRange] = useState('1y')
-  const [section, setSection] = useState('all')
-  const months = RANGES.find((r) => r.key === range).months
-
-  useEffect(() => {
-    fetch('/data/dashboard.json')
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then(setData)
-      .catch(() => setFailed(true))
-  }, [])
-
-  const updated = useMemo(() => data && new Date(data.generated).toLocaleString('en-US', {
-    month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Edmonton', timeZoneName: 'short',
-  }), [data])
-
-  const shown = section === 'all' ? SECTIONS : SECTIONS.filter((s) => s.key === section)
-
-  return (
-    <div className="pi-term">
-      <header className="pi-top">
-        <IntelMark small />
-        <nav className="pi-tabs" aria-label="Sections">
-          <button type="button" className={section === 'all' ? 'on' : ''} onClick={() => setSection('all')}>OVERVIEW</button>
-          {SECTIONS.map((s) => (
-            <button key={s.key} type="button" className={section === s.key ? 'on' : ''} onClick={() => setSection(s.key)}>{s.title.toUpperCase()}</button>
-          ))}
-        </nav>
-        <div className="pi-user">
-          <span className="pi-live"><i aria-hidden="true" /> {updated ? `UPD ${updated}` : 'LOADING'}</span>
-          <span className="pi-email" title={user?.email}>{user?.email}</span>
-          <ThemeToggle />
-          <button type="button" className="pi-icon" onClick={signOut} aria-label="Sign out" title="Sign out"><LogOut size={15} /></button>
-        </div>
-      </header>
-
-      {data && (
-        <div className="pi-ticker" role="list" aria-label="Latest prices">
-          {TICKER.map(([id, sym]) => {
-            const s = data.series[id]
-            if (!s) return null
-            const last = s.data[s.data.length - 1]
-            return (
-              <span key={id} className="pi-tick" role="listitem">
-                <b>{sym}</b> <span className="pi-tick-px">{fmtNum(last[1], s.unit)}</span> <Chg v={delta(s.data)} unit={s.unit} />
-              </span>
-            )
-          })}
-        </div>
+    <section className={`au-card iv-card ${className}`}>
+      {(title || action) && (
+        <header className="iv-card-h">
+          <div>
+            {title && <h2>{title}</h2>}
+            {sub && <p>{sub}</p>}
+          </div>
+          {action}
+        </header>
       )}
+      {children}
+    </section>
+  )
+}
 
-      <main className="pi-body">
-        <div className="pi-bar">
-          <div className="pi-seg" role="group" aria-label="Time range">
-            {RANGES.map((r) => (
-              <button key={r.key} type="button" className={range === r.key ? 'on' : ''} onClick={() => setRange(r.key)}>{r.label}</button>
+function Seg({ value, onChange, items }) {
+  return (
+    <div className="iv-seg" role="group">
+      {items.map(([k, l]) => <button key={k} type="button" className={value === k ? 'on' : ''} onClick={() => onChange(k)}>{l}</button>)}
+    </div>
+  )
+}
+
+// —— main ——
+export default function Terminal() {
+  const { user, signOut, interests, saveInterests } = useAuth()
+  const [editing, setEditing] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const { data, failed, tick, livePoly } = useLiveData()
+  const since = useSince(tick)
+  const view = VIEWS.find(([k]) => k === params.get('v'))?.[0] || 'overview'
+  const sel = byId[params.get('s')] || byId.wti
+  const go = (next) => setParams({ ...Object.fromEntries(params), ...next }, { replace: false })
+
+  const updated = data && new Date(data.generated).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Edmonton', timeZoneName: 'short' })
+  const name = (user?.email || '').split('@')[0].split(/[._-]/)[0]
+
+  return (
+    <div className="ix-theme iv">
+      <div className="iv-bg" aria-hidden="true"><span className="au-blob au-blob-1" /><span className="au-blob au-blob-3" /></div>
+
+      <header className="au-nav-wrap iv-nav-wrap">
+        <nav className="au-nav iv-nav" aria-label="Polygon Intel">
+          <Link to="/polygon-intel" className="au-brand iv-brand"><Mark size={22} /><span>Polygon</span><b>Intel</b></Link>
+          <div className="iv-tabs" role="tablist">
+            {VIEWS.map(([k, l]) => (
+              <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? 'on' : ''} onClick={() => go({ v: k })}>{l}</button>
             ))}
           </div>
-          <span className="pi-hint">Hover a chart for values · CSV on every panel</span>
+          <div className="au-nav-end iv-nav-end">
+            <SearchBox onPick={(id) => go({ v: 'markets', s: id })} />
+            <ThemeToggle />
+            <Account email={user?.email} onSignOut={signOut} onEdit={() => setEditing(true)} />
+          </div>
+        </nav>
+      </header>
+
+      <nav className="iv-dock" aria-label="Views">
+        {VIEWS.map(([k, l]) => (
+          <button key={k} type="button" aria-current={view === k ? 'page' : undefined} className={view === k ? 'on' : ''} onClick={() => go({ v: k })}>{l}</button>
+        ))}
+      </nav>
+
+      <main className="iv-main">
+        <div className="iv-head">
+          <div>
+            <h1>{greeting()}{name ? `, ${name[0].toUpperCase()}${name.slice(1)}` : ''}</h1>
+            <p>{updated ? <>Data job {updated}</> : failed ? 'The data could not load.' : 'Loading the latest data…'}</p>
+          </div>
+          <span className={`iv-live${failed ? ' off' : ''}`} title={`The screen refreshes every ${REFRESH_MS / 1000} seconds`}>
+            <i />Live · {since == null ? '—' : since < 2 ? 'just now' : `${since}s ago`}
+          </span>
         </div>
 
-        {failed && <p className="pi-empty">The data could not load. Refresh the page.</p>}
-        {!data && !failed && <p className="pi-empty">Loading…</p>}
+        {data && view === 'overview' && <Overview data={data} livePoly={livePoly} go={go} interests={interests} onEdit={() => setEditing(true)} />}
+        {data && view === 'markets' && <Markets data={data} sel={sel} go={go} />}
+        {data && view === 'balances' && <Balances data={data} />}
+        {data && view === 'macro' && <Macro data={data} go={go} />}
+        {data && view === 'odds' && <Odds data={data} livePoly={livePoly} />}
 
-        {data && shown.map((sec) => (
-          <section key={sec.key} className="pi-sec">
-            <h2><span>{sec.title}</span></h2>
-            {sec.lede && <p className="pi-lede">{sec.lede}</p>}
-            <div className="pi-grid">
-              {sec.cards.map((card) =>
-                card.storage ? <StoragePanel key="st" card={card} st={data.storage} />
-                  : card.pipe ? <PipePanel key={card.pipe} card={card} flow={data.series[`${card.pipe}_flow`]} cap={data.series[`${card.pipe}_cap`]} months={months} />
-                    : <SeriesPanel key={card.id} card={card} s={data.series[card.id]} months={months} />
-              )}
-            </div>
-          </section>
-        ))}
-
-        <p className="pi-disclaimer">
-          For information only. Not investment advice. Daily prices are end-of-day spot prices from public
-          sources and lag the market by one or more days. Monthly series are averages. Exchange settlements
-          (NGX AECO, ICE) need a licence and are not shown.
+        <p className="iv-fine">
+          For information only. Not investment advice. Prices from FRED, EIA and the Government of Alberta are end-of-day
+          or period averages and lag the market. Polymarket odds refresh live; Kalshi odds refresh with each data job.
+          Exchange settlements (NYMEX, ICE, NGX) need a licence and are not shown.
         </p>
       </main>
+
+      {(editing || (user && !interests)) && (
+        <Onboarding initial={interests} onClose={() => setEditing(false)}
+          onSave={async (list) => { await saveInterests(list); setEditing(false); go({ v: 'overview' }) }} />
+      )}
     </div>
+  )
+}
+
+function SearchBox({ onPick }) {
+  const [q, setQ] = useState('')
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+  const list = useMemo(() => {
+    const t = q.trim().toLowerCase()
+    return (t ? ALL.filter((x) => `${x.code} ${x.name} ${x.group}`.toLowerCase().includes(t)) : ALL).slice(0, 8)
+  }, [q])
+  useEffect(() => {
+    const k = (e) => { if (e.key === '/' && e.target.tagName !== 'INPUT') { e.preventDefault(); ref.current?.focus() } }
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k)
+  }, [])
+  const pick = (id) => { onPick(id); setQ(''); setOpen(false); ref.current?.blur() }
+  return (
+    <div className="iv-search">
+      <Search size={15} aria-hidden="true" />
+      <input ref={ref} value={q} placeholder="Search" aria-label="Search markets"
+        onChange={(e) => { setQ(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 120)}
+        onKeyDown={(e) => { if (e.key === 'Enter' && list[0]) pick(list[0].id); if (e.key === 'Escape') ref.current?.blur() }} />
+      {open && (
+        <ul className="iv-pop" role="listbox">
+          {list.map((x) => <li key={x.id} onMouseDown={() => pick(x.id)}><b>{x.code}</b><span>{x.name}</span><em>{x.group}</em></li>)}
+          {!list.length && <li className="none">No match</li>}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function Account({ email, onSignOut, onEdit }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="iv-acct">
+      <button type="button" className="iv-avatar" onClick={() => setOpen((o) => !o)} aria-label="Account" aria-expanded={open}>{(email || '?')[0].toUpperCase()}</button>
+      {open && (
+        <div className="iv-pop iv-acct-pop">
+          <p>{email}</p>
+          <button type="button" onClick={() => { setOpen(false); onEdit() }}><SlidersHorizontal size={14} /> Edit my topics</button>
+          <button type="button" onClick={onSignOut}><LogOut size={14} /> Sign out</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// —— Overview ——
+
+function Kpi({ id, data, onOpen }) {
+  const s = data.series[id], meta = byId[id], q = quote(s)
+  if (!q) return null
+  const spark = s.data.slice(s.freq === 'monthly' ? -13 : -30)
+  return (
+    <button type="button" className="au-card iv-kpi" onClick={onOpen}>
+      <span className="iv-kpi-top"><b>{meta.code}</b><em>{dfmt(q.last[0], s.freq)}</em></span>
+      <span className="iv-kpi-v">{fmt(q.last[1], s.unit)}<small>{unitLabel(s.unit)}</small></span>
+      <span className="iv-kpi-foot"><Chg v={q.chg} unit={s.unit} p={q.chgPct} /></span>
+      <span className="iv-kpi-spark"><Spark data={spark} up={q.chg >= 0} w={120} h={28} /></span>
+    </button>
+  )
+}
+
+function Overview({ data, livePoly, go, interests, onEdit }) {
+  const preds = data.predictions?.markets || []
+  const L = useMemo(() => layoutFor(interests, data.series, preds), [interests, data.series, preds])
+  const [pickId, setId] = useState(null)
+  const id = L.chart.includes(pickId) ? pickId : L.chart[0]
+  const s = data.series[id]
+  const q = quote(s)
+  const odds = L.odds.map((mid) => preds.find((m) => m.id === mid)).filter(Boolean)
+  const venues = [...new Set(odds.map((m) => m.venue))].join(' · ')
+  const bal = data.balance
+  const cards = L.cards
+
+  return (
+    <div className="iv-stack">
+      {L.topics.length > 0 && (
+        <div className="iv-topics">
+          <span>Your topics</span>
+          {L.topics.map((t) => <em key={t.id}>{t.label}</em>)}
+          <button type="button" className="iv-link" onClick={onEdit}><SlidersHorizontal size={14} /> Edit</button>
+        </div>
+      )}
+      <div className="iv-kpis" style={{ '--n': L.kpis.length }}>
+        {L.kpis.map((k) => <Kpi key={k} id={k} data={data} onOpen={() => go({ v: 'markets', s: k })} />)}
+      </div>
+
+      <div className="iv-row iv-row-21">
+        <Card title={byId[id].name} sub={s ? `${unitLabel(s.unit)} · ${s.freq}` : ''}
+          action={<Seg value={id} onChange={setId} items={L.chart.map((k) => [k, byId[k].code])} />}>
+          {q && (
+            <div className="iv-big">
+              <span className="iv-big-v">{fmt(q.last[1], s.unit)}</span>
+              <Chg v={q.chg} unit={s.unit} p={q.chgPct} vs={q.vs} />
+            </div>
+          )}
+          {s && <TermChart lines={[{ key: id, name: byId[id].name, data: cut(s.data, 12, s.freq === 'monthly') }]} unit={s.unit} monthly={s.freq === 'monthly'} up={(q?.chg ?? 0) >= 0} height={300} />}
+          <button type="button" className="iv-link" onClick={() => go({ v: 'markets', s: id })}>Open in Markets <ArrowRight size={15} /></button>
+        </Card>
+
+        <Card title="Market odds" sub={venues ? `${venues} · implied odds` : 'Implied odds'} action={<button type="button" className="iv-link" onClick={() => go({ v: 'odds' })}>All odds <ArrowRight size={15} /></button>}>
+          <div className="iv-odds-mini">
+            {odds.map((m) => <OddsMini key={m.id} m={m} live={livePoly.get(m.id)} />)}
+            {!odds.length && <p className="iv-empty">No market data yet.</p>}
+          </div>
+        </Card>
+      </div>
+
+      <div className={`iv-row iv-row-${Math.min(3, cards.length)}`}>
+        {cards.includes('stocks') && bal && (
+          <Card title="US oil stocks" sub={`EIA · week to ${dfmt(bal.week)}`} action={<button type="button" className="iv-link" onClick={() => go({ v: 'balances' })}>Balances <ArrowRight size={15} /></button>}>
+            <BalanceRows rows={bal.rows.filter((r) => r.group === 'Stocks').slice(0, 4)} />
+          </Card>
+        )}
+        {cards.includes('storage') && data.storage && <GasStorage st={data.storage} />}
+        {cards.includes('sentiment') && <SentimentCard data={data} go={go} />}
+      </div>
+    </div>
+  )
+}
+
+function OddsMini({ m }) {
+  const top = m.kind === 'ladder'
+    ? { label: m.median != null ? `Implied ${m.unit === '%' ? '' : '$'}${m.median}${m.unit === '%' ? '%' : ''}` : m.below != null ? `Below ${m.unit === '%' ? '' : '$'}${m.below}${m.unit === '%' ? '%' : ''}` : `Above ${m.above}`, p: null }
+    : m.rows[0]
+  return (
+    <a className="iv-om" href={m.url} target="_blank" rel="noopener noreferrer">
+      <span className="iv-om-t">{m.title}</span>
+      <span className="iv-om-r">
+        <b>{top.label}</b>
+        {top.p != null && <span className="iv-pill">{pp(top.p)}</span>}
+      </span>
+      {top.p != null && <span className="iv-bar"><i style={{ width: `${Math.max(2, top.p * 100)}%` }} /></span>}
+    </a>
+  )
+}
+
+function BalanceRows({ rows }) {
+  return (
+    <ul className="iv-brows">
+      {rows.map((r) => (
+        <li key={r.label}>
+          <span>{r.label}</span>
+          <b>{fmt(r.cur, r.unit === 'MMbbl' ? 'x' : 'kb/d')} <small>{r.unit}</small></b>
+          <Chg v={r.chg} unit={r.unit === 'MMbbl' ? 'x' : 'kb/d'} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function GasStorage({ st }) {
+  return (
+    <Card title="US gas storage" sub={`EIA · week to ${dfmt(st.week)}`}>
+      <div className="iv-big"><span className="iv-big-v">{fmt(st.stocks, 'kb/d')}</span><small className="iv-unit">Bcf</small><Chg v={st.net_change} unit="kb/d" vs="w/w" /></div>
+      <div className="iv-bubbles">
+        <span className="iv-bubble"><em>vs 5-yr avg</em><b className={sign(st.vs_five_year_pct)}>{pct(st.vs_five_year_pct, 1)}</b></span>
+        <span className="iv-bubble"><em>vs year ago</em><b className={sign(st.vs_year_ago_pct)}>{pct(st.vs_year_ago_pct, 1)}</b></span>
+      </div>
+    </Card>
+  )
+}
+
+function SentimentCard({ data, go }) {
+  const s = data.series.umcsent, q = quote(s)
+  if (!q) return null
+  return (
+    <Card title="Consumer sentiment" sub="University of Michigan · monthly" action={<button type="button" className="iv-link" onClick={() => go({ v: 'macro' })}>Macro <ArrowRight size={15} /></button>}>
+      <div className="iv-big"><span className="iv-big-v">{fmt(q.last[1], s.unit)}</span><Chg v={q.chg} unit={s.unit} vs="m/m" /></div>
+      <TermChart lines={[{ key: 'u', name: 'Sentiment', data: cut(s.data, 36, true) }]} unit={s.unit} monthly up={(q.chg ?? 0) >= 0} height={150} />
+    </Card>
+  )
+}
+
+// —— Markets ——
+function Markets({ data, sel, go }) {
+  const [range, setRange] = useState('1Y')
+  const s = data.series[sel.id]
+  const q = quote(s)
+  const months = RANGES.find((r) => r[0] === range)[1]
+  const monthly = s?.freq === 'monthly'
+  const stats = useMemo(() => {
+    if (!q) return null
+    const yr = s.data.filter(([d]) => d >= back(q.last[0], 12)).map((p) => p[1])
+    const hi = Math.max(...yr), lo = Math.min(...yr)
+    const ago = (m) => { const v = at(s.data, back(q.last[0], m)); return v == null ? null : q.last[1] - v }
+    return { hi, lo, avg: yr.reduce((a, b) => a + b, 0) / yr.length, pos: hi > lo ? (q.last[1] - lo) / (hi - lo) : 0.5, m1: ago(monthly ? 3 : 1), y1: ago(12) }
+  }, [s, q, monthly])
+
+  return (
+    <div className="iv-row iv-row-mk">
+      <Card title="Markets" sub="Select to chart" className="iv-list-card">
+        {INSTRUMENTS.map((g) => (
+          <div key={g.group} className="iv-grp">
+            <h3>{g.group}</h3>
+            {g.rows.map((r) => {
+              const qs = quote(data.series[r.id])
+              return (
+                <button key={r.id} type="button" className={`iv-li${sel.id === r.id ? ' on' : ''}`} onClick={() => go({ s: r.id })}>
+                  <span className="iv-li-n"><b>{r.code}</b>{r.note && <em>{r.note}</em>}</span>
+                  <span className="iv-li-v">{qs ? fmt(qs.last[1], data.series[r.id].unit) : '—'}</span>
+                  <span className={`iv-li-c ${sign(qs?.chg)}`}>{qs ? pct(qs.chgPct) : ''}</span>
+                </button>
+              )
+            })}
+          </div>
+        ))}
+      </Card>
+
+      <div className="iv-stack">
+        <Card className="iv-chart-card">
+          {!q ? <p className="iv-empty">No data for {sel.name} at the last update.</p> : (
+            <>
+              <div className="iv-qhead">
+                <div>
+                  <span className="iv-tag">{sel.group}</span>
+                  <h2 className="iv-qname">{sel.name}</h2>
+                  <p className="iv-qsub">{s.label} · {unitLabel(s.unit) || 'index'} · {s.freq}{s.stale && <span className="iv-stale">Stale</span>}</p>
+                </div>
+                <div className="iv-qlast">
+                  <span className="iv-big-v">{fmt(q.last[1], s.unit)}</span>
+                  <Chg v={q.chg} unit={s.unit} p={q.chgPct} vs={q.vs} />
+                  <em>{monthly ? 'Month of ' : ''}{dfmt(q.last[0], s.freq)}</em>
+                </div>
+              </div>
+              <div className="iv-bubbles">
+                <span className="iv-bubble"><em>52W high</em><b>{fmt(stats.hi, s.unit)}</b></span>
+                <span className="iv-bubble"><em>52W low</em><b>{fmt(stats.lo, s.unit)}</b></span>
+                <span className="iv-bubble"><em>52W avg</em><b>{fmt(stats.avg, s.unit)}</b></span>
+                <span className="iv-bubble iv-bubble-range"><em>52W range</em><span className="iv-range"><i style={{ left: `${(stats.pos * 100).toFixed(1)}%` }} /></span></span>
+                <span className="iv-bubble"><em>{monthly ? '3M' : '1M'} change</em><b className={sign(stats.m1)}>{pm(stats.m1, s.unit)}</b></span>
+                <span className="iv-bubble"><em>1Y change</em><b className={sign(stats.y1)}>{pm(stats.y1, s.unit)}</b></span>
+              </div>
+              <div className="iv-chart-bar">
+                <Seg value={range} onChange={setRange} items={RANGES.map(([r]) => [r, r])} />
+                <a className="iv-link" href={`/data/${s.id}.csv`} download><Download size={14} /> CSV</a>
+              </div>
+              <TermChart lines={[{ key: s.id, name: sel.name, data: cut(s.data, months, monthly) }]} unit={s.unit} monthly={monthly} up={(q.chg ?? 0) >= 0} height={360} />
+            </>
+          )}
+        </Card>
+
+        {q && (
+          <div className="iv-row iv-row-2">
+            <Card title="Recent values">
+              <ul className="iv-hist">
+                {s.data.slice(-8).reverse().map((p, i, arr) => {
+                  const c = arr[i + 1] ? p[1] - arr[i + 1][1] : null
+                  return <li key={p[0]}><span>{dfmt(p[0], s.freq)}</span><b>{fmt(p[1], s.unit)}</b><span className={`iv-li-c ${sign(c)}`}>{pm(c, s.unit)}</span></li>
+                })}
+              </ul>
+            </Card>
+            <Card title="Source">
+              <p className="iv-src"><a href={s.source.url} target="_blank" rel="noopener noreferrer">{s.source.name} <ArrowUpRight size={14} /></a></p>
+              {s.derived && <p className="iv-src-note">{s.derived}</p>}
+              <p className="iv-src-note">Updated by the data job. The value is {s.freq === 'daily' ? 'an end-of-day price' : s.freq === 'weekly' ? 'a weekly reading' : 'a monthly average or reading'}.</p>
+            </Card>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// —— Balances ——
+function Balances({ data }) {
+  const b = data.balance
+  if (!b) return <p className="iv-empty">The EIA weekly report did not load.</p>
+  const groups = [['Stocks', 'Inventories, end of week'], ['Trade', 'Imports and exports, weekly average'], ['Supply', 'Production and refinery runs']]
+  return (
+    <div className="iv-stack">
+      <div className="iv-row iv-row-3">
+        {groups.map(([g, sub]) => (
+          <Card key={g} title={g === 'Stocks' ? 'US oil stocks' : g === 'Trade' ? 'US crude trade' : 'US supply'} sub={`${sub} · week to ${dfmt(b.week)}`}>
+            <table className="iv-tbl">
+              <thead><tr><th>Series</th><th>Latest</th><th>w/w</th><th>Year ago</th></tr></thead>
+              <tbody>
+                {b.rows.filter((r) => r.group === g).map((r) => {
+                  const u = r.unit === 'MMbbl' ? 'x' : 'kb/d'
+                  return (
+                    <tr key={r.label}>
+                      <td>{r.label}<em>{r.unit}</em></td>
+                      <td>{fmt(r.cur, u)}</td>
+                      <td><span className={`iv-pill ${sign(r.chg)}`}>{pm(r.chg, u)}</span></td>
+                      <td className="mut">{fmt(r.yearAgo, u)}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </Card>
+        ))}
+      </div>
+      <div className="iv-row iv-row-3">
+        {data.storage && <GasStorage st={data.storage} />}
+        <Card title="Source" sub="Weekly">
+          <p className="iv-src"><a href={b.source.url} target="_blank" rel="noopener noreferrer">{b.source.name} <ArrowUpRight size={14} /></a></p>
+          <p className="iv-src"><a href={data.storage?.source.url} target="_blank" rel="noopener noreferrer">{data.storage?.source.name} <ArrowUpRight size={14} /></a></p>
+          <p className="iv-src-note">The EIA publishes oil data on Wednesdays and gas storage on Thursdays. Stocks in millions of barrels; flows in thousands of barrels a day.</p>
+        </Card>
+      </div>
+    </div>
+  )
+}
+
+// —— Macro ——
+const MACRO = [
+  ['umcsent', 'Consumer sentiment'], ['mich_infl', 'Inflation expectations, 1 year'], ['us_gasoline', 'US retail gasoline'],
+  ['fed_funds', 'Effective fed funds'], ['ust_2y', 'US 2-year yield'], ['ust_10y', 'US 10-year yield'],
+  ['curve_2s10s', 'US 10Y minus 2Y'], ['can_10y', 'Canada 10-year yield'], ['cad_usd', 'USD/CAD'],
+  ['eur_usd', 'EUR/USD'], ['usd_broad', 'Broad US dollar index'],
+]
+function Macro({ data, go }) {
+  return (
+    <div className="iv-grid">
+      {MACRO.map(([id, title]) => {
+        const s = data.series[id], q = quote(s)
+        if (!q) return null
+        const monthly = s.freq === 'monthly'
+        return (
+          <Card key={id} title={title} sub={`${s.freq} · ${dfmt(q.last[0], s.freq)}`} className="iv-mini"
+            action={<button type="button" className="iv-icon-btn" onClick={() => go({ v: 'markets', s: id })} aria-label={`Open ${title} in Markets`}><ArrowUpRight size={16} /></button>}>
+            <div className="iv-big"><span className="iv-big-v">{fmt(q.last[1], s.unit)}</span><small className="iv-unit">{unitLabel(s.unit)}</small><Chg v={q.chg} unit={s.unit} vs={q.vs} /></div>
+            <TermChart lines={[{ key: id, name: title, data: cut(s.data, monthly ? 36 : 12, monthly) }]} unit={s.unit} monthly={monthly} up={(q.chg ?? 0) >= 0} height={150} />
+          </Card>
+        )
+      })}
+    </div>
+  )
+}
+
+// —— Odds ——
+function Odds({ data, livePoly }) {
+  const ms = data.predictions?.markets || []
+  const groups = ['Oil', 'Gas', 'Rates', 'Inflation', 'Growth'].map((g) => [g, ms.filter((m) => m.group === g)]).filter(([, l]) => l.length)
+  if (!ms.length) return <p className="iv-empty">No prediction-market data yet.</p>
+  return (
+    <div className="iv-stack">
+      {groups.map(([g, list]) => (
+        <div key={g}>
+          <h2 className="iv-sec">{g}</h2>
+          <div className="iv-grid">
+            {list.map((m) => <OddsCard key={m.id} m={m} live={livePoly.get(m.id)} />)}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function OddsCard({ m, live }) {
+  const rows = live || m.rows
+  const closes = m.closes && new Date(m.closes).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  return (
+    <section className="au-card iv-card iv-odds">
+      <header className="iv-odds-h">
+        <span className={`iv-venue ${m.venue.toLowerCase()}`}>{m.venue}</span>
+        {live && <span className="iv-live-dot" title="Refreshing live">Live</span>}
+        <a href={m.url} target="_blank" rel="noopener noreferrer" className="iv-icon-btn" aria-label={`Open on ${m.venue}`}><ArrowUpRight size={16} /></a>
+      </header>
+      <h3>{m.title}</h3>
+      {m.kind === 'ladder' && (
+        <p className="iv-implied">
+          {m.median != null ? <>Market-implied: <b>{m.unit === 'US$/bbl' || m.unit === 'US$/gal' ? '$' : ''}{m.median}{m.unit === '%' ? '%' : ''}</b></>
+            : m.below != null ? <>Market sees it <b>below {m.unit === '%' ? `${m.below}%` : `$${m.below}`}</b></> : null}
+        </p>
+      )}
+      <ul className="iv-orows">
+        {rows.slice(0, m.kind === 'ladder' ? 7 : 5).map((r) => {
+          const d = r.chg1d ?? (r.prev != null ? r.p - r.prev : null)
+          return (
+            <li key={r.label}>
+              <span className="iv-orow-l">{r.label}</span>
+              <span className="iv-bar"><i style={{ width: `${Math.max(1.5, r.p * 100)}%` }} /></span>
+              <b>{pp(r.p)}</b>
+              {d != null && Math.abs(d) >= 0.005 ? <span className={`iv-pill sm ${sign(d)}`}>{d > 0 ? '+' : ''}{Math.round(d * 100)}</span> : <span className="iv-pill sm fl">0</span>}
+            </li>
+          )
+        })}
+      </ul>
+      <footer className="iv-odds-f">
+        {closes && <span>Closes {closes}</span>}
+        {m.volume ? <span>Volume ${Math.round(m.volume / 1000).toLocaleString()}k</span> : null}
+      </footer>
+    </section>
   )
 }

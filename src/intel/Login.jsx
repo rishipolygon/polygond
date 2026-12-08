@@ -52,14 +52,14 @@ export default function Login() {
         <div className="pi-login-grid" />
         <div className="pi-login-pitch">
           <IntelMark />
-          <h2>Market intelligence for energy desks.</h2>
+          <h2>Market intelligence on one screen.</h2>
           <ul>
-            <li><span>WCS–WTI</span><b>heavy differential</b></li>
-            <li><span>TMX · Mainline · Keystone</span><b>egress utilisation</b></li>
-            <li><span>HH · Alberta gas · storage</span><b>gas balance</b></li>
-            <li><span>3-2-1 · Brent–WTI</span><b>margins and arbs</b></li>
+            <li><span>Crude · products · gas</span><b>prices and spreads</b></li>
+            <li><span>FX · interest rates</span><b>macro</b></li>
+            <li><span>Stocks · imports · exports</span><b>balances</b></li>
+            <li><span>Kalshi · Polymarket</span><b>market odds</b></li>
           </ul>
-          <p>Every number sourced. Every series downloads as CSV.</p>
+          <p>Phase 1 is live. More markets are on the way.</p>
         </div>
       </div>
 

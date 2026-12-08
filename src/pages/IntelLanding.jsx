@@ -1,47 +1,50 @@
 import '@fontsource/ibm-plex-mono/400.css'
 import '@fontsource/ibm-plex-mono/500.css'
 import { Link } from 'react-router-dom'
-import {
-  ArrowRight, Bell, Calculator, Download, Droplet, Flame, Gauge, LayoutDashboard, LineChart,
-  Plus, ShieldCheck, Zap, FileText, Briefcase, Users,
-} from 'lucide-react'
+import { ArrowRight, Bell, Building2, Check, Clock, Globe, LayoutDashboard, LineChart, Percent, Briefcase, Users, Sigma } from 'lucide-react'
 import EnergyField from '../components/EnergyField.jsx'
 
 // Product page for Polygon Intel. Same layout and components as the research
-// site (hero, section heads, cards, FAQ), re-tinted green through the
-// .ix-theme variables. Follows the site light / dark switch. The app is at /intel.
+// site (hero, section heads, cards), re-tinted green through the .ix-theme
+// variables. Follows the site light / dark switch. The app is at /intel.
 
-const COVERAGE = [
-  { icon: Droplet, t: 'Crude and products', d: 'Benchmarks, the heavy differential and refining margins.', v: ['WTI · Brent', 'WCS Hardisty', 'WCS–WTI · Brent–WTI', '3-2-1 crack'] },
-  { icon: Flame, t: 'Natural gas', d: 'US and Alberta prices against the storage balance.', v: ['Henry Hub', 'Alberta gas (C$/GJ)', 'US storage vs 5-yr'] },
-  { icon: Gauge, t: 'Canadian egress', d: 'Throughput against capacity on each export line.', v: ['Trans Mountain', 'Enbridge Mainline', 'Keystone'] },
-  { icon: Zap, t: 'Power and FX', d: 'The Alberta pool and the currency behind netbacks.', v: ['AESO pool price', 'USD/CAD'] },
+const PHASES = [
+  {
+    n: 'Phase 1', status: 'Live now', live: true, t: 'Energy and macro',
+    d: 'The first release: the prices, spreads and balances behind energy markets, with the macro around them.',
+    v: ['Crude, refined products and spreads', 'Natural gas', 'FX and interest rates', 'Storage, imports and exports', 'Kalshi and Polymarket odds', 'A dashboard built from the topics you pick'],
+  },
+  {
+    n: 'Phase 2', status: 'Coming soon', t: 'More contracts and securities',
+    d: 'Wider coverage, so one screen serves more of the desk.',
+    v: ['Power and emissions', 'Metals and agriculture', 'Equities and credit', 'Futures curves'],
+  },
+  {
+    n: 'Phase 3', status: 'Coming soon', t: 'Built into your workflow',
+    d: 'Tools that turn the screen into part of how a team works.',
+    v: ['Watchlists and price alerts', 'Team workspaces', 'API and Excel access'],
+  },
 ]
 
 const USERS = [
-  { icon: LineChart, t: 'Analysts', d: 'Every series with its source and a CSV download. Drop it straight into a model, no copying from screenshots.' },
-  { icon: Users, t: 'Trade teams', d: 'Spreads, differentials and egress utilisation on one screen, refreshed twice each weekday.' },
-  { icon: Briefcase, t: 'Executives', d: 'The prices and pipeline numbers that move Western Canadian netbacks, in one view.' },
+  { icon: Sigma, t: 'Analysts', h: 'Data you can model', d: 'Clean, sourced history behind every number, ready to drop into a model.', why: 'Each EIA week and data release, the new numbers are here first.' },
+  { icon: Users, t: 'Trade teams', h: 'The whole market at a glance', d: 'Prices, spreads, rates and market odds side by side, refreshed through the day.', why: 'Every morning: what moved overnight and where the odds shifted.' },
+  { icon: Briefcase, t: 'Executives', h: 'The big picture in a minute', d: 'What moved, by how much, and what the market expects next.', why: 'Once a week: the few numbers that matter, in one minute.' },
 ]
 
-const HOW = [
-  { icon: LineChart, t: 'Interactive charts', d: 'Hover any chart for the value on each date. Switch between 6 months, 1 year and 2 years.' },
-  { icon: Download, t: 'CSV on every panel', d: 'Download the full history behind each chart in one click.' },
-  { icon: FileText, t: 'Every number sourced', d: 'FRED, the Government of Alberta, EIA and the Canada Energy Regulator, named on each panel.' },
-  { icon: ShieldCheck, t: 'Stale data is marked', d: 'If a source does not answer, the panel keeps its last value and shows a STALE flag.' },
+const ENT_MAIL = 'rishabh.yyc@gmail.com'
+const ENT = [
+  ['Your logo, colours and domain'],
+  ['Built with your team, around your markets and your book'],
+  ['Views ready for client decks and industry events'],
+  ['Your own data next to ours'],
+  ['Slack inside the portal: alerts and discussion in one place', true],
+  ['Team seats, roles and shared watchlists', true],
 ]
 
 const NEXT = [
-  { icon: Bell, t: 'Price alerts', d: 'Set a level, for example WCS–WTI wider than −$15, and get an email when it crosses.' },
-  { icon: Calculator, t: 'Netback calculator', d: 'Compare Mainline, Keystone, TMX and rail back to Hardisty.' },
+  { icon: Bell, t: 'Price alerts', d: 'Set a level on any series and get an email when it crosses.' },
   { icon: LayoutDashboard, t: 'Executive summary', d: 'Five numbers and one line each, every morning.' },
-]
-
-const FAQ = [
-  { q: 'Is it free?', a: 'Yes, while Polygon Intel is in early access. Create an account with your work email.' },
-  { q: 'How current is the data?', a: 'The data refreshes twice each weekday. Daily prices are end-of-day spot prices from public sources and lag the market by one or more days. Monthly series are averages.' },
-  { q: 'Why no AECO or NGX settlements?', a: 'Exchange settlements need a licence. Polygon Intel shows the Alberta government monthly gas price for now.' },
-  { q: 'Is this investment advice?', a: 'No. Polygon Intel is for information only. It is not a recommendation to buy or sell anything.' },
 ]
 
 export default function IntelLanding() {
@@ -66,17 +69,17 @@ export default function IntelLanding() {
           <h1 className="au-rise au-d1">
             Market intelligence{' '}
             <span className="au-h1-line">
-              for energy desks
+              on one screen
               <span className="au-h1-pill" aria-hidden="true">
-                <span className="au-tile au-tile-1"><Droplet /></span>
-                <span className="au-tile au-tile-2"><Flame /></span>
-                <span className="au-tile au-tile-3"><Zap /></span>
+                <span className="au-tile au-tile-1"><LineChart /></span>
+                <span className="au-tile au-tile-2"><Percent /></span>
+                <span className="au-tile au-tile-3"><Globe /></span>
               </span>
             </span>
           </h1>
           <p className="au-rise au-d2">
-            Crude differentials, gas, Canadian pipeline egress and power in one terminal.
-            Every number sourced. Every series downloads as CSV.
+            Prices, rates, FX, balances and prediction-market odds in one live terminal.
+            Built for the people who make the call.
           </p>
           <div className="au-cta au-rise au-d3">
             <Link to="/intel/login?mode=signup" className="au-pill au-pill-dark">Create a free account</Link>
@@ -85,7 +88,7 @@ export default function IntelLanding() {
         </div>
         <div className="au-hero-stat" aria-hidden="true">
           <LineChart size={15} />
-          <span>15 series · 4 markets · refreshed twice each weekday</span>
+          <span>Phase 1 live · more markets coming</span>
         </div>
       </section>
 
@@ -94,30 +97,33 @@ export default function IntelLanding() {
         <div className="au-wrap">
           <div className="au-sec-head">
             <span className="au-eyebrow">The terminal</span>
-            <h2>One screen for the Western Canadian barrel</h2>
+            <h2>One screen for the markets you follow</h2>
           </div>
           <figure className="au-card ix-shot">
-            <img className="ix-shot-light" src="/intel/terminal-light.jpg" width="1600" height="933" loading="lazy" alt="The Polygon Intel terminal in light mode: a price ticker above panels for WTI, Brent–WTI, the 3-2-1 crack, WCS and the WCS–WTI differential, each with a chart." />
-            <img className="ix-shot-dark" src="/intel/terminal.jpg" width="1600" height="933" loading="lazy" alt="The Polygon Intel terminal: a price ticker above panels for WTI, Brent–WTI, the 3-2-1 crack, WCS and the WCS–WTI differential, each with a chart." />
+            <img className="ix-shot-light" src="/intel/terminal-light.jpg" width="1600" height="933" loading="lazy" alt="The Polygon Intel terminal in light mode." />
+            <img className="ix-shot-dark" src="/intel/terminal.jpg" width="1600" height="933" loading="lazy" alt="The Polygon Intel terminal in dark mode." />
           </figure>
         </div>
       </section>
 
-      {/* Coverage */}
+      {/* Roadmap */}
       <section className="au-sec">
         <div className="au-wrap">
           <div className="au-sec-head">
-            <span className="au-eyebrow">Coverage</span>
-            <h2>Four markets. One balance.</h2>
-            <p className="ab-sub">Egress sets the WCS discount, gas sets the cost of steam, and the dollar sets the netback.</p>
+            <span className="au-eyebrow">Roadmap</span>
+            <h2>Phase 1 is live. More is on the way.</h2>
+            <p className="ab-sub">Polygon Intel starts with energy and macro. New contracts, securities and features follow in phases.</p>
           </div>
-          <div className="hm-areas">
-            {COVERAGE.map(({ icon: Icon, t, d, v }) => (
-              <div key={t} className="au-card hm-area">
-                <span className="au-icon"><Icon size={22} /></span>
-                <h3>{t}</h3>
-                <p>{d}</p>
-                <ul className="ix-series">{v.map((x) => <li key={x}>{x}</li>)}</ul>
+          <div className="ix-three">
+            {PHASES.map((p) => (
+              <div key={p.n} className={`au-card hm-area ix-phase${p.live ? ' ix-phase-live' : ''}`}>
+                <div className="ix-phase-top">
+                  <span className="ix-phase-n">{p.n}</span>
+                  <span className={`ix-status${p.live ? ' on' : ''}`}>{p.live ? <i /> : <Clock size={12} />}{p.status}</span>
+                </div>
+                <h3>{p.t}</h3>
+                <p>{p.d}</p>
+                <ul className="ix-list">{p.v.map((x) => <li key={x}>{p.live ? <Check size={14} /> : <span className="ix-dot" />}{x}</li>)}</ul>
               </div>
             ))}
           </div>
@@ -132,70 +138,51 @@ export default function IntelLanding() {
             <h2>Analysts, trade teams and executives</h2>
           </div>
           <div className="ix-three">
-            {USERS.map(({ icon: Icon, t, d }) => (
+            {USERS.map(({ icon: Icon, t, h, d, why }) => (
               <div key={t} className="au-card hm-way">
                 <span className="au-icon"><Icon size={22} /></span>
-                <h3>{t}</h3>
+                <span className="hm-way-count">{t}</span>
+                <h3>{h}</h3>
                 <p>{d}</p>
+                <p className="ix-why"><b>Why you come back</b>{why}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* How it works */}
+      {/* Enterprise */}
       <section className="au-sec">
         <div className="au-wrap">
-          <div className="au-sec-head">
-            <span className="au-eyebrow">How it works</span>
-            <h2>The same four rules, every panel</h2>
+          <div className="au-card ix-ent">
+            <div className="ix-ent-l">
+              <span className="au-icon"><Building2 size={22} /></span>
+              <span className="au-eyebrow">Enterprise</span>
+              <h2>A portal that is yours</h2>
+              <p>We work with your team, learn what you need and build a portal around your markets. Use it on your desk, in client presentations and at industry events.</p>
+              <a className="au-pill au-pill-dark" href={`mailto:${ENT_MAIL}?subject=${encodeURIComponent('Polygon Intel for our team')}`}>Talk to us <ArrowRight size={16} /></a>
+            </div>
+            <ul className="ix-list ix-ent-list">
+              {ENT.map(([x, soon]) => <li key={x}>{soon ? <span className="ix-dot" /> : <Check size={14} />}{x}{soon && <em>Coming soon</em>}</li>)}
+            </ul>
           </div>
-          <ol className="au-card ab-rules2">
-            {HOW.map((r, i) => (
-              <li key={r.t}>
-                <span className="ab-num">{String(i + 1).padStart(2, '0')}</span>
-                <div>
-                  <h3>{r.t}</h3>
-                  <p>{r.d}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
 
       {/* Coming next */}
-      <section className="au-sec au-sec-alt">
+      <section className="au-sec">
         <div className="au-wrap">
           <div className="au-sec-head">
             <span className="au-eyebrow">Coming next</span>
-            <h2>On the roadmap</h2>
+            <h2>Next in the terminal</h2>
           </div>
-          <div className="ix-three">
+          <div className="hm-ways">
             {NEXT.map(({ icon: Icon, t, d }) => (
               <div key={t} className="au-card hm-area ix-next">
                 <span className="au-icon"><Icon size={22} /></span>
                 <h3>{t}</h3>
                 <p>{d}</p>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className="au-sec">
-        <div className="au-wrap">
-          <div className="au-sec-head">
-            <span className="au-eyebrow">Questions</span>
-            <h2>Good to know</h2>
-          </div>
-          <div className="ab-faq">
-            {FAQ.map((f) => (
-              <details key={f.q} className="au-card">
-                <summary>{f.q}<Plus size={18} aria-hidden="true" /></summary>
-                <p>{f.a}</p>
-              </details>
             ))}
           </div>
         </div>
