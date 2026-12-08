@@ -26,8 +26,10 @@ export default function Nav() {
           <ThemeToggle />
           <Link to="/blog" className="au-pill au-pill-dark au-pill-sm">Read research</Link>
           <Link to={intel ? '/intel' : '/polygon-intel'} className="au-intel-btn" aria-label={intel ? 'Open the Polygon Intel terminal' : 'Polygon Intelligence'}>
-            <span className="au-intel-ico"><Mark size={18} /></span>
-            <span className="au-intel-txt">{intel ? 'Open terminal' : 'Polygon Intelligence'}</span>
+            <span className="au-intel-face">
+              <span className="au-intel-ico"><Mark size={18} /></span>
+              <span className="au-intel-txt">{intel ? 'Open terminal' : 'Polygon Intelligence'}</span>
+            </span>
           </Link>
         </div>
       </nav>
