@@ -2,6 +2,11 @@
 // A brief is Markdown with front matter: title, date (YYYY-MM-DD), issue, summary.
 // The filename (the date) becomes the URL: 2026-12-08.md -> /brief/2026-12-08
 
+// The /brief archive and its nav link are switched off for now. Single briefs at
+// /brief/<date> stay reachable (the Monday email links to them) but are not
+// linked from the site. Set to true to bring the archive and nav link back.
+export const BRIEFS_PAGE_ENABLED = false
+
 const files = import.meta.glob('../briefs/*.md', { query: '?raw', import: 'default', eager: true })
 
 function parse(text) {

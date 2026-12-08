@@ -1,6 +1,6 @@
 import { useParams, Link, Navigate } from 'react-router-dom'
 import { marked } from 'marked'
-import { briefs } from '../lib/briefs.js'
+import { briefs, BRIEFS_PAGE_ENABLED } from '../lib/briefs.js'
 import { formatDate } from '../lib/posts.js'
 import Share from '../components/Share.jsx'
 import Subscribe from '../components/Subscribe.jsx'
@@ -10,12 +10,14 @@ marked.setOptions({ gfm: true })
 export default function Brief() {
   const { slug } = useParams()
   const brief = briefs.find((b) => b.slug === slug)
-  if (!brief) return <Navigate to="/brief" replace />
+  if (!brief) return <Navigate to={BRIEFS_PAGE_ENABLED ? '/brief' : '/'} replace />
 
   return (
     <>
       <section className="page page-narrow dk-article">
-        <Link to="/brief" className="dk-more">← All briefs</Link>
+        {BRIEFS_PAGE_ENABLED
+          ? <Link to="/brief" className="dk-more">← All briefs</Link>
+          : <Link to="/" className="dk-more">← Polygon Digital</Link>}
         <header className="article-head">
           <span className="dk-chip">
             WEEKLY BRIEF{brief.issue ? ` · ISSUE ${brief.issue}` : ''} · {formatDate(brief.date).toUpperCase()}
