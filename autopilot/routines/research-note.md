@@ -6,7 +6,7 @@ right: a thin note is worse than no note.
 
 ## Goal
 Publish one research note at `src/posts/<slug>.md` with at least 2 original
-charts and 5 sources, and queue its Instagram carousel.
+charts and 5 sources. Instagram is switched off: queue nothing in `social/queue/`.
 
 ## Steps
 0. **Two slots a day.** Count the files in `src/posts/` whose `date:` is today
@@ -55,8 +55,5 @@ charts and 5 sources, and queue its Instagram carousel.
    `scripts/build-og-images.mjs`. Then run `npm run cards`. Where that file and
    this routine differ, this routine wins on pillar, charts (use the chart kit),
    length and sources.
-8. **Queue the carousel** (6 to 8 slides, `kind: "note"`) per
-   `autopilot/routines/instagram.md`, with `"note": "<slug>"` and `publish_at`
-   today at 12:00 local.
-9. Run `npm run ig`, then `npm run check`, then `npm run check:post -- <slug>`,
+8. Run `npm run check`, then `npm run check:post -- <slug>`,
    then `npm run build` to prove the site still builds. Commit per `_common.md`.

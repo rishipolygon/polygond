@@ -6,10 +6,9 @@ Read with `BRAND.md`.
 ## The weekly rhythm (all times America/Edmonton)
 
 Two automated runs a day, each publishing by about 7am and 7pm Eastern (routine
-`routines/research-note.md`). Each scans trends, writes one research note and
-queues its Instagram carousel.
+`routines/research-note.md`). Each scans trends and writes one research note.
 
-Output per week: 14 research notes, 14 Instagram carousels.
+Output per week: 14 research notes. Instagram is switched off (2026-12-07).
 
 ## 1. Daily research (every day, inside the note run)
 
@@ -56,7 +55,7 @@ a row. `research/calendar.json` records what was picked, so it is never repeated
 - Every figure in a chart is traceable to a numbered source.
 - Use the most recent data available and state its date.
 
-## 3. Instagram
+## 3. Instagram (switched off 2026-12-07, kept for reference)
 
 Generated from the same research, so the feed and the site always agree.
 
