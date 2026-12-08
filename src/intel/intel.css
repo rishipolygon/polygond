@@ -767,3 +767,42 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
   .ol-cma-r { grid-template-columns: minmax(0, 1fr) 3rem 5.5rem; }
   .ol-cma-bar { display: none; }
 }
+
+/* —— Sign-in and pop-up forms: clear Cancel/Back, show password, sent screen —— */
+.lg-field > label { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; font-size: 0.82rem; font-weight: 600; color: var(--au-text-2); }
+.lg-forgot { padding: 0; border: 0; background: none; font-family: inherit; font-size: 0.8rem; font-weight: 600; color: var(--flare); cursor: pointer; }
+.lg-forgot:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lg-pw { position: relative; display: block; }
+.lg-pw input { padding-right: 3.2rem; }
+.lg-eye { position: absolute; top: 50%; right: 0.45rem; transform: translateY(-50%); display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border: 0; border-radius: 0.7rem; background: none; color: var(--muted); cursor: pointer; }
+.lg-eye:hover { background: var(--au-soft); color: var(--au-ink-2); }
+.lg-eye:focus-visible { outline: 2px solid var(--flare); outline-offset: 1px; }
+.lg-caps { font-size: 0.78rem; font-weight: 600; color: #b45309; }
+:root[data-theme='dark'] .lg-caps { color: #fbbf24; }
+.lg-actions { display: grid; grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr); gap: 0.6rem; margin-top: 0.3rem; }
+.lg-actions.one { grid-template-columns: minmax(0, 1fr); }
+.lg-actions .lg-btn { margin-top: 0; }
+.lg-actions .lg-btn-ghost { height: 3.1rem; font-size: 0.95rem; font-weight: 600; gap: 0.35rem; }
+.lg-alt-c { justify-content: center; }
+.lg-sent { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; padding: 0.6rem 0 0.2rem; text-align: center; }
+.lg-sent-ico { display: grid; place-items: center; width: 3.6rem; height: 3.6rem; border-radius: 1.2rem; background: var(--iv-up-bg); color: var(--flare); }
+.lg-sent h2 { margin: 0.3rem 0 0; }
+.lg-sent p { margin: 0; color: var(--au-text-2); font-size: 0.93rem; line-height: 1.5; overflow-wrap: anywhere; }
+.lg-sent p b { color: var(--au-ink-2); font-weight: 600; }
+.lg-sent .lg-sent-tip { font-size: 0.84rem; color: var(--muted); }
+.lg-sent .lg-btn { align-self: stretch; margin-top: 0.5rem; }
+.iv-onb-rel { position: relative; }
+.iv-onb-btns { display: inline-flex; align-items: center; gap: 0.5rem; }
+.iv-btn-ghost { min-height: 2.85rem; padding: 0 1.2rem; border: 1px solid var(--au-border); border-radius: 999px; background: transparent; font-family: inherit; font-size: 0.92rem; font-weight: 600; color: var(--au-ink-2); cursor: pointer; }
+.iv-btn-ghost:hover { background: var(--au-hover); }
+@media (max-width: 640px) {
+  .iv-onb-foot { flex-wrap: wrap; }
+  .iv-onb-foot .iv-onb-btns { flex: 1 1 100%; }
+  .iv-onb-btns > * { flex: 1; }
+  .iv-onb-foot:has(.iv-onb-btns) > .iv-link { order: 2; margin: 0 auto; }
+}
+.iv-onb-btns > button { min-height: 2.85rem; margin: 0; }
+/* Phones: the Save and Cancel row stays in view while the list scrolls */
+@media (max-width: 640px) {
+  .iv-onb-foot { position: sticky; bottom: -1.2rem; z-index: 2; margin: 1rem -1.2rem -1.2rem; padding: 0.8rem 1.2rem 1rem; background: var(--au-card); border-top: 1px solid var(--au-border); border-radius: 0 0 1.8rem 1.8rem; }
+}
