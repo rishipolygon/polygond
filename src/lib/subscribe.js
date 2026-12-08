@@ -17,7 +17,7 @@ const SUBSCRIBE_STORE_ENDPOINT = ''
 // confirmation email (double opt-in) and adds the unsubscribe link, which CASL
 // requires. Set this to your Buttondown username (buttondown.com/<username>).
 // Until it is set, signups only reach you through Web3Forms.
-export const BUTTONDOWN_USERNAME = ''
+export const BUTTONDOWN_USERNAME = 'polygondigital'
 
 // Buttondown's public embed endpoint needs no key. Its reply is a redirect we
 // cannot read cross-origin, so the request is sent no-cors and trusted.
