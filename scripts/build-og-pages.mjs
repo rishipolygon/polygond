@@ -131,6 +131,9 @@ const ROUTES = [
     title: 'Sign in · Polygon Intel',
     description: 'Sign in to Polygon Intel, market intelligence on one screen.',
   },
+  { route: 'terms', title: 'Terms of Service · Polygon Digital', description: 'The terms for using polygond.com and Polygon Intel.' },
+  { route: 'privacy', title: 'Privacy Policy · Polygon Digital', description: 'What personal information Polygon Digital collects, why, and how it is protected.' },
+  { route: 'disclaimer', title: 'Investment Disclaimer · Polygon Digital', description: 'Polygon Digital and Polygon Intel give general market information, not investment advice.' },
   {
     route: 'about',
     title: 'About · Polygon Digital',
