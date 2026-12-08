@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Download, LogOut, Search, SlidersHorizontal, UserRound, Volume2, VolumeX } from 'lucide-react'
 import { useAuth } from './auth.jsx'
@@ -148,6 +148,8 @@ export default function Terminal() {
   const needTerms = Boolean(user) && !user.preview && user.user_metadata?.terms_version !== LEGAL_VERSION
   const needProfile = !needTerms && Boolean(user) && !profileDone(user)
   const [editing, setEditing] = useState(false)
+  const closeProf = useCallback(() => setProfOpen(false), [])
+  const closeTopics = useCallback(() => setEditing(false), [])
   const [arrive, setArrive] = useState(() => sessionStorage.getItem(ARRIVE_KEY) === '1')
   useEffect(() => {
     if (!arrive) return
@@ -227,12 +229,12 @@ export default function Terminal() {
       {needTerms && <TermsGate onAccept={updateProfile} onSignOut={signOut} />}
 
       {!needTerms && (profOpen || needProfile) && (
-        <ProfilePanel user={user} required={needProfile} onSave={updateProfile}
-          onClose={() => setProfOpen(false)} onTopics={() => setEditing(true)} />
+        <ProfilePanel user={user} required={needProfile} onSave={updateProfile} onSignOut={signOut}
+          onClose={closeProf} onTopics={() => setEditing(true)} />
       )}
 
       {!needTerms && !needProfile && !profOpen && (editing || (user && !interests)) && (
-        <Onboarding initial={interests} onClose={() => setEditing(false)}
+        <Onboarding initial={interests} onClose={closeTopics}
           onSave={async (list) => { await saveInterests(list); setEditing(false); go({ v: 'overview' }) }} />
       )}
     </div>

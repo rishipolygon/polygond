@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Check, SlidersHorizontal, X } from 'lucide-react'
+import { Check, LogOut, SlidersHorizontal, X } from 'lucide-react'
+import { useEscape, useScrollLock } from './useEscape.js'
 import ProfileFields from './ProfileFields.jsx'
 import { COLORS, profileOf, friendlyAuthError } from './profile.js'
 import { playTick } from './sound.js'
@@ -7,12 +8,14 @@ import { playTick } from './sound.js'
 // Profile: the user's details, avatar colour and quick links. With `required`
 // it is the "finish your profile" step for accounts made before sign-up asked
 // for details, and it cannot be closed.
-export default function ProfilePanel({ user, onSave, onClose, onTopics, required = false }) {
+export default function ProfilePanel({ user, onSave, onClose, onTopics, onSignOut, required = false }) {
   const [v, setV] = useState(() => profileOf(user))
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [saved, setSaved] = useState(false)
   const set = (k, x) => { setV((p) => ({ ...p, [k]: x })); setSaved(false) }
+  useEscape(onClose, !required)
+  useScrollLock()
   const ini = `${v.first_name[0] || ''}${v.last_name[0] || ''}`.toUpperCase() || (user?.email || '?')[0].toUpperCase()
 
   async function submit(e) {
@@ -54,12 +57,15 @@ export default function ProfilePanel({ user, onSave, onClose, onTopics, required
 
         {err && <p className="iv-onb-err">{err}</p>}
         <div className="iv-onb-foot">
-          {required ? <span /> : (
-            <button type="button" className="iv-link" onClick={() => { onClose(); onTopics() }}><SlidersHorizontal size={14} /> Edit my topics</button>
-          )}
-          <button type="submit" className="au-pill au-pill-dark iv-onb-go" disabled={busy}>
-            {busy ? 'Saving…' : saved ? <><Check size={16} /> Saved</> : required ? 'Continue' : 'Save changes'}
-          </button>
+          {required
+            ? <button type="button" className="iv-link" onClick={onSignOut}><LogOut size={14} /> Sign out</button>
+            : <button type="button" className="iv-link" onClick={() => { onClose(); onTopics() }}><SlidersHorizontal size={14} /> Edit my topics</button>}
+          <span className="iv-onb-btns">
+            {!required && <button type="button" className="iv-btn-ghost" onClick={onClose}>{saved ? 'Close' : 'Cancel'}</button>}
+            <button type="submit" className="au-pill au-pill-dark iv-onb-go" disabled={busy}>
+              {busy ? 'Saving…' : saved ? <><Check size={16} /> Saved</> : required ? 'Continue' : 'Save changes'}
+            </button>
+          </span>
         </div>
       </form>
     </div>

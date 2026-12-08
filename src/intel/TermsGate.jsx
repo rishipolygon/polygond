@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import Consent from './Consent.jsx'
+import { useScrollLock } from './useEscape.js'
 import { friendlyAuthError } from './profile.js'
 import { LEGAL_VERSION } from '../lib/legal.js'
 
@@ -9,6 +10,7 @@ import { LEGAL_VERSION } from '../lib/legal.js'
 export default function TermsGate({ onAccept, onSignOut }) {
   const [v, setV] = useState({ terms: false, marketing: false })
   const [busy, setBusy] = useState(false)
+  useScrollLock()
   const [err, setErr] = useState('')
   async function submit(e) {
     e.preventDefault()

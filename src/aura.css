@@ -850,28 +850,6 @@ a.au-card:hover { transform: translateY(-4px); box-shadow: var(--au-shadow-card-
 /* Polygon Intel buttons: the mark turns green and the button glows on hover */
 .au-pill-intel { transition: transform 0.2s ease, box-shadow 0.3s ease, border-color 0.3s ease; }
 .au-pill-intel svg:first-child { color: var(--au-text-3, var(--muted)); transition: color 0.25s ease, transform 0.35s cubic-bezier(.2,.7,.2,1), filter 0.3s ease; }
-.au-pill-intel:hover, .au-pill-intel:focus-visible, .au-pill-intel.ip-lit { border-color: rgba(34, 197, 94, 0.45); box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.25), 0 10px 30px -6px rgba(34, 197, 94, 0.45), 0 0 48px -10px rgba(34, 197, 94, 0.5); }
-.au-pill-intel:hover svg:first-child, .au-pill-intel:focus-visible svg:first-child, .au-pill-intel.ip-lit svg:first-child { color: #22c55e; transform: rotate(-12deg) scale(1.08); filter: drop-shadow(0 0 6px rgba(34, 197, 94, 0.6)); }
+.au-pill-intel:hover, .au-pill-intel:focus-visible { border-color: rgba(34, 197, 94, 0.45); box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.25), 0 10px 30px -6px rgba(34, 197, 94, 0.45), 0 0 48px -10px rgba(34, 197, 94, 0.5); }
+.au-pill-intel:hover svg:first-child, .au-pill-intel:focus-visible svg:first-child { color: #22c55e; transform: rotate(-12deg) scale(1.08); filter: drop-shadow(0 0 6px rgba(34, 197, 94, 0.6)); }
 @media (prefers-reduced-motion: reduce) { .au-pill-intel:hover svg:first-child { transform: none; } }
-
-/* Spotlight behind Polygon Intel buttons (IntelSpotlight.jsx).
-   One fixed layer above the page and under the nav: it dims everything except
-   a soft hole around the button, and green rings run out from behind it. */
-.ip-spot { position: fixed; inset: 0; z-index: 25; pointer-events: none; opacity: 0; transition: opacity 0.35s ease; --dim: rgba(4, 10, 7, 0.62);
-  --hole: radial-gradient(ellipse calc(var(--w) * 0.62 + 40px) calc(var(--h) * 0.5 + 40px) at var(--x) var(--y), transparent 55%, #000 100%);
-  background: var(--dim); -webkit-mask-image: var(--hole); mask-image: var(--hole); }
-:root[data-theme='light'] .ip-spot { --dim: rgba(8, 24, 14, 0.34); }
-.ip-spot.on { opacity: 1; }
-.ip-spot-glow { position: absolute; left: var(--x); top: var(--y); width: calc(var(--w) * 2.4); height: calc(var(--h) * 6); transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(34, 197, 94, 0.32), rgba(34, 197, 94, 0.08) 55%, transparent); animation: ip-breathe 2.6s ease-in-out infinite; }
-.ip-spot-rings i { position: absolute; left: calc(var(--x) - var(--w) / 2); top: calc(var(--y) - var(--h) / 2); width: var(--w); height: var(--h); border-radius: 999px; border: 1.5px solid rgba(74, 222, 128, 0.75); box-shadow: 0 0 18px rgba(34, 197, 94, 0.45), inset 0 0 12px rgba(34, 197, 94, 0.25); opacity: 0; }
-.ip-spot.on .ip-spot-rings i { animation: ip-ring 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) infinite; }
-.ip-spot.on .ip-spot-rings i:nth-child(2) { animation-delay: 0.8s; }
-.ip-spot.on .ip-spot-rings i:nth-child(3) { animation-delay: 1.6s; }
-@keyframes ip-ring { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(var(--sx, 2.6), var(--sy, 4.2)); opacity: 0; } }
-@keyframes ip-breathe { 50% { transform: translate(-50%, -50%) scale(1.12); opacity: 0.8; } }
-@media (prefers-reduced-motion: reduce) { .ip-spot-rings, .ip-spot-glow { animation: none !important; } .ip-spot-rings { display: none; } }
-/* Tap (phones): faster in, faster rings, so it plays before the next page opens */
-.ip-spot.tap { transition-duration: 0.18s; }
-.ip-spot.tap.on .ip-spot-rings i { animation-duration: 0.9s; }
-.ip-spot.tap.on .ip-spot-rings i:nth-child(2) { animation-delay: 0.14s; }
-.ip-spot.tap.on .ip-spot-rings i:nth-child(3) { animation-delay: 0.28s; }
