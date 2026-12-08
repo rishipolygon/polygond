@@ -1,6 +1,9 @@
 ---
 title: "The borrowed hand: America bought yen for the first time since 1998, and the market gave half of it back in five days"
 date: 2026-08-10
+photo: File:Tokyo Marunouchi in autumn 2024.jpg
+photo_alt: Office towers and autumn trees in Tokyo's Marunouchi financial district
+photo_focus: 50% 60%
 summary: On July 30 the yen touched 163.73, its weakest against the dollar since 1986. Over the next two sessions Tokyo bought roughly ¥13.8 trillion of its own currency, and on the second day the US Treasury bought alongside it, the first joint yen purchase since 1998. By August 10 the yen had given back about 46% of the move. The interesting thing is not that intervention failed. It is what the failure tells you about why the yen is falling in the first place.
 tags: macro, currencies, rates
 ---

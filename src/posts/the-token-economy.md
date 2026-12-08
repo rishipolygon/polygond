@@ -1,6 +1,9 @@
 ---
 title: "The token paradox: AI's economy is exploding, deflating, and barely profitable"
 date: 2026-06-29
+photo: File:Racks Amravati Data Center.jpg
+photo_alt: Server racks in the Amravati data center
+photo_focus: 50% 50%
 summary: Token volumes are up hundreds of times over, the price of intelligence is collapsing ~10x a year, growth is already decelerating, and almost no one selling tokens is making money. Here is who actually wins.
 tags: ai, tokens, compute
 ---

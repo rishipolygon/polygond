@@ -1,6 +1,9 @@
 ---
 title: "The forced seller: how a fund up 439% got liquidated in six days"
 date: 2026-08-03
+photo: File:NY stock exchange traders floor LC-U9-10548-6.jpg
+photo_alt: Traders on the floor of the New York Stock Exchange (historic photograph)
+photo_focus: 50% 50%
 summary: On July 24 Situational Awareness told investors it was up 439% net for the first half of 2026. On July 30, before the open, it sold its entire public equity portfolio to Citadel in one block trade to meet margin calls. The month came in at minus 67%. The thesis was not wrong. The financing was. Here is the mechanism, and the tape print that proves the assets were never the problem.
 tags: markets, ai, risk
 ---

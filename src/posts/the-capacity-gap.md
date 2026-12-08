@@ -1,6 +1,9 @@
 ---
 title: "The capacity gap: watch the megawatts, not the price, in PJM's December auction"
 date: 2026-12-07
+photo: File:High voltage transmission tower and lines. Auburn WA.jpg
+photo_alt: A high-voltage transmission tower and lines
+photo_focus: 50% 40%
 summary: PJM, the largest US grid operator, is scheduled to take bids from December 9 for power capacity in 2029/30. The price has a ceiling and the market monitor expects the auction to hit it. The number that will carry new information is the shortfall, which was 6.8 gigawatts last time. Our arithmetic puts a plausible repeat between about 6 and 9.5 gigawatts.
 tags: power, ai-infra, capital
 pillar: power

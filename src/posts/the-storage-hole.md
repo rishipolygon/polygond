@@ -1,6 +1,9 @@
 ---
 title: "The storage hole: Europe cannot import its way back to a normal winter"
 date: 2026-12-07
+photo: File:Volovets gas compressor station.jpg
+photo_alt: A gas compressor station
+photo_focus: 50% 50%
 summary: EU gas storage was 61.3% full on December 5, against a five-year average of 80.9% for that day. By our arithmetic the difference is about 726 billion cubic feet, or roughly 41 days of all US exports of liquefied natural gas. More cargoes can slow the drain, but we do not think they can close the gap this winter.
 tags: oil-gas, power, capital
 pillar: oil-gas

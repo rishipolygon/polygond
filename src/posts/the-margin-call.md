@@ -1,6 +1,9 @@
 ---
 title: "The margin call: how Korea's leveraged chip trade liquidated 1.2 million people"
 date: 2026-07-30
+photo: File:Yeouido Skyline seen Yongsan Station 2023.jpg
+photo_alt: The Yeouido financial district skyline in Seoul
+photo_focus: 50% 55%
 summary: The KOSPI doubled in six months, then gave back more in one month than it did in 1997 or 2008. The index number is not the story. The story is that 1.2 million retail margin accounts got called and up to 460,000 were sold out by their own brokers. Here is the machine that did it, and an interactive chart that shows you exactly where a levered position dies.
 tags: markets, macro, risk
 ---
