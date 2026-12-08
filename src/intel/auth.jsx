@@ -56,8 +56,8 @@ export function AuthProvider({ children }) {
       const { error } = await supabase.auth.signInWithPassword({ email, password })
       if (error) throw error
     },
-    async signUp(email, password) {
-      const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/intel` } })
+    async signUp(email, password, meta = {}) {
+      const { data, error } = await supabase.auth.signUp({ email, password, options: { data: meta, emailRedirectTo: `${window.location.origin}/intel` } })
       if (error) throw error
       return data
     },
@@ -68,6 +68,15 @@ export function AuthProvider({ children }) {
     async resetPassword(email) {
       const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/intel/login?reset=1` })
       if (error) throw error
+    },
+    async updateProfile(meta) {
+      if (supabase && user && !user.preview) {
+        const { data, error } = await supabase.auth.updateUser({ data: meta })
+        if (error) throw error
+        setUser(data.user)
+      } else {
+        setUser((u) => (u ? { ...u, user_metadata: { ...(u.user_metadata || {}), ...meta } } : u))
+      }
     },
     async updatePassword(password) {
       const { error } = await supabase.auth.updateUser({ password })

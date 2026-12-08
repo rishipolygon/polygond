@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, Download, LogOut, Search, SlidersHorizontal, Volume2, VolumeX } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Download, LogOut, Search, SlidersHorizontal, UserRound, Volume2, VolumeX } from 'lucide-react'
 import { useAuth } from './auth.jsx'
 import Mark from '../components/Mark.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
@@ -9,6 +9,8 @@ import { useLiveData, useSince, REFRESH_MS } from './live.js'
 import { layoutFor } from './interests.js'
 import { insights, marketView } from './insights.js'
 import Onboarding from './Onboarding.jsx'
+import ProfilePanel from './ProfilePanel.jsx'
+import { displayName, initials, profileOf, profileDone } from './profile.js'
 import { ARRIVE_KEY } from './Login.jsx'
 import { soundOn, setSound, playTick } from './sound.js'
 
@@ -126,7 +128,9 @@ function Seg({ value, onChange, items }) {
 
 // —— main ——
 export default function Terminal() {
-  const { user, signOut, interests, saveInterests } = useAuth()
+  const { user, signOut, interests, saveInterests, updateProfile } = useAuth()
+  const [profOpen, setProfOpen] = useState(false)
+  const needProfile = Boolean(user) && !profileDone(user)
   const [editing, setEditing] = useState(false)
   const [arrive, setArrive] = useState(() => sessionStorage.getItem(ARRIVE_KEY) === '1')
   useEffect(() => {
@@ -143,7 +147,7 @@ export default function Terminal() {
   const go = (next) => setParams({ ...Object.fromEntries(params), ...next }, { replace: false })
 
   const updated = data && new Date(data.generated).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Edmonton', timeZoneName: 'short' })
-  const name = (user?.email || '').split('@')[0].split(/[._-]/)[0]
+  const name = displayName(user)
 
   return (
     <div className="ix-theme iv">
@@ -161,7 +165,7 @@ export default function Terminal() {
           <div className="au-nav-end iv-nav-end">
             <SearchBox onPick={(id) => go({ v: 'markets', s: id })} />
             <ThemeToggle />
-            <Account email={user?.email} onSignOut={signOut} onEdit={() => setEditing(true)} />
+            <Account user={user} onSignOut={signOut} onEdit={() => setEditing(true)} onProfile={() => setProfOpen(true)} />
           </div>
         </nav>
       </header>
@@ -175,7 +179,7 @@ export default function Terminal() {
       <main className="iv-main">
         <div className="iv-head">
           <div>
-            <h1>{greeting()}{name ? `, ${name[0].toUpperCase()}${name.slice(1)}` : ''}</h1>
+            <h1>{greeting()}{name ? `, ${name}` : ''}</h1>
             <p>{updated ? <>Data job {updated}</> : failed ? 'The data could not load.' : 'Loading the latest data…'}</p>
           </div>
           <span className={`iv-live${failed ? ' off' : ''}`} title={`The screen refreshes every ${REFRESH_MS / 1000} seconds`}>
@@ -196,7 +200,12 @@ export default function Terminal() {
         </p>
       </main>
 
-      {(editing || (user && !interests)) && (
+      {(profOpen || needProfile) && (
+        <ProfilePanel user={user} required={needProfile} onSave={updateProfile}
+          onClose={() => setProfOpen(false)} onTopics={() => setEditing(true)} />
+      )}
+
+      {!needProfile && !profOpen && (editing || (user && !interests)) && (
         <Onboarding initial={interests} onClose={() => setEditing(false)}
           onSave={async (list) => { await saveInterests(list); setEditing(false); go({ v: 'overview' }) }} />
       )}
@@ -233,7 +242,8 @@ function SearchBox({ onPick }) {
   )
 }
 
-function Account({ email, onSignOut, onEdit }) {
+function Account({ user, onSignOut, onEdit, onProfile }) {
+  const email = user?.email
   const [open, setOpen] = useState(false)
   const box = useRef(null)
   useEffect(() => {
@@ -244,22 +254,26 @@ function Account({ email, onSignOut, onEdit }) {
     return () => { document.removeEventListener('pointerdown', out); document.removeEventListener('keydown', esc) }
   }, [open])
   const [snd, setSnd] = useState(soundOn)
-  const handle = (email || '').split('@')[0]
-  const name = handle.split(/[._-]/)[0]
-  const initial = (email || '?')[0].toUpperCase()
+  const name = displayName(user)
+  const initial = initials(user)
+  const p = profileOf(user)
+  const bg = { background: p.color }
   return (
     <div className="iv-acct" ref={box}>
-      <button type="button" className="iv-avatar" onClick={() => setOpen((o) => !o)} aria-label="Account menu" aria-haspopup="menu" aria-expanded={open}>{initial}</button>
+      <button type="button" className="iv-avatar" style={bg} onClick={() => setOpen((o) => !o)} aria-label="Account menu" aria-haspopup="menu" aria-expanded={open}>{initial}</button>
       {open && (
         <div className="iv-acct-pop" role="menu">
           <div className="iv-acct-id">
-            <span className="iv-acct-av" aria-hidden="true">{initial}</span>
+            <span className="iv-acct-av" style={bg} aria-hidden="true">{initial}</span>
             <span className="iv-acct-who">
-              <b>{name ? name[0].toUpperCase() + name.slice(1) : 'Account'}</b>
-              <small title={email}>{email}</small>
+              <b>{p.first_name ? `${p.first_name} ${p.last_name}` : name || 'Account'}</b>
+              <small title={email}>{p.company ? `${p.company} · ${email}` : email}</small>
             </span>
           </div>
           <div className="iv-acct-sep" />
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); onProfile() }}>
+            <span className="iv-acct-ico"><UserRound size={15} /></span>Profile
+          </button>
           <button type="button" role="menuitem" onClick={() => { setOpen(false); onEdit() }}>
             <span className="iv-acct-ico"><SlidersHorizontal size={15} /></span>Edit my topics
           </button>
