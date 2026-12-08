@@ -45,7 +45,7 @@ charts and 5 sources, and queue its Instagram carousel.
    element per chart. Every plotted value must be in your figure table.
 6. **Write the note** to the structure in `EDITORIAL.md` section 2. Match the
    markup of `src/posts/the-gas-behind-the-boom.md` (article-dek, lead,
-   stat-band, cite superscripts, refs list, disclaimer). Frontmatter must include
+   stat-band (3 or 4 real stats, never padded), cite superscripts, refs list, disclaimer). Frontmatter must include
    `pillar` and today's `date`. 1,200 to 2,000 words. Link to at least one
    earlier Polygon note where it is relevant.
 7. **Cover art and share cards.** Follow sections 3 and 4 of

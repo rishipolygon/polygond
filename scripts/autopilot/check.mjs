@@ -46,6 +46,12 @@ for (const f of list('src/posts', '.md')) {
   const sources = new Set([...body.matchAll(/<li id="fn(\d+)"/g)].map((m) => m[1]))
   const cited = new Set([...body.matchAll(/href="#fn(\d+)"/g)].map((m) => m[1]))
   if (sources.size < 5) bad(file, `needs at least 5 sources, found ${sources.size}`)
+  // Stat row: 2 to 4 filled stats. The row sizes its columns to the count, so never pad it.
+  for (const band of body.matchAll(/<div class="stat-band">([\s\S]*?)\n<\/div>/g)) {
+    const stats = band[1].match(/<div class="stat">/g) || []
+    if (stats.length < 2 || stats.length > 4) bad(file, `stat-band has ${stats.length} stats, use 2 to 4`)
+    if (/<span class="stat-v">\s*<\/span>/.test(band[1])) bad(file, 'stat-band has an empty stat, remove it instead of padding')
+  }
   for (const c of cited) if (!sources.has(c)) bad(file, `cites [${c}] but has no source ${c}`)
   for (const s of sources) if (!cited.has(s)) bad(file, `source ${s} is never cited`)
   if (!/not investment advice|not investment, financial/i.test(body)) bad(file, 'missing the disclaimer line')

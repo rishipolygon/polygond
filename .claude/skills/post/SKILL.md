@@ -26,7 +26,7 @@ The reader works in physical commodity marketing. Find the mechanism: flows, who
 - Use `src/posts/the-key-man.md` as the layout template, in order:
   - front matter: `title` (quoted, "The X: claim"), `date` (today, YYYY-MM-DD), `summary` (2 to 4 sentences), `tags`
   - `<p class="article-dek">`, then `<p class="lead">` beginning "Our thesis in one sentence:"
-  - `<div class="stat-band">` with 3 to 4 stats, each cited
+  - `<div class="stat-band">` with 3 to 4 stats, each cited; the row fits its columns to the count, so never pad with a filler or empty stat
   - `## What happened, in order` with bold dates
   - at least one `<figure class="fig">` with an inline SVG chart (`currentColor` only, `viewBox="0 0 700 H"`, an `aria-label` describing the data)
   - analysis sections, then `## What to watch`
