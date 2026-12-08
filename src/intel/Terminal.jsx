@@ -10,6 +10,8 @@ import { layoutFor } from './interests.js'
 import { insights, marketView } from './insights.js'
 import Onboarding from './Onboarding.jsx'
 import ProfilePanel from './ProfilePanel.jsx'
+import TermsGate from './TermsGate.jsx'
+import { LEGAL_VERSION } from '../lib/legal.js'
 import { displayName, initials, profileOf, profileDone } from './profile.js'
 import { ARRIVE_KEY } from './Login.jsx'
 import { soundOn, setSound, playTick } from './sound.js'
@@ -130,7 +132,8 @@ function Seg({ value, onChange, items }) {
 export default function Terminal() {
   const { user, signOut, interests, saveInterests, updateProfile } = useAuth()
   const [profOpen, setProfOpen] = useState(false)
-  const needProfile = Boolean(user) && !profileDone(user)
+  const needTerms = Boolean(user) && !user.preview && user.user_metadata?.terms_version !== LEGAL_VERSION
+  const needProfile = !needTerms && Boolean(user) && !profileDone(user)
   const [editing, setEditing] = useState(false)
   const [arrive, setArrive] = useState(() => sessionStorage.getItem(ARRIVE_KEY) === '1')
   useEffect(() => {
@@ -193,19 +196,24 @@ export default function Terminal() {
         {data && view === 'macro' && <Macro data={data} go={go} />}
         {data && view === 'odds' && <Odds data={data} livePoly={livePoly} />}
 
-        <p className="iv-fine">
-          For information only. Not investment advice. Prices from FRED, EIA and the Government of Alberta are end-of-day
-          or period averages and lag the market. Polymarket odds refresh live; Kalshi odds refresh with each data job.
-          Exchange settlements (NYMEX, ICE, NGX) need a licence and are not shown.
-        </p>
+        <div className="iv-fine">
+          <p><b>Not investment advice.</b> Polygon Intel gives general market information only. It is not a recommendation to buy, sell or hold
+            any security, commodity or contract. Insights are statistics from past data, not forecasts. Prediction-market odds are what traders
+            on those platforms price, not our view. Talk to a registered adviser before you act.</p>
+          <p>Prices from FRED, EIA and the Government of Alberta are end-of-day or period averages and lag the market. Polymarket odds refresh
+            live; Kalshi odds refresh with each data job. Exchange settlements (NYMEX, ICE, NGX) need a licence and are not shown.</p>
+          <p className="iv-fine-links"><Link to="/disclaimer">Disclaimer</Link><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link></p>
+        </div>
       </main>
 
-      {(profOpen || needProfile) && (
+      {needTerms && <TermsGate onAccept={updateProfile} onSignOut={signOut} />}
+
+      {!needTerms && (profOpen || needProfile) && (
         <ProfilePanel user={user} required={needProfile} onSave={updateProfile}
           onClose={() => setProfOpen(false)} onTopics={() => setEditing(true)} />
       )}
 
-      {!needProfile && !profOpen && (editing || (user && !interests)) && (
+      {!needTerms && !needProfile && !profOpen && (editing || (user && !interests)) && (
         <Onboarding initial={interests} onClose={() => setEditing(false)}
           onSave={async (list) => { await saveInterests(list); setEditing(false); go({ v: 'overview' }) }} />
       )}
