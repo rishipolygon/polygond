@@ -35,7 +35,9 @@ a row. `research/calendar.json` records what was picked, so it is never repeated
 1. Frontmatter: `title`, `date`, `summary`, `tags` (primary pillar first), `pillar`.
 2. `article-dek` paragraph: the setup in 2 to 3 sentences.
 3. `lead` paragraph: "Our thesis in one sentence: ..."
-4. A `stat-band` of 3 to 4 headline numbers with citations.
+4. A `stat-band` of 3 to 4 headline numbers with citations. The row sizes itself to
+   the number of stats, so 3 strong numbers beat 4 with a weak one: never add a
+   filler or empty stat to make 4 (changed 2026-12-07 after an empty fourth box).
 5. 3 to 5 `##` sections, each answering a question a reader would ask.
 6. **At least 2 original charts**, made with `scripts/charts/svg.mjs` and embedded
    as `<figure class="fig">` blocks (title, subtitle, SVG, source line).
