@@ -115,6 +115,12 @@ const ROUTES = [
       'One page a week: the three changes in energy and AI power that mattered, why each one matters, and the dates to watch.',
   }, */
   {
+    route: 'dashboard',
+    title: 'Market monitor · Polygon Digital',
+    description:
+      'Free market dashboard: WTI, WCS, Brent, crack spreads, Henry Hub, Alberta gas, US storage and Canadian pipeline flows, each with its source and a CSV download.',
+  },
+  {
     route: 'about',
     title: 'About · Polygon Digital',
     description:

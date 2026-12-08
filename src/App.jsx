@@ -11,6 +11,7 @@ import Desk from './pages/Desk.jsx'
 import Explainer from './pages/Explainer.jsx'
 import Briefs from './pages/Briefs.jsx'
 import Brief from './pages/Brief.jsx'
+import Dashboard from './pages/Dashboard.jsx'
 import { BRIEFS_PAGE_ENABLED } from './lib/briefs.js'
 
 // New page: start at the top, or at the #anchor when the link has one
@@ -38,6 +39,7 @@ export default function App() {
           <Route path="/blog/:slug" element={<Post />} />
           <Route path="/brief" element={BRIEFS_PAGE_ENABLED ? <Briefs /> : <Navigate to="/" replace />} />
           <Route path="/brief/:slug" element={<Brief />} />
+          <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/about" element={<About />} />
           <Route path="/desk" element={<Desk />} />
           <Route path="/desk/:slug" element={<Explainer />} />
