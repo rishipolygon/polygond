@@ -1,3 +1,5 @@
+import { photoFor } from './photos.js'
+
 // Bespoke monochrome cover art for each post — one abstracted "poster" per note,
 // drawn inline with `currentColor` so it inherits the ink/paper theme and adapts
 // to dark mode exactly like the in-article charts do.
@@ -719,7 +721,24 @@ export function hasCover(slug) {
   return Boolean(covers[slug])
 }
 
-export default function Cover({ slug }) {
+// Thumbnail for a note: the post's real photo when it has one, otherwise its
+// monochrome SVG art. `size` picks the 800px ('sm') or 1600px ('lg') file.
+export default function Cover({ slug, size = 'sm', eager = false }) {
+  const photo = photoFor(slug)
+  if (photo) {
+    return (
+      <img
+        className="cover-photo"
+        src={size === 'lg' ? photo.src : photo.srcSm}
+        srcSet={`${photo.srcSm} 800w, ${photo.src} 1600w`}
+        sizes={size === 'lg' ? '(max-width: 900px) 100vw, 900px' : '(max-width: 700px) 100vw, 420px'}
+        alt={photo.alt}
+        style={{ objectPosition: photo.focus }}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+    )
+  }
   const Art = covers[slug] || Fallback
   return <Art />
 }

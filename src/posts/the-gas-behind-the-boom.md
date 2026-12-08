@@ -1,6 +1,9 @@
 ---
 title: "The gas behind the boom: how data centers and LNG are fighting for the same molecule"
 date: 2026-07-15
+photo: File:LNG Tanker "Gaslog Saratoga", Melkøya, Norway.jpg
+photo_alt: An LNG carrier at the Melkøya terminal in Norway
+photo_focus: 50% 55%
 summary: AI data centers cannot wait five years for a grid connection, so hyperscalers are building their own gas power plants on site. US data center gas demand is heading from near zero to somewhere between 3 and 6 billion cubic feet a day by 2030. At the same time LNG exporters are bidding for the same supply. Here is our read on how much gas the boom burns, and who gets paid to supply it.
 tags: energy, ai, macro
 ---

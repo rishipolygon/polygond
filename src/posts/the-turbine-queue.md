@@ -1,6 +1,9 @@
 ---
 title: "The turbine queue: AI's power problem is a factory problem"
 date: 2026-12-04
+photo: File:A view from a natural gas combined cycle power plant.jpg
+photo_alt: A natural gas combined-cycle power plant
+photo_focus: 50% 50%
 summary: Developers have announced more than 115 gigawatts of on-site gas power for US data centers, and less than 5 gigawatts of it is running. The gas is there. The machines that burn it most efficiently are sold out for years, so the build is being re-routed to engines, small turbines and fuel cells that cost about twice as much per megawatt-hour as grid power. This note measures the queue, what is being built in its place, and what the detour costs.
 tags: ai-infra, power, gas
 pillar: ai-infra

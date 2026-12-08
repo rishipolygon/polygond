@@ -1,6 +1,9 @@
 ---
 title: "The gigawatt land grab: why Meta went to Alberta, and what it costs"
 date: 2026-07-10
+photo: File:Rural Alberta, Canada.jpg
+photo_alt: Farmland and open sky in rural Alberta
+photo_focus: 50% 60%
 summary: Meta just broke ground on a CAD $13B, 1-gigawatt AI data centre in rural Alberta, its first in Canada and 33rd worldwide. Strip away the ribbon-cutting and it is a case study in the real bottleneck of the AI boom: not chips, not talent, but power, land, and the political will to permit both. Here is our read on who wins.
 tags: ai, compute, energy
 ---
