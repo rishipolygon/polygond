@@ -178,6 +178,14 @@ await add('crack_321', { label: '3-2-1 crack, New York Harbor', unit: 'US$/bbl',
     return zip(gu, w, (p, wv) => p - wv)
   })
 await add('henry_hub', { label: 'Henry Hub natural gas, spot', unit: 'US$/MMBtu', freq: 'daily', source: fredSrc('DHHNGSP') }, () => fred('DHHNGSP'))
+// Bank of Canada daily average exchange rate (Valet API, no key). Canadian
+// crude contracts usually convert at this rate, not the New York noon rate.
+await add('usdcad_boc', { label: 'USD/CAD, Bank of Canada daily rate', unit: 'C$ per US$', freq: 'daily',
+  source: { name: 'Bank of Canada, daily exchange rates', url: 'https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/' } },
+  async () => {
+    const j = await get(`https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?start_date=${yearsAgo(3)}`, 'json')
+    return j.observations.map((o) => [o.d, Number(o.FXUSDCAD?.v)]).filter(([, v]) => Number.isFinite(v))
+  })
 await add('cad_usd', { label: 'Canadian dollars per US dollar', unit: 'C$ per US$', freq: 'daily', source: fredSrc('DEXCAUS') }, () => fred('DEXCAUS'))
 
 await add('wcs', { label: 'WCS, Hardisty (monthly average)', unit: 'US$/bbl', freq: 'monthly', source: abSrc('OilPrice') },
