@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { Navigate, useSearchParams, Link } from 'react-router-dom'
 import { useAuth } from './auth.jsx'
 import IntelMark from './IntelMark.jsx'
+import ThemeToggle from '../components/ThemeToggle.jsx'
 
 // mode: signin | signup | link | reset | newpass
 export default function Login() {
   const auth = useAuth()
   const [params] = useSearchParams()
-  const [mode, setMode] = useState(params.get('reset') ? 'newpass' : 'signin')
+  const [mode, setMode] = useState(params.get('reset') ? 'newpass' : params.get('mode') === 'signup' ? 'signup' : 'signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
@@ -63,7 +64,7 @@ export default function Login() {
       </div>
 
       <div className="pi-login-main">
-        <Link to="/" className="pi-back">← polygond.com</Link>
+        <div className="pi-login-tools"><Link to="/" className="pi-back">← polygond.com</Link><ThemeToggle /></div>
         <form className="pi-login-card" onSubmit={submit}>
           <IntelMark small />
           <h1>{titles[mode]}</h1>

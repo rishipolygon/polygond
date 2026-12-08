@@ -16,10 +16,13 @@ export function AuthProvider({ children }) {
   const [ready, setReady] = useState(!supabase)
 
   useEffect(() => {
-    if (!supabase) {
-      if (import.meta.env.DEV && sessionStorage.getItem(PREVIEW_KEY)) setUser({ email: 'preview@localhost', preview: true })
+    // Local development only: a preview session, with or without Supabase.
+    if (import.meta.env.DEV && sessionStorage.getItem(PREVIEW_KEY)) {
+      setUser({ email: 'preview@localhost', preview: true })
+      setReady(true)
       return
     }
+    if (!supabase) return
     supabase.auth.getSession().then(({ data }) => {
       setUser(data.session?.user ?? null)
       setReady(true)
