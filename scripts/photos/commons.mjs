@@ -22,7 +22,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 // fetch with polite backoff on 429/5xx (the shared egress IP is often throttled)
 export async function politeFetch(url, tries = 8) {
   for (let i = 0; i < tries; i++) {
-    await sleep(1200) // stay well under Wikimedia's per-client rate limits
+    await sleep(Number(process.env.PHOTO_PACE_MS) || 1200) // stay under per-client rate limits (raise PHOTO_PACE_MS on shared IPs)
     let res
     try {
       res = await fetch(url, { headers: { 'User-Agent': UA, Accept: '*/*' }, signal: AbortSignal.timeout(45000) })
