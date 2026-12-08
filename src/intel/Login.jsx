@@ -5,6 +5,8 @@ import { useAuth } from './auth.jsx'
 import Mark from '../components/Mark.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
 import { playLaunch } from './sound.js'
+import ProfileFields from './ProfileFields.jsx'
+import { friendlyAuthError } from './profile.js'
 
 const PITCH = [
   { icon: Fuel, t: 'Prices and spreads', d: 'Crude, products and gas' },
@@ -28,6 +30,10 @@ export default function Login() {
   const [busy, setBusy] = useState(false)
   const [launch, setLaunch] = useState(null) // null | 'pending' | 'go'
   const [msg, setMsg] = useState(null) // { kind: 'ok' | 'err', text }
+  const [step, setStep] = useState(1) // sign-up: 1 = email and password, 2 = about you
+  const [prof, setProf] = useState({ first_name: '', last_name: '', company: '', phone: '', industry: '', heard_from: '' })
+  const setP = (k, v) => setProf((p) => ({ ...p, [k]: v }))
+  const switchMode = (m) => { setMode(m); setStep(1); setMsg(null) }
 
   if (auth.user && mode !== 'newpass' && !launch) return <Navigate to="/intel" replace />
 
@@ -45,9 +51,11 @@ export default function Login() {
     setMsg(null)
     try {
       if (mode === 'signin') { setLaunch('pending'); await auth.signIn(email, password); go(); return }
+      if (mode === 'signup' && step === 1) { setStep(2); return }
       if (mode === 'signup') {
         setLaunch('pending')
-        const data = await auth.signUp(email, password)
+        const clean = Object.fromEntries(Object.entries(prof).map(([k, v]) => [k, v.trim()]))
+        const data = await auth.signUp(email, password, { ...clean, signed_up_at: new Date().toISOString() })
         if (data.session) { go(); return }
         setLaunch(null)
         setMsg({ kind: 'ok', text: 'Check your inbox and confirm your email to finish.' })
@@ -57,7 +65,7 @@ export default function Login() {
       if (mode === 'newpass') { await auth.updatePassword(password); setMsg({ kind: 'ok', text: 'Password changed.' }); setMode('signin') }
     } catch (err) {
       setLaunch(null)
-      setMsg({ kind: 'err', text: err?.message || 'Something went wrong. Try again.' })
+      setMsg({ kind: 'err', text: friendlyAuthError(err) })
     } finally {
       setBusy(false)
     }
@@ -70,9 +78,10 @@ export default function Login() {
     reset: ['Reset your password', 'We email you a reset link.'],
     newpass: ['Choose a new password', 'Use at least 8 characters.'],
   }
-  const needsPassword = mode === 'signin' || mode === 'signup' || mode === 'newpass'
-  const needsEmail = mode !== 'newpass'
-  const label = { signin: 'Sign in', signup: 'Create account', link: 'Send link', reset: 'Send reset link', newpass: 'Save password' }[mode]
+  const about = mode === 'signup' && step === 2
+  const needsPassword = !about && (mode === 'signin' || mode === 'signup' || mode === 'newpass')
+  const needsEmail = !about && mode !== 'newpass'
+  const label = { signin: 'Sign in', signup: step === 1 ? 'Continue' : 'Create account', link: 'Send link', reset: 'Send reset link', newpass: 'Save password' }[mode]
 
   return (
     <div className={`ix-theme iv lg${launch === 'go' ? ' lg-go' : ''}`}>
@@ -105,8 +114,9 @@ export default function Login() {
 
         <form className="au-card lg-card lg-r lg-d1" onSubmit={submit}>
           <span className="lg-card-mark"><Mark size={24} /></span>
-          <h2>{titles[mode][0]}</h2>
-          <p className="lg-sub">{titles[mode][1]}</p>
+          {mode === 'signup' && <span className="lg-steps"><i className="on" /><i className={step === 2 ? 'on' : ''} />Step {step} of 2</span>}
+          <h2>{about ? 'Tell us about you' : titles[mode][0]}</h2>
+          <p className="lg-sub">{about ? 'This helps us build the right markets for you.' : titles[mode][1]}</p>
 
           {!auth.configured ? (
             <div className="lg-notice">
@@ -121,6 +131,7 @@ export default function Login() {
                   <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" />
                 </label>
               )}
+              {about && <ProfileFields v={prof} set={setP} />}
               {needsPassword && (
                 <label className="lg-field">
                   <span>{mode === 'newpass' ? 'New password' : 'Password'}</span>
@@ -137,16 +148,17 @@ export default function Login() {
               {msg && <p className={`lg-msg lg-msg-${msg.kind}`} role="status">{msg.text}</p>}
               <div className="lg-alt">
                 {mode === 'signin' && <>
-                  <button type="button" onClick={() => setMode('link')}>Email me a sign-in link</button>
-                  <button type="button" onClick={() => setMode('reset')}>Forgot password?</button>
+                  <button type="button" onClick={() => switchMode('link')}>Email me a sign-in link</button>
+                  <button type="button" onClick={() => switchMode('reset')}>Forgot password?</button>
                 </>}
-                {mode !== 'signin' && <button type="button" onClick={() => setMode('signin')}>Back to sign in</button>}
+                {about && <button type="button" onClick={() => { setStep(1); setMsg(null) }}>← Back</button>}
+                {mode !== 'signin' && !about && <button type="button" onClick={() => switchMode('signin')}>Back to sign in</button>}
               </div>
               <div className="lg-sep" />
               <p className="lg-switch">
                 {mode === 'signup'
-                  ? <>Have an account? <button type="button" onClick={() => setMode('signin')}>Sign in</button></>
-                  : <>New to Polygon Intel? <button type="button" onClick={() => setMode('signup')}>Create an account</button></>}
+                  ? <>Have an account? <button type="button" onClick={() => switchMode('signin')}>Sign in</button></>
+                  : <>New to Polygon Intel? <button type="button" onClick={() => switchMode('signup')}>Create an account</button></>}
               </p>
             </>
           )}

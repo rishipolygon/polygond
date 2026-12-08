@@ -542,3 +542,34 @@
 .iv-ins-i.mv .iv-ins-k i { background: var(--flare); }
 a.iv-ins-i.mv:hover { filter: brightness(0.98); }
 @media (max-width: 640px) { .iv-ins.compact { grid-template-columns: minmax(0, 1fr); } }
+
+/* sign-up steps, selects, profile panel */
+.lg-steps { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.lg-steps i { width: 1.4rem; height: 0.3rem; border-radius: 999px; background: var(--au-border); }
+.lg-steps i.on { background: var(--flare); }
+.lg-steps i:last-of-type { margin-right: 0.35rem; }
+.lg-fields { display: grid; gap: 0.85rem; }
+.lg-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
+.lg-field em { font-style: normal; font-weight: 500; color: var(--muted); }
+.lg-field select { height: 3rem; padding: 0 2.4rem 0 1rem; border-radius: 0.95rem; border: 1px solid var(--au-border); background: var(--au-hover) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 1rem center; appearance: none; -webkit-appearance: none; font-family: inherit; font-size: 0.95rem; color: var(--au-ink-2); outline: none; cursor: pointer; }
+.lg-field select:invalid { color: var(--muted); }
+.lg-field select:focus { border-color: var(--flare); background-color: var(--au-card); box-shadow: 0 0 0 4px var(--iv-up-bg); }
+.lg-field select option { color: #111; }
+.iv-prof { position: relative; width: min(36rem, 100%); display: grid; gap: 1.1rem; }
+.iv-prof .lg-field input, .iv-prof .lg-field select { height: 2.85rem; }
+.iv-prof-x { position: absolute; top: 1.1rem; right: 1.1rem; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border: 0; border-radius: 999px; background: var(--au-hover); color: var(--au-text-2); cursor: pointer; }
+.iv-prof-x:hover { background: var(--au-soft); }
+.iv-prof-head { display: flex; align-items: center; gap: 1rem; padding-right: 2.5rem; }
+.iv-prof-head h2 { margin: 0; font-size: 1.6rem; }
+.iv-prof-head p { margin: 0.15rem 0 0; font-size: 0.9rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.iv-prof-av { flex: none; display: grid; place-items: center; width: 3.6rem; height: 3.6rem; border-radius: 50%; color: #fff; font-size: 1.25rem; font-weight: 700; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15), 0 0 0 4px var(--au-card), 0 0 0 5px var(--au-border); transition: background 0.2s ease; }
+.iv-prof-colors { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+.iv-prof-colors span { margin-right: 0.4rem; font-size: 0.82rem; font-weight: 600; color: var(--au-text-2); }
+.iv-prof-colors button { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 0; border-radius: 50%; color: #fff; cursor: pointer; box-shadow: 0 0 0 2px var(--au-card), 0 0 0 3px transparent; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.iv-prof-colors button:hover { transform: scale(1.1); }
+.iv-prof-colors button.on { box-shadow: 0 0 0 2px var(--au-card), 0 0 0 4px var(--au-ink-2); }
+.iv-avatar, .iv-acct-av { color: #fff; }
+@media (max-width: 640px) { .lg-two { grid-template-columns: minmax(0, 1fr); } .iv-prof-head h2 { font-size: 1.35rem; } }
+.lg-field { min-width: 0; }
+.lg-field input, .lg-field select { width: 100%; min-width: 0; box-sizing: border-box; }
+.lg-field select[data-empty='true'] { color: var(--muted); }
