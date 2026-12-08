@@ -1,6 +1,9 @@
 ---
 title: "The Kimi shock: China's largest open model reprices the AI trade"
 date: 2026-07-22
+photo: File:Skyline of Beijing CBD from the southeast (20210907094201).jpg
+photo_alt: The Beijing central business district skyline
+photo_focus: 50% 50%
 summary: Moonshot AI released Kimi K3 this month, a 2.8 trillion parameter open-weight model that lands in the top four on the public leaderboards while pricing at a fraction of the closed frontier. Chip and AI stocks sold off within hours in what traders called a second DeepSeek moment. Here is our read on what actually changed, and why the selloff was never really about chips.
 tags: ai, markets, macro
 ---

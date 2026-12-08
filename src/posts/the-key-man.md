@@ -1,6 +1,9 @@
 ---
 title: "The key man: Nvidia's spy scandal is a governance trade, not a chip trade"
 date: 2026-11-11
+photo: File:Semiconductor Wafer of Microelectronics.jpg
+photo_alt: A semiconductor wafer
+photo_focus: 50% 50%
 summary: On November 8 Jensen Huang told Nvidia employees he had been unfaithful to his wife, and the board opened an independent investigation into reports that he had been the target of a foreign intelligence effort. The stock fell for two sessions, lost on the order of $400 billion of value, and drew a securities class action within a day. Nothing about the order book changed. What got repriced is the one input nobody models: the man who runs the company, and the Washington channel that only he holds.
 tags: ai, markets, governance
 ---

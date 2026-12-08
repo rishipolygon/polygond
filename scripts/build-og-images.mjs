@@ -11,6 +11,8 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { markSvg } from '../src/lib/mark.js'
+import { cardPhoto, coverImage } from './photos/card-photo.mjs'
+import { mkdirSync } from 'node:fs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = join(__dirname, '..')
@@ -48,6 +50,8 @@ function loadPosts() {
         slug: f.replace(/\.md$/, ''),
         title: meta.title || f,
         tags: meta.tags ? meta.tags.split(',').map((t) => t.trim()) : [],
+        pillar: meta.pillar || '',
+        date: meta.date || '',
       }
     })
 }
@@ -430,9 +434,64 @@ function buildCard({ title, kicker, art }) {
 </svg>`
 }
 
+// ——— photo card: the post's own photograph, full bleed, title over a scrim ———
+const PILLAR_LABEL = { 'oil-gas': 'OIL & GAS', power: 'POWER', 'ai-infra': 'AI INFRASTRUCTURE', capital: 'CAPITAL' }
+const TAG_TO_PILLAR = { energy: 'oil-gas', oil: 'oil-gas', gas: 'oil-gas', power: 'power', ai: 'ai-infra', macro: 'capital', credit: 'capital', markets: 'capital' }
+const pillarOfPost = (p) => p.pillar || p.tags.map((t) => TAG_TO_PILLAR[t]).find(Boolean) || ''
+
+function fmtDate(iso) {
+  if (!iso) return ''
+  return new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }).toUpperCase()
+}
+
+function whiteMark(cx, cy, s) {
+  const sc = s / 50
+  return markSvg('#FFFFFF', (px, py) => [cx + (px - 50) * sc, cy + (py - 50) * sc])
+}
+
+function buildPhotoCard({ title, label, date, photo }) {
+  // headline: the part before the colon carries the card; keep it big
+  const lines = wrapTitle(title, 52, 900, 3)
+  const lineH = 62
+  const lastY = 500
+  const firstY = lastY - (lines.length - 1) * lineH
+  const tspans = lines.map((ln, i) => `<tspan x="64" y="${firstY + i * lineH}">${esc(ln)}</tspan>`).join('')
+  const pillW = label ? Math.round(label.length * 10.4 + 40) : 0
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <defs>
+    <linearGradient id="scrimB" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B0C0E" stop-opacity="0.55"/>
+      <stop offset="0.28" stop-color="#0B0C0E" stop-opacity="0.08"/>
+      <stop offset="0.5" stop-color="#0B0C0E" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#0B0C0E" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="scrimL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0B0C0E" stop-opacity="0.55"/>
+      <stop offset="0.7" stop-color="#0B0C0E" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="${W}" height="${H}" fill="#0B0C0E"/>
+  ${coverImage(photo, 0, 0, W, H)}
+  <rect width="${W}" height="${H}" fill="url(#scrimB)"/>
+  <rect width="${W}" height="${H}" fill="url(#scrimL)"/>
+  <!-- header -->
+  ${whiteMark(82, 74, 16)}
+  <text x="110" y="83" font-family="Plus Jakarta Sans" font-size="27" font-weight="500" fill="#FFFFFF">Polygon Digital</text>
+  ${label ? `<rect x="${W - 64 - pillW}" y="52" width="${pillW}" height="40" rx="20" fill="#FFFFFF" fill-opacity="0.94"/>
+  <text x="${W - 64 - pillW / 2}" y="78" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="16" font-weight="500" letter-spacing="1.6" fill="#18181b">${esc(label)}</text>` : ''}
+  <!-- title -->
+  <text font-family="Plus Jakarta Sans" font-size="52" font-weight="500" fill="#FFFFFF" letter-spacing="-1">${tspans}</text>
+  <!-- footer -->
+  <text x="64" y="${H - 44}" font-family="IBM Plex Mono Medium" font-size="17" letter-spacing="2.5" fill="#FFFFFF" fill-opacity="0.9">POLYGOND.COM${date ? `  ·  ${esc(date)}` : ''}</text>
+  <text x="${W - 40}" y="${H - 20}" text-anchor="end" font-family="IBM Plex Mono" font-size="11" fill="#FFFFFF" fill-opacity="0.6">${esc(photo.credit)}</text>
+</svg>`
+}
+
 // ——— render ———
 const fontFiles = [
   join(fontDir, 'Sora.ttf'),
+  join(fontDir, 'PlusJakartaSans-400.ttf'),
+  join(fontDir, 'PlusJakartaSans-500.ttf'),
   join(fontDir, 'PlexMono-500.ttf'),
   join(fontDir, 'PlexMono-400.ttf'),
 ]
@@ -448,9 +507,12 @@ function rasterize(svg, outPath) {
 
 const posts = loadPosts()
 for (const post of posts) {
+  const photo = cardPhoto(post.slug)
   const art = ART[post.slug] || artDefault
   const kicker = post.tags.length ? `RESEARCH NOTE · ${post.tags[0].toUpperCase()}` : 'RESEARCH NOTE'
-  const svg = buildCard({ title: post.title, kicker, art })
+  const svg = photo
+    ? buildPhotoCard({ title: post.title, label: PILLAR_LABEL[pillarOfPost(post)] || 'RESEARCH NOTE', date: fmtDate(post.date), photo })
+    : buildCard({ title: post.title, kicker, art })
   rasterize(svg, join(outDir, `${post.slug}.png`))
   console.log('wrote', `public/og/${post.slug}.png`)
 }
@@ -463,3 +525,16 @@ const defaultSvg = buildCard({
 })
 rasterize(defaultSvg, join(outDir, 'default.png'))
 console.log('wrote', 'public/og/default.png')
+
+// —— one card per Desk explainer, so every shared page has its own graphic ——
+const learnDir = join(root, 'src', 'learn')
+const deskOut = join(outDir, 'desk')
+mkdirSync(deskOut, { recursive: true })
+let deskCount = 0
+for (const f of readdirSync(learnDir).filter((f) => f.endsWith('.md'))) {
+  const slug = f.replace(/\.md$/, '')
+  const meta = parseFrontmatter(readFileSync(join(learnDir, f), 'utf8'))
+  rasterize(buildCard({ title: meta.title || slug, kicker: 'THE DESK · EXPLAINER', art: artDefault }), join(deskOut, `${slug}.png`))
+  deskCount++
+}
+console.log(`wrote ${deskCount} desk explainer cards to public/og/desk/`)

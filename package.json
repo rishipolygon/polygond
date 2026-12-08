@@ -17,7 +17,9 @@
     "ig:publish": "node scripts/ig/publish.mjs",
     "ig:approve": "node scripts/ig/approve.mjs",
     "check": "node scripts/check-html.mjs && node scripts/autopilot/check.mjs",
-    "chart": "node scripts/charts/svg.mjs"
+    "chart": "node scripts/charts/svg.mjs",
+    "photos": "node scripts/photos/fetch.mjs",
+    "photo:search": "node scripts/photos/search.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.2.5",

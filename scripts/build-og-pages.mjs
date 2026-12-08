@@ -168,7 +168,7 @@ for (const f of readdirSync(learnDir).filter((f) => f.endsWith('.md'))) {
       title: `${meta.title || slug} · The Desk · Polygon Digital`,
       description: meta.summary || '',
       url: `${SITE}/desk/${slug}`,
-      image: `${SITE}/og/default.png`,
+      image: existsSync(join(root, 'public', 'og', 'desk', `${slug}.png`)) ? `${SITE}/og/desk/${slug}.png` : `${SITE}/og/default.png`,
       type: 'article',
     })
   )

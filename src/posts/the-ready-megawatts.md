@@ -1,6 +1,9 @@
 ---
 title: "The ready megawatts: Capital Power's buyers are paying for plants that already run"
 date: 2026-12-08
+photo: File:Genesee Generating Station 2020.jpg
+photo_alt: The Genesee Generating Station in Alberta
+photo_focus: 50% 50%
 summary: Apollo funds and CPP Investments agreed to take Capital Power private for about C$21 billion including debt. By our arithmetic that is roughly US$1,225 per kilowatt, about half the quoted cost of a new combined-cycle gas plant. We think the operating fleet carries the case, and Alberta data centres are an option that still has to be built.
 tags: capital, power, ai-infra
 pillar: capital

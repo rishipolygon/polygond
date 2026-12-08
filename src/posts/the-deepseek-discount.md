@@ -1,6 +1,9 @@
 ---
 title: "The DeepSeek discount: China's AI is closing the gap, and it costs a tenth as much"
 date: 2026-07-14
+photo: File:20260424 West Lake and Hangzhou Skyline.jpg
+photo_alt: The Hangzhou skyline across West Lake
+photo_focus: 50% 55%
 summary: DeepSeek is preparing an IPO at a rumoured ~$71B valuation, and China's models now land within single digits of the Western frontier while charging 5–30x less. The interesting question for a North American reader is not whether to buy the stock. It is whether that price gap is a real arbitrage or a trap. Here is our read.
 tags: ai, china, arbitrage
 ---

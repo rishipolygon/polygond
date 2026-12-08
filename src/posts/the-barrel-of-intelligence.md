@@ -1,6 +1,9 @@
 ---
 title: "Kimi K3 did not undercut the frontier, it joined it: the largest open model ever and the price of intelligence"
 date: 2026-07-27
+photo: File:Datacenter Server Racks (22370909788).jpg
+photo_alt: Rows of server racks in a data center
+photo_focus: 50% 50%
 summary: Moonshot released Kimi K3 on July 16 and published the weights this morning. The model placed fourth of 189 on the independent intelligence index, and it listed at $3 per million input tokens, roughly triple what the previous Kimi costs. Moonshot did not raise anyone's prices. It launched a model a full weight class up and charged accordingly. Here is what that says about what a unit of intelligence is actually worth, why the deflation everyone is waiting for arrives through downloads rather than rate cards, and why the grade of the barrel matters more than the price of it.
 tags: ai, tokens, markets
 ---

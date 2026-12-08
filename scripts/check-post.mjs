@@ -58,6 +58,12 @@ const refs = new Set([...text.matchAll(/<li id="(fn\d+)"/g)].map((m) => m[1]))
 for (const c of cites) if (!refs.has(c)) errors.push(`cite #${c} has no matching <li id="${c}">`)
 for (const r of refs) if (!cites.has(r)) warns.push(`reference ${r} is never cited`)
 
+// photo (real photography for the thumbnail and share cards)
+const photos = JSON.parse(readFileSync(join(ROOT, 'src/lib/photos.json'), 'utf8'))
+if (!meta?.photo) warns.push('no `photo:` in front matter (card falls back to SVG art); find one with npm run photo:search')
+else if (!photos[slug] || !existsSync(join(ROOT, `public/photos/${slug}.jpg`))) errors.push('photo declared but not fetched; run npm run photos')
+if (!existsSync(join(ROOT, `public/story/${slug}.png`))) errors.push(`public/story/${slug}.png missing; run npm run stories`)
+
 // art
 const covers = readFileSync(join(ROOT, 'src/lib/covers.jsx'), 'utf8')
 if (!covers.includes(`'${slug}':`)) errors.push(`no cover art registered for '${slug}' in src/lib/covers.jsx`)
