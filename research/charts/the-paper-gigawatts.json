@@ -1,0 +1,52 @@
+[
+ {
+  "title": "Only 66 GW of the Texas line made ERCOT's base case",
+  "subtitle": "Gigawatts of large loads (75 MW or more), against the grid's record peak",
+  "source": "ERCOT: Senate update July 29, 2026; Batch Zero update September 2026; peak demand records 2026",
+  "note": "Requests as of June 2026. Batch Zero classes are conditional, issued September 3, 2026, and cover the loads that filed for the study. Final classes follow the December audit.",
+  "spec": {
+   "type": "hbar",
+   "data": [
+    { "label": "Large loads seeking to connect", "value": 474, "display": "474" },
+    { "label": "Batch Zero: excluded", "value": 302.2, "display": "302.2" },
+    { "label": "Batch Zero: studied load", "value": 127.9, "display": "127.9" },
+    { "label": "Batch Zero: base load", "value": 66.4, "display": "66.4" },
+    { "label": "Record peak demand, July 22", "value": 91.155, "display": "91.2" }
+   ],
+   "highlight": 3
+  }
+ },
+ {
+  "title": "Gas plant requests in Texas doubled in a year",
+  "subtitle": "Gigawatts of natural gas generation in ERCOT's interconnection queue",
+  "source": "ERCOT: Interconnection and grid analysis update, board meeting December 7 to 8, 2026",
+  "note": "As reported by ERCOT: one year earlier, the June and September board updates, and October 31, 2026.",
+  "spec": {
+   "type": "bar",
+   "data": [
+    { "label": "A year earlier", "value": 48 },
+    { "label": "June update", "value": 65 },
+    { "label": "Sept. update", "value": 80 },
+    { "label": "Oct. 31, 2026", "value": 95 }
+   ],
+   "highlight": 3
+  }
+ },
+ {
+  "title": "Data centres that bring their own power mostly bring gas",
+  "subtitle": "Megawatts at the 11 Batch Zero loads that chose a private network (WLPUN)",
+  "source": "ERCOT: Batch Zero update September 2026; board update December 7 to 8, 2026",
+  "note": "New co-located generation only. Together the 11 projects pair 15,444 MW of generation with 9,478 MW of load.",
+  "spec": {
+   "type": "hbar",
+   "data": [
+    { "label": "Gas generation", "value": 12824, "display": "12,824" },
+    { "label": "The load itself", "value": 9478, "display": "9,478" },
+    { "label": "Solar", "value": 1654, "display": "1,654" },
+    { "label": "Wind", "value": 637, "display": "637" },
+    { "label": "Battery", "value": 330, "display": "330" }
+   ],
+   "highlight": 0
+  }
+ }
+]
