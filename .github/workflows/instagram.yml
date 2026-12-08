@@ -6,9 +6,7 @@ name: Publish to Instagram
 
 on:
   workflow_dispatch:
-  schedule:
-    # 19:10 and 21:10 UTC = just after noon and 2pm in Alberta (second run is the retry)
-    - cron: '10 19,21 * * *'
+  # Schedule removed 2026-12-07: Instagram is switched off. Manual runs only.
 
 permissions:
   contents: write

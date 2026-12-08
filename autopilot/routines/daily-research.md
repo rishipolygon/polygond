@@ -4,10 +4,9 @@ Follow `autopilot/routines/_common.md` first.
 
 ## Goal
 The research note is the product. This run does the daily groundwork that makes
-Tuesday's and Friday's notes good, and keeps Instagram fresh:
+Tuesday's and Friday's notes good:
 1. **Idea bank** (`research/signals.jsonl`): what we learned today, scored, so
    the note routine has strong topics and sourced figures to start from.
-2. Today's Instagram post, queued.
 
 There is no daily brief and no news page. Nothing written by this run is published as Polygon
 analysis: our own views appear only in research notes.
@@ -30,8 +29,5 @@ analysis: our own views appear only in research notes.
    Where a finding adds to a note already planned in `research/calendar.json`,
    also append the figure and its source URL to `research/notes/<slug>.md` so
    the note routine starts with a figure table.
-3. Queue today's Instagram post in `social/queue/` following
-   `autopilot/routines/instagram.md` (Mon, Wed and Thu: the trend post, `kind: "trend"`,
-   which waits for approval. On Tue and Fri the research note routine queues the carousel instead, so
-   queue nothing here on those days).
-4. Run `npm run ig` to render, then `npm run check`, then commit per `_common.md`.
+3. Instagram is switched off: queue nothing in `social/queue/`.
+4. Run `npm run check`, then commit per `_common.md`.

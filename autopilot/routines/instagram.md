@@ -1,3 +1,5 @@
+> **Switched off on 2026-12-07 at the owner's request.** No routine queues Instagram posts and `instagram.yml` no longer runs on a schedule. Kept for reference only.
+
 # Routine: Instagram specs
 
 Follow `autopilot/routines/_common.md` first. This file is used two ways: as a

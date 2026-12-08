@@ -8,21 +8,19 @@ follows are in `routines/`.
 ## How it works
 
 ```
- 07:00 every day: research-note (one scheduled task, "Polygon daily research note")
+ 05:00 + 17:00 Edmonton every day: research-note (local tasks polygon-post-am, polygon-post-pm)
       |
       v
  scan last 24h -> research/signals.jsonl (idea bank) -> pick topic
       |
       +----> src/posts/<slug>.md   (two notes a day: morning and evening)
       |
-      +----> social/queue/*.json  --npm run ig-->  public/ig/<id>/NN.png
-                                                        |
  npm run check (quality gate) -> git commit -> push to main
-                                                        |
-                              GitHub Actions: deploy site (polygond.com)
-                                                        |
-                              GitHub Actions: instagram.yml posts due specs
-                              from https://polygond.com/ig/<id>/NN.png
+      |
+ GitHub Actions: deploy site (polygond.com)
+
+ Instagram is switched off (2026-12-07): no specs are queued and instagram.yml
+ runs only when started by hand.
 ```
 
 Three layers, each replaceable:

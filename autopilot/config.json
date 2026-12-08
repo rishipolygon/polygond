@@ -22,7 +22,8 @@
     "Sat",
     "Sun"
   ],
-  "instagram_daily": true,
+  "instagram_daily": false,
   "trend_approval_until": "2026-12-18",
-  "strict_checks_from": "2026-12-07"
+  "strict_checks_from": "2026-12-07",
+  "instagram_enabled": false
 }
