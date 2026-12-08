@@ -1,4 +1,5 @@
 import { INDUSTRIES, HEARD, ROLES } from './profile.js'
+import Select from './Select.jsx'
 
 // The profile inputs, shared by sign-up and the Profile panel.
 export default function ProfileFields({ v, set, full = false }) {
@@ -9,13 +10,10 @@ export default function ProfileFields({ v, set, full = false }) {
     </label>
   )
   const select = (k, label, list, required = true) => (
-    <label className="lg-field">
+    <div className="lg-field">
       <span>{label}{!required && <em> · optional</em>}</span>
-      <select value={v[k]} data-empty={!v[k]} onChange={(e) => set(k, e.target.value)} required={required}>
-        <option value="" disabled>Choose one</option>
-        {list.map((x) => <option key={x} value={x}>{x}</option>)}
-      </select>
-    </label>
+      <Select value={v[k]} onChange={(x) => set(k, x)} options={list} required={required} />
+    </div>
   )
   const student = v.role === 'Student'
   const off = { disabled: true, required: false, value: '', placeholder: 'Not needed for students' }

@@ -10,6 +10,9 @@ import { layoutFor } from './interests.js'
 import { insights, marketView } from './insights.js'
 import Onboarding from './Onboarding.jsx'
 import ProfilePanel from './ProfilePanel.jsx'
+import TermsGate from './TermsGate.jsx'
+import { LEGAL_VERSION } from '../lib/legal.js'
+import { marketStatus } from './markets.js'
 import { displayName, initials, profileOf, profileDone } from './profile.js'
 import { ARRIVE_KEY } from './Login.jsx'
 import { soundOn, setSound, playTick } from './sound.js'
@@ -130,7 +133,8 @@ function Seg({ value, onChange, items }) {
 export default function Terminal() {
   const { user, signOut, interests, saveInterests, updateProfile } = useAuth()
   const [profOpen, setProfOpen] = useState(false)
-  const needProfile = Boolean(user) && !profileDone(user)
+  const needTerms = Boolean(user) && !user.preview && user.user_metadata?.terms_version !== LEGAL_VERSION
+  const needProfile = !needTerms && Boolean(user) && !profileDone(user)
   const [editing, setEditing] = useState(false)
   const [arrive, setArrive] = useState(() => sessionStorage.getItem(ARRIVE_KEY) === '1')
   useEffect(() => {
@@ -180,11 +184,14 @@ export default function Terminal() {
         <div className="iv-head">
           <div>
             <h1>{greeting()}{name ? `, ${name}` : ''}</h1>
-            <p>{updated ? <>Data job {updated}</> : failed ? 'The data could not load.' : 'Loading the latest data…'}</p>
+            <Clock />
           </div>
-          <span className={`iv-live${failed ? ' off' : ''}`} title={`The screen refreshes every ${REFRESH_MS / 1000} seconds`}>
-            <i />Live · {since == null ? '—' : since < 2 ? 'just now' : `${since}s ago`}
-          </span>
+          <div className="iv-head-r">
+            <MarketPills />
+            <span className={`iv-live${failed ? ' off' : ''}`} title={failed ? 'The data could not load.' : `Data updated ${updated || '…'}. The screen refreshes every ${REFRESH_MS / 1000} seconds.`}>
+              <i />Live · {since == null ? '—' : since < 2 ? 'just now' : `${since}s ago`}
+            </span>
+          </div>
         </div>
 
         {data && view === 'overview' && <Overview data={data} livePoly={livePoly} go={go} interests={interests} onEdit={() => setEditing(true)} />}
@@ -193,22 +200,51 @@ export default function Terminal() {
         {data && view === 'macro' && <Macro data={data} go={go} />}
         {data && view === 'odds' && <Odds data={data} livePoly={livePoly} />}
 
-        <p className="iv-fine">
-          For information only. Not investment advice. Prices from FRED, EIA and the Government of Alberta are end-of-day
-          or period averages and lag the market. Polymarket odds refresh live; Kalshi odds refresh with each data job.
-          Exchange settlements (NYMEX, ICE, NGX) need a licence and are not shown.
-        </p>
+        <div className="iv-fine">
+          <p><b>Not investment advice.</b> Polygon Intel gives general market information only. It is not a recommendation to buy, sell or hold
+            any security, commodity or contract. Insights are statistics from past data, not forecasts. Prediction-market odds are what traders
+            on those platforms price, not our view. Talk to a registered adviser before you act.</p>
+          <p>Prices from FRED, EIA and the Government of Alberta are end-of-day or period averages and lag the market. Polymarket odds refresh
+            live; Kalshi odds refresh with each data job. Exchange settlements (NYMEX, ICE, NGX) need a licence and are not shown.</p>
+          <p className="iv-fine-links"><Link to="/disclaimer">Disclaimer</Link><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link></p>
+        </div>
       </main>
 
-      {(profOpen || needProfile) && (
+      {needTerms && <TermsGate onAccept={updateProfile} onSignOut={signOut} />}
+
+      {!needTerms && (profOpen || needProfile) && (
         <ProfilePanel user={user} required={needProfile} onSave={updateProfile}
           onClose={() => setProfOpen(false)} onTopics={() => setEditing(true)} />
       )}
 
-      {!needProfile && !profOpen && (editing || (user && !interests)) && (
+      {!needTerms && !needProfile && !profOpen && (editing || (user && !interests)) && (
         <Onboarding initial={interests} onClose={() => setEditing(false)}
           onSave={async (list) => { await saveInterests(list); setEditing(false); go({ v: 'overview' }) }} />
       )}
+    </div>
+  )
+}
+
+// Today's date and the time, ticking each second, in the user's time zone.
+const CLOCK = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+const TIME = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZoneName: 'short' })
+function Clock() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => { const i = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(i) }, [])
+  return <p className="iv-clock"><span>{CLOCK.format(now)}</span><b>{TIME.format(now)}</b></p>
+}
+
+// Open / closed pills for NYMEX, NYSE and TSX, refreshed each 30 seconds.
+function MarketPills() {
+  const [st, setSt] = useState(() => marketStatus())
+  useEffect(() => { const i = setInterval(() => setSt(marketStatus()), 30000); return () => clearInterval(i) }, [])
+  return (
+    <div className="iv-mkts" aria-label="Market hours">
+      {st.map((m) => (
+        <span key={m.id} className={`iv-mkt${m.isOpen ? ' open' : ''}`} title={`${m.note}. ${m.isOpen ? 'Open' : 'Closed'}, ${m.label}.`}>
+          <i />{m.name}<em>{m.isOpen ? 'Open' : 'Closed'}</em><small>{m.label}</small>
+        </span>
+      ))}
     </div>
   )
 }

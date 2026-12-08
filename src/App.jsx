@@ -8,6 +8,7 @@ import Blog from './pages/Blog.jsx'
 import Post from './pages/Post.jsx'
 import About from './pages/About.jsx'
 import IntelLanding from './pages/IntelLanding.jsx'
+import Legal from './pages/Legal.jsx'
 import Desk from './pages/Desk.jsx'
 import Explainer from './pages/Explainer.jsx'
 import Briefs from './pages/Briefs.jsx'
@@ -57,6 +58,9 @@ export default function App() {
           <Route path="/dashboard" element={<Navigate to="/intel" replace />} />
           <Route path="/polygon-intel" element={<IntelLanding />} />
           <Route path="/about" element={<About />} />
+          <Route path="/terms" element={<Legal doc="terms" />} />
+          <Route path="/privacy" element={<Legal doc="privacy" />} />
+          <Route path="/disclaimer" element={<Legal doc="disclaimer" />} />
           <Route path="/desk" element={<Desk />} />
           <Route path="/desk/:slug" element={<Explainer />} />
           <Route path="*" element={<Home />} />

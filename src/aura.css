@@ -761,3 +761,25 @@ a.au-card:hover { transform: translateY(-4px); box-shadow: var(--au-shadow-card-
 .ix-chips li { padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--au-soft); font-size: 0.74rem; font-weight: 600; color: var(--au-ink-2); }
 @media (max-width: 1100px) { .ix-feat { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .ix-feat { grid-template-columns: minmax(0, 1fr); } }
+
+/* legal pages */
+.lgl { padding-top: 8rem; }
+.lgl-wrap { max-width: 860px; }
+.lgl-tabs { display: flex; flex-wrap: wrap; gap: 0.3rem; width: fit-content; margin: 0 auto 2.5rem; padding: 0.3rem; border-radius: 999px; background: var(--au-hover); }
+.lgl-tabs a { padding: 0.5rem 1.05rem; border-radius: 999px; font-size: 0.88rem; font-weight: 600; color: var(--au-text-2); text-decoration: none; }
+.lgl-tabs a.on { background: var(--au-card); color: var(--au-ink-2); box-shadow: var(--au-shadow-sm); }
+.lgl-head { display: grid; gap: 0.7rem; justify-items: center; text-align: center; margin-bottom: 2.2rem; }
+.lgl-head h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: -0.04em; color: var(--au-ink-2); }
+.lgl-date { font-size: 0.85rem; color: var(--muted); }
+.lgl-intro { max-width: 40rem; font-size: 1.02rem; line-height: 1.6; color: var(--au-text-2); }
+.lgl-card { padding: clamp(1.4rem, 4vw, 2.6rem); display: grid; gap: 1.9rem; }
+.lgl-sec h2 { display: flex; align-items: baseline; gap: 0.75rem; font-size: 1.18rem; letter-spacing: -0.02em; color: var(--au-ink-2); }
+.lgl-sec h2 span { font-size: 0.78rem; font-weight: 600; color: var(--flare, #16a34a); font-variant-numeric: tabular-nums; }
+.lgl-sec ul { margin: 0.7rem 0 0; padding-left: 1.85rem; display: grid; gap: 0.5rem; }
+.lgl-sec li { font-size: 0.95rem; line-height: 1.6; color: var(--au-text-2); }
+.lgl-sec a { color: var(--au-ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.footer-legal { display: flex; gap: 1.1rem; font-size: 0.85rem; }
+.footer-legal a { color: var(--muted); text-decoration: none; }
+.footer-legal a:hover { color: var(--au-ink-2); }
+.footer-fine { margin: 0.9rem 0 0; padding: 0; font-size: 0.76rem; line-height: 1.5; color: var(--muted); }
+.footer-fine a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }

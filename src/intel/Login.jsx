@@ -6,6 +6,8 @@ import Mark from '../components/Mark.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
 import { playLaunch } from './sound.js'
 import ProfileFields from './ProfileFields.jsx'
+import Consent from './Consent.jsx'
+import { LEGAL_VERSION } from '../lib/legal.js'
 import { friendlyAuthError } from './profile.js'
 
 const PITCH = [
@@ -33,6 +35,7 @@ export default function Login() {
   const [step, setStep] = useState(1) // sign-up: 1 = email and password, 2 = about you
   const [prof, setProf] = useState({ first_name: '', last_name: '', role: '', company: '', phone: '', industry: '', heard_from: '' })
   const setP = (k, v) => setProf((p) => ({ ...p, [k]: v }))
+  const [consent, setConsent] = useState({ terms: false, marketing: false })
   const switchMode = (m) => { setMode(m); setStep(1); setMsg(null) }
 
   if (auth.user && mode !== 'newpass' && !launch) return <Navigate to="/intel" replace />
@@ -56,7 +59,8 @@ export default function Login() {
         setLaunch('pending')
         const clean = Object.fromEntries(Object.entries(prof).map(([k, v]) => [k, v.trim()]))
         if (clean.role === 'Student') clean.company = ''
-        const data = await auth.signUp(email, password, { ...clean, signed_up_at: new Date().toISOString() })
+        const now = new Date().toISOString()
+        const data = await auth.signUp(email, password, { ...clean, signed_up_at: now, terms_version: LEGAL_VERSION, terms_accepted_at: now, marketing_opt_in: consent.marketing })
         if (data.session) { go(); return }
         setLaunch(null)
         setMsg({ kind: 'ok', text: 'Check your inbox and confirm your email to finish.' })
@@ -133,6 +137,7 @@ export default function Login() {
                 </label>
               )}
               {about && <ProfileFields v={prof} set={setP} />}
+              {about && <Consent v={consent} set={(k, x) => setConsent((p) => ({ ...p, [k]: x }))} />}
               {needsPassword && (
                 <label className="lg-field">
                   <span>{mode === 'newpass' ? 'New password' : 'Password'}</span>
@@ -163,7 +168,7 @@ export default function Login() {
               </p>
             </>
           )}
-          <p className="lg-fine">For information only. Not investment advice.</p>
+          <p className="lg-fine">For information only. Not investment advice. <Link to="/terms">Terms</Link> · <Link to="/privacy">Privacy</Link> · <Link to="/disclaimer">Disclaimer</Link></p>
         </form>
       </main>
 
