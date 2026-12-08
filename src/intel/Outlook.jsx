@@ -1,6 +1,8 @@
 import { ArrowUpRight } from 'lucide-react'
 import TermChart, { fmt } from './TermChart.jsx'
-import { CMA } from './cma.js'
+import { CMA, FORECASTS } from './cma.js'
+import ExportMenu from './ExportMenu.jsx'
+import { outlookExport } from './exports.js'
 
 // Outlook: what markets and institutions project.
 // 1. NYMEX futures curves (WTI, Henry Hub), contracts 1-4, from the EIA
@@ -14,6 +16,7 @@ export default function Outlook({ data, Card, go }) {
   const cot = data.cot
   return (
     <div className="iv-stack">
+      <div className="ol-top"><ExportMenu what="Outlook" make={() => outlookExport(data)} formats={['xlsx', 'pdf']} /></div>
       <h2 className="iv-sec">Futures curves <small>NYMEX, contracts 1–4</small></h2>
       {!fut ? <Card><p className="iv-empty">Futures curves load with the next data update.</p></Card> : (
         <div className="iv-row iv-row-2">
@@ -23,6 +26,9 @@ export default function Outlook({ data, Card, go }) {
 
       <h2 className="iv-sec">Positioning <small>CFTC Commitments of Traders</small></h2>
       {!cot?.markets?.length ? <Card><p className="iv-empty">Positioning loads with the next data update.</p></Card> : <Positioning cot={cot} Card={Card} />}
+
+      <h2 className="iv-sec">Price forecasts <small>Crude oil and natural gas, annual averages</small></h2>
+      <ForecastCard data={data} Card={Card} />
 
       <h2 className="iv-sec">Long-term projections <small>Capital market assumptions</small></h2>
       <CmaCard Card={Card} />
@@ -87,6 +93,55 @@ function Positioning({ cot, Card }) {
       </div>
       <p className="iv-src-note">Contracts. Commodities show managed money (hedge funds and CTAs); financial futures show leveraged funds. Extremes in either direction often come before a turn, as crowded positions unwind.
         {' '}<a href={cot.source.url} target="_blank" rel="noopener noreferrer">{cot.source.name} <ArrowUpRight size={13} /></a></p>
+    </Card>
+  )
+}
+
+const lastOf = (data, id) => data.series[id]?.data?.at(-1)?.[1]
+const money = (v, unit) => (v == null ? '—' : unit === 'US$/MMBtu' ? `$${v.toFixed(2)}` : `$${v.toFixed(2)}`)
+
+// Agency price forecasts next to the market: last price and the NYMEX 4th month.
+function ForecastCard({ data, Card }) {
+  const F = FORECASTS, E = F.sources.eia, B = F.sources.wb, [y1, y2] = F.years
+  const qMax = Math.max(...F.path.q.map((q) => q[1]))
+  return (
+    <Card title="What the agencies forecast" sub={`${E.full}, ${E.edition} · ${B.full}, ${B.edition}`}>
+      <div className="ol-fc" role="table" aria-label="Price forecasts">
+        <div className="ol-fc-h" role="row">
+          <span role="columnheader">Price</span><span role="columnheader">Last</span><span role="columnheader">NYMEX M4</span>
+          <span role="columnheader">EIA {y1}</span><span role="columnheader">EIA {y2}</span><span role="columnheader">World Bank {y2}</span><span role="columnheader">EIA {y2} vs last</span>
+        </div>
+        {F.rows.map((r) => {
+          const last = lastOf(data, r.id)
+          const m4 = r.fut ? data.futures?.[r.fut]?.curve?.[0]?.prices?.[3] : null
+          const e2 = r.eia[y2]
+          const d = last && e2 ? (e2 / last - 1) * 100 : null
+          return (
+            <div key={r.id} className="ol-fc-r" role="row">
+              <span className="ol-cot-n" role="cell"><b>{r.name}</b><em>{r.unit}</em></span>
+              <span role="cell" data-k="Last">{money(last, r.unit)}</span>
+              <span role="cell" data-k="NYMEX M4">{money(m4, r.unit)}</span>
+              <span role="cell" data-k={`EIA ${y1}`}>{money(r.eia[y1], r.unit)}</span>
+              <span role="cell" data-k={`EIA ${y2}`}><b>{money(e2, r.unit)}</b>{r.prior?.eia2027 && <em className="ol-fc-was">was {money(r.prior.eia2027)}</em>}</span>
+              <span role="cell" data-k={`World Bank ${y2}`}>{money(r.wb?.[y2], r.unit)}{r.adverse?.wb2027 && <em className="ol-fc-was">adverse {money(r.adverse.wb2027)}</em>}</span>
+              <span role="cell" data-k="vs last" className={d == null ? '' : d >= 0 ? 'up' : 'dn'}>{d == null ? '—' : `${d >= 0 ? '+' : ''}${d.toFixed(0)}%`}</span>
+            </div>
+          )
+        })}
+      </div>
+      <div className="ol-path">
+        <p className="ol-sub">{F.path.name}</p>
+        <div className="ol-path-bars">
+          {F.path.q.map(([q, v]) => (
+            <div key={q} className="ol-path-b">
+              <span className="ol-path-col"><i style={{ height: `${(v / qMax) * 100}%` }} /></span>
+              <b>${v.toFixed(0)}</b><em>{q}</em>
+            </div>
+          ))}
+        </div>
+      </div>
+      <p className="iv-src-note">Forecasts, not our view. EIA sees inventories building in 2027 as supply recovers, so prices ease through the year. J.P. Morgan's CMAs below give a return for commodities as a group, not a WTI price. NYMEX M4 is the fourth futures contract, the market's price for delivery about four months out.
+        {' '}<a href={E.url} target="_blank" rel="noopener noreferrer">EIA STEO <ArrowUpRight size={13} /></a> · <a href={B.url} target="_blank" rel="noopener noreferrer">World Bank CMO <ArrowUpRight size={13} /></a></p>
     </Card>
   )
 }
