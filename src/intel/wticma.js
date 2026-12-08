@@ -66,7 +66,8 @@ export function buildWtiCma(data) {
   const src = fut || data.series.wti
   if (!src?.data?.length) return null
   const estimate = !fut
-  const fxS = data.series.cad_usd
+  const boc = data.series.usdcad_boc?.data?.length ? data.series.usdcad_boc : null
+  const fxS = boc || data.series.cad_usd
   const fx = last(fxS)?.[1] ?? null
   const byDate = new Map(src.data)
   const [asOf] = last(src)
@@ -145,6 +146,7 @@ export function buildWtiCma(data) {
   // WCS estimate: CMA plus the latest published Hardisty differential
   const diff = last(data.series.wcs_wti)
   return {
+    fxSource: boc ? 'Bank of Canada daily rate' : 'US Federal Reserve noon rate (Bank of Canada rate loads with the next data update)',
     estimate, full: Boolean(full?.months?.length), strips, asOf, fx, fxDate: last(fxS)?.[0], current, history, forward,
     curveDate: full?.date ?? curve?.date ?? null,
     m1m2: curve?.prices?.[1] != null ? curve.prices[0] - curve.prices[1] : null,

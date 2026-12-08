@@ -36,7 +36,7 @@ export default function WtiCma({ data, Card }) {
           {prior && <span className="iv-bubble"><em>{prior.label} final</em><b>US${usd(prior.usd)}</b><small>C${prior.cad?.toFixed(2) ?? '—'}</small></span>}
           <span className="iv-bubble"><em>Prompt roll</em><b>{c.leg1} → {c.leg2}</b><small>after {dfmt(c.roll)} · {c.n1}:{c.n2} days</small></span>
           {wcs != null && <span className="iv-bubble"><em>WCS Hardisty, est.</em><b>US${wcs.toFixed(2)}</b><small>CMA {m.wcs.diff.toFixed(2)} ({dfmt(m.wcs.month + '-01', { month: 'short', year: 'numeric' })} diff)</small></span>}
-          {fx != null && <span className="iv-bubble"><em>USD/CAD</em><b>{fx.toFixed(4)}</b><small>{m.fxDate ? dfmt(m.fxDate) : ''}</small></span>}
+          {fx != null && <span className="iv-bubble" title={m.fxSource}><em>USD/CAD</em><b>{fx.toFixed(4)}</b><small>{m.fxDate ? dfmt(m.fxDate) : ''}</small></span>}
         </div>
 
         <div className="cma-days" role="img" aria-label={`Daily prices for ${c.label}: ${c.settledDays} settled, ${c.days - c.settledDays} projected. Roll after ${dfmt(c.roll)}.`}>
@@ -95,7 +95,7 @@ export default function WtiCma({ data, Card }) {
               </div>
             ))}
           </div>
-          <p className="iv-src-note">C$ uses the month's average Bank rate (FRED, DEXCAUS).</p>
+          <p className="iv-src-note">C$ = CMA × the month's average {m.fxSource}.</p>
         </Card>
       </div>
 
