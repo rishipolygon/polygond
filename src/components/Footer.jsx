@@ -9,7 +9,9 @@ export default function Footer() {
           <Mark size={16} />
           <span>© {new Date().getFullYear()} Polygon Digital</span>
         </div>
-        <nav className="footer-legal" aria-label="Legal">
+        <nav className="footer-legal" aria-label="Links">
+          <Link to="/polygon-intel" className="footer-intel">Polygon Intel</Link>
+          <Link to="/intel/login">Sign in</Link>
           <Link to="/terms">Terms</Link>
           <Link to="/privacy">Privacy</Link>
           <Link to="/disclaimer">Disclaimer</Link>
@@ -30,7 +32,7 @@ export default function Footer() {
           <span className="footer-mono">polygond.com · Calgary</span>
         </div>
       </div>
-      <p className="footer-fine">Polygon Digital publishes research and market information for general use. It is not investment advice. <Link to="/disclaimer">Read the disclaimer</Link>.</p>
+      <p className="footer-fine">Polygon Digital and Polygon Intel give research and market information for general use. It is not investment advice. <Link to="/disclaimer">Read the disclaimer</Link>.</p>
     </footer>
   )
 }

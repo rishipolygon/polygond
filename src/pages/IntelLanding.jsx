@@ -66,7 +66,7 @@ function SoundToggle() {
   const [on, setOn] = useState(soundOn)
   const flip = () => { setSound(!on); setOn(!on); if (!on) setTimeout(playPress, 0) }
   return (
-    <button type="button" className="ix-sound" onClick={flip} aria-pressed={on} title={on ? 'Turn sounds off' : 'Turn sounds on'}>
+    <button type="button" data-sound="none" className="ix-sound" onClick={flip} aria-pressed={on} title={on ? 'Turn sounds off' : 'Turn sounds on'}>
       {on ? <Volume2 size={16} /> : <VolumeX size={16} />}<span>{on ? 'Sound on' : 'Sound off'}</span>
     </button>
   )

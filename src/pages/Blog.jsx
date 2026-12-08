@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { PILLARS, pillarOf } from '../lib/energy.js'
 import { posts } from '../lib/posts.js'
 import NoteCard from '../components/NoteCard.jsx'
+import IntelPromo from '../components/IntelPromo.jsx'
 
 export default function Blog() {
   const [params] = useSearchParams()
@@ -35,6 +36,8 @@ export default function Blog() {
           {shown.map((post) => <NoteCard key={post.slug} post={post} />)}
         </div>
       )}
+
+      <IntelPromo variant="nudge" />
     </section>
   )
 }

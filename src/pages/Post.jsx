@@ -6,6 +6,7 @@ import Share from '../components/Share.jsx'
 import { noteChip } from '../components/NoteCard.jsx'
 import { charts, CHART_TOKEN } from '../components/charts/index.js'
 import { photoFor } from '../lib/photos.js'
+import IntelPromo from '../components/IntelPromo.jsx'
 import SubscribeNudge from '../components/SubscribeNudge.jsx'
 
 marked.setOptions({ gfm: true })
@@ -73,6 +74,8 @@ export default function Post() {
       </article>
 
       <Share slug={post.slug} title={post.title} />
+
+      <IntelPromo variant="nudge" />
 
       <nav className="post-nav">
         {older ? (
