@@ -538,3 +538,52 @@ for (const f of readdirSync(learnDir).filter((f) => f.endsWith('.md'))) {
   deskCount++
 }
 console.log(`wrote ${deskCount} desk explainer cards to public/og/desk/`)
+
+// Brief card: dark ground, the issue's three items as a numbered list.
+function buildBriefCard({ kicker, items }) {
+  const rows = items.slice(0, 3).map((t, i) => {
+    const lines = wrapTitle(t, 34, 1040, 2)
+    return { n: i + 1, lines }
+  })
+  let y = 236
+  let body = ''
+  for (const r of rows) {
+    body += `<text x="64" y="${y}" font-family="IBM Plex Mono Medium" font-size="30" fill="#FFFFFF" fill-opacity="0.45">0${r.n}</text>`
+    body += `<text font-family="Plus Jakarta Sans" font-size="34" font-weight="500" fill="#FFFFFF" letter-spacing="-0.4">${r.lines
+      .map((ln, j) => `<tspan x="130" y="${y + j * 42}">${esc(ln)}</tspan>`)
+      .join('')}</text>`
+    y += r.lines.length * 42 + 52
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <rect width="${W}" height="${H}" fill="#0B0C0E"/>
+  <rect x="24" y="24" width="${W - 48}" height="${H - 48}" fill="none" stroke="#FFFFFF" stroke-opacity="0.12"/>
+  ${whiteMark(82, 78, 16)}
+  <text x="110" y="87" font-family="Plus Jakarta Sans" font-size="27" font-weight="500" fill="#FFFFFF">Polygon Digital</text>
+  <text x="${W - 64}" y="86" text-anchor="end" font-family="IBM Plex Mono Medium" font-size="15" letter-spacing="3" fill="#FFFFFF" fill-opacity="0.6">${esc(kicker)}</text>
+  <text x="64" y="160" font-family="Plus Jakarta Sans" font-size="22" font-weight="500" letter-spacing="3" fill="#FFFFFF" fill-opacity="0.6">THIS WEEK: THREE CHANGES THAT MATTER</text>
+  ${body}
+  <line x1="64" y1="540" x2="${W - 64}" y2="540" stroke="#FFFFFF" stroke-opacity="0.14"/>
+  <text x="64" y="578" font-family="IBM Plex Mono Medium" font-size="16" letter-spacing="2.5" fill="#FFFFFF">POLYGOND.COM/BRIEF</text>
+  <text x="${W - 64}" y="578" text-anchor="end" font-family="IBM Plex Mono Medium" font-size="14" letter-spacing="3" fill="#FFFFFF" fill-opacity="0.6">WHAT CHANGED · WHY · WHAT TO WATCH</text>
+</svg>`
+}
+
+// —— one card per weekly brief ——
+const briefDir = join(root, 'src', 'briefs')
+const briefOut = join(outDir, 'brief')
+mkdirSync(briefOut, { recursive: true })
+if (existsSync(briefDir)) {
+  for (const f of readdirSync(briefDir).filter((f) => f.endsWith('.md'))) {
+    const slug = f.replace(/\.md$/, '')
+    const text = readFileSync(join(briefDir, f), 'utf8')
+    const meta = parseFrontmatter(text)
+    const kicker = `WEEKLY BRIEF${meta.issue ? ` · ISSUE ${meta.issue}` : ''} · ${fmtDate(meta.date || slug)}`
+    // the three items are the numbered "## 1. ..." headings
+    const items = [...text.matchAll(/^##\s+\d+\.\s+(.+)$/gm)].map((m) => m[1].trim())
+    const svg = items.length
+      ? buildBriefCard({ kicker, items })
+      : buildCard({ title: meta.title || slug, kicker, art: artDefault })
+    rasterize(svg, join(briefOut, `${slug}.png`))
+    console.log('wrote', `public/og/brief/${slug}.png`)
+  }
+}

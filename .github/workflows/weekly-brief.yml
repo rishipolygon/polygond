@@ -1,0 +1,53 @@
+# When a new weekly brief lands on main, create it as a Buttondown draft.
+# You review the draft in Buttondown and press Send (or run this workflow by hand
+# with "send" to mail it straight away).
+#
+# One-time setup: repository → Settings → Secrets and variables → Actions →
+# New repository secret, name BUTTONDOWN_API_KEY (Buttondown → Settings → API).
+# Without the secret this workflow does nothing and still passes.
+
+name: Weekly brief email
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/briefs/*.md']
+  workflow_dispatch:
+    inputs:
+      brief:
+        description: 'Brief file, e.g. src/briefs/2026-12-08.md'
+        required: true
+      mode:
+        description: 'draft (review in Buttondown) or send (mail now)'
+        required: true
+        default: draft
+        type: choice
+        options: [draft, send]
+
+permissions:
+  contents: read
+
+jobs:
+  email:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Create the email in Buttondown
+        env:
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+          INPUT_BRIEF: ${{ github.event.inputs.brief }}
+          INPUT_MODE: ${{ github.event.inputs.mode }}
+        run: |
+          if [ -n "$INPUT_BRIEF" ]; then
+            node scripts/brief/email.mjs "$INPUT_BRIEF" "--$INPUT_MODE"
+            exit 0
+          fi
+          # on push: only briefs added in this commit
+          for f in $(git diff --name-only --diff-filter=A HEAD^ HEAD -- 'src/briefs/*.md'); do
+            node scripts/brief/email.mjs "$f" --draft
+          done

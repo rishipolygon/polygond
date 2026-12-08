@@ -1,4 +1,4 @@
-import { useSubscribe } from '../lib/subscribe.js'
+import { useSubscribe, BUTTONDOWN_USERNAME } from '../lib/subscribe.js'
 
 export default function Subscribe() {
   const { email, setEmail, status, submit } = useSubscribe('section')
@@ -8,16 +8,20 @@ export default function Subscribe() {
       <div className="subscribe-inner">
         <div className="subscribe-copy">
           <span className="kicker">Subscribe</span>
-          <h2>Get the next note.</h2>
+          <h2>Get the weekly brief.</h2>
           <p>
-            No spam, no schedule promises. Just an email when something new
-            is published.
+            One page each week: the three changes in energy and AI power that
+            mattered, why, and the dates to watch. Unsubscribe in one click.
           </p>
         </div>
 
         <div className="subscribe-action">
           {status === 'done' ? (
-            <p className="subscribe-msg">You're on the list. Talk soon.</p>
+            <p className="subscribe-msg">
+              {BUTTONDOWN_USERNAME
+                ? 'Almost done. Check your inbox and confirm your email.'
+                : "You're on the list. Talk soon."}
+            </p>
           ) : (
             <form className="subscribe-form" onSubmit={submit}>
               <input

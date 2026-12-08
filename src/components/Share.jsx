@@ -5,8 +5,8 @@ import { useEffect, useState } from 'react'
 // and, where supported, shares the ready-made 9:16 "story" graphic as a file so
 // it drops right into an Instagram / Snapchat / TikTok story. Everywhere else it
 // falls back to X / LinkedIn / copy-link and a direct download of the graphic.
-export default function Share({ slug, title }) {
-  const url = `https://polygond.com/blog/${slug}`
+export default function Share({ slug, title, path, story = true, label = 'Share this note' }) {
+  const url = `https://polygond.com${path || `/blog/${slug}`}`
   const storyPath = `/story/${slug}.png`
   const [canShare, setCanShare] = useState(false)
   const [canShareFile, setCanShareFile] = useState(false)
@@ -69,7 +69,7 @@ export default function Share({ slug, title }) {
 
   return (
     <section className="share">
-      <span className="kicker">Share this note</span>
+      <span className="kicker">{label}</span>
 
       <div className="share-row">
         {canShare && (
@@ -101,7 +101,7 @@ export default function Share({ slug, title }) {
         </button>
       </div>
 
-      <div className="share-story">
+      {story && <div className="share-story">
         <img className="share-story-thumb" src={storyPath} alt="" width="99" height="176" loading="lazy" />
         <div className="share-story-copy">
           <h3>Post it to your story</h3>
@@ -120,7 +120,7 @@ export default function Share({ slug, title }) {
             </button>
           </div>
         </div>
-      </div>
+      </div>}
     </section>
   )
 }

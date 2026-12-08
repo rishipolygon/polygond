@@ -9,6 +9,8 @@ import Post from './pages/Post.jsx'
 import About from './pages/About.jsx'
 import Desk from './pages/Desk.jsx'
 import Explainer from './pages/Explainer.jsx'
+import Briefs from './pages/Briefs.jsx'
+import Brief from './pages/Brief.jsx'
 
 // New page: start at the top, or at the #anchor when the link has one
 // (e.g. /desk?industry=power#library).
@@ -33,6 +35,8 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<Post />} />
+          <Route path="/brief" element={<Briefs />} />
+          <Route path="/brief/:slug" element={<Brief />} />
           <Route path="/about" element={<About />} />
           <Route path="/desk" element={<Desk />} />
           <Route path="/desk/:slug" element={<Explainer />} />
