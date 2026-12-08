@@ -224,14 +224,40 @@ function SearchBox({ onPick }) {
 
 function Account({ email, onSignOut, onEdit }) {
   const [open, setOpen] = useState(false)
+  const box = useRef(null)
+  useEffect(() => {
+    if (!open) return
+    const out = (e) => { if (!box.current?.contains(e.target)) setOpen(false) }
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('pointerdown', out); document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('pointerdown', out); document.removeEventListener('keydown', esc) }
+  }, [open])
+  const handle = (email || '').split('@')[0]
+  const name = handle.split(/[._-]/)[0]
+  const initial = (email || '?')[0].toUpperCase()
   return (
-    <div className="iv-acct">
-      <button type="button" className="iv-avatar" onClick={() => setOpen((o) => !o)} aria-label="Account" aria-expanded={open}>{(email || '?')[0].toUpperCase()}</button>
+    <div className="iv-acct" ref={box}>
+      <button type="button" className="iv-avatar" onClick={() => setOpen((o) => !o)} aria-label="Account menu" aria-haspopup="menu" aria-expanded={open}>{initial}</button>
       {open && (
-        <div className="iv-pop iv-acct-pop">
-          <p>{email}</p>
-          <button type="button" onClick={() => { setOpen(false); onEdit() }}><SlidersHorizontal size={14} /> Edit my topics</button>
-          <button type="button" onClick={onSignOut}><LogOut size={14} /> Sign out</button>
+        <div className="iv-acct-pop" role="menu">
+          <div className="iv-acct-id">
+            <span className="iv-acct-av" aria-hidden="true">{initial}</span>
+            <span className="iv-acct-who">
+              <b>{name ? name[0].toUpperCase() + name.slice(1) : 'Account'}</b>
+              <small title={email}>{email}</small>
+            </span>
+          </div>
+          <div className="iv-acct-sep" />
+          <button type="button" role="menuitem" onClick={() => { setOpen(false); onEdit() }}>
+            <span className="iv-acct-ico"><SlidersHorizontal size={15} /></span>Edit my topics
+          </button>
+          <Link role="menuitem" to="/polygon-intel" onClick={() => setOpen(false)}>
+            <span className="iv-acct-ico"><ArrowUpRight size={15} /></span>About Polygon Intel
+          </Link>
+          <div className="iv-acct-sep" />
+          <button type="button" role="menuitem" className="iv-acct-out" onClick={onSignOut}>
+            <span className="iv-acct-ico"><LogOut size={15} /></span>Sign out
+          </button>
         </div>
       )}
     </div>
@@ -271,7 +297,7 @@ function Overview({ data, livePoly, go, interests, onEdit }) {
       {L.topics.length > 0 && (
         <div className="iv-topics">
           <span>Your topics</span>
-          {L.topics.map((t) => <em key={t.id}>{t.label}</em>)}
+          {L.topics.length >= 9 ? <em>All topics</em> : L.topics.map((t) => <em key={t.id}>{t.label}</em>)}
           <button type="button" className="iv-link" onClick={onEdit}><SlidersHorizontal size={14} /> Edit</button>
         </div>
       )}

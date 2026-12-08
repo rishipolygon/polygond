@@ -1,35 +1,46 @@
 import '@fontsource/ibm-plex-mono/400.css'
 import '@fontsource/ibm-plex-mono/500.css'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Bell, Building2, Check, Clock, Globe, LayoutDashboard, LineChart, Percent, Briefcase, Users, Sigma } from 'lucide-react'
+import { ArrowRight, Bell, Building2, Check, Clock, Database, Fuel, Globe, Landmark, LineChart, Mail, Newspaper, Percent, RefreshCw, Briefcase, SlidersHorizontal, Smartphone, Users, Sigma } from 'lucide-react'
 import EnergyField from '../components/EnergyField.jsx'
 
 // Product page for Polygon Intel. Same layout and components as the research
 // site (hero, section heads, cards), re-tinted green through the .ix-theme
 // variables. Follows the site light / dark switch. The app is at /intel.
 
+const FEATURES = [
+  { icon: SlidersHorizontal, t: 'Your own dashboard', d: 'Pick the topics you follow when you sign up. The overview shows only those. Change them at any time.' },
+  { icon: RefreshCw, t: 'Refreshes every 10 seconds', d: 'The screen checks for new data every 10 seconds. Prediction-market odds move live. Prices update with each release.' },
+  { icon: Fuel, t: 'Prices and spreads', d: 'Crude, products and gas, with the spreads that matter.', c: ['WTI', 'Brent', 'WCS–WTI', 'Brent–WTI', '3-2-1 crack', 'Henry Hub', 'Alberta gas', 'US gasoline'] },
+  { icon: Percent, t: 'Market odds', d: 'What traders on Kalshi and Polymarket expect, with the change since the last close.', c: ['Fed', 'CPI', 'Recession', 'WTI', 'Gasoline', 'Natural gas', 'OPEC'] },
+  { icon: Database, t: 'Balances', d: 'Weekly EIA numbers: this week, last week and a year ago.', c: ['Crude stocks', 'Cushing', 'SPR', 'Imports', 'Exports', 'Production', 'Refinery runs', 'Gas storage'] },
+  { icon: Landmark, t: 'Macro', d: 'The FX, rates and sentiment around the commodity markets.', c: ['USD/CAD', 'EUR/USD', 'Dollar index', 'Fed funds', '2Y', '10Y', '2s10s', 'Canada 10Y', 'Sentiment'] },
+  { icon: LineChart, t: 'Charts with context', d: 'Ranges from one month to the full history, 52-week high and low, 3-month and 1-year change, and the source on every series.' },
+  { icon: Smartphone, t: 'Any screen', d: 'Desktop, tablet and phone, in light or dark mode. On a phone, the views sit in a tab bar at your thumb.' },
+]
+
 const PHASES = [
   {
     n: 'Phase 1', status: 'Live now', live: true, t: 'Energy and macro',
-    d: 'The first release: the prices, spreads and balances behind energy markets, with the macro around them.',
-    v: ['Crude, refined products and spreads', 'Natural gas', 'FX and interest rates', 'Storage, imports and exports', 'Kalshi and Polymarket odds', 'A dashboard built from the topics you pick'],
+    d: 'The prices, spreads and balances behind energy markets, with the macro around them.',
+    v: ['Prices and spreads for crude, products and gas', 'FX, rates and consumer sentiment', 'EIA stocks, imports and exports', 'Kalshi and Polymarket odds', 'A dashboard built from your topics', 'Desktop, tablet and phone'],
   },
   {
-    n: 'Phase 2', status: 'Coming soon', t: 'More contracts and securities',
+    n: 'Phase 2', status: 'Coming soon', t: 'More markets, more context',
     d: 'Wider coverage, so one screen serves more of the desk.',
-    v: ['Power and emissions', 'Metals and agriculture', 'Equities and credit', 'Futures curves'],
+    v: ['Power and emissions', 'Metals and agriculture', 'Equities and credit', 'Futures curves', 'Energy news and industry views'],
   },
   {
     n: 'Phase 3', status: 'Coming soon', t: 'Built into your workflow',
-    d: 'Tools that turn the screen into part of how a team works.',
-    v: ['Watchlists and price alerts', 'Team workspaces', 'API and Excel access'],
+    d: 'Tools that make the screen part of how a team works.',
+    v: ['Price alerts and watchlists', 'Team workspaces with Slack', 'Branded portals for enterprise teams', 'API and Excel access'],
   },
 ]
 
 const USERS = [
-  { icon: Sigma, t: 'Analysts', h: 'Data you can model', d: 'Clean, sourced history behind every number, ready to drop into a model.', why: 'Each EIA week and data release, the new numbers are here first.' },
+  { icon: Sigma, t: 'Analysts', h: 'Data you can model', d: 'Clean, sourced history behind every number, with the balances next to the prices.', why: 'Each EIA week and data release, the new numbers are here first.' },
   { icon: Users, t: 'Trade teams', h: 'The whole market at a glance', d: 'Prices, spreads, rates and market odds side by side, refreshed through the day.', why: 'Every morning: what moved overnight and where the odds shifted.' },
-  { icon: Briefcase, t: 'Executives', h: 'The big picture in a minute', d: 'What moved, by how much, and what the market expects next.', why: 'Once a week: the few numbers that matter, in one minute.' },
+  { icon: Briefcase, t: 'Executives', h: 'The big picture in a minute', d: 'What moved, by how much, and what the market expects next. Only the topics you pick.', why: 'Once a week: the few numbers that matter, in one minute.' },
 ]
 
 const ENT_MAIL = 'rishabh.yyc@gmail.com'
@@ -44,7 +55,8 @@ const ENT = [
 
 const NEXT = [
   { icon: Bell, t: 'Price alerts', d: 'Set a level on any series and get an email when it crosses.' },
-  { icon: LayoutDashboard, t: 'Executive summary', d: 'Five numbers and one line each, every morning.' },
+  { icon: Mail, t: 'Morning summary', d: 'Your topics in five numbers and one line each, in your inbox before the open.' },
+  { icon: Newspaper, t: 'Energy news', d: 'The headlines that move your topics, next to the prices.' },
 ]
 
 export default function IntelLanding() {
@@ -88,7 +100,7 @@ export default function IntelLanding() {
         </div>
         <div className="au-hero-stat" aria-hidden="true">
           <LineChart size={15} />
-          <span>Phase 1 live · more markets coming</span>
+          <span>Phase 1 live · 30+ series · live odds</span>
         </div>
       </section>
 
@@ -106,24 +118,21 @@ export default function IntelLanding() {
         </div>
       </section>
 
-      {/* Roadmap */}
+      {/* What is inside */}
       <section className="au-sec">
         <div className="au-wrap">
           <div className="au-sec-head">
-            <span className="au-eyebrow">Roadmap</span>
-            <h2>Phase 1 is live. More is on the way.</h2>
-            <p className="ab-sub">Polygon Intel starts with energy and macro. New contracts, securities and features follow in phases.</p>
+            <span className="au-eyebrow">What is inside</span>
+            <h2>Everything in Phase 1</h2>
+            <p className="ab-sub">Live now for every account, free during early access.</p>
           </div>
-          <div className="ix-three">
-            {PHASES.map((p) => (
-              <div key={p.n} className={`au-card hm-area ix-phase${p.live ? ' ix-phase-live' : ''}`}>
-                <div className="ix-phase-top">
-                  <span className="ix-phase-n">{p.n}</span>
-                  <span className={`ix-status${p.live ? ' on' : ''}`}>{p.live ? <i /> : <Clock size={12} />}{p.status}</span>
-                </div>
-                <h3>{p.t}</h3>
-                <p>{p.d}</p>
-                <ul className="ix-list">{p.v.map((x) => <li key={x}>{p.live ? <Check size={14} /> : <span className="ix-dot" />}{x}</li>)}</ul>
+          <div className="ix-feat">
+            {FEATURES.map(({ icon: Icon, t, d, c }) => (
+              <div key={t} className="au-card hm-area ix-feat-card">
+                <span className="au-icon"><Icon size={22} /></span>
+                <h3>{t}</h3>
+                <p>{d}</p>
+                {c && <ul className="ix-chips">{c.map((x) => <li key={x}>{x}</li>)}</ul>}
               </div>
             ))}
           </div>
@@ -151,6 +160,49 @@ export default function IntelLanding() {
         </div>
       </section>
 
+      {/* Roadmap */}
+      <section className="au-sec">
+        <div className="au-wrap">
+          <div className="au-sec-head">
+            <span className="au-eyebrow">Roadmap</span>
+            <h2>Phase 1 is live. More is on the way.</h2>
+            <p className="ab-sub">Polygon Intel starts with energy and macro. New contracts, securities and features follow in phases.</p>
+          </div>
+          <div className="ix-three">
+            {PHASES.map((p) => (
+              <div key={p.n} className={`au-card hm-area ix-phase${p.live ? ' ix-phase-live' : ''}`}>
+                <div className="ix-phase-top">
+                  <span className="ix-phase-n">{p.n}</span>
+                  <span className={`ix-status${p.live ? ' on' : ''}`}>{p.live ? <i /> : <Clock size={12} />}{p.status}</span>
+                </div>
+                <h3>{p.t}</h3>
+                <p>{p.d}</p>
+                <ul className="ix-list">{p.v.map((x) => <li key={x}>{p.live ? <Check size={14} /> : <span className="ix-dot" />}{x}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Coming next */}
+      <section className="au-sec au-sec-alt">
+        <div className="au-wrap">
+          <div className="au-sec-head">
+            <span className="au-eyebrow">Coming next</span>
+            <h2>Next in the terminal</h2>
+          </div>
+          <div className="ix-three">
+            {NEXT.map(({ icon: Icon, t, d }) => (
+              <div key={t} className="au-card hm-area ix-next">
+                <span className="au-icon"><Icon size={22} /></span>
+                <h3>{t}</h3>
+                <p>{d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Enterprise */}
       <section className="au-sec">
         <div className="au-wrap">
@@ -165,25 +217,6 @@ export default function IntelLanding() {
             <ul className="ix-list ix-ent-list">
               {ENT.map(([x, soon]) => <li key={x}>{soon ? <span className="ix-dot" /> : <Check size={14} />}{x}{soon && <em>Coming soon</em>}</li>)}
             </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* Coming next */}
-      <section className="au-sec">
-        <div className="au-wrap">
-          <div className="au-sec-head">
-            <span className="au-eyebrow">Coming next</span>
-            <h2>Next in the terminal</h2>
-          </div>
-          <div className="hm-ways">
-            {NEXT.map(({ icon: Icon, t, d }) => (
-              <div key={t} className="au-card hm-area ix-next">
-                <span className="au-icon"><Icon size={22} /></span>
-                <h3>{t}</h3>
-                <p>{d}</p>
-              </div>
-            ))}
           </div>
         </div>
       </section>

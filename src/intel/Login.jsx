@@ -58,6 +58,7 @@ export default function Login() {
             <li><span>FX · interest rates</span><b>macro</b></li>
             <li><span>Stocks · imports · exports</span><b>balances</b></li>
             <li><span>Kalshi · Polymarket</span><b>market odds</b></li>
+            <li><span>Your topics</span><b>your dashboard</b></li>
           </ul>
           <p>Phase 1 is live. More markets are on the way.</p>
         </div>
