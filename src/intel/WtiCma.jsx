@@ -26,7 +26,7 @@ export default function WtiCma({ data, Card }) {
     <div className="iv-stack">
       <div className="ol-top"><ExportMenu what="WTI CMA" make={() => cmaExport(m)} formats={['xlsx', 'pdf', 'csv']} /></div>
       {m.estimate && (
-        <p className="cma-note" role="status">Estimate: the NYMEX futures feed loads with the next data update. Until then the CMA uses the WTI Cushing spot price, which tracks the prompt contract closely but is not the settle.</p>
+        <p className="cma-note" role="status">Estimate from the WTI Cushing spot price (EIA, daily). It tracks the prompt CL settle closely but is not the settle, and can differ most around the roll. Exact NYMEX settles need a licensed CME feed: the EIA stopped republishing them after April 5, 2024.</p>
       )}
 
       <Card title={`WTI CMA, ${c.label}`} sub={`NYMEX calendar month average · ${c.settledDays} of ${c.days} trading days settled · data to ${dfmt(m.asOf, { month: 'short', day: 'numeric', year: 'numeric' })}`}>
@@ -82,7 +82,7 @@ export default function WtiCma({ data, Card }) {
                 </div>
               ))}
             </div>
-          ) : <p className="iv-empty">Forward months load with the NYMEX futures feed.</p>}
+          ) : <p className="iv-empty">Forward months need the NYMEX futures curve, which needs a licensed CME feed.</p>}
           <p className="iv-src-note">CMA(M) = (CL[M+1] × n1 + CL[M+2] × n2) / (n1 + n2), with n1 and n2 the trading days before and after the roll.{!m.full && ' The public feed carries four contracts, so about three production months; a full curve adds quarters and calendar strips.'}</p>
         </Card>
 

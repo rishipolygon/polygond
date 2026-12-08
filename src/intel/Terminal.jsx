@@ -16,8 +16,6 @@ import TermsGate from './TermsGate.jsx'
 import { LEGAL_VERSION } from '../lib/legal.js'
 import { marketStatus } from './markets.js'
 import Technicals from './Technicals.jsx'
-import Outlook from './Outlook.jsx'
-import WtiCma from './WtiCma.jsx'
 import { displayName, initials, profileOf, profileDone } from './profile.js'
 import { ARRIVE_KEY } from './Login.jsx'
 import { soundOn, setSound, playTick } from './sound.js'
@@ -72,8 +70,7 @@ const VIEWS = [
   ['overview', 'Overview'],
   ['markets', 'Markets'],
   ['technicals', 'Technicals'],
-  ['cma', 'CMA'],
-  ['outlook', 'Outlook'],
+  // CMA and Outlook are switched off for now (WtiCma.jsx, Outlook.jsx keep the code)
   ['balances', 'Balances'],
   ['macro', 'Macro'],
   ['odds', 'Odds'],
@@ -220,18 +217,16 @@ export default function Terminal() {
         {data && view === 'overview' && <Overview data={data} livePoly={livePoly} go={go} interests={interests} onEdit={() => setEditing(true)} />}
         {data && view === 'markets' && <Markets data={data} sel={sel} go={go} />}
         {data && view === 'technicals' && <Technicals data={data} list={ALL.filter((x) => data.series[x.id]?.data?.length)} sel={data.series[sel.id] ? sel : byId.wti} go={go} Card={Card} />}
-        {data && view === 'cma' && <WtiCma data={data} Card={Card} />}
-        {data && view === 'outlook' && <Outlook data={data} Card={Card} go={go} />}
         {data && view === 'balances' && <Balances data={data} />}
         {data && view === 'macro' && <Macro data={data} go={go} />}
         {data && view === 'odds' && <Odds data={data} livePoly={livePoly} />}
 
         <div className="iv-fine">
           <p><b>Not investment advice.</b> Polygon Intel gives general market information only. It is not a recommendation to buy, sell or hold
-            any security, commodity or contract. Insights and technical signals are statistics and rules applied to past data, not forecasts. Agency forecasts are the named agency's view. CMA figures are calculated from public settles, not an official index. Prediction-market odds are what traders
+            any security, commodity or contract. Insights and technical signals are statistics and rules applied to past data, not forecasts. Prediction-market odds are what traders
             on those platforms price, not our view. Talk to a registered adviser before you act.</p>
           <p>Prices from FRED, EIA and the Government of Alberta are end-of-day or period averages and lag the market. Polymarket odds refresh
-            live; Kalshi odds refresh with each data job. NYMEX futures come from the EIA's public republication, a few days behind; CFTC positioning is weekly. Live exchange data (CME, ICE, NGX) needs a licence and is not shown.</p>
+            live; Kalshi odds refresh with each data job. CFTC positioning is weekly. Live exchange data (CME, ICE, NGX) needs a licence and is not shown.</p>
           <p className="iv-fine-links"><Link to="/disclaimer">Disclaimer</Link><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link></p>
         </div>
       </main>

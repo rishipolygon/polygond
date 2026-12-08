@@ -18,7 +18,7 @@ export default function Outlook({ data, Card, go }) {
     <div className="iv-stack">
       <div className="ol-top"><ExportMenu what="Outlook" make={() => outlookExport(data)} formats={['xlsx', 'pdf']} /></div>
       <h2 className="iv-sec">Futures curves <small>NYMEX, contracts 1–4</small></h2>
-      {!fut ? <Card><p className="iv-empty">Futures curves load with the next data update.</p></Card> : (
+      {!fut ? <Card><p className="iv-empty">Futures curves need a licensed CME data feed. The EIA stopped republishing NYMEX futures prices after April 5, 2024.</p></Card> : (
         <div className="iv-row iv-row-2">
           {['wti', 'ng'].filter((k) => fut[k]).map((k) => <Curve key={k} k={k} f={fut[k]} s={data.series[k === 'wti' ? 'wti_m1m4' : 'ng_m1m4']} Card={Card} go={go} />)}
         </div>
@@ -106,19 +106,17 @@ function ForecastCard({ data, Card }) {
     <Card title="What the agencies forecast" sub={`${E.full}, ${E.edition} · ${B.full}, ${B.edition}`}>
       <div className="ol-fc" role="table" aria-label="Price forecasts">
         <div className="ol-fc-h" role="row">
-          <span role="columnheader">Price</span><span role="columnheader">Last</span><span role="columnheader">NYMEX M4</span>
+          <span role="columnheader">Price</span><span role="columnheader">Last</span>
           <span role="columnheader">EIA {y1}</span><span role="columnheader">EIA {y2}</span><span role="columnheader">World Bank {y2}</span><span role="columnheader">EIA {y2} vs last</span>
         </div>
         {F.rows.map((r) => {
           const last = lastOf(data, r.id)
-          const m4 = r.fut ? data.futures?.[r.fut]?.curve?.[0]?.prices?.[3] : null
           const e2 = r.eia[y2]
           const d = last && e2 ? (e2 / last - 1) * 100 : null
           return (
             <div key={r.id} className="ol-fc-r" role="row">
               <span className="ol-cot-n" role="cell"><b>{r.name}</b><em>{r.unit}</em></span>
               <span role="cell" data-k="Last">{money(last, r.unit)}</span>
-              <span role="cell" data-k="NYMEX M4">{money(m4, r.unit)}</span>
               <span role="cell" data-k={`EIA ${y1}`}>{money(r.eia[y1], r.unit)}</span>
               <span role="cell" data-k={`EIA ${y2}`}><b>{money(e2, r.unit)}</b>{r.prior?.eia2027 && <em className="ol-fc-was">was {money(r.prior.eia2027)}</em>}</span>
               <span role="cell" data-k={`World Bank ${y2}`}>{money(r.wb?.[y2], r.unit)}{r.adverse?.wb2027 && <em className="ol-fc-was">adverse {money(r.adverse.wb2027)}</em>}</span>
@@ -138,7 +136,7 @@ function ForecastCard({ data, Card }) {
           ))}
         </div>
       </div>
-      <p className="iv-src-note">Forecasts, not our view. EIA sees inventories building in 2027 as supply recovers, so prices ease through the year. NYMEX M4 is the fourth futures contract, the market's price for delivery about four months out.
+      <p className="iv-src-note">Forecasts, not our view. EIA sees inventories building in 2027 as supply recovers, so prices ease through the year.
         {' '}<a href={E.url} target="_blank" rel="noopener noreferrer">EIA STEO <ArrowUpRight size={13} /></a> · <a href={B.url} target="_blank" rel="noopener noreferrer">World Bank CMO <ArrowUpRight size={13} /></a></p>
     </Card>
   )
