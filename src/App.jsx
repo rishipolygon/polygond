@@ -1,4 +1,4 @@
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import { useEffect } from 'react'
 import Nav from './components/Nav.jsx'
 import Footer from './components/Footer.jsx'
@@ -11,6 +11,7 @@ import Desk from './pages/Desk.jsx'
 import Explainer from './pages/Explainer.jsx'
 import Briefs from './pages/Briefs.jsx'
 import Brief from './pages/Brief.jsx'
+import { BRIEFS_PAGE_ENABLED } from './lib/briefs.js'
 
 // New page: start at the top, or at the #anchor when the link has one
 // (e.g. /desk?industry=power#library).
@@ -35,7 +36,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<Post />} />
-          <Route path="/brief" element={<Briefs />} />
+          <Route path="/brief" element={BRIEFS_PAGE_ENABLED ? <Briefs /> : <Navigate to="/" replace />} />
           <Route path="/brief/:slug" element={<Brief />} />
           <Route path="/about" element={<About />} />
           <Route path="/desk" element={<Desk />} />

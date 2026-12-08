@@ -89,6 +89,7 @@ function render({ title, description, url, image, type }) {
 // Writes the page at both <route>.html and <route>/index.html so the URL resolves
 // without a redirect whichever form the host prefers. `route` has no leading slash.
 function writeRoute(route, html) {
+  mkdirSync(dirname(join(distDir, `${route}.html`)), { recursive: true })
   writeFileSync(join(distDir, `${route}.html`), html)
   const dir = join(distDir, route)
   mkdirSync(dir, { recursive: true })
@@ -105,12 +106,14 @@ const ROUTES = [
     description:
       'Every Polygon Digital research note, on oil and gas, power markets and the infrastructure behind AI.',
   },
-  {
+  // The /brief archive is switched off for now (src/lib/briefs.js, BRIEFS_PAGE_ENABLED).
+  // Put this entry back when it is switched on.
+  /* {
     route: 'brief',
     title: 'The weekly brief · Polygon Digital',
     description:
       'One page a week: the three changes in energy and AI power that mattered, why each one matters, and the dates to watch.',
-  },
+  }, */
   {
     route: 'about',
     title: 'About · Polygon Digital',

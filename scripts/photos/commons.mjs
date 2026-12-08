@@ -88,6 +88,25 @@ export async function info(title, width = 1600) {
   return page ? shape(page, width) : null
 }
 
+// One API request for many files (Commons allows up to 50 titles per query).
+export async function infoMany(titles, width = 1600) {
+  const out = {}
+  for (let i = 0; i < titles.length; i += 50) {
+    const q = new URLSearchParams({
+      action: 'query', format: 'json', titles: titles.slice(i, i + 50).join('|'),
+      prop: 'imageinfo', iiprop: 'url|extmetadata|size|mime', iiurlwidth: String(width),
+    })
+    const data = await (await politeFetch(`${API}?${q}`)).json()
+    // map requested titles through Commons' normalisation (underscores, case)
+    const norm = Object.fromEntries((data.query?.normalized || []).map((n) => [n.to, n.from]))
+    for (const page of Object.values(data.query?.pages || {})) {
+      const shaped = shape(page, width)
+      if (shaped) out[norm[page.title] || page.title] = shaped
+    }
+  }
+  return out
+}
+
 export async function download(url, tries = 5) {
   for (let i = 0; i < tries; i++) {
     try {
