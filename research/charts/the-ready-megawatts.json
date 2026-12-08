@@ -1,0 +1,68 @@
+[
+ {
+  "title": "The buyers pay about half the price of a new gas plant",
+  "subtitle": "US dollars per kilowatt of capacity",
+  "source": "Capital Power; Bank of Canada; IEEFA; Polygon calculation",
+  "note": "Capital Power: C$21 billion over about 12 GW, at C$1.4266 per US dollar. A mixed, used fleet against a new combined-cycle plant, so a rough guide only.",
+  "spec": {
+   "type": "hbar",
+   "data": [
+    {
+     "label": "Capital Power deal",
+     "value": 1225,
+     "display": "US$1,225"
+    },
+    {
+     "label": "New gas plant",
+     "value": 2500,
+     "display": "US$2,500+"
+    }
+   ],
+   "highlight": 0
+  }
+ },
+ {
+  "title": "Alberta's grid room is gone and the line behind it is long",
+  "subtitle": "Data centre load in megawatts: interim limit against requests still waiting",
+  "source": "AESO; CBC via Yahoo News Canada",
+  "note": "Requests: 37 remaining projects as reported in November 2025. Not every request will be built.",
+  "spec": {
+   "type": "hbar",
+   "data": [
+    {
+     "label": "Interim limit, allocated",
+     "value": 1200,
+     "display": "1,200"
+    },
+    {
+     "label": "Still requested",
+     "value": 19400,
+     "display": "19,400"
+    }
+   ],
+   "highlight": 0
+  }
+ },
+ {
+  "title": "Two gigawatts at Genesee is the goal, about 500 MW is nearer",
+  "subtitle": "Data centre megawatts at Capital Power's Genesee site",
+  "source": "Capital Power; The Logic",
+  "note": "The 2,000 MW figure is the chief executive's view of potential within four years.",
+  "spec": {
+   "type": "hbar",
+   "data": [
+    {
+     "label": "Genesee, 2028 to 2029",
+     "value": 500,
+     "display": "about 500"
+    },
+    {
+     "label": "CEO's potential",
+     "value": 2000,
+     "display": "up to 2,000"
+    }
+   ],
+   "highlight": 0
+  }
+ }
+]

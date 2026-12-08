@@ -372,7 +372,13 @@ function artStorageHole() {
   return `<line x1="710" x2="1140" y1="266" y2="266" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/>${tanks}`
 }
 
+function artReadyMegawatts() {
+  const bars = [0, 1, 2, 3, 4].map((i) => `<rect x="${725 + i * 82}" y="240" width="58" height="180" ${i < 3 ? `fill="${INK}" fill-opacity="0.88"` : `fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="7 7"`}/>`).join('')
+  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${bars}`
+}
+
 const ART = {
+  'the-ready-megawatts': artReadyMegawatts,
   'the-storage-hole': artStorageHole,
   'the-capacity-gap': artCapacityGap,
   'the-turbine-queue': artTurbineQueue,
