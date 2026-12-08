@@ -799,7 +799,7 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
 /* —— Price forecasts —— */
 .ol-top { display: flex; justify-content: flex-end; margin-bottom: -0.6rem; }
 .ol-fc { display: grid; }
-.ol-fc-h, .ol-fc-r { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(6, minmax(0, 1fr)); align-items: center; gap: 0.75rem; padding: 0.7rem 0.4rem; font-variant-numeric: tabular-nums; }
+.ol-fc-h, .ol-fc-r { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(5, minmax(0, 1fr)); align-items: center; gap: 0.75rem; padding: 0.7rem 0.4rem; font-variant-numeric: tabular-nums; }
 .ol-fc-h { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--au-border); }
 .ol-fc-r { font-size: 0.9rem; color: var(--au-ink-2); border-bottom: 1px solid var(--au-border); }
 .ol-fc-r:last-child { border-bottom: 0; }

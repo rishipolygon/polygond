@@ -67,6 +67,8 @@ export async function futures(since) {
     const dates = cs[0].map(([d]) => d).filter((d) => maps.every((mp) => mp.has(d)))
     const curveAt = (d) => maps.map((mp) => mp.get(d))
     const last = dates.at(-1)
+    // EIA stopped republishing NYMEX futures after 2024-04-05. Never ship old prices as current.
+    if (!last || Date.now() - Date.parse(last) > 21 * 864e5) throw new Error(`EIA futures stop at ${last}; no current data`)
     const ago = (days) => { const t = Date.parse(last) - days * 864e5; return [...dates].reverse().find((d) => Date.parse(d) <= t) }
     const snaps = [['Latest', last], ['1 week ago', ago(7)], ['1 month ago', ago(30)], ['1 year ago', ago(365)]]
       .filter(([, d]) => d).map(([label, d]) => ({ label, date: d, prices: curveAt(d) }))

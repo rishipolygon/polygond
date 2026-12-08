@@ -62,8 +62,10 @@ function promptOn(isoDate) {
 const last = (s) => s?.data?.at(-1)
 
 export function buildWtiCma(data) {
-  const fut = data.series.wti_f1?.data?.length ? data.series.wti_f1 : null
-  const src = fut || data.series.wti
+  const spot = data.series.wti
+  const fresh = (s) => s?.data?.length && (!spot?.data?.length || Date.parse(s.data.at(-1)[0]) >= Date.parse(spot.data.at(-1)[0]) - 10 * 864e5)
+  const fut = fresh(data.series.wti_f1) ? data.series.wti_f1 : null
+  const src = fut || spot
   if (!src?.data?.length) return null
   const estimate = !fut
   const boc = data.series.usdcad_boc?.data?.length ? data.series.usdcad_boc : null
@@ -74,7 +76,8 @@ export function buildWtiCma(data) {
   const cur = asOf.slice(0, 7).split('-').map(Number)
 
   // contract prices on the latest settle date: EIA contracts 1-4 mapped to delivery months
-  const curve = data.futures?.wti?.curve?.[0]
+  const c0 = data.futures?.wti?.curve?.[0]
+  const curve = c0 && Date.parse(c0.date) >= Date.parse(last(src)[0]) - 10 * 864e5 ? c0 : null
   const full = data.curves?.wti // full monthly curve, when a source provides one: { date, months: [[ 'YYYY-MM', settle ]], source }
   const prices = new Map()
   if (full?.months?.length) {
