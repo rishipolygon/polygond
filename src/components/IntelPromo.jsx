@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import Mark from './Mark.jsx'
 import { ArrowRight, LineChart, Percent, SlidersHorizontal, Sparkles, Activity } from 'lucide-react'
 
 // Polygon Intel across the site.
@@ -43,7 +44,7 @@ export default function IntelPromo({ variant = 'band' }) {
             </ul>
             <div className="ip-cta">
               <Link data-sound="open" to="/intel/login?mode=signup" className="au-pill au-pill-dark">Create a free account</Link>
-              <Link to="/polygon-intel" className="au-pill au-pill-light">See the product <ArrowRight size={16} /></Link>
+              <Link to="/polygon-intel" className="au-pill au-pill-light au-pill-intel"><Mark size={18} />See the product <ArrowRight size={16} /></Link>
             </div>
           </div>
           <Link to="/polygon-intel" className="ip-shot" aria-label="See Polygon Intel">
