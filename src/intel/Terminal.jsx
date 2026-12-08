@@ -1,289 +1,362 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Download, LogOut } from 'lucide-react'
-import LineChart, { fmtNum, fmtDate } from '../components/dash/LineChart.jsx'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { Download, LogOut, Search } from 'lucide-react'
 import { useAuth } from './auth.jsx'
 import IntelMark from './IntelMark.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
+import TermChart, { Spark, fmt } from './TermChart.jsx'
 
-// Polygon Intel terminal. Reads public/data/dashboard.json, built by
-// `npm run data` (scripts/data/fetch.mjs) before each deploy.
+// Polygon Intel terminal: a quote monitor (left), one working chart with its
+// statistics and history (centre), and the physical balance — egress and
+// storage — on the right. Data: public/data/dashboard.json (npm run data).
 
-const RANGES = [
-  { key: '6m', label: '6M', months: 6 },
-  { key: '1y', label: '1Y', months: 12 },
-  { key: '2y', label: '2Y', months: 24 },
+const MONITOR = [
+  { group: 'Crude', rows: [
+    { id: 'wti', code: 'WTI', name: 'WTI Cushing', note: 'Spot' },
+    { id: 'brent', code: 'BRENT', name: 'Brent', note: 'Spot' },
+    { id: 'wcs', code: 'WCS', name: 'WCS Hardisty', note: 'Monthly avg' },
+  ] },
+  { group: 'Spreads', rows: [
+    { id: 'wcs_wti', code: 'WCS-WTI', name: 'WCS – WTI', note: 'Heavy diff, monthly' },
+    { id: 'brent_wti', code: 'BRT-WTI', name: 'Brent – WTI', note: 'Export arb' },
+    { id: 'crack_321', code: '3-2-1', name: '3-2-1 crack', note: 'NYH vs WTI' },
+  ] },
+  { group: 'Gas', rows: [
+    { id: 'henry_hub', code: 'HH', name: 'Henry Hub', note: 'Spot' },
+    { id: 'ab_gas', code: 'AB GAS', name: 'Alberta gas', note: 'Ref price, monthly' },
+  ] },
+  { group: 'Power and FX', rows: [
+    { id: 'aeso_pool', code: 'AESO', name: 'AB pool price', note: 'Daily avg' },
+    { id: 'cad_usd', code: 'USDCAD', name: 'USD/CAD', note: 'Noon' },
+  ] },
 ]
-
-const SECTIONS = [
-  {
-    key: 'crude', title: 'Crude and products',
-    cards: [
-      { id: 'wti', title: 'WTI crude', note: 'Cushing spot' },
-      { id: 'brent_wti', title: 'Brent – WTI', note: 'US crude export arbitrage', zero: true },
-      { id: 'crack_321', title: '3-2-1 crack', note: 'NYH spot products vs WTI' },
-      { id: 'wcs', title: 'WCS Hardisty', note: 'Monthly average' },
-      { id: 'wcs_wti', title: 'WCS – WTI', note: 'Heavy differential, monthly', zero: true },
-      { id: 'brent', title: 'Brent crude', note: 'North Sea spot' },
-    ],
-  },
-  {
-    key: 'gas', title: 'Natural gas',
-    cards: [
-      { id: 'henry_hub', title: 'Henry Hub', note: 'Louisiana spot' },
-      { id: 'ab_gas', title: 'Alberta gas', note: 'Monthly average, C$/GJ' },
-      { storage: true, title: 'US storage', note: 'Lower 48, weekly' },
-    ],
-  },
-  {
-    key: 'egress', title: 'Canadian crude egress',
-    lede: 'Throughput against available capacity. A full line backs barrels up in Alberta and widens the WCS discount.',
-    cards: [
-      { pipe: 'tmx', title: 'Trans Mountain', note: 'Westbound to Burnaby' },
-      { pipe: 'mainline', title: 'Enbridge Mainline', note: 'Export at Gretna' },
-      { pipe: 'keystone', title: 'Keystone', note: 'Export at Haskett' },
-    ],
-  },
-  {
-    key: 'power', title: 'Power and FX',
-    cards: [
-      { id: 'aeso_pool', title: 'Alberta pool price', note: 'Daily average of hourly prices' },
-      { id: 'cad_usd', title: 'USD/CAD', note: 'C$ per US$' },
-    ],
-  },
+const PIPES = [
+  { id: 'tmx', code: 'TMX', name: 'Trans Mountain', note: 'Westridge, system' },
+  { id: 'mainline', code: 'MAINLINE', name: 'Enbridge Mainline', note: 'Ex-Gretna' },
+  { id: 'keystone', code: 'KEYSTONE', name: 'Keystone', note: 'Haskett' },
 ]
+const ALL = [...MONITOR.flatMap((g) => g.rows), ...PIPES.map((p) => ({ ...p, pipe: true }))]
 
-const TICKER = [
-  ['wti', 'WTI'], ['brent', 'BRENT'], ['wcs', 'WCS'], ['wcs_wti', 'WCS–WTI'], ['crack_321', '3-2-1'],
-  ['henry_hub', 'HH'], ['ab_gas', 'AB GAS'], ['cad_usd', 'USD/CAD'],
-]
+const RANGES = [['1M', 1], ['3M', 3], ['6M', 6], ['1Y', 12], ['2Y', 24], ['MAX', 0]]
 
+const back = (iso, months) => {
+  const d = new Date(iso + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() - months)
+  return d.toISOString().slice(0, 10)
+}
 const cut = (data, months, monthly) => {
-  if (!data?.length) return []
+  if (!data?.length || !months) return data || []
   const m = monthly ? Math.max(months, 12) : months
-  const end = new Date(data[data.length - 1][0] + 'T00:00:00')
-  end.setMonth(end.getMonth() - m)
-  const from = end.toISOString().slice(0, 10)
+  const from = back(data[data.length - 1][0], m)
   return data.filter(([d]) => d >= from)
 }
-const delta = (data) => (data?.length > 1 ? data[data.length - 1][1] - data[data.length - 2][1] : null)
-const dir = (v) => (v > 0 ? 'up' : v < 0 ? 'down' : 'flat')
+const at = (data, iso) => { let v = null; for (const p of data) { if (p[0] <= iso) v = p[1]; else break } return v }
+const sign = (v) => (v > 0 ? 'up' : v < 0 ? 'dn' : 'fl')
+const pm = (v, unit) => (v == null ? '—' : `${v > 0 ? '+' : ''}${fmt(v, unit)}`)
+const pct = (v) => (v == null || !isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(2)}%`)
+const dfmt = (iso, monthly) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', monthly ? { month: 'short', year: 'numeric', timeZone: 'UTC' } : { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })
 
-function Chg({ v, unit, suffix }) {
-  if (v == null) return null
-  return (
-    <span className={`pi-chg pi-${dir(v)}`}>
-      <span aria-hidden="true">{v > 0 ? '▲' : v < 0 ? '▼' : '■'}</span> {v > 0 ? '+' : ''}{fmtNum(v, unit)}
-      {suffix && <span className="pi-chg-vs"> {suffix}</span>}
-    </span>
-  )
-}
-
-function Foot({ s, extra = [] }) {
-  return (
-    <footer className="pi-foot">
-      <span className="pi-src">
-        SRC <a href={s.source.url} target="_blank" rel="noopener noreferrer">{s.source.name}</a>
-        {s.derived && <span className="pi-derived"> · {s.derived}</span>}
-      </span>
-      <span className="pi-csvs">
-        {[s, ...extra].map((x) => (
-          <a key={x.id} href={`/data/${x.id}.csv`} download className="pi-csv">
-            <Download size={12} aria-hidden="true" /> {extra.length ? (x.id.endsWith('_cap') ? 'CAP' : 'FLOW') : 'CSV'}
-          </a>
-        ))}
-      </span>
-    </footer>
-  )
-}
-
-function Panel({ title, note, children, stale }) {
-  return (
-    <article className="pi-panel">
-      <header className="pi-panel-head">
-        <h3>{title}</h3>
-        <span className="pi-note">{note}</span>
-        {stale && <span className="pi-stale">STALE</span>}
-      </header>
-      {children}
-    </article>
-  )
-}
-
-function SeriesPanel({ card, s, months }) {
-  if (!s) {
-    return (
-      <Panel title={card.title} note={card.note}>
-        <p className="pi-empty">No data at the last update. The source did not answer.</p>
-      </Panel>
-    )
-  }
-  const monthly = s.freq === 'monthly'
-  const last = s.data[s.data.length - 1]
-  return (
-    <Panel title={card.title} note={card.note} stale={s.stale}>
-      <div className="pi-quote">
-        <span className="pi-px">{fmtNum(last[1], s.unit)}</span>
-        <span className="pi-unit">{s.unit}</span>
-      </div>
-      <div className="pi-sub">
-        <Chg v={delta(s.data)} unit={s.unit} suffix={monthly ? 'm/m' : 'd/d'} />
-        <span className="pi-asof">{fmtDate(last[0], monthly)}</span>
-      </div>
-      <LineChart
-        area
-        lines={[{ key: s.id, data: cut(s.data, months, monthly) }]}
-        unit={s.unit}
-        monthly={monthly}
-        zero={card.zero}
-        label={`${card.title}, ${s.unit}, ${s.freq}. Latest ${fmtNum(last[1], s.unit)} on ${last[0]}.`}
-      />
-      <Foot s={s} />
-    </Panel>
-  )
-}
-
-function PipePanel({ card, flow, cap, months }) {
-  if (!flow || !cap) return <SeriesPanel card={card} s={null} />
-  const lf = flow.data[flow.data.length - 1]
-  const capAt = cap.data.find(([d]) => d === lf[0])?.[1] ?? cap.data[cap.data.length - 1][1]
-  const util = (lf[1] / capAt) * 100
-  return (
-    <Panel title={card.title} note={card.note} stale={flow.stale}>
-      <div className="pi-quote">
-        <span className="pi-px">{util.toFixed(0)}%</span>
-        <span className="pi-unit">utilised</span>
-      </div>
-      <div className="pi-util" aria-hidden="true"><span style={{ width: `${Math.min(util, 100)}%` }} className={util >= 95 ? 'pi-util-hot' : ''} /></div>
-      <div className="pi-sub">
-        <span className="pi-asof">{fmtNum(lf[1], 'kb/d')} / {fmtNum(capAt, 'kb/d')} kb/d</span>
-        <span className="pi-asof">{fmtDate(lf[0], true)}</span>
-      </div>
-      <LineChart
-        area
-        lines={[
-          { key: 'cap', short: 'CAP', data: cut(cap.data, months, true), muted: true },
-          { key: 'flow', short: 'FLOW', data: cut(flow.data, months, true) },
-        ]}
-        unit="kb/d"
-        monthly
-        label={`${card.title}: throughput ${lf[1]} kb/d against capacity ${capAt} kb/d in ${lf[0]}.`}
-      />
-      <Foot s={flow} extra={[cap]} />
-    </Panel>
-  )
-}
-
-function StoragePanel({ card, st }) {
-  if (!st) return <SeriesPanel card={card} s={null} />
-  const row = (k, v, cls) => <div><dt>{k}</dt><dd className={cls}>{v}</dd></div>
-  return (
-    <Panel title={card.title} note={card.note} stale={st.stale}>
-      <div className="pi-quote">
-        <span className="pi-px">{fmtNum(st.stocks, 'kb/d')}</span>
-        <span className="pi-unit">Bcf</span>
-      </div>
-      <div className="pi-sub">
-        <Chg v={st.net_change} unit="kb/d" suffix="Bcf w/w" />
-        <span className="pi-asof">Wk to {fmtDate(st.week)}</span>
-      </div>
-      <dl className="pi-stats">
-        {row('5-yr avg', `${fmtNum(st.five_year_avg, 'kb/d')} Bcf`)}
-        {row('vs 5-yr', `${st.vs_five_year_pct > 0 ? '+' : ''}${st.vs_five_year_pct}%`, `pi-${dir(st.vs_five_year_pct)}`)}
-        {row('Year ago', `${fmtNum(st.year_ago, 'kb/d')} Bcf`)}
-        {row('vs year ago', `${st.vs_year_ago_pct > 0 ? '+' : ''}${st.vs_year_ago_pct}%`, `pi-${dir(st.vs_year_ago_pct)}`)}
-      </dl>
-      <footer className="pi-foot"><span className="pi-src">SRC <a href={st.source.url} target="_blank" rel="noopener noreferrer">{st.source.name}</a></span></footer>
-    </Panel>
-  )
+function quote(s) {
+  if (!s?.data?.length) return null
+  const d = s.data
+  const last = d[d.length - 1]
+  const prev = d.length > 1 ? d[d.length - 2] : null
+  const chg = prev ? last[1] - prev[1] : null
+  return { last, chg, chgPct: prev && prev[1] ? (chg / Math.abs(prev[1])) * 100 : null, monthly: s.freq === 'monthly' }
 }
 
 export default function Terminal() {
   const { user, signOut } = useAuth()
+  const [params, setParams] = useSearchParams()
   const [data, setData] = useState(null)
   const [failed, setFailed] = useState(false)
-  const [range, setRange] = useState('1y')
-  const [section, setSection] = useState('all')
-  const months = RANGES.find((r) => r.key === range).months
+  const [range, setRange] = useState('1Y')
+  const [q, setQ] = useState('')
+  const [qOpen, setQOpen] = useState(false)
+  const qRef = useRef(null)
+  const sel = ALL.find((x) => x.id === params.get('s')) || ALL[0]
+  const select = (id) => setParams({ s: id }, { replace: true })
 
   useEffect(() => {
-    fetch('/data/dashboard.json')
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then(setData)
-      .catch(() => setFailed(true))
+    fetch('/data/dashboard.json').then((r) => (r.ok ? r.json() : Promise.reject())).then(setData).catch(() => setFailed(true))
   }, [])
 
-  const updated = useMemo(() => data && new Date(data.generated).toLocaleString('en-US', {
-    month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Edmonton', timeZoneName: 'short',
-  }), [data])
+  // keyboard: "/" opens search, up/down walks the monitor
+  useEffect(() => {
+    const ids = ALL.map((x) => x.id)
+    const onKey = (e) => {
+      if (e.target.tagName === 'INPUT') return
+      if (e.key === '/') { e.preventDefault(); qRef.current?.focus(); setQOpen(true) }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault()
+        const i = ids.indexOf(sel.id) + (e.key === 'ArrowDown' ? 1 : -1)
+        if (ids[i]) select(ids[i])
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
 
-  const shown = section === 'all' ? SECTIONS : SECTIONS.filter((s) => s.key === section)
+  const matches = useMemo(() => {
+    const t = q.trim().toLowerCase()
+    return t ? ALL.filter((x) => (x.code + ' ' + x.name + ' ' + x.note).toLowerCase().includes(t)) : ALL
+  }, [q])
+
+  const updated = data && new Date(data.generated).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Edmonton', timeZoneName: 'short' })
+
+  // the selected instrument
+  const view = useMemo(() => {
+    if (!data) return null
+    const months = RANGES.find((r) => r[0] === range)[1]
+    if (sel.pipe) {
+      const flow = data.series[`${sel.id}_flow`], cap = data.series[`${sel.id}_cap`]
+      if (!flow || !cap) return { missing: true }
+      const lf = flow.data[flow.data.length - 1]
+      const c = at(cap.data, lf[0])
+      const prev = flow.data[flow.data.length - 2]
+      return {
+        s: flow, unit: 'kb/d', monthly: true, last: lf, chg: prev ? lf[1] - prev[1] : null, chgPct: prev ? ((lf[1] - prev[1]) / prev[1]) * 100 : null,
+        lines: [
+          { key: 'cap', name: 'Capacity', ref: true, data: cut(cap.data, months, true).filter(([d]) => d >= cut(flow.data, months, true)[0]?.[0]) },
+          { key: 'flow', name: 'Throughput', data: cut(flow.data, months, true) },
+        ],
+        extra: [{ k: 'Capacity', v: `${fmt(c, 'kb/d')} kb/d` }, { k: 'Utilisation', v: `${((lf[1] / c) * 100).toFixed(1)}%` }, { k: 'Spare', v: `${fmt(c - lf[1], 'kb/d')} kb/d` }],
+        sources: [flow, cap],
+      }
+    }
+    const s = data.series[sel.id]
+    if (!s?.data?.length) return { missing: true }
+    const qt = quote(s)
+    const yr = s.data.filter(([d]) => d >= back(qt.last[0], 12)).map((p) => p[1])
+    const hi = Math.max(...yr), lo = Math.min(...yr), avg = yr.reduce((a, b) => a + b, 0) / yr.length
+    const ago = (m) => { const v = at(s.data, back(qt.last[0], m)); return v == null ? null : qt.last[1] - v }
+    return {
+      s, unit: s.unit, monthly: qt.monthly, last: qt.last, chg: qt.chg, chgPct: qt.chgPct,
+      lines: [{ key: s.id, name: sel.name, data: cut(s.data, months, qt.monthly) }],
+      hi, lo, avg, pos: hi > lo ? (qt.last[1] - lo) / (hi - lo) : 0.5,
+      extra: [{ k: qt.monthly ? '3M chg' : '1M chg', v: pm(ago(qt.monthly ? 3 : 1), s.unit), c: sign(ago(qt.monthly ? 3 : 1)) }, { k: '1Y chg', v: pm(ago(12), s.unit), c: sign(ago(12)) }],
+      sources: [s],
+    }
+  }, [data, sel, range])
 
   return (
-    <div className="pi-term">
-      <header className="pi-top">
+    <div className="tm">
+      <header className="tm-top">
         <IntelMark small />
-        <nav className="pi-tabs" aria-label="Sections">
-          <button type="button" className={section === 'all' ? 'on' : ''} onClick={() => setSection('all')}>OVERVIEW</button>
-          {SECTIONS.map((s) => (
-            <button key={s.key} type="button" className={section === s.key ? 'on' : ''} onClick={() => setSection(s.key)}>{s.title.toUpperCase()}</button>
-          ))}
-        </nav>
-        <div className="pi-user">
-          <span className="pi-live"><i aria-hidden="true" /> {updated ? `UPD ${updated}` : 'LOADING'}</span>
-          <span className="pi-email" title={user?.email}>{user?.email}</span>
+        <div className="tm-cmd">
+          <Search size={14} aria-hidden="true" />
+          <input
+            ref={qRef} value={q} placeholder="Search instruments" aria-label="Search instruments"
+            onChange={(e) => { setQ(e.target.value); setQOpen(true) }}
+            onFocus={() => setQOpen(true)} onBlur={() => setTimeout(() => setQOpen(false), 120)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && matches[0]) { select(matches[0].id); setQ(''); setQOpen(false); e.currentTarget.blur() }
+              if (e.key === 'Escape') { setQ(''); e.currentTarget.blur() }
+            }}
+          />
+          <kbd>/</kbd>
+          {qOpen && (
+            <ul className="tm-cmd-list" role="listbox">
+              {matches.slice(0, 8).map((x) => (
+                <li key={x.id} role="option" aria-selected={x.id === sel.id} onMouseDown={() => { select(x.id); setQ('') }}>
+                  <b>{x.code}</b><span>{x.name}</span><em>{x.note}</em>
+                </li>
+              ))}
+              {!matches.length && <li className="none">No match</li>}
+            </ul>
+          )}
+        </div>
+        <div className="tm-status">
+          <span className="tm-dot" aria-hidden="true" />
+          <span>{updated ? `Updated ${updated}` : failed ? 'Data offline' : 'Loading'}</span>
+        </div>
+        <div className="tm-user">
+          <span className="tm-email" title={user?.email}>{user?.email}</span>
           <ThemeToggle />
-          <button type="button" className="pi-icon" onClick={signOut} aria-label="Sign out" title="Sign out"><LogOut size={15} /></button>
+          <button type="button" className="tm-icon" onClick={signOut} aria-label="Sign out" title="Sign out"><LogOut size={14} /></button>
         </div>
       </header>
 
+      {failed && <p className="tm-msg">The data could not load. Refresh the page.</p>}
+      {!data && !failed && <p className="tm-msg">Loading…</p>}
+
       {data && (
-        <div className="pi-ticker" role="list" aria-label="Latest prices">
-          {TICKER.map(([id, sym]) => {
-            const s = data.series[id]
-            if (!s) return null
-            const last = s.data[s.data.length - 1]
-            return (
-              <span key={id} className="pi-tick" role="listitem">
-                <b>{sym}</b> <span className="pi-tick-px">{fmtNum(last[1], s.unit)}</span> <Chg v={delta(s.data)} unit={s.unit} />
-              </span>
-            )
-          })}
+        <div className="tm-body">
+          {/* —— monitor —— */}
+          <section className="tm-pane tm-monitor" aria-label="Quote monitor">
+            <div className="tm-pane-h"><h2>Monitor</h2><span>Last · Chg · %</span></div>
+            <table className="tm-tbl tm-quotes">
+              <colgroup><col /><col style={{ width: 62 }} /><col style={{ width: 68 }} /><col style={{ width: 76 }} /><col style={{ width: 72 }} /></colgroup>
+              <tbody>
+                {MONITOR.map((g) => (
+                  <MonitorGroup key={g.group} g={g} data={data} sel={sel.id} onSelect={select} />
+                ))}
+              </tbody>
+            </table>
+            <p className="tm-hint">↑ ↓ to move · / to search</p>
+          </section>
+
+          {/* —— chart —— */}
+          <section className="tm-pane tm-main" aria-label={`${sel.name} chart`}>
+            {view?.missing ? (
+              <div className="tm-missing">
+                <h2>{sel.name}</h2>
+                <p>No data at the last update. The source did not answer; the next refresh will try again.</p>
+              </div>
+            ) : view && (
+              <>
+                <div className="tm-qhead">
+                  <div className="tm-qname">
+                    <span className="tm-code">{sel.code}</span>
+                    <h1>{sel.name}</h1>
+                    <span className="tm-sub">{sel.note} · {view.unit}{view.s.stale && <em className="tm-stale">STALE</em>}</span>
+                  </div>
+                  <div className="tm-qlast">
+                    <span className="tm-px">{fmt(view.last[1], view.unit)}</span>
+                    <span className={`tm-chg ${sign(view.chg)}`}>{pm(view.chg, view.unit)} <small>({pct(view.chgPct)})</small></span>
+                    <span className="tm-asof">{view.monthly ? 'Month of ' : ''}{dfmt(view.last[0], view.monthly)}</span>
+                  </div>
+                </div>
+
+                <div className="tm-stats">
+                  {view.hi != null && <>
+                    <Stat k="52W high" v={fmt(view.hi, view.unit)} />
+                    <Stat k="52W low" v={fmt(view.lo, view.unit)} />
+                    <Stat k="52W avg" v={fmt(view.avg, view.unit)} />
+                    <div className="tm-stat tm-range">
+                      <span>52W range</span>
+                      <div className="tm-rbar"><i style={{ left: `${(view.pos * 100).toFixed(1)}%` }} /></div>
+                    </div>
+                  </>}
+                  {view.extra.map((x) => <Stat key={x.k} k={x.k} v={x.v} c={x.c} />)}
+                </div>
+
+                <div className="tm-chart-h">
+                  <div className="tm-seg" role="group" aria-label="Range">
+                    {RANGES.map(([r]) => <button key={r} type="button" className={range === r ? 'on' : ''} onClick={() => setRange(r)}>{r}</button>)}
+                  </div>
+                  <span className="tm-freq">{view.monthly ? 'Monthly' : 'Daily'} · {view.lines[view.lines.length - 1].data.length} obs</span>
+                </div>
+                <TermChart lines={view.lines} unit={view.unit} monthly={view.monthly} up={(view.chg ?? 0) >= 0} />
+
+                <div className="tm-split">
+                  <div>
+                    <div className="tm-pane-h"><h2>History</h2>
+                      <span className="tm-dl">
+                        {view.sources.map((s) => <a key={s.id} href={`/data/${s.id}.csv`} download><Download size={12} /> {s.id}.csv</a>)}
+                      </span>
+                    </div>
+                    <table className="tm-tbl tm-hist">
+                      <thead><tr><th>Date</th><th>Value</th><th>Chg</th></tr></thead>
+                      <tbody>
+                        {view.s.data.slice(-10).reverse().map((p, i, arr) => {
+                          const c = arr[i + 1] ? p[1] - arr[i + 1][1] : null
+                          return <tr key={p[0]}><td>{dfmt(p[0], view.monthly)}</td><td>{fmt(p[1], view.unit)}</td><td className={sign(c)}>{pm(c, view.unit)}</td></tr>
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div>
+                    <div className="tm-pane-h"><h2>Source</h2></div>
+                    <dl className="tm-src">
+                      {view.sources.map((s) => (
+                        <div key={s.id}>
+                          <dt>{s.id}</dt>
+                          <dd><a href={s.source.url} target="_blank" rel="noopener noreferrer">{s.source.name}</a>{s.derived && <p>{s.derived}</p>}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                </div>
+              </>
+            )}
+          </section>
+
+          {/* —— physical —— */}
+          <aside className="tm-side">
+            <section className="tm-pane">
+              <div className="tm-pane-h"><h2>Crude egress</h2><span>kb/d · monthly</span></div>
+              <table className="tm-tbl tm-egress">
+                <thead><tr><th>Line</th><th>Flow</th><th>Cap</th><th>Util</th></tr></thead>
+                <tbody>
+                  {PIPES.map((p) => {
+                    const f = data.series[`${p.id}_flow`], c = data.series[`${p.id}_cap`]
+                    if (!f || !c) return <tr key={p.id}><td>{p.code}</td><td colSpan="3">—</td></tr>
+                    const lf = f.data[f.data.length - 1], cv = at(c.data, lf[0]), u = (lf[1] / cv) * 100
+                    return (
+                      <tr key={p.id} className={sel.id === p.id ? 'sel' : ''} onClick={() => select(p.id)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && select(p.id)}>
+                        <td><b>{p.code}</b></td>
+                        <td>{fmt(lf[1], 'kb/d')}</td>
+                        <td className="mut">{fmt(cv, 'kb/d')}</td>
+                        <td>
+                          <span className={`tm-util ${u >= 95 ? 'hot' : ''}`}>{u.toFixed(0)}%</span>
+                          <span className="tm-ubar"><i style={{ width: `${Math.min(u, 100)}%` }} className={u >= 95 ? 'hot' : ''} /></span>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+              <p className="tm-note">Lines above 95% back barrels up in Alberta and widen WCS. Latest month {data.series.tmx_flow && dfmt(data.series.tmx_flow.data.at(-1)[0], true)}. Source: CER.</p>
+            </section>
+
+            {data.storage && (
+              <section className="tm-pane">
+                <div className="tm-pane-h"><h2>US gas storage</h2><span>Bcf · week to {dfmt(data.storage.week)}</span></div>
+                <dl className="tm-kv">
+                  <div><dt>Working gas</dt><dd>{fmt(data.storage.stocks, 'kb/d')}</dd></div>
+                  <div><dt>Net change</dt><dd className={sign(data.storage.net_change)}>{pm(data.storage.net_change, 'kb/d')}</dd></div>
+                  <div><dt>5-yr average</dt><dd>{fmt(data.storage.five_year_avg, 'kb/d')}</dd></div>
+                  <div><dt>vs 5-yr</dt><dd className={sign(data.storage.vs_five_year_pct)}>{pct(data.storage.vs_five_year_pct)}</dd></div>
+                  <div><dt>Year ago</dt><dd>{fmt(data.storage.year_ago, 'kb/d')}</dd></div>
+                  <div><dt>vs year ago</dt><dd className={sign(data.storage.vs_year_ago_pct)}>{pct(data.storage.vs_year_ago_pct)}</dd></div>
+                </dl>
+                <p className="tm-note">Source: <a href={data.storage.source.url} target="_blank" rel="noopener noreferrer">EIA weekly report</a>.</p>
+              </section>
+            )}
+
+            <section className="tm-pane">
+              <div className="tm-pane-h"><h2>Feeds</h2></div>
+              <ul className="tm-feeds">
+                {[['FRED', ['wti', 'brent', 'henry_hub', 'cad_usd', 'crack_321']], ['Alberta Economic Dashboard', ['wcs', 'ab_gas']], ['CER pipeline data', ['tmx_flow', 'mainline_flow', 'keystone_flow']], ['AESO', ['aeso_pool']], ['EIA storage', null]].map(([n, ids]) => {
+                  const ok = ids ? ids.every((i) => data.series[i] && !data.series[i].stale) : data.storage && !data.storage.stale
+                  const any = ids ? ids.some((i) => data.series[i]) : !!data.storage
+                  return <li key={n}><i className={ok ? 'ok' : any ? 'warn' : 'off'} />{n}<span>{ok ? 'OK' : any ? 'Stale' : 'No data'}</span></li>
+                })}
+              </ul>
+            </section>
+          </aside>
         </div>
       )}
 
-      <main className="pi-body">
-        <div className="pi-bar">
-          <div className="pi-seg" role="group" aria-label="Time range">
-            {RANGES.map((r) => (
-              <button key={r.key} type="button" className={range === r.key ? 'on' : ''} onClick={() => setRange(r.key)}>{r.label}</button>
-            ))}
-          </div>
-          <span className="pi-hint">Hover a chart for values · CSV on every panel</span>
-        </div>
-
-        {failed && <p className="pi-empty">The data could not load. Refresh the page.</p>}
-        {!data && !failed && <p className="pi-empty">Loading…</p>}
-
-        {data && shown.map((sec) => (
-          <section key={sec.key} className="pi-sec">
-            <h2><span>{sec.title}</span></h2>
-            {sec.lede && <p className="pi-lede">{sec.lede}</p>}
-            <div className="pi-grid">
-              {sec.cards.map((card) =>
-                card.storage ? <StoragePanel key="st" card={card} st={data.storage} />
-                  : card.pipe ? <PipePanel key={card.pipe} card={card} flow={data.series[`${card.pipe}_flow`]} cap={data.series[`${card.pipe}_cap`]} months={months} />
-                    : <SeriesPanel key={card.id} card={card} s={data.series[card.id]} months={months} />
-              )}
-            </div>
-          </section>
-        ))}
-
-        <p className="pi-disclaimer">
-          For information only. Not investment advice. Daily prices are end-of-day spot prices from public
-          sources and lag the market by one or more days. Monthly series are averages. Exchange settlements
-          (NGX AECO, ICE) need a licence and are not shown.
-        </p>
-      </main>
+      <footer className="tm-foot">
+        For information only. Not investment advice. End-of-day spot prices from public sources; they lag the market by one or more days. Monthly series are averages. Exchange settlements (NGX AECO, ICE) need a licence and are not shown.
+      </footer>
     </div>
+  )
+}
+
+function Stat({ k, v, c }) {
+  return <div className="tm-stat"><span>{k}</span><b className={c || ''}>{v}</b></div>
+}
+
+function MonitorGroup({ g, data, sel, onSelect }) {
+  return (
+    <>
+      <tr className="tm-grp"><th colSpan="5">{g.group}</th></tr>
+      {g.rows.map((r) => {
+        const s = data.series[r.id]
+        const qt = quote(s)
+        const spark = s?.data?.slice(qt?.monthly ? -13 : -30)
+        return (
+          <tr key={r.id} className={sel === r.id ? 'sel' : ''} onClick={() => onSelect(r.id)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && onSelect(r.id)} aria-selected={sel === r.id}>
+            <td className="tm-sym"><b>{r.code}</b><span>{r.note}</span></td>
+            <td className="tm-spk">{qt && <Spark data={spark} up={spark[spark.length - 1][1] >= spark[0][1]} />}</td>
+            <td className="num">{qt ? fmt(qt.last[1], s.unit) : <span className="mut">n/a</span>}</td>
+            <td className={`num ${sign(qt?.chg)}`}>{qt ? pm(qt.chg, s.unit) : ''}</td>
+            <td className={`num ${sign(qt?.chg)}`}>{qt ? pct(qt.chgPct) : ''}</td>
+          </tr>
+        )
+      })}
+    </>
   )
 }
