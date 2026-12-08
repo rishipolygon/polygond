@@ -29,7 +29,7 @@ export default function EnergyField() {
 
     function draw(now) {
       const t = reduce ? 0 : now / 1000
-      const css = getComputedStyle(document.documentElement)
+      const css = getComputedStyle(canvas) // inherits theme vars (lets a page section re-tint it)
       const fg = css.getPropertyValue('--fg').trim() || '#f5f4f1'
       const flare = css.getPropertyValue('--flare').trim() || '#ff5b1f'
       ctx.clearRect(0, 0, w, h)

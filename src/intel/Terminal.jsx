@@ -3,6 +3,7 @@ import { Download, LogOut } from 'lucide-react'
 import LineChart, { fmtNum, fmtDate } from '../components/dash/LineChart.jsx'
 import { useAuth } from './auth.jsx'
 import IntelMark from './IntelMark.jsx'
+import ThemeToggle from '../components/ThemeToggle.jsx'
 
 // Polygon Intel terminal. Reads public/data/dashboard.json, built by
 // `npm run data` (scripts/data/fetch.mjs) before each deploy.
@@ -230,6 +231,7 @@ export default function Terminal() {
         <div className="pi-user">
           <span className="pi-live"><i aria-hidden="true" /> {updated ? `UPD ${updated}` : 'LOADING'}</span>
           <span className="pi-email" title={user?.email}>{user?.email}</span>
+          <ThemeToggle />
           <button type="button" className="pi-icon" onClick={signOut} aria-label="Sign out" title="Sign out"><LogOut size={15} /></button>
         </div>
       </header>
