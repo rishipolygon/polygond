@@ -1,1 +1,38 @@
-{}
+{
+  "the-barrel-of-intelligence": {
+    "source": "File:Datacenter Server Racks (22370909788).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Datacenter_Server_Racks_(22370909788).jpg",
+    "author": "Carl Lender from Sunrise, USA",
+    "license": "CC BY 2.0",
+    "alt": "Rows of server racks in a data center",
+    "focus": "50% 50%",
+    "ratio": 1.5
+  },
+  "the-borrowed-hand": {
+    "source": "File:Tokyo Marunouchi in autumn 2024.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Tokyo_Marunouchi_in_autumn_2024.jpg",
+    "author": "Kakidai",
+    "license": "CC BY-SA 4.0",
+    "alt": "Office towers and autumn trees in Tokyo's Marunouchi financial district",
+    "focus": "50% 60%",
+    "ratio": 1.484
+  },
+  "the-capacity-gap": {
+    "source": "File:High voltage transmission tower and lines. Auburn WA.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:High_voltage_transmission_tower_and_lines._Auburn_WA.jpg",
+    "author": "Ron Clausen",
+    "license": "CC0",
+    "alt": "A high-voltage transmission tower and lines",
+    "focus": "50% 40%",
+    "ratio": 1.306
+  },
+  "the-crown-jewel": {
+    "source": "File:Levi's Stadium 2026 FIFA World Cup Australia v. Paraguay.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Levi%27s_Stadium_2026_FIFA_World_Cup_Australia_v._Paraguay.jpg",
+    "author": "Kaisersauce1",
+    "license": "CC BY 4.0",
+    "alt": "A packed stadium during a 2026 FIFA World Cup match",
+    "focus": "50% 50%",
+    "ratio": 1.333
+  }
+}
