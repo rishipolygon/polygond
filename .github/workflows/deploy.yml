@@ -4,11 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # refresh the /dashboard data on weekdays: after the EIA/FRED updates (16:20 UTC)
-  # and at the end of the trading day (23:20 UTC)
+  # refresh the terminal data every 30 minutes on weekdays, 11:00-23:30 UTC
+  # (market-implied prices, odds, Treasury, BoC, ECB), plus a Sunday evening run
   schedule:
-    - cron: '20 16 * * 1-5'
-    - cron: '20 23 * * 1-5'
+    - cron: '7,37 11-23 * * 1-5'
+    - cron: '17 22 * * 0'
 
 permissions:
   contents: read
@@ -17,7 +17,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -29,13 +29,13 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      # Free public market data for /dashboard. If a source fails, the last
-      # committed values ship, marked as not updated.
+      # Free public market data for /intel. If a source fails, the values the
+      # live site serves now are kept, marked stale.
       - run: npm run data
         continue-on-error: true
-      # Print a check of the fresh data in the log
+      # Check the fresh data. On scheduled runs a crashed data job or >30% stale
+      # series stops the deploy, so the last good site stays live.
       - run: node scripts/data/check.mjs
-        continue-on-error: true
       - run: npm run build
       # SPA fallback so /blog/some-post deep links work on Pages
       - run: cp dist/index.html dist/404.html

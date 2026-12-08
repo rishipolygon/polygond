@@ -14,6 +14,8 @@ import { FORECASTS } from './forecasts.js'
 
 const today = () => new Date().toISOString().slice(0, 10)
 const long = (iso) => new Date((iso || today()) + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+// a monthly value is dated the 1st: name the month, not the day
+const asOfTxt = (spec) => (spec.monthly ? new Date(spec.asOf + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : long(spec.asOf)) + (spec.stale ? ' (STALE: not updated by the last data run)' : '')
 const fileName = (spec, ext) => `Polygon-Intel_${spec.slug}_${today()}.${ext}`
 
 function save(blob, name) {
@@ -47,7 +49,7 @@ export async function chartCanvas(spec, { bare = false } = {}) {
   drawWordmark(ctx, 64, 44, 40)
   ctx.textAlign = 'right'; ctx.textBaseline = 'middle'
   ctx.font = `500 18px ${F}`; ctx.fillStyle = BRAND.muted
-  ctx.fillText(`${BRAND.site}  ·  ${long(spec.asOf)}`, W - 64, 64)
+  ctx.fillText(`${BRAND.site}  ·  ${spec.asOf ? asOfTxt(spec) : long()}`, W - 64, 64)
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'
   ctx.fillStyle = BRAND.ink; ctx.font = `600 38px ${F}`
   ctx.fillText(spec.title, 64, 150)
@@ -184,7 +186,7 @@ async function writeXlsx(spec) {
     Object.assign(ws.getCell('A2'), { value: title, font: { ...font, size: 16, bold: true } })
     Object.assign(ws.getCell('A3'), { value: spec.sub || '', font: { ...font, size: 11, color: { argb: hex(BRAND.muted) } } })
     Object.assign(ws.getCell('A4'), {
-      value: `Exported ${long(today())}${spec.asOf ? ` · data to ${long(spec.asOf)}` : ''}${spec.source ? ` · Source: ${spec.source.name}` : ''}`,
+      value: `Exported ${long(today())}${spec.asOf ? ` · data to ${asOfTxt(spec)}` : ''}${spec.source ? ` · Source: ${spec.source.name}` : ''}`,
       font: { ...font, size: 9, italic: true, color: { argb: hex(BRAND.muted) } },
     })
     for (let r = 1; r <= 4; r++) for (let c = 1; c <= span; c++) ws.getCell(r, c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: hex(BRAND.mint) } }
@@ -311,7 +313,7 @@ async function writePdf(spec) {
   doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.setTextColor(...rgb(BRAND.ink))
   doc.text(latin(spec.title), M, y); y += 18
   if (spec.sub) para(spec.sub, 10, BRAND.muted)
-  if (spec.asOf || spec.source) para(`${spec.asOf ? `Data to ${long(spec.asOf)}` : ''}${spec.asOf && spec.source ? '  ·  ' : ''}${spec.source ? `Source: ${spec.source.name}` : ''}`, 8.5, BRAND.muted)
+  if (spec.asOf || spec.source) para(`${spec.asOf ? `Data to ${asOfTxt(spec)}` : ''}${spec.asOf && spec.source ? '  ·  ' : ''}${spec.source ? `Source: ${spec.source.name}` : ''}`, 8.5, BRAND.muted)
   y += 6
 
   // stat tiles
@@ -407,7 +409,7 @@ const signTone = (v) => (v == null ? null : v > 0 ? 'up' : v < 0 ? 'dn' : null)
 export function seriesExport({ s, meta, stats, q }) {
   const u = s.unit
   return {
-    slug: meta.id, title: meta.name, sub: `${meta.code} · ${u} · ${s.freq}`, source: s.source, asOf: q?.last?.[0],
+    slug: meta.id, title: meta.name, sub: `${meta.code} · ${u} · ${s.freq}`, source: s.source, asOf: q?.last?.[0], monthly: s.freq === 'monthly', stale: s.stale,
     stats: [
       ['Last', `${fmt(q.last[1], u)} ${u}`],
       ['Change', `${q.chg >= 0 ? '+' : ''}${fmt(q.chg, u)}${q.chgPct != null ? ` (${q.chgPct >= 0 ? '+' : ''}${q.chgPct.toFixed(1)}%)` : ''}`, signTone(q.chg)],
@@ -432,7 +434,7 @@ export function technicalsExport({ a, sel, s }) {
   const pct = (v) => (v == null ? null : v / 100)
   return {
     slug: `${sel.id}-technicals`, title: `${sel.name}: technical analysis`, sub: `${a.freq} closes · ${a.p.fast}/${a.p.mid}/${a.p.slow}-${a.p.unit} averages · Bollinger ${a.p.bb}, 2 sd`,
-    source: s.source, asOf: a.date,
+    source: s.source, asOf: a.date, monthly: s.freq === 'monthly', stale: s.stale,
     stats: [
       ['Verdict', `${a.verdict} (score ${a.score >= 0 ? '+' : ''}${a.score.toFixed(2)})`, a.score > 0.15 ? 'up' : a.score < -0.15 ? 'dn' : null],
       ['Last', `${f(a.last)} ${u}`], ['Strategies', `${a.bulls} bullish · ${a.bears} bearish`],
@@ -455,7 +457,7 @@ export function technicalsExport({ a, sel, s }) {
         rows: a.indicators.map((x) => [x.k, x.v, x.note]) },
       { name: 'Strategies', title: 'Strategies: today\'s signal and backtest', note: 'Backtest on this series, no costs. Past results do not predict future results.',
         cols: [
-          { h: 'Family', w: 16, pw: 1.5 }, { h: 'Strategy', w: 24, pw: 1.6 }, { h: 'Signal', w: 11, tone: (v) => (v === 'Bullish' ? 'up' : v === 'Bearish' ? 'dn' : null) },
+          { h: 'Family', w: 16, pw: 1.5 }, { h: 'Strategy', w: 24, pw: 1.6 }, { h: 'Signal', w: 11, tone: (v) => (v === 'Long' ? 'up' : v === 'Short' ? 'dn' : null) },
           { h: 'Why', w: 60, wrap: true, pw: 4 },
           { h: a.level ? `Return (${u})` : 'Return', w: 12, num: a.level ? '0.00' : '0.0%', tone: signTone, show: (v) => (v == null ? '-' : a.level ? v.toFixed(2) : `${(v * 100).toFixed(1)}%`) },
           { h: a.level ? `Hold (${u})` : 'Buy and hold', w: 13, num: a.level ? '0.00' : '0.0%', show: (v) => (v == null ? '-' : a.level ? v.toFixed(2) : `${(v * 100).toFixed(1)}%`) },

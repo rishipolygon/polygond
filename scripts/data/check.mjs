@@ -1,14 +1,36 @@
-// Sanity check on the fresh dashboard.json, printed in the deploy log:
-// freshness of key series, the futures curves and COT. Never fails the deploy.
-import { readFileSync } from 'node:fs'
+// Check on the fresh dashboard.json, run in the deploy workflow after `npm run data`.
+// Prints freshness for every block and writes a summary to the Actions run page.
+// On scheduled runs it fails the build (so the last good site stays live) when:
+//   - the data job did not write a fresh file (it crashed), or
+//   - more than 30% of series are stale.
+// On pushes it only warns, so code changes can still ship.
+import { readFileSync, appendFileSync } from 'node:fs'
 
 const d = JSON.parse(readFileSync(new URL('../../public/data/dashboard.json', import.meta.url), 'utf8'))
-const S = d.series
-const line = (...a) => console.log(...a)
-line(`generated ${d.generated}`)
-for (const k of ['wti', 'wti_f1', 'brent', 'henry_hub', 'ng_f1', 'wti_m1m4', 'usdcad_boc', 'cad_usd', 'wcs_wti']) {
-  const s = S[k]
-  line(`  ${k.padEnd(11)} ${s ? `${s.data.at(-1).join(' ')}  n=${s.data.length}${s.stale ? '  STALE' : ''}` : 'MISSING'}`)
+const out = []
+const line = (s) => { out.push(s); console.log(s) }
+const warn = (s) => { line(`WARN  ${s}`); console.log(`::warning::${s}`) }
+const fatal = []
+
+const ageMin = (Date.now() - Date.parse(d.generated)) / 6e4
+line(`generated ${d.generated} (${Math.round(ageMin)} min ago), schema ${d.schema ?? 1}`)
+if (!(ageMin < 120) || d.schema !== 2) fatal.push('dashboard.json was not rebuilt by this run (the data job crashed)')
+
+const S = Object.values(d.series || {})
+for (const s of S) line(`  ${s.id.padEnd(12)} ${String(s.data?.at(-1)?.join(' ')).padEnd(22)} n=${String(s.data?.length).padEnd(5)}${s.stale ? ` STALE: ${s.staleReason || ''}` : ''}`)
+const stale = S.filter((s) => s.stale)
+if (S.length && stale.length / S.length > 0.3) fatal.push(`${stale.length} of ${S.length} series are stale`)
+else if (stale.length) warn(`${stale.length} stale: ${stale.map((s) => s.id).join(', ')}`)
+
+for (const v of Object.values(d.live || {})) line(`  live ${v.id.padEnd(6)} ${v.price ?? '—'} (${v.lo ?? ''}-${v.hi ?? ''}) ${v.contract || ''} ${v.stale ? 'STALE ' + (v.error || '') : ''}`)
+line(`  storage week ${d.storage?.week}${d.storage?.stale ? ' STALE' : ''}; balance week ${d.balance?.week}${d.balance?.stale ? ' STALE' : ''}`)
+line(`  cot ${d.cot?.markets?.length || 0} markets, week to ${d.cot?.markets?.[0]?.date}${d.cot?.stale ? ' STALE' : ''}`)
+line(`  predictions ${d.predictions?.markets?.length || 0} markets${d.predictions?.stale ? ' STALE' : ''}`)
+for (const e of d.errors || []) warn(e)
+for (const w of d.warnings || []) line(`  note: ${w}`)
+
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### Data check\n```\n' + out.join('\n') + '\n```\n' + (fatal.length ? `**Failed:** ${fatal.join('; ')}\n` : ''))
+if (fatal.length) {
+  for (const f of fatal) console.log(`::error::${f}`)
+  if (process.env.GITHUB_EVENT_NAME === 'schedule') process.exit(1)
 }
-for (const [k, f] of Object.entries(d.futures || {})) for (const c of f.curve) line(`  curve ${k} ${c.label.padEnd(12)} ${c.date} ${c.prices.join(' / ')}`)
-line(`  cot ${d.cot?.markets?.length || 0} markets, week to ${d.cot?.markets?.[0]?.date}`)

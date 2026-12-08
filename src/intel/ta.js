@@ -4,7 +4,8 @@
 // rate of change, a close-only stochastic, realised volatility, and support /
 // resistance from recent swing points.
 // Strategies: seven classic rules, each with today's signal and a simple
-// backtest on the series' own history (no costs, no slippage).
+// backtest on the series' own history, all over the same window, with a
+// small cost per trade, and a t-statistic so luck is not read as skill.
 // Summary: a consensus of the strategies, key levels and a statistical outlook.
 //
 // Our series are closes only (no intraday high, low or volume), so every
@@ -24,7 +25,7 @@ const P = {
 export const periodsFor = (freq) => P[freq] || P.daily
 
 // Spreads, yields and other series that can be zero or negative.
-const LEVELS = new Set(['wcs_wti', 'brent_wti', 'crack_321', 'curve_2s10s', 'wti_m1m4', 'ng_m1m4', 'fed_funds', 'ust_2y', 'ust_10y', 'can_10y', 'mich_infl'])
+export const LEVELS = new Set(['wcs_wti', 'brent_wti', 'crack_321', 'curve_2s10s', 'wti_m1m4', 'ng_m1m4', 'fed_funds', 'ust_2y', 'ust_10y', 'can_10y', 'mich_infl'])
 export const isLevel = (id, vals) => LEVELS.has(id) || vals.some((v) => v <= 0)
 
 // —— indicator series (arrays aligned with the closes; null until warm) ——
@@ -48,8 +49,10 @@ export function rsi(x, n = 14) {
   const out = Array(x.length).fill(null); let g = 0, l = 0
   for (let i = 1; i < x.length; i++) {
     const d = x[i] - x[i - 1], up = Math.max(d, 0), dn = Math.max(-d, 0)
-    if (i <= n) { g += up / n; l += dn / n; if (i === n) out[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l) }
-    else { g = (g * (n - 1) + up) / n; l = (l * (n - 1) + dn) / n; out[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l) }
+    // a series that did not move at all is neutral (50), not overbought
+    const val = () => (g === 0 && l === 0 ? 50 : l === 0 ? 100 : 100 - 100 / (1 + g / l))
+    if (i <= n) { g += up / n; l += dn / n; if (i === n) out[i] = val() }
+    else { g = (g * (n - 1) + up) / n; l = (l * (n - 1) + dn) / n; out[i] = val() }
   }
   return out
 }
@@ -101,22 +104,35 @@ function swings(x, k, lookback) {
 // —— strategies ——
 // Each rule gives a position for every period: +1 long, -1 short, 0 flat.
 // The backtest earns the next period's change with today's position.
-function backtest(pos, x, level, warm) {
-  const r = changes(x, level)
-  let eq = 0, peak = 0, dd = 0, trades = 0, wins = 0, open = null, last = 0, exposure = 0, n = 0
-  for (let i = warm; i < x.length - 1; i++) {
-    const p = pos[i] ?? 0, ret = r[i + 1]
-    if (ret == null) continue
+// P&L per period: prices in simple returns (a short earns -r, so shorts are
+// not compounded as long 1/P), levels in units. Equity compounds for prices,
+// adds up for levels. Cost: `cost` per unit of position change.
+function backtest(pos, x, level, start, cost, yr) {
+  let eq = level ? 0 : 1, peak = eq, dd = 0, trades = 0, wins = 0, open = null, last = 0, exposure = 0, n = 0, turn = 0
+  const pnl = []
+  for (let i = start; i < x.length - 1; i++) {
+    const p = pos[i] ?? 0
+    const r = level ? x[i + 1] - x[i] : x[i + 1] / x[i] - 1
+    if (!Number.isFinite(r)) continue
     n++
-    if (p !== last) { if (open && last !== 0) { trades++; if (eq - open.eq > 0) wins++ } open = { eq }; last = p }
-    eq += p * ret; if (p) exposure++
-    peak = Math.max(peak, eq); dd = Math.min(dd, eq - peak)
+    const tc = Math.abs(p - last) * cost; turn += Math.abs(p - last)
+    if (p !== last) { if (open && last !== 0) { trades++; if (eq - open > 0) wins++ } open = eq; last = p }
+    const g = Math.max(-1, p * r - tc) // a position cannot lose more than everything
+    pnl.push(g)
+    eq = level ? eq + g : eq * (1 + g)
+    if (p) exposure++
+    peak = Math.max(peak, eq); dd = Math.min(dd, level ? eq - peak : eq / peak - 1)
   }
-  if (open && last !== 0) { trades++; if (eq - open.eq > 0) wins++ }
-  let hold = 0; for (let i = warm + 1; i < x.length; i++) if (r[i] != null) hold += r[i]
-  // percent for prices (log returns turned back into %), units for levels
-  const conv = (v) => (level ? v : (Math.exp(v) - 1) * 100)
-  return { ret: conv(eq), hold: conv(hold), maxDD: level ? dd : (Math.exp(dd) - 1) * 100, trades, winRate: trades ? wins / trades : null, exposure: n ? exposure / n : 0, periods: n, level }
+  if (open != null && last !== 0) { trades++; if (eq - open > 0) wins++ }
+  let hold = level ? 0 : 1
+  for (let i = start; i < x.length - 1; i++) hold = level ? hold + (x[i + 1] - x[i]) : hold * (x[i + 1] / x[i])
+  const m = pnl.length ? pnl.reduce((a, v) => a + v, 0) / pnl.length : 0
+  const v = pnl.length > 1 ? Math.sqrt(pnl.reduce((a, q) => a + (q - m) ** 2, 0) / (pnl.length - 1)) : 0
+  return {
+    ret: level ? eq : (eq - 1) * 100, hold: level ? hold : (hold - 1) * 100, maxDD: level ? dd : dd * 100,
+    trades, winRate: trades ? wins / trades : null, exposure: n ? exposure / n : 0, periods: n, level,
+    sharpe: v ? (m / v) * Math.sqrt(yr) : 0, t: v ? (m / v) * Math.sqrt(pnl.length) : 0, turnover: turn,
+  }
 }
 
 const STRATS = [
@@ -222,9 +238,9 @@ const STRATS = [
   },
 ]
 
-// Labels describe the signals, never advice to buy or sell.
-const VERDICT = [[0.6, 'Strongly bullish', 'up'], [0.2, 'Bullish', 'up'], [-0.2, 'Neutral', 'flat'], [-0.6, 'Bearish', 'dn'], [-Infinity, 'Strongly bearish', 'dn']]
-const LEAN = { 'Strongly bullish': 'strongly bullish', Bullish: 'bullish', Neutral: 'mixed', Bearish: 'bearish', 'Strongly bearish': 'strongly bearish' }
+// Labels say which way the rules point, not a forecast and not advice.
+const VERDICT = [[0.6, 'Signals: strongly long', 'up'], [0.2, 'Signals: long', 'up'], [-0.2, 'Signals: mixed', 'flat'], [-0.6, 'Signals: short', 'dn'], [-Infinity, 'Signals: strongly short', 'dn']]
+const LEAN = { 'Signals: strongly long': 'strongly long', 'Signals: long': 'long', 'Signals: mixed': 'mixed', 'Signals: short': 'short', 'Signals: strongly short': 'strongly short' }
 
 // —— the whole analysis for one series ——
 export function analyse(s, id) {
@@ -241,23 +257,30 @@ export function analyse(s, id) {
     r: rsi(x, p.rsi), m: macd(x, p.macd), b: bollinger(x, p.bb), k: stoch(x, Math.min(14, p.yr)),
     dS: donchian(x, p.don), dL: donchian(x, p.donL),
   }
-  // Bollinger %B, band width percentile, squeeze
-  const bw = c.b.up.map((u, i) => (u == null ? null : (u - c.b.lo[i]) / Math.max(1e-9, Math.abs(c.b.mid[i]) || 1)))
+  // Bollinger %B, band width percentile, squeeze (levels: absolute width, since
+  // dividing by a mid near zero blows up)
+  const bw = c.b.up.map((u, i) => (u == null ? null : level ? u - c.b.lo[i] : (u - c.b.lo[i]) / Math.max(1e-9, Math.abs(c.b.mid[i]))))
   const bwYear = bw.slice(-p.yr).filter((v) => v != null)
   const bwNow = bw.at(-1)
   c.pctB = (c.last - c.b.lo.at(-1)) / Math.max(1e-9, c.b.up.at(-1) - c.b.lo.at(-1))
   c.bwPct = Math.round((bwYear.filter((v) => v <= bwNow).length / bwYear.length) * 100)
   c.squeeze = bwNow <= Math.min(...bw.slice(-Math.round(p.yr / 2)).filter((v) => v != null)) + 1e-12
 
-  // strategies
-  const strategies = STRATS.filter((st) => n > st.warm(p) + 10).map((st) => {
+  // strategies: every backtest starts on the same date (after the longest warm-up)
+  const live = STRATS.filter((st) => n > st.warm(p) + 10)
+  const start = Math.max(...live.map((st) => st.warm(p)))
+  // cost per unit of position change: 5 bp of price; for levels a tenth of the typical daily move
+  const absCh = x.slice(1).map((v, i) => Math.abs(v - x[i])).sort((a, b) => a - b)
+  const cost = level ? 0.1 * (absCh[Math.floor(absCh.length / 2)] || 0) : 0.0005
+  const strategies = live.map((st) => {
     const pos = st.pos(c)
     const sig = pos[n - 1] ?? 0
+    const bt = backtest(pos, x, level, start, cost, p.yr)
     return {
       id: st.id, family: st.family, name: st.name, rule: st.rule(p),
-      signal: sig, label: sig > 0 ? 'Bullish' : sig < 0 ? 'Bearish' : 'Neutral',
+      signal: sig, label: sig > 0 ? 'Long' : sig < 0 ? 'Short' : 'Flat',
       why: st.read(c, sig),
-      bt: backtest(pos, x, level, st.warm(p)),
+      bt, edge: bt.t >= 2 ? 'significant' : bt.t >= 1 ? 'weak' : 'none',
     }
   })
 
@@ -280,24 +303,40 @@ export function analyse(s, id) {
     { k: 'Realised vol', v: level ? `${f(rv.now)}/yr` : `${(rv.now * 100).toFixed(0)}%`, tone: 'flat', note: rv.ratio > 1.15 ? 'Above its 1-year norm' : rv.ratio < 0.85 ? 'Below its 1-year norm' : 'Near its 1-year norm' },
   ]
 
-  // support and resistance: nearest swing points, else channel / bands
-  const sw = swings(x, p.swing, p.yr)
-  const below = [...sw.lo, c.dS.lo.at(-1), c.b.lo.at(-1)].filter((v) => v != null && v < c.last).sort((a, b) => b - a)
-  const above = [...sw.hi, c.dS.hi.at(-1), c.b.up.at(-1)].filter((v) => v != null && v > c.last).sort((a, b) => a - b)
-  const levels = { s1: below[0] ?? null, s2: below.find((v) => v < (below[0] ?? 0) - 1e-9) ?? null, r1: above[0] ?? null, r2: above.find((v) => v > (above[0] ?? 0) + 1e-9) ?? null }
+  // 1-month statistical range: EWMA volatility (lambda 0.94; 0.85 for monthly)
+  const chAll = changes(x, level).slice(1)
+  const lam = s.freq === 'monthly' ? 0.85 : 0.94
+  let v2 = chAll.slice(0, 20).reduce((a, q) => a + q * q, 0) / Math.min(20, chAll.length)
+  for (const q of chAll) v2 = lam * v2 + (1 - lam) * q * q
+  const band = Math.sqrt(v2) * Math.sqrt(p.step)
+  const range = level ? [c.last - band, c.last + band] : [c.last * Math.exp(-band), c.last * Math.exp(band)]
 
-  // consensus: trend counts double over a 1-year view, momentum and breakout once, mean reversion half
-  const W = { Trend: 1.5, Momentum: 1, Breakout: 1, 'Mean reversion': 0.5 }
+  // support and resistance: swing points of the past year and the 55-period
+  // channel, at least a quarter of the 1-month range away from the price
+  const gap = (level ? band : c.last * band) * 0.25
+  const sw = swings(x, p.swing, p.yr)
+  const below = [...sw.lo, c.dL.lo.at(-1)].filter((v) => v != null && v < c.last - gap).sort((a, b) => b - a)
+  const above = [...sw.hi, c.dL.hi.at(-1)].filter((v) => v != null && v > c.last + gap).sort((a, b) => a - b)
+  const levels = { s1: below[0] ?? null, s2: below.find((v) => v < (below[0] ?? 0) - gap) ?? null, r1: above[0] ?? null, r2: above.find((v) => v > (above[0] ?? 0) + gap) ?? null }
+
+  // consensus. Each family carries a fixed total weight however many rules it
+  // has (trend 2, momentum 2, breakout 1, mean reversion 0.5), and a rule whose
+  // backtest shows no edge (t below 1) counts a quarter.
+  const fam = {}
+  for (const st of strategies) fam[st.family] = (fam[st.family] || 0) + 1
+  const W = { Trend: 2, Momentum: 2, Breakout: 1, 'Mean reversion': 0.5 }
   let num = 0, den = 0
-  for (const st of strategies) { num += W[st.family] * st.signal; den += W[st.family] }
+  for (const st of strategies) {
+    // rules with no edge still vote, at a quarter weight, against a full-weight total:
+    // if nothing has an edge the score stays near zero
+    const w = W[st.family] / fam[st.family]
+    num += w * (st.bt.t >= 1 ? 1 : 0.25) * st.signal; den += w
+  }
   const score = den ? num / den : 0
+  const anyEdge = strategies.some((st) => st.bt.t >= 2)
   const [, verdict, tone] = VERDICT.find(([t]) => score > t) || VERDICT[2]
   const bulls = strategies.filter((x) => x.signal > 0).length, bears = strategies.filter((x) => x.signal < 0).length
 
-  // 1-month statistical range (one standard deviation)
-  const ch = changes(x, level).slice(1).slice(-p.yr)
-  const band = sd(ch) * Math.sqrt(p.step)
-  const range = level ? [c.last - band, c.last + band] : [c.last * Math.exp(-band), c.last * Math.exp(band)]
 
   // outlook text: trend, momentum, stretch, levels, range
   const trendUp = strategies.find((x) => x.id === 'cross')?.signal > 0
@@ -308,12 +347,12 @@ export function analyse(s, id) {
   const trendTxt = trendUp ? (momUp ? 'The long-term trend is up and momentum agrees.' : `The long-term trend is up, but momentum has turned down${fading ? ' and is fading' : ''}.`)
     : (momUp ? `The long-term trend is down, but momentum has turned up${fading ? ', though it is fading' : ''}.` : 'The long-term trend is down and momentum agrees.')
   const lvlTxt = [levels.s1 != null && `support near ${f(levels.s1)}`, levels.r1 != null && `resistance near ${f(levels.r1)}`].filter(Boolean).join(' and ')
-  const summary = `${bulls} of ${strategies.length} strategies are bullish and ${bears} bearish: the technical picture is ${LEAN[verdict]}. ${trendTxt}${stretch}`
-  const outlook = `${lvlTxt ? `Watch ${lvlTxt}. ` : ''}A close ${levels.r1 != null ? `above ${f(levels.r1)} would strengthen the bullish case` : 'at a new high would extend the trend'}; ${levels.s1 != null ? `below ${f(levels.s1)}, the bearish case` : 'a new low would extend the decline'}. Based on the past year's volatility, about two months in three end between ${f(range[0])} and ${f(range[1])}.${c.squeeze ? ' The Bollinger squeeze points to a larger move ahead, in either direction.' : ''}`
+  const summary = `${bulls} of ${strategies.length} rules point long and ${bears} short: the signals are ${LEAN[verdict]}. ${trendTxt}${stretch}${anyEdge ? '' : ' No rule shows a statistically significant edge on this series (all t-stats below 2), so treat the signals as description, not prediction.'}`
+  const outlook = `${lvlTxt ? `Watch ${lvlTxt}. ` : ''}A close ${levels.r1 != null ? `above ${f(levels.r1)} would strengthen the bullish case` : 'at a new high would extend the trend'}; ${levels.s1 != null ? `below ${f(levels.s1)}, the bearish case` : 'a new low would extend the decline'}. A one-standard-deviation 1-month range from recent (EWMA) volatility is ${f(range[0])} to ${f(range[1])}; a normal curve puts about 68% of outcomes inside it, and fat tails fewer.${c.squeeze ? ' The Bollinger squeeze points to a larger move ahead, in either direction.' : ''}`
 
   return {
     id, unit: s.unit, freq: s.freq, p, level, last: c.last, date: dates[n - 1],
-    score, verdict, tone, bulls, bears, summary, outlook, range, levels,
+    score, verdict, tone, bulls, bears, anyEdge, summary, outlook, range, levels, cost,
     strategies, indicators, rv,
     // series for charts
     chart: {
