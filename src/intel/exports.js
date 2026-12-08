@@ -476,8 +476,8 @@ export function outlookExport(data) {
   const sheets = [{
     name: 'Price forecasts', title: 'Price forecasts: crude oil and natural gas, annual averages',
     note: `${F.sources.eia.full}, ${F.sources.eia.edition}; ${F.sources.wb.full}, ${F.sources.wb.edition}. Forecasts, not our view.`,
-    cols: [{ h: 'Price', w: 16 }, { h: 'Unit', w: 12 }, { h: 'Last', w: 10, num: '0.00' }, { h: 'NYMEX M4', w: 11, num: '0.00' }, { h: `EIA ${y1}`, w: 10, num: '0.00' }, { h: `EIA ${y2}`, w: 10, num: '0.00' }, { h: `World Bank ${y1}`, w: 14, num: '0.00' }, { h: `World Bank ${y2}`, w: 14, num: '0.00' }],
-    rows: F.rows.map((r) => [r.name, r.unit, last(r.id), r.fut ? data.futures?.[r.fut]?.curve?.[0]?.prices?.[3] ?? null : null, r.eia[y1] ?? null, r.eia[y2] ?? null, r.wb?.[y1] ?? null, r.wb?.[y2] ?? null]),
+    cols: [{ h: 'Price', w: 16 }, { h: 'Unit', w: 12 }, { h: 'Last', w: 10, num: '0.00' }, { h: `EIA ${y1}`, w: 10, num: '0.00' }, { h: `EIA ${y2}`, w: 10, num: '0.00' }, { h: `World Bank ${y1}`, w: 14, num: '0.00' }, { h: `World Bank ${y2}`, w: 14, num: '0.00' }],
+    rows: F.rows.map((r) => [r.name, r.unit, last(r.id), r.eia[y1] ?? null, r.eia[y2] ?? null, r.wb?.[y1] ?? null, r.wb?.[y2] ?? null]),
   }, {
     name: 'Brent path 2027', title: F.path.name, cols: [{ h: 'Quarter', w: 12 }, { h: `Brent (${F.path.unit})`, w: 16, num: '0.00' }],
     rows: F.path.q.map(([q, v]) => [q, v]),
@@ -518,7 +518,7 @@ export function cmaExport(m) {
     rows: [...m.history].reverse().map((h) => [h.label, h.usd, h.cad, h.fx, h.days]) })
   return {
     slug: `wti-cma-${c.ym[0]}-${String(c.ym[1]).padStart(2, '0')}`, title: `WTI calendar month average, ${c.label}`,
-    sub: `NYMEX prompt settles, equal weight per trading day${m.estimate ? ' (estimate from Cushing spot until the futures feed loads)' : ''}`,
+    sub: `NYMEX prompt settles, equal weight per trading day${m.estimate ? ' (estimate from the WTI Cushing spot price; exact settles need a licensed CME feed)' : ''}`,
     source: m.source, asOf: m.asOf,
     stats: [
       [`Projected ${c.label} CMA`, `US$${c.projected.toFixed(2)}${fx ? ` / C$${(c.projected * fx).toFixed(2)}` : ''}`],
