@@ -13,7 +13,16 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { info, download } from './commons.mjs'
+import { spawnSync } from 'node:child_process'
+import { infoMany, download } from './commons.mjs'
+
+// Make the ~960px thumbnail locally when Python + Pillow are available, so each
+// photo costs one download; otherwise fetch Commons' own 960px rendition.
+function resizeLocally(src, dest, width) {
+  const py = `from PIL import Image\nim=Image.open(${JSON.stringify(src)}).convert('RGB')\nh=round(im.height*${width}/im.width)\nim.resize((${width},h),Image.LANCZOS).save(${JSON.stringify(dest)},quality=82,optimize=True,progressive=True)`
+  const r = spawnSync('python3', ['-c', py], { stdio: 'ignore' })
+  return r.status === 0
+}
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const postsDir = join(root, 'src/posts')
@@ -35,20 +44,30 @@ mkdirSync(outDir, { recursive: true })
 const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {}
 let failed = 0
 
+const wanted = []
 for (const f of readdirSync(postsDir).filter((f) => f.endsWith('.md')).sort()) {
   const slug = f.replace(/\.md$/, '')
   const meta = fm(readFileSync(join(postsDir, f), 'utf8'))
   if (!meta.photo) continue
   const have = manifest[slug]?.source === meta.photo && existsSync(join(outDir, `${slug}.jpg`))
   if (have && !force) { console.log('have ', slug); continue }
+  wanted.push({ slug, meta })
+}
+
+const infos = wanted.length ? await infoMany(wanted.map((w) => w.meta.photo), 1600) : {}
+
+for (const { slug, meta } of wanted) {
   try {
-    const big = await info(meta.photo, 1600)
+    const big = infos[meta.photo] || infos[meta.photo.replace(/_/g, ' ')]
     if (!big) throw new Error(`not found on Commons: ${meta.photo}`)
     if (!big.licenseOk) throw new Error(`licence not accepted (${big.license}): ${meta.photo}`)
     if (big.width < 1200) throw new Error(`too small (${big.width}px wide): ${meta.photo}`)
-    const small = await info(meta.photo, 800)
-    writeFileSync(join(outDir, `${slug}.jpg`), await download(big.thumb))
-    writeFileSync(join(outDir, `${slug}-sm.jpg`), await download(small.thumb))
+    const bigPath = join(outDir, `${slug}.jpg`)
+    const smPath = join(outDir, `${slug}-sm.jpg`)
+    writeFileSync(bigPath, await download(big.thumb))
+    if (!resizeLocally(bigPath, smPath, 960)) {
+      writeFileSync(smPath, await download(big.thumb.replace(/\/\d+px-/, '/960px-')))
+    }
     manifest[slug] = {
       source: meta.photo,
       page: big.page,

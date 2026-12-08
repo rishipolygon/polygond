@@ -1,6 +1,7 @@
 import { NavLink, Link } from 'react-router-dom'
 import Mark from './Mark.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
+import { BRIEFS_PAGE_ENABLED } from '../lib/briefs.js'
 
 export default function Nav() {
   return (
@@ -14,7 +15,7 @@ export default function Nav() {
           <NavLink to="/" end className="au-link-home">Home</NavLink>
           <NavLink to="/blog">Research</NavLink>
           <NavLink to="/desk">Desk</NavLink>
-          <NavLink to="/brief">Brief</NavLink>
+          {BRIEFS_PAGE_ENABLED && <NavLink to="/brief">Brief</NavLink>}
           <NavLink to="/about">About</NavLink>
         </div>
         <div className="au-nav-end">
