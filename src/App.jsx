@@ -3,6 +3,7 @@ import { useEffect, lazy, Suspense } from 'react'
 import Nav from './components/Nav.jsx'
 import Footer from './components/Footer.jsx'
 import Ambient from './components/Ambient.jsx'
+import IntelSpotlight from './components/IntelSpotlight.jsx'
 import Home from './pages/Home.jsx'
 import Blog from './pages/Blog.jsx'
 import Post from './pages/Post.jsx'
@@ -48,6 +49,7 @@ export default function App() {
       <ScrollToTop />
       <Ambient />
       <Nav />
+      <IntelSpotlight />
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
