@@ -74,8 +74,8 @@ Each run costs 7 of the ~25 free daily AV requests (calls are auto-spaced for th
   Set `BUTTONDOWN_USERNAME` to your Buttondown username and signups also join the
   Buttondown list, which sends the confirmation email and handles unsubscribes (CASL).
 - **The brief** lives in `src/briefs/<date>.md` and is published at `/brief/<date>`,
-  with its own share card (`public/og/brief/`). The Sunday weekly-review routine
-  writes it; see `autopilot/routines/weekly-review.md`.
+  with its own share card (`public/og/brief/`). A new brief is released every
+  Monday and covers the week before; see `autopilot/routines/weekly-brief.md`.
 - **The email**: when a new brief reaches `main`, `.github/workflows/weekly-brief.yml`
   creates a Buttondown draft (needs the `BUTTONDOWN_API_KEY` repository secret).
   Review it in Buttondown and press Send. Preview locally with

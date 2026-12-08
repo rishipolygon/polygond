@@ -12,19 +12,8 @@ Follow `autopilot/routines/_common.md` first.
      needed. Keep the four pillars balanced over any four week window.
    - **Calendar:** dated events next week worth a signal (EIA reports, OPEC+
      meetings, auctions, earnings from the chain watchlist).
-3. **Write the weekly brief** `src/briefs/YYYY-MM-DD.md` (today's date). Copy the
-   layout of `src/briefs/2026-12-08.md` exactly:
-   - front matter: `title` ("The weekly brief: <three short items>"), `date`,
-     `issue` (previous issue + 1), `summary` (two sentences).
-   - three items as `## 1. <Place or market>: <the claim>`, each with
-     **What changed.**, **Why it matters.** (the mechanism: flows, who is forced
-     to act, what is priced), **What to watch.** (a date), and a link to the
-     note that carries the sources. Only use figures that are in a published
-     note or a sourced signal; never a new unsourced number.
-   - `## Numbers of the week` (five), `## Dates to watch`, the disclaimer.
-   - Readers are analysts, trade desks and CEOs: one page, no hype, no em dashes.
-   Then run `npm run og` so the brief gets its share card. When this lands on
-   `main`, `.github/workflows/weekly-brief.yml` creates the Buttondown draft.
+3. Do **not** write the weekly brief here. It is released on Monday by
+   `autopilot/routines/weekly-brief.md`, after the week is over.
 4. Put the two planned notes in `research/calendar.json` under `planned` with
    their dates.
 5. Run `npm run check`, commit and push. (Instagram is switched off: no carousel.)
