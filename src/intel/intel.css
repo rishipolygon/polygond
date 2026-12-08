@@ -841,44 +841,9 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
 .iv-card:has(.iv-exp-pop), .ol-top:has(.iv-exp-pop) { position: relative; z-index: 30; }
 
 
-/* —— WTI CMA —— */
-.cma-note { margin: 0; padding: 0.75rem 1rem; border-radius: 0.9rem; background: rgba(245, 158, 11, 0.12); color: #92400e; font-size: 0.85rem; }
-:root[data-theme='dark'] .cma-note { color: #fcd34d; }
-.cma-head .cma-main b { font-size: 1.35rem; color: var(--flare); }
-.iv-bubble small { display: block; font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.cma-days { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; height: 9rem; margin-top: 1.2rem; }
-.cma-d { display: grid; grid-template-rows: 1fr auto; gap: 0.3rem; min-width: 0; }
-.cma-col { display: flex; align-items: flex-end; height: 100%; }
-.cma-col i { width: 100%; border-radius: 4px 4px 0 0; border: 1.5px dashed var(--k-fast); border-bottom: 0; background: color-mix(in srgb, var(--k-fast) 14%, transparent); }
-.cma-d.l2 .cma-col i { border-color: var(--k-mid); background: color-mix(in srgb, var(--k-mid) 14%, transparent); }
-.cma-d.act .cma-col i { border: 0; background: var(--au-ink-2); }
-.cma-d.roll { box-shadow: 2px 0 0 0 var(--iv-dn); }
-.cma-d em { font-style: normal; font-size: 0.66rem; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
-.cma-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.1rem; margin-top: 0.8rem; font-size: 0.78rem; color: var(--au-text-2); }
-.cma-key span { display: inline-flex; align-items: center; gap: 0.4rem; }
-.cma-key i { width: 0.8rem; height: 0.8rem; border-radius: 3px; }
-.cma-key .k-act { background: var(--au-ink-2); }
-.cma-key .k-l1 { border: 1.5px dashed var(--k-fast); }
-.cma-key .k-l2 { border: 1.5px dashed var(--k-mid); }
-.cma-key .k-roll { width: 2px; height: 0.9rem; border-radius: 0; background: var(--iv-dn); }
-.cma-key .iv-link { margin-left: auto; }
-.cma-tbl { display: grid; margin-top: 0.8rem; font-variant-numeric: tabular-nums; }
-.cma-tr { display: grid; grid-template-columns: 3rem 1.4fr 1fr 1fr 1fr 1.3fr; gap: 0.6rem; padding: 0.45rem 0.3rem; border-bottom: 1px solid var(--au-border); font-size: 0.85rem; color: var(--au-ink-2); }
-.cma-tr.proj { color: var(--au-text-2); font-style: italic; }
-.cma-th { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); font-style: normal; }
-.cma-tr em { font-style: normal; color: var(--muted); }
-.cma-tr b { font-weight: 600; }
-.cma-fwd .cma-tr { grid-template-columns: 1.3fr 1.2fr 1.2fr 0.7fr 0.8fr 0.8fr; }
-.cma-hist .cma-tr { grid-template-columns: 1.3fr 1fr 1fr 1fr 0.6fr; }
-@media (max-width: 640px) {
-  .cma-days { height: 7rem; gap: 2px; }
-  .cma-d em { font-size: 0.55rem; }
-  .cma-tr { font-size: 0.78rem; gap: 0.35rem; }
-}
 /* Phones: eight tabs scroll sideways instead of squeezing */
 @media (max-width: 640px) {
   .iv-dock { overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
   .iv-dock::-webkit-scrollbar { display: none; }
   .iv-dock button { flex: 0 0 auto; padding: 0.65rem 0.85rem; font-size: 0.8rem; }
-  .cma-head .cma-main b { font-size: 1.1rem; }
 }

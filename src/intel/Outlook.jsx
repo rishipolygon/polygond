@@ -36,7 +36,7 @@ export default function Outlook({ data, Card, go }) {
 
 function Curve({ k, f, s, Card, go }) {
   const latest = f.curve[0]
-  const shape = latest.prices[0] > latest.prices[3] ? 'Backwardation' : 'Contango'
+  const shape = latest.prices[0] > latest.prices[3] ? 'Backwardation' : 'Upward-sloping'
   const m14 = latest.prices[0] - latest.prices[3]
   const W = 420, H = 170, P = { l: 8, r: 54, t: 12, b: 26 }
   const all = f.curve.flatMap((c) => c.prices)
