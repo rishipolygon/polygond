@@ -1,7 +1,7 @@
 import '@fontsource/ibm-plex-mono/400.css'
 import '@fontsource/ibm-plex-mono/500.css'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Bell, Building2, Check, Clock, Database, Fuel, Globe, Landmark, LineChart, Mail, Newspaper, Percent, RefreshCw, Briefcase, SlidersHorizontal, Smartphone, Users, Sigma } from 'lucide-react'
+import { ArrowRight, Sparkles, Bell, Building2, Check, Clock, Database, Fuel, Globe, Landmark, LineChart, Mail, Newspaper, Percent, RefreshCw, Briefcase, SlidersHorizontal, Smartphone, Users, Sigma } from 'lucide-react'
 import EnergyField from '../components/EnergyField.jsx'
 
 // Product page for Polygon Intel. Same layout and components as the research
@@ -15,7 +15,7 @@ const FEATURES = [
   { icon: Percent, t: 'Market odds', d: 'What traders on Kalshi and Polymarket expect, with the change since the last close.', c: ['Fed', 'CPI', 'Recession', 'WTI', 'Gasoline', 'Natural gas', 'OPEC'] },
   { icon: Database, t: 'Balances', d: 'Weekly EIA numbers: this week, last week and a year ago.', c: ['Crude stocks', 'Cushing', 'SPR', 'Imports', 'Exports', 'Production', 'Refinery runs', 'Gas storage'] },
   { icon: Landmark, t: 'Macro', d: 'The FX, rates and sentiment around the commodity markets.', c: ['USD/CAD', 'EUR/USD', 'Dollar index', 'Fed funds', '2Y', '10Y', '2s10s', 'Canada 10Y', 'Sentiment'] },
-  { icon: LineChart, t: 'Charts with context', d: 'Ranges from one month to the full history, 52-week high and low, 3-month and 1-year change, and the source on every series.' },
+  { icon: Sparkles, t: 'Three insights on every series', d: 'Where it sits in its 1-year range, which way the trend runs, and its typical 1-month range, next to what prediction markets expect.' },
   { icon: Smartphone, t: 'Any screen', d: 'Desktop, tablet and phone, in light or dark mode. On a phone, the views sit in a tab bar at your thumb.' },
 ]
 
@@ -23,12 +23,12 @@ const PHASES = [
   {
     n: 'Phase 1', status: 'Live now', live: true, t: 'Energy and macro',
     d: 'The prices, spreads and balances behind energy markets, with the macro around them.',
-    v: ['Prices and spreads for crude, products and gas', 'FX, rates and consumer sentiment', 'EIA stocks, imports and exports', 'Kalshi and Polymarket odds', 'A dashboard built from your topics', 'Desktop, tablet and phone'],
+    v: ['Prices and spreads for crude, products and gas', 'FX, rates and consumer sentiment', 'EIA stocks, imports and exports', 'Kalshi and Polymarket odds', 'Three insights on every series', 'A dashboard built from your topics', 'Desktop, tablet and phone'],
   },
   {
     n: 'Phase 2', status: 'Coming soon', t: 'More markets, more context',
     d: 'Wider coverage, so one screen serves more of the desk.',
-    v: ['Power and emissions', 'Metals and agriculture', 'Equities and credit', 'Futures curves', 'Energy news and industry views'],
+    v: ['Power and emissions', 'Metals and agriculture', 'Equities and credit', 'Futures curves', 'Forecasts and scenario models', 'Energy news and industry views'],
   },
   {
     n: 'Phase 3', status: 'Coming soon', t: 'Built into your workflow',
@@ -112,8 +112,8 @@ export default function IntelLanding() {
             <h2>One screen for the markets you follow</h2>
           </div>
           <figure className="au-card ix-shot">
-            <img className="ix-shot-light" src="/intel/terminal-light.jpg" width="1600" height="933" loading="lazy" alt="The Polygon Intel terminal in light mode." />
-            <img className="ix-shot-dark" src="/intel/terminal.jpg" width="1600" height="933" loading="lazy" alt="The Polygon Intel terminal in dark mode." />
+            <img className="ix-shot-light" src="/intel/terminal-v3-light.jpg" width="1600" height="933" loading="lazy" alt="The Polygon Intel terminal in light mode." />
+            <img className="ix-shot-dark" src="/intel/terminal-v3-dark.jpg" width="1600" height="933" loading="lazy" alt="The Polygon Intel terminal in dark mode." />
           </figure>
         </div>
       </section>

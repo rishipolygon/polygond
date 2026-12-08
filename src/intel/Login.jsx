@@ -1,35 +1,62 @@
 import { useState } from 'react'
-import { Navigate, useSearchParams, Link } from 'react-router-dom'
+import { Navigate, useNavigate, useSearchParams, Link } from 'react-router-dom'
+import { ArrowLeft, ArrowRight, Database, Fuel, Landmark, Percent, SlidersHorizontal } from 'lucide-react'
 import { useAuth } from './auth.jsx'
-import IntelMark from './IntelMark.jsx'
+import Mark from '../components/Mark.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
+import { playLaunch } from './sound.js'
+
+const PITCH = [
+  { icon: Fuel, t: 'Prices and spreads', d: 'Crude, products and gas' },
+  { icon: Landmark, t: 'Macro', d: 'FX, rates and sentiment' },
+  { icon: Database, t: 'Balances', d: 'Stocks, imports and exports' },
+  { icon: Percent, t: 'Market odds', d: 'Kalshi and Polymarket' },
+  { icon: SlidersHorizontal, t: 'Your dashboard', d: 'Built from the topics you pick' },
+]
+
+export const ARRIVE_KEY = 'pi-arrive'
+const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 // mode: signin | signup | link | reset | newpass
 export default function Login() {
   const auth = useAuth()
+  const nav = useNavigate()
   const [params] = useSearchParams()
   const [mode, setMode] = useState(params.get('reset') ? 'newpass' : params.get('mode') === 'signup' ? 'signup' : 'signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
+  const [launch, setLaunch] = useState(null) // null | 'pending' | 'go'
   const [msg, setMsg] = useState(null) // { kind: 'ok' | 'err', text }
 
-  if (auth.user && mode !== 'newpass') return <Navigate to="/intel" replace />
+  if (auth.user && mode !== 'newpass' && !launch) return <Navigate to="/intel" replace />
+
+  // The launch: sound, a green wave from the button, then the terminal.
+  function go() {
+    setLaunch('go')
+    playLaunch()
+    sessionStorage.setItem(ARRIVE_KEY, '1')
+    setTimeout(() => nav('/intel', { replace: true }), reduced() ? 0 : 950)
+  }
 
   async function submit(e) {
     e.preventDefault()
     setBusy(true)
     setMsg(null)
     try {
-      if (mode === 'signin') await auth.signIn(email, password)
+      if (mode === 'signin') { setLaunch('pending'); await auth.signIn(email, password); go(); return }
       if (mode === 'signup') {
+        setLaunch('pending')
         const data = await auth.signUp(email, password)
-        if (!data.session) setMsg({ kind: 'ok', text: 'Check your inbox and confirm your email to finish.' })
+        if (data.session) { go(); return }
+        setLaunch(null)
+        setMsg({ kind: 'ok', text: 'Check your inbox and confirm your email to finish.' })
       }
       if (mode === 'link') { await auth.magicLink(email); setMsg({ kind: 'ok', text: 'We sent a sign-in link to your email.' }) }
       if (mode === 'reset') { await auth.resetPassword(email); setMsg({ kind: 'ok', text: 'We sent a reset link to your email.' }) }
       if (mode === 'newpass') { await auth.updatePassword(password); setMsg({ kind: 'ok', text: 'Password changed.' }); setMode('signin') }
     } catch (err) {
+      setLaunch(null)
       setMsg({ kind: 'err', text: err?.message || 'Something went wrong. Try again.' })
     } finally {
       setBusy(false)
@@ -37,81 +64,101 @@ export default function Login() {
   }
 
   const titles = {
-    signin: 'Sign in',
-    signup: 'Create your account',
-    link: 'Sign in with an email link',
-    reset: 'Reset your password',
-    newpass: 'Choose a new password',
+    signin: ['Welcome back', 'Sign in to open your terminal.'],
+    signup: ['Create your account', 'Free during early access.'],
+    link: ['Sign in with a link', 'We email you a one-time link.'],
+    reset: ['Reset your password', 'We email you a reset link.'],
+    newpass: ['Choose a new password', 'Use at least 8 characters.'],
   }
   const needsPassword = mode === 'signin' || mode === 'signup' || mode === 'newpass'
   const needsEmail = mode !== 'newpass'
+  const label = { signin: 'Sign in', signup: 'Create account', link: 'Send link', reset: 'Send reset link', newpass: 'Save password' }[mode]
 
   return (
-    <div className="pi-login">
-      <div className="pi-login-side" aria-hidden="true">
-        <div className="pi-login-grid" />
-        <div className="pi-login-pitch">
-          <IntelMark />
-          <h2>Market intelligence on one screen.</h2>
-          <ul>
-            <li><span>Crude · products · gas</span><b>prices and spreads</b></li>
-            <li><span>FX · interest rates</span><b>macro</b></li>
-            <li><span>Stocks · imports · exports</span><b>balances</b></li>
-            <li><span>Kalshi · Polymarket</span><b>market odds</b></li>
-            <li><span>Your topics</span><b>your dashboard</b></li>
-          </ul>
-          <p>Phase 1 is live. More markets are on the way.</p>
-        </div>
-      </div>
+    <div className={`ix-theme iv lg${launch === 'go' ? ' lg-go' : ''}`}>
+      <div className="iv-bg" aria-hidden="true"><span className="au-blob au-blob-1" /><span className="au-blob au-blob-3" /></div>
 
-      <div className="pi-login-main">
-        <div className="pi-login-tools"><Link to="/" className="pi-back">← polygond.com</Link><ThemeToggle /></div>
-        <form className="pi-login-card" onSubmit={submit}>
-          <IntelMark small />
-          <h1>{titles[mode]}</h1>
+      <header className="au-nav-wrap iv-nav-wrap">
+        <nav className="au-nav iv-nav lg-nav" aria-label="Polygon Intel">
+          <Link to="/polygon-intel" className="au-brand iv-brand"><Mark size={22} /><span>Polygon</span><b>Intel</b></Link>
+          <div className="au-nav-end iv-nav-end">
+            <Link to="/" className="lg-back"><ArrowLeft size={15} /> polygond.com</Link>
+            <ThemeToggle />
+          </div>
+        </nav>
+      </header>
+
+      <main className="lg-main">
+        <section className="lg-pitch" aria-label="What is inside">
+          <span className="au-badge lg-r lg-d0"><span className="au-badge-hot">Polygon Intel</span><i /><span className="au-badge-dim"><b />Early access</span></span>
+          <h1 className="lg-r lg-d1">Market intelligence on one screen</h1>
+          <p className="lg-r lg-d2">Prices, rates, FX, balances and market odds, in a terminal built from the topics you follow.</p>
+          <ul className="lg-feats">
+            {PITCH.map(({ icon: Icon, t, d }, i) => (
+              <li key={t} className="lg-r" style={{ animationDelay: `${0.28 + i * 0.06}s` }}>
+                <span className="lg-ico"><Icon size={17} /></span>
+                <span><b>{t}</b><small>{d}</small></span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <form className="au-card lg-card lg-r lg-d1" onSubmit={submit}>
+          <span className="lg-card-mark"><Mark size={24} /></span>
+          <h2>{titles[mode][0]}</h2>
+          <p className="lg-sub">{titles[mode][1]}</p>
 
           {!auth.configured ? (
-            <div className="pi-notice">
+            <div className="lg-notice">
               <p>Sign-in is not switched on yet. Polygon Intel opens to early users soon.</p>
-              {import.meta.env.DEV && (
-                <button type="button" className="pi-btn pi-btn-ghost" onClick={auth.preview}>Preview the terminal (local only)</button>
-              )}
+              {import.meta.env.DEV && <button type="button" className="lg-btn lg-btn-ghost" onClick={() => { auth.preview(); go() }}>Preview the terminal (local only)</button>}
             </div>
           ) : (
             <>
               {needsEmail && (
-                <label className="pi-field">
+                <label className="lg-field">
                   <span>Work email</span>
                   <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" />
                 </label>
               )}
               {needsPassword && (
-                <label className="pi-field">
+                <label className="lg-field">
                   <span>{mode === 'newpass' ? 'New password' : 'Password'}</span>
                   <input type="password" required minLength={8} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" />
                 </label>
               )}
-              <button className="pi-btn" type="submit" disabled={busy}>
-                {busy ? 'Working…' : { signin: 'Sign in', signup: 'Create account', link: 'Send link', reset: 'Send reset link', newpass: 'Save password' }[mode]}
+              <button className="lg-btn" type="submit" disabled={busy || launch === 'go'}>
+                <span>{busy ? 'Working…' : label}</span>{!busy && <ArrowRight size={17} />}
+                {launch === 'go' && <i className="lg-wave" aria-hidden="true" />}
               </button>
-              {msg && <p className={`pi-msg pi-msg-${msg.kind}`} role="status">{msg.text}</p>}
-              <div className="pi-alt">
+              {import.meta.env.DEV && mode === 'signin' && (
+                <button type="button" className="lg-btn lg-btn-ghost" onClick={() => { auth.preview(); go() }}>Preview the terminal (local only)</button>
+              )}
+              {msg && <p className={`lg-msg lg-msg-${msg.kind}`} role="status">{msg.text}</p>}
+              <div className="lg-alt">
                 {mode === 'signin' && <>
                   <button type="button" onClick={() => setMode('link')}>Email me a sign-in link</button>
                   <button type="button" onClick={() => setMode('reset')}>Forgot password?</button>
                 </>}
                 {mode !== 'signin' && <button type="button" onClick={() => setMode('signin')}>Back to sign in</button>}
               </div>
-              <p className="pi-switch">
+              <div className="lg-sep" />
+              <p className="lg-switch">
                 {mode === 'signup'
                   ? <>Have an account? <button type="button" onClick={() => setMode('signin')}>Sign in</button></>
                   : <>New to Polygon Intel? <button type="button" onClick={() => setMode('signup')}>Create an account</button></>}
               </p>
             </>
           )}
-          <p className="pi-fine">For information only. Not investment advice.</p>
+          <p className="lg-fine">For information only. Not investment advice.</p>
         </form>
-      </div>
+      </main>
+
+      {launch === 'go' && (
+        <div className="lg-launch" aria-hidden="true">
+          <span className="lg-launch-mark"><Mark size={72} /></span>
+        </div>
+      )}
     </div>
   )
 }

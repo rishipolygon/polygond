@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, Download, LogOut, Search, SlidersHorizontal } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Download, LogOut, Search, SlidersHorizontal, Volume2, VolumeX } from 'lucide-react'
 import { useAuth } from './auth.jsx'
 import Mark from '../components/Mark.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
 import TermChart, { Spark, fmt } from './TermChart.jsx'
 import { useLiveData, useSince, REFRESH_MS } from './live.js'
 import { layoutFor } from './interests.js'
+import { insights, marketView } from './insights.js'
 import Onboarding from './Onboarding.jsx'
+import { ARRIVE_KEY } from './Login.jsx'
+import { soundOn, setSound, playTick } from './sound.js'
 
 // Polygon Intel terminal, in the research site's design language: floating
 // pill nav, rounded cards with soft shadows, Plus Jakarta throughout.
@@ -125,6 +128,13 @@ function Seg({ value, onChange, items }) {
 export default function Terminal() {
   const { user, signOut, interests, saveInterests } = useAuth()
   const [editing, setEditing] = useState(false)
+  const [arrive, setArrive] = useState(() => sessionStorage.getItem(ARRIVE_KEY) === '1')
+  useEffect(() => {
+    if (!arrive) return
+    sessionStorage.removeItem(ARRIVE_KEY)
+    const t = setTimeout(() => setArrive(false), 900)
+    return () => clearTimeout(t)
+  }, [arrive])
   const [params, setParams] = useSearchParams()
   const { data, failed, tick, livePoly } = useLiveData()
   const since = useSince(tick)
@@ -138,6 +148,7 @@ export default function Terminal() {
   return (
     <div className="ix-theme iv">
       <div className="iv-bg" aria-hidden="true"><span className="au-blob au-blob-1" /><span className="au-blob au-blob-3" /></div>
+      {arrive && <div className="iv-arrive" aria-hidden="true"><span><Mark size={72} /></span></div>}
 
       <header className="au-nav-wrap iv-nav-wrap">
         <nav className="au-nav iv-nav" aria-label="Polygon Intel">
@@ -232,6 +243,7 @@ function Account({ email, onSignOut, onEdit }) {
     document.addEventListener('pointerdown', out); document.addEventListener('keydown', esc)
     return () => { document.removeEventListener('pointerdown', out); document.removeEventListener('keydown', esc) }
   }, [open])
+  const [snd, setSnd] = useState(soundOn)
   const handle = (email || '').split('@')[0]
   const name = handle.split(/[._-]/)[0]
   const initial = (email || '?')[0].toUpperCase()
@@ -254,6 +266,9 @@ function Account({ email, onSignOut, onEdit }) {
           <Link role="menuitem" to="/polygon-intel" onClick={() => setOpen(false)}>
             <span className="iv-acct-ico"><ArrowUpRight size={15} /></span>About Polygon Intel
           </Link>
+          <button type="button" role="menuitemcheckbox" aria-checked={snd} onClick={() => { setSound(!snd); setSnd(!snd); if (!snd) setTimeout(playTick, 0) }}>
+            <span className="iv-acct-ico">{snd ? <Volume2 size={15} /> : <VolumeX size={15} />}</span>Sounds<em className="iv-acct-state">{snd ? 'On' : 'Off'}</em>
+          </button>
           <div className="iv-acct-sep" />
           <button type="button" role="menuitem" className="iv-acct-out" onClick={onSignOut}>
             <span className="iv-acct-ico"><LogOut size={15} /></span>Sign out
@@ -315,6 +330,7 @@ function Overview({ data, livePoly, go, interests, onEdit }) {
             </div>
           )}
           {s && <TermChart lines={[{ key: id, name: byId[id].name, data: cut(s.data, 12, s.freq === 'monthly') }]} unit={s.unit} monthly={s.freq === 'monthly'} up={(q?.chg ?? 0) >= 0} height={300} />}
+          {s && <Insights s={s} id={id} compact />}
           <button type="button" className="iv-link" onClick={() => go({ v: 'markets', s: id })}>Open in Markets <ArrowRight size={15} /></button>
         </Card>
 
@@ -460,6 +476,8 @@ function Markets({ data, sel, go }) {
           )}
         </Card>
 
+        {q && <Insights s={s} id={sel.id} markets={data.predictions?.markets} />}
+
         {q && (
           <div className="iv-row iv-row-2">
             <Card title="Recent values">
@@ -479,6 +497,37 @@ function Markets({ data, sel, go }) {
         )}
       </div>
     </div>
+  )
+}
+
+// Three insights on the selected series, plus the market view when one is linked.
+function Insights({ s, id, markets, compact }) {
+  const list = useMemo(() => insights(s, id), [s, id])
+  const mv = useMemo(() => marketView(id, markets), [id, markets])
+  if (!list.length) return null
+  const body = (
+    <div className={`iv-ins${compact ? ' compact' : ''}`}>
+      {list.map((x, i) => (
+        <div key={x.k} className={`iv-ins-i ${x.tone}`} style={{ animationDelay: `${0.05 * i}s` }}>
+          <span className="iv-ins-k"><i />{x.k}</span>
+          <b>{x.h}</b>
+          {!compact && <p>{x.t}</p>}
+        </div>
+      ))}
+      {mv && !compact && (
+        <a className="iv-ins-i mv" href={mv.url} target="_blank" rel="noopener noreferrer">
+          <span className="iv-ins-k"><i />Market view · {mv.venue}</span>
+          <b>{mv.title}</b>
+          <p>{mv.text}</p>
+        </a>
+      )}
+    </div>
+  )
+  if (compact) return body
+  return (
+    <Card title="Insights" sub="Computed from this series' own history. Not investment advice.">
+      {body}
+    </Card>
   )
 }
 
