@@ -573,3 +573,4 @@ a.iv-ins-i.mv:hover { filter: brightness(0.98); }
 .lg-field { min-width: 0; }
 .lg-field input, .lg-field select { width: 100%; min-width: 0; box-sizing: border-box; }
 .lg-field select[data-empty='true'] { color: var(--muted); }
+.lg-field input:disabled { opacity: 0.55; cursor: not-allowed; }

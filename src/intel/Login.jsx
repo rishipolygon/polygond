@@ -31,7 +31,7 @@ export default function Login() {
   const [launch, setLaunch] = useState(null) // null | 'pending' | 'go'
   const [msg, setMsg] = useState(null) // { kind: 'ok' | 'err', text }
   const [step, setStep] = useState(1) // sign-up: 1 = email and password, 2 = about you
-  const [prof, setProf] = useState({ first_name: '', last_name: '', company: '', phone: '', industry: '', heard_from: '' })
+  const [prof, setProf] = useState({ first_name: '', last_name: '', role: '', company: '', phone: '', industry: '', heard_from: '' })
   const setP = (k, v) => setProf((p) => ({ ...p, [k]: v }))
   const switchMode = (m) => { setMode(m); setStep(1); setMsg(null) }
 
@@ -55,6 +55,7 @@ export default function Login() {
       if (mode === 'signup') {
         setLaunch('pending')
         const clean = Object.fromEntries(Object.entries(prof).map(([k, v]) => [k, v.trim()]))
+        if (clean.role === 'Student') clean.company = ''
         const data = await auth.signUp(email, password, { ...clean, signed_up_at: new Date().toISOString() })
         if (data.session) { go(); return }
         setLaunch(null)

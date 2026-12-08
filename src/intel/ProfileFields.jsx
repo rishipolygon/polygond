@@ -4,7 +4,7 @@ import { INDUSTRIES, HEARD, ROLES } from './profile.js'
 export default function ProfileFields({ v, set, full = false }) {
   const field = (k, label, props = {}) => (
     <label className="lg-field">
-      <span>{label}{props.required === false && <em> · optional</em>}</span>
+      <span>{label}{props.required === false && !props.disabled && <em> · optional</em>}</span>
       <input value={v[k]} onChange={(e) => set(k, e.target.value)} required {...props} />
     </label>
   )
@@ -17,21 +17,21 @@ export default function ProfileFields({ v, set, full = false }) {
       </select>
     </label>
   )
+  const student = v.role === 'Student'
+  const off = { disabled: true, required: false, value: '', placeholder: 'Not needed for students' }
   return (
     <div className="lg-fields">
       <div className="lg-two">
         {field('first_name', 'First name', { autoComplete: 'given-name' })}
         {field('last_name', 'Last name', { autoComplete: 'family-name' })}
       </div>
-      {field('company', 'Company', { autoComplete: 'organization' })}
-      {full && field('job_title', 'Job title', { autoComplete: 'organization-title', required: false })}
+      {select('role', 'Role', ROLES, !full)}
+      <div className={full ? 'lg-two' : ''}>
+        {field('company', 'Company', student ? off : { autoComplete: 'organization' })}
+        {full && field('job_title', 'Job title', student ? off : { autoComplete: 'organization-title', required: false })}
+      </div>
       {field('phone', 'Phone number', { type: 'tel', autoComplete: 'tel', inputMode: 'tel', placeholder: '+1 403 555 0123', pattern: '[0-9+()\\-. ]{7,20}', title: 'Use digits, spaces, +, - or brackets' })}
-      {full ? (
-        <div className="lg-two">
-          {select('industry', 'Industry', INDUSTRIES)}
-          {select('role', 'Role', ROLES, false)}
-        </div>
-      ) : select('industry', 'Industry', INDUSTRIES)}
+      {select('industry', 'Industry', INDUSTRIES)}
       {select('heard_from', 'How did you hear about us?', HEARD)}
     </div>
   )

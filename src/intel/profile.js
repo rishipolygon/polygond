@@ -21,7 +21,11 @@ export function profileOf(user) {
   }
 }
 
-export const profileDone = (user) => user?.preview || REQUIRED.every((k) => String(user?.user_metadata?.[k] || '').trim())
+export const profileDone = (user) => {
+  if (user?.preview) return true
+  const m = user?.user_metadata || {}
+  return REQUIRED.filter((k) => !(k === 'company' && m.role === 'Student')).every((k) => String(m[k] || '').trim())
+}
 
 export function displayName(user) {
   const p = profileOf(user)
