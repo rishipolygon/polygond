@@ -1,0 +1,160 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+
+// Main terminal chart. Fills its container, price axis on the right (trading
+// convention), "nice" gridlines, month/quarter/year ticks, a crosshair with
+// date and value tags on the axes, and a tag for the last value.
+// lines: [{ key, data: [[iso, v]], ref?: true, name }]
+
+const PAD = { t: 14, r: 64, b: 26, l: 10 }
+
+function niceTicks(lo, hi, n = 5) {
+  const span = hi - lo || Math.abs(hi) || 1
+  const raw = span / n
+  const pow = 10 ** Math.floor(Math.log10(raw))
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * pow).find((s) => s >= raw) || raw
+  const out = []
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(10))
+  return { ticks: out, step }
+}
+
+export const fmt = (v, unit) => {
+  if (v == null || Number.isNaN(v)) return '—'
+  const a = Math.abs(v)
+  const d = unit === 'kb/d' || a >= 1000 ? 0 : unit === 'C$ per US$' ? 4 : a >= 100 ? 1 : 2
+  return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })
+}
+
+const ts = (iso) => Date.parse(iso + 'T00:00:00Z')
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+function timeTicks(t0, t1) {
+  const days = (t1 - t0) / 864e5
+  const stepM = days > 1100 ? 12 : days > 500 ? 3 : days > 200 ? 2 : 1
+  const d = new Date(t0); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + 1)
+  while (d.getUTCMonth() % stepM) d.setUTCMonth(d.getUTCMonth() + 1)
+  const out = []
+  while (d.getTime() <= t1) {
+    const m = d.getUTCMonth()
+    out.push({ t: d.getTime(), label: m === 0 || stepM === 12 ? String(d.getUTCFullYear()) : MON[m] })
+    d.setUTCMonth(m + stepM)
+  }
+  return out
+}
+
+export default function TermChart({ lines, unit, monthly, height: tall = 380, up }) {
+  const box = useRef(null)
+  const [w, setW] = useState(800)
+  const [hover, setHover] = useState(null)
+  const height = w < 560 ? 240 : tall
+
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => setW(Math.max(280, Math.round(e.contentRect.width))))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  const g = useMemo(() => {
+    const all = lines.flatMap((l) => l.data)
+    if (all.length < 2) return null
+    const t0 = Math.min(...all.map((p) => ts(p[0])))
+    const t1 = Math.max(...all.map((p) => ts(p[0])))
+    let lo = Math.min(...all.map((p) => p[1]))
+    let hi = Math.max(...all.map((p) => p[1]))
+    const pad = (hi - lo) * 0.08 || 1
+    lo -= pad; hi += pad
+    const { ticks, step } = niceTicks(lo, hi, height > 260 ? 6 : 4)
+    const dec = step >= 1 ? 0 : step >= 0.1 ? 1 : step >= 0.01 ? 2 : 3
+    const x = (t) => PAD.l + ((t - t0) / (t1 - t0 || 1)) * (w - PAD.l - PAD.r)
+    const y = (v) => PAD.t + (1 - (v - lo) / (hi - lo)) * (height - PAD.t - PAD.b)
+    const main = lines.find((l) => !l.ref) || lines[0]
+    const dates = main.data.map((p) => p[0])
+    return { t0, t1, lo, hi, ticks, dec, x, y, main, dates, xt: timeTicks(t0, t1) }
+  }, [lines, w, height])
+
+  if (!g) return <div ref={box} className="tc-empty">No data in this range.</div>
+
+  const path = (data) => data.map((p, i) => `${i ? 'L' : 'M'}${g.x(ts(p[0])).toFixed(1)},${g.y(p[1]).toFixed(1)}`).join('')
+  const last = g.main.data[g.main.data.length - 1]
+
+  function move(e) {
+    const r = e.currentTarget.getBoundingClientRect()
+    const px = ((e.clientX - r.left) / r.width) * w
+    const t = g.t0 + ((px - PAD.l) / (w - PAD.l - PAD.r)) * (g.t1 - g.t0)
+    let best = 0
+    for (let i = 1; i < g.dates.length; i++) if (Math.abs(ts(g.dates[i]) - t) < Math.abs(ts(g.dates[best]) - t)) best = i
+    setHover(g.dates[best])
+  }
+  const hv = hover && lines.map((l) => ({ l, v: l.data.find((p) => p[0] === hover)?.[1] }))
+  const hx = hover && g.x(ts(hover))
+  const hMain = hv?.find((h) => !h.l.ref)?.v
+  const dlabel = (iso) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', monthly ? { month: 'short', year: 'numeric', timeZone: 'UTC' } : { day: '2-digit', month: 'short', year: '2-digit', timeZone: 'UTC' })
+
+  return (
+    <div ref={box} className="tc">
+      <svg viewBox={`0 0 ${w} ${height}`} width={w} height={height} onMouseMove={move} onMouseLeave={() => setHover(null)} role="img"
+        aria-label={`${g.main.name}: latest ${fmt(last[1], unit)} ${unit} on ${last[0]}`}>
+        {g.ticks.map((v) => (
+          <g key={v}>
+            <line x1={PAD.l} x2={w - PAD.r} y1={g.y(v)} y2={g.y(v)} className={v === 0 ? 'tc-zero' : 'tc-grid'} />
+            <text x={w - PAD.r + 8} y={g.y(v) + 3.5} className="tc-ax">{v.toLocaleString('en-US', { minimumFractionDigits: g.dec, maximumFractionDigits: g.dec })}</text>
+          </g>
+        ))}
+        {g.xt.map((k) => (
+          <g key={k.t}>
+            <line x1={g.x(k.t)} x2={g.x(k.t)} y1={PAD.t} y2={height - PAD.b} className="tc-vgrid" />
+            <text x={g.x(k.t)} y={height - 8} className="tc-ax" textAnchor="middle">{k.label}</text>
+          </g>
+        ))}
+        <line x1={w - PAD.r} x2={w - PAD.r} y1={PAD.t} y2={height - PAD.b} className="tc-axis" />
+        <line x1={PAD.l} x2={w - PAD.r} y1={height - PAD.b} y2={height - PAD.b} className="tc-axis" />
+
+        {lines.map((l) => <path key={l.key} d={path(l.data)} className={l.ref ? 'tc-line tc-ref' : 'tc-line'} />)}
+
+        {/* last value */}
+        <line x1={PAD.l} x2={w - PAD.r} y1={g.y(last[1])} y2={g.y(last[1])} className={`tc-lastline ${up ? 'up' : 'dn'}`} />
+        <g className={`tc-tag ${up ? 'up' : 'dn'}`}>
+          <rect x={w - PAD.r + 1} y={g.y(last[1]) - 9} width={PAD.r - 2} height="18" rx="2" />
+          <text x={w - PAD.r + 7} y={g.y(last[1]) + 4}>{fmt(last[1], unit)}</text>
+        </g>
+
+        {hover && (
+          <g className="tc-cross">
+            <line x1={hx} x2={hx} y1={PAD.t} y2={height - PAD.b} />
+            {hMain != null && <line x1={PAD.l} x2={w - PAD.r} y1={g.y(hMain)} y2={g.y(hMain)} />}
+            {hv.map(({ l, v }) => v != null && <circle key={l.key} cx={hx} cy={g.y(v)} r="3" className={l.ref ? 'ref' : ''} />)}
+            {hMain != null && (
+              <g className="tc-htag">
+                <rect x={w - PAD.r + 1} y={g.y(hMain) - 9} width={PAD.r - 2} height="18" rx="2" />
+                <text x={w - PAD.r + 7} y={g.y(hMain) + 4}>{fmt(hMain, unit)}</text>
+              </g>
+            )}
+            <g className="tc-htag">
+              <rect x={Math.min(Math.max(hx - 38, PAD.l), w - PAD.r - 76)} y={height - PAD.b + 2} width="76" height="18" rx="2" />
+              <text x={Math.min(Math.max(hx, PAD.l + 38), w - PAD.r - 38)} y={height - PAD.b + 15} textAnchor="middle">{dlabel(hover)}</text>
+            </g>
+          </g>
+        )}
+      </svg>
+      {hover && hv.length > 1 && (
+        <div className="tc-legend">
+          {hv.map(({ l, v }) => <span key={l.key}><i className={l.ref ? 'ref' : ''} />{l.name} <b>{fmt(v, unit)}</b></span>)}
+        </div>
+      )}
+      {!hover && lines.length > 1 && (
+        <div className="tc-legend">
+          {lines.map((l) => <span key={l.key}><i className={l.ref ? 'ref' : ''} />{l.name}</span>)}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function Spark({ data, up, w = 64, h = 20 }) {
+  if (!data || data.length < 2) return <svg width={w} height={h} aria-hidden="true" />
+  const vs = data.map((p) => p[1])
+  const lo = Math.min(...vs), hi = Math.max(...vs)
+  const d = vs.map((v, i) => `${i ? 'L' : 'M'}${((i / (vs.length - 1)) * (w - 2) + 1).toFixed(1)},${(h - 2 - ((v - lo) / (hi - lo || 1)) * (h - 4)).toFixed(1)}`).join('')
+  return <svg width={w} height={h} className={`spark ${up ? 'up' : 'dn'}`} aria-hidden="true"><path d={d} /></svg>
+}

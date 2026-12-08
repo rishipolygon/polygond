@@ -2,7 +2,7 @@ import '@fontsource/ibm-plex-mono/400.css'
 import '@fontsource/ibm-plex-mono/500.css'
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight, Bell, Calculator, Download, Droplet, Flame, Gauge, LayoutDashboard, LineChart,
+  ArrowRight, Bell, Download, Droplet, Flame, Gauge, LayoutDashboard, LineChart,
   Plus, ShieldCheck, Zap, FileText, Briefcase, Users,
 } from 'lucide-react'
 import EnergyField from '../components/EnergyField.jsx'
@@ -33,7 +33,6 @@ const HOW = [
 
 const NEXT = [
   { icon: Bell, t: 'Price alerts', d: 'Set a level, for example WCS–WTI wider than −$15, and get an email when it crosses.' },
-  { icon: Calculator, t: 'Netback calculator', d: 'Compare Mainline, Keystone, TMX and rail back to Hardisty.' },
   { icon: LayoutDashboard, t: 'Executive summary', d: 'Five numbers and one line each, every morning.' },
 ]
 
@@ -171,7 +170,7 @@ export default function IntelLanding() {
             <span className="au-eyebrow">Coming next</span>
             <h2>On the roadmap</h2>
           </div>
-          <div className="ix-three">
+          <div className="hm-ways">
             {NEXT.map(({ icon: Icon, t, d }) => (
               <div key={t} className="au-card hm-area ix-next">
                 <span className="au-icon"><Icon size={22} /></span>
