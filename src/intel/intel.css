@@ -18,6 +18,8 @@
   --pi-green-dim: rgba(34, 197, 94, 0.12);
   --pi-red: #f05252;
   --pi-amber: #f5b83d;
+  --pi-top: rgba(0, 0, 0, 0.92);
+  --pi-err: #ffb4b4;
   --pi-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   min-height: 100vh;
   background: var(--pi-bg);
@@ -67,7 +69,7 @@
 .pi-notice p { margin: 0; font-size: 0.9rem; color: var(--pi-text-2); }
 .pi-msg { margin: 0; font-size: 0.85rem; padding: 0.6rem 0.75rem; border-radius: 6px; }
 .pi-msg-ok { color: var(--pi-green-2); background: var(--pi-green-dim); }
-.pi-msg-err { color: #ffb4b4; background: rgba(240, 82, 82, 0.12); }
+.pi-msg-err { color: var(--pi-err); background: rgba(240, 82, 82, 0.12); }
 .pi-alt { display: flex; justify-content: space-between; gap: 1rem; }
 .pi-alt button, .pi-switch button { background: none; border: 0; padding: 0; color: var(--pi-green); font-size: 0.85rem; }
 .pi-alt button:hover, .pi-switch button:hover { text-decoration: underline; }
@@ -76,7 +78,7 @@
 
 /* —— terminal frame —— */
 .pi-term { min-height: 100vh; display: flex; flex-direction: column; }
-.pi-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 1.4rem; padding: 0 1.2rem; height: 52px; background: rgba(0, 0, 0, 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--pi-line); }
+.pi-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 1.4rem; padding: 0 1.2rem; height: 52px; background: var(--pi-top); backdrop-filter: blur(8px); border-bottom: 1px solid var(--pi-line); }
 .pi-tabs { display: flex; gap: 0.2rem; overflow-x: auto; scrollbar-width: none; flex: 1; }
 .pi-tabs button { background: none; border: 0; padding: 0.45rem 0.7rem; border-radius: 4px; font: 500 0.72rem var(--pi-mono); letter-spacing: 0.08em; color: var(--pi-muted); white-space: nowrap; }
 .pi-tabs button:hover { color: var(--pi-text); }
@@ -151,9 +153,9 @@
 .pi .dash-area { fill: var(--pi-green); fill-opacity: 0.08; stroke: none; }
 .pi .dash-dot { fill: var(--pi-green); }
 .pi .dash-cross { stroke: var(--pi-text-2); stroke-opacity: 0.5; stroke-width: 1; stroke-dasharray: 2 2; }
-.pi .dash-hdot { fill: var(--pi-green); stroke: #000; stroke-width: 2; }
+.pi .dash-hdot { fill: var(--pi-green); stroke: var(--pi-bg); stroke-width: 2; }
 .pi .dash-hdot-muted { fill: var(--pi-muted); }
-.pi .dash-tip { position: absolute; top: -0.4rem; transform: translate(-50%, -100%); pointer-events: none; z-index: 3; display: grid; gap: 0.15rem; padding: 0.4rem 0.55rem; border-radius: 4px; white-space: nowrap; background: #000; border: 1px solid var(--pi-green); box-shadow: none; font: 0.72rem var(--pi-mono); color: var(--pi-muted); }
+.pi .dash-tip { position: absolute; top: -0.4rem; transform: translate(-50%, -100%); pointer-events: none; z-index: 3; display: grid; gap: 0.15rem; padding: 0.4rem 0.55rem; border-radius: 4px; white-space: nowrap; background: var(--pi-bg); border: 1px solid var(--pi-green); box-shadow: none; font: 0.72rem var(--pi-mono); color: var(--pi-muted); }
 .pi .dash-tip strong { color: var(--pi-text); }
 .pi .dash-key { display: inline-block; width: 12px; height: 2px; background: var(--pi-green); vertical-align: middle; margin-right: 0.35rem; }
 .pi .dash-key-muted { background: var(--pi-muted); }
@@ -168,3 +170,30 @@
   .pi-hint { display: none; }
 }
 @media (max-width: 640px) { .pi-grid { grid-template-columns: minmax(0, 1fr); } .pi-body { padding: 1rem 0.8rem 2.5rem; } .pi-live { display: none; } }
+
+/* —— light mode (follows the site switch; toggle in the terminal bar) —— */
+:root[data-theme='light'] .pi {
+  --pi-bg: #f6f8f7;
+  --pi-panel: #ffffff;
+  --pi-panel-2: #f9fbfa;
+  --pi-line: #e3e9e6;
+  --pi-line-2: #d3ddd8;
+  --pi-text: #0b1510;
+  --pi-text-2: #3e4c45;
+  --pi-muted: #6b7972;
+  --pi-green: #16a34a;
+  --pi-green-2: #15803d;
+  --pi-green-dim: rgba(22, 163, 74, 0.1);
+  --pi-red: #dc2626;
+  --pi-amber: #b45309;
+  --pi-top: rgba(255, 255, 255, 0.92);
+  --pi-err: #b91c1c;
+  color-scheme: light;
+}
+:root[data-theme='light'] .pi-login-side { background: radial-gradient(120% 80% at 0% 100%, rgba(22, 163, 74, 0.12), transparent 60%), #eef4f0; }
+:root[data-theme='light'] .pi .dash-area { fill-opacity: 0.1; }
+.pi .theme-toggle { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 5px; background: none; border: 1px solid var(--pi-line-2); color: var(--pi-text-2); padding: 0; }
+.pi .theme-toggle:hover { color: var(--pi-green); border-color: var(--pi-green); }
+.pi .theme-toggle svg { width: 15px; height: 15px; }
+.pi-login-tools { position: absolute; top: 1.1rem; right: 1.6rem; display: flex; align-items: center; gap: 1rem; }
+.pi-login-tools .pi-back { position: static; }
