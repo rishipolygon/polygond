@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # refresh the /dashboard data on weekdays: after the EIA/FRED updates (16:20 UTC)
+  # and at the end of the trading day (23:20 UTC)
+  schedule:
+    - cron: '20 16 * * 1-5'
+    - cron: '20 23 * * 1-5'
 
 permissions:
   contents: read
@@ -24,6 +29,10 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      # Free public market data for /dashboard. If a source fails, the last
+      # committed values ship, marked as not updated.
+      - run: npm run data
+        continue-on-error: true
       - run: npm run build
       # SPA fallback so /blog/some-post deep links work on Pages
       - run: cp dist/index.html dist/404.html
