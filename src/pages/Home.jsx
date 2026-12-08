@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { Flame, Zap, Cpu, ArrowRight, FileText, BookOpen } from 'lucide-react'
+import { Flame, Zap, Cpu, ArrowRight, FileText, BookOpen, Activity } from 'lucide-react'
+import IntelPromo from '../components/IntelPromo.jsx'
 import Subscribe from '../components/Subscribe.jsx'
 import { posts, formatDate } from '../lib/posts.js'
 import EnergyField from '../components/EnergyField.jsx'
@@ -29,14 +30,12 @@ export default function Home() {
           <EnergyField />
         </div>
         <div className="au-hero-copy">
-          {latest && (
-            <Link to={`/blog/${latest.slug}`} className="au-badge au-rise">
-              <FileText size={15} />
-              <span className="au-badge-hot">Independent research</span>
-              <i />
-              <span className="au-badge-dim"><b />New note</span>
-            </Link>
-          )}
+          <Link to="/polygon-intel" className="au-badge au-rise">
+            <Activity size={15} />
+            <span className="au-badge-hot">New: Polygon Intel</span>
+            <i />
+            <span className="au-badge-dim"><b />Live terminal</span>
+          </Link>
           <h1 className="au-rise au-d1">
             Energy, power and{' '}
             <span className="au-h1-line">
@@ -49,20 +48,23 @@ export default function Home() {
             </span>
           </h1>
           <p className="au-rise au-d2">
-            Independent research and explainers on oil and gas, power markets and the infrastructure behind AI.
+            Independent research, explainers and a live market terminal for oil and gas, power markets and the infrastructure behind AI.
           </p>
           <div className="au-cta au-rise au-d3">
             <Link to="/blog" className="au-pill au-pill-dark">Read the research</Link>
-            <Link to="/desk" className="au-pill au-pill-light">Start learning</Link>
+            <Link to="/polygon-intel" className="au-pill au-pill-light">Open Polygon Intel</Link>
           </div>
         </div>
         {latest && (
           <div className="au-hero-stat" aria-hidden="true">
             <FileText size={15} />
-            <span>{posts.length} research notes · {explainers.length} explainers · updated {formatDate(latest.date)}</span>
+            <span>{posts.length} research notes · {explainers.length} explainers · 30+ live series</span>
           </div>
         )}
       </section>
+
+      {/* Polygon Intel */}
+      <IntelPromo />
 
       {/* The newest research */}
       {latest && (
@@ -110,10 +112,10 @@ export default function Home() {
       <section className="au-sec">
         <div className="au-wrap">
           <div className="au-sec-head">
-            <span className="au-eyebrow">Two ways in</span>
-            <h2>Read the analysis, or learn the basics</h2>
+            <span className="au-eyebrow">Three ways in</span>
+            <h2>Read the analysis, learn the basics, or watch the market</h2>
           </div>
-          <div className="hm-ways">
+          <div className="hm-ways hm-ways-3">
             <Link to="/blog" className="au-card hm-way">
               <span className="au-icon"><FileText size={22} /></span>
               <span className="hm-way-count">{posts.length} notes</span>
@@ -133,6 +135,16 @@ export default function Home() {
                 how a power market sets its price. No background needed.
               </p>
               <span className="au-topic-foot">Start learning <ArrowRight size={15} /></span>
+            </Link>
+            <Link to="/polygon-intel" className="au-card hm-way hm-way-live">
+              <span className="au-icon"><Activity size={22} /></span>
+              <span className="hm-way-count">30+ series · live odds</span>
+              <h3>Polygon Intel</h3>
+              <p>
+                A live terminal for prices, spreads, balances, rates and market odds, with three
+                insights on every series. Pick your topics and it builds your dashboard.
+              </p>
+              <span className="au-topic-foot">Open Polygon Intel <ArrowRight size={15} /></span>
             </Link>
           </div>
         </div>

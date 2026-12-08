@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Flame, Zap, Cpu, ArrowRight, FileText, BookOpen, Plus } from 'lucide-react'
+import { Flame, Zap, Cpu, ArrowRight, FileText, BookOpen, Plus, Activity } from 'lucide-react'
 import Subscribe from '../components/Subscribe.jsx'
 import { posts, formatDate } from '../lib/posts.js'
 import { PILLARS } from '../lib/energy.js'
@@ -28,16 +28,20 @@ const FAQ = [
     a: 'No. Everything here is research and education. It is not a recommendation to buy or sell anything, and it is not tailored to anyone’s situation.',
   },
   {
+    q: 'What is Polygon Intel?',
+    a: 'Our live market terminal. It shows prices, spreads, balances, rates, FX and prediction-market odds on one screen, with three insights on every series and a dashboard built from the topics you pick. It is free during early access.',
+  },
+  {
     q: 'Where do the numbers come from?',
-    a: 'From primary sources wherever possible: government agencies, grid operators, regulators, exchanges and company filings. Each research note lists its sources at the end.',
+    a: 'From primary sources wherever possible: government agencies, grid operators, regulators, exchanges and company filings. Each research note lists its sources at the end, and every series in Polygon Intel names its source.',
   },
   {
     q: 'Do I need a background in energy or finance?',
     a: 'No. The Desk explainers start from the basics and assume no prior knowledge. The research notes build on them and link back where a term needs explaining.',
   },
   {
-    q: 'How do I get new research?',
-    a: 'Subscribe by email at the bottom of this page, or follow Polygon Digital on LinkedIn.',
+    q: 'How do I get new research and Polygon Intel updates?',
+    a: 'Subscribe by email at the bottom of this page, or follow Polygon Digital on LinkedIn. To use Polygon Intel, create a free account.',
   },
 ]
 
@@ -49,6 +53,7 @@ export default function About() {
     { v: posts.length, l: 'Research notes' },
     { v: explainers.length, l: 'Explainers' },
     { v: PILLARS.length, l: 'Coverage areas' },
+    { v: '30+', l: 'Live series in Intel' },
     first && { v: new Date(first.date).getUTCFullYear(), l: 'Publishing since' },
   ].filter(Boolean)
 
@@ -62,7 +67,8 @@ export default function About() {
             <h1 className="ab-title">Independent research on the energy behind AI</h1>
             <p className="ab-lead">
               Polygon Digital explains and analyses oil and gas, power markets and the infrastructure
-              behind AI, for people who want to understand how the energy system really works.
+              behind AI, for people who want to understand how the energy system really works. Polygon
+              Intel, our live terminal, puts the market numbers behind that work on one screen.
             </p>
           </div>
           <dl className="au-card ab-stats">
@@ -81,9 +87,9 @@ export default function About() {
         <div className="au-wrap">
           <div className="au-sec-head">
             <span className="au-eyebrow">What we publish</span>
-            <h2>Research for the view. The Desk for the basics.</h2>
+            <h2>Research for the view. The Desk for the basics. Intel for the market.</h2>
           </div>
-          <div className="ab-offer">
+          <div className="ab-offer ab-offer-3">
             <Link to="/blog" className="au-card ab-offer-card">
               <span className="au-icon"><FileText size={22} /></span>
               <h3>Research notes</h3>
@@ -102,6 +108,16 @@ export default function About() {
                 finance work, organised from the basics to the issues shaping each industry now.
               </p>
               <span className="au-topic-foot">{explainers.length} explainers · start learning <ArrowRight size={15} /></span>
+            </Link>
+            <Link to="/polygon-intel" className="au-card ab-offer-card hm-way-live">
+              <span className="au-icon"><Activity size={22} /></span>
+              <h3>Polygon Intel</h3>
+              <p>
+                A live terminal for crude, heavy oil, refining, gas, FX, rates and macro, with
+                Kalshi and Polymarket odds next to the prices. Three insights on every series, and a
+                dashboard built from your topics.
+              </p>
+              <span className="au-topic-foot">30+ series · open Polygon Intel <ArrowRight size={15} /></span>
             </Link>
           </div>
         </div>
@@ -184,7 +200,7 @@ export default function About() {
                   </svg>
                   LinkedIn
                 </a>
-                <a className="au-pill au-pill-light au-pill-sm" href="mailto:rishabh.yyc@gmail.com">
+                <a className="au-pill au-pill-light au-pill-sm" href="mailto:contact@polygond.com">
                   <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                     <rect x="3" y="5" width="18" height="14" rx="2" />
                     <path d="m3 7 9 6 9-6" />
@@ -224,7 +240,7 @@ export default function About() {
           <div className="au-card ab-start">
             <div>
               <span className="au-eyebrow">Where to start</span>
-              <h2>Read the latest note, or learn the basics first</h2>
+              <h2>Read the latest note, learn the basics, or open the terminal</h2>
               {latest && (
                 <p>
                   Latest: <Link to={`/blog/${latest.slug}`} className="ab-start-link">{latest.title}</Link>
@@ -235,6 +251,7 @@ export default function About() {
             <div className="ab-start-cta">
               {latest && <Link to={`/blog/${latest.slug}`} className="au-pill au-pill-dark">Read it <ArrowRight size={17} /></Link>}
               <Link to="/desk" className="au-pill au-pill-light">Start learning</Link>
+              <Link to="/polygon-intel" className="au-pill au-pill-light">Polygon Intel</Link>
             </div>
           </div>
         </div>

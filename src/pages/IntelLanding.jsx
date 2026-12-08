@@ -45,7 +45,7 @@ const USERS = [
   { icon: Briefcase, t: 'Executives', h: 'The big picture in a minute', d: 'What moved, by how much, and what the market expects next. Only the topics you pick.', why: 'Once a week: the few numbers that matter, in one minute.' },
 ]
 
-const ENT_MAIL = 'rishabh.yyc@gmail.com'
+const ENT_MAIL = 'contact@polygond.com'
 const ENT = [
   ['Your logo, colours and domain'],
   ['Built with your team, around your markets and your book'],
@@ -66,7 +66,7 @@ function SoundToggle() {
   const [on, setOn] = useState(soundOn)
   const flip = () => { setSound(!on); setOn(!on); if (!on) setTimeout(playPress, 0) }
   return (
-    <button type="button" className="ix-sound" onClick={flip} aria-pressed={on} title={on ? 'Turn sounds off' : 'Turn sounds on'}>
+    <button type="button" data-sound="none" className="ix-sound" onClick={flip} aria-pressed={on} title={on ? 'Turn sounds off' : 'Turn sounds on'}>
       {on ? <Volume2 size={16} /> : <VolumeX size={16} />}<span>{on ? 'Sound on' : 'Sound off'}</span>
     </button>
   )

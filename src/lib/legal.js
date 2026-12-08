@@ -3,7 +3,7 @@
 // are then asked to accept the new version.
 export const LEGAL_VERSION = '2026-12-08'
 export const LEGAL_DATE = 'December 8, 2026'
-export const CONTACT = 'rishabh.yyc@gmail.com'
+export const CONTACT = 'contact@polygond.com'
 
 export const DOCS = {
   terms: {
