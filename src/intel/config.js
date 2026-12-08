@@ -9,7 +9,7 @@
 //
 // In Supabase → Authentication → URL Configuration, set the Site URL to
 // https://polygond.com/intel and add https://polygond.com/intel/** as a redirect URL.
-export const SUPABASE_URL = ''
+export const SUPABASE_URL = 'https://venmgzpmfitxsqzmfslg.supabase.co'
 export const SUPABASE_ANON_KEY = 'sb_publishable_q64cLbnWT3mrE-EIJfdlRA_ml6cfNf1'
 
 export const intelConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY)
