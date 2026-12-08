@@ -16,9 +16,11 @@ export default function NoteCard({ post }) {
   const pillar = pillarOf(post)
   return (
     <Link to={`/blog/${post.slug}`} className="au-card au-note">
-      <span className="au-note-cover" aria-hidden="true"><Cover slug={post.slug} /></span>
+      <span className="au-note-cover" aria-hidden="true">
+        <Cover slug={post.slug} />
+        {pillar && <span className="au-cover-tag">{pillarLabel(pillar)}</span>}
+      </span>
       <span className="au-note-meta">
-        {pillar && <span className="au-tag">{pillarLabel(pillar)}</span>}
         <span>{formatDate(post.date)} · {readMinutes(post)} min</span>
       </span>
       <h3>{post.title}</h3>

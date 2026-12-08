@@ -5,6 +5,7 @@ import { posts } from '../lib/posts.js'
 import Share from '../components/Share.jsx'
 import { noteChip } from '../components/NoteCard.jsx'
 import { charts, CHART_TOKEN } from '../components/charts/index.js'
+import { photoFor } from '../lib/photos.js'
 import SubscribeNudge from '../components/SubscribeNudge.jsx'
 
 marked.setOptions({ gfm: true })
@@ -30,6 +31,7 @@ export default function Post() {
   const post = posts.find((p) => p.slug === slug)
   if (!post) return <Navigate to="/blog" replace />
 
+  const photo = photoFor(post.slug)
   const idx = posts.indexOf(post)
   const newer = posts[idx - 1]
   const older = posts[idx + 1]
@@ -42,6 +44,23 @@ export default function Post() {
         <span className="dk-chip">{noteChip(post)} · RISHI B.</span>
         <h1>{post.title}</h1>
       </header>
+
+      {photo && (
+        <figure className="article-hero">
+          <img
+            src={photo.src}
+            srcSet={`${photo.srcSm} 800w, ${photo.src} 1600w`}
+            sizes="(max-width: 900px) 100vw, 860px"
+            alt={photo.alt}
+            style={{ objectPosition: photo.focus }}
+            fetchPriority="high"
+            decoding="async"
+          />
+          <figcaption>
+            Photo: <a href={photo.page} target="_blank" rel="noopener noreferrer">{photo.author}</a>, {photo.license}, via Wikimedia Commons
+          </figcaption>
+        </figure>
+      )}
 
       <article className="article">
         {splitBody(post.body).map((part, i) =>

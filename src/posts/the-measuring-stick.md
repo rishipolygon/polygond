@@ -1,6 +1,9 @@
 ---
 title: "The measuring stick: why the dollar, not the Strait of Hormuz, may be pulling oil down"
 date: 2026-07-10
+photo: File:Fog over Preemraff oil refinery by Brofjorden 2.jpg
+photo_alt: An oil refinery in fog
+photo_focus: 50% 50%
 summary: Oil has round-tripped its entire war spike even though Hormuz transit is still choked, and gold, silver, Bitcoin, and megacap stocks fell right alongside it. One underappreciated variable ties them together: a strengthening US dollar. Here is the case for watching the measuring stick, not the barrel.
 tags: macro, oil, fed
 ---

@@ -37,9 +37,11 @@ The reader works in physical commodity marketing. Find the mechanism: flows, who
 
 ## 4. Art
 
+- Photo: find one real photograph of the physical subject with `npm run photo:search -- "<query>"` (only lines marked `ok` have an accepted licence; prefer 1.3 to 1.8 aspect, at least 1600px wide, no photo that centres on a named person; crowds are fine). Add `photo: File:<name>`, `photo_alt:` and `photo_focus:` under `date:` in the front matter, then run `npm run photos`. This drives the card thumbnail, the top of the note and the share cards.
+
 - Cover: add a monochrome component to `src/lib/covers.jsx` (follow `KeyMan` or `BorrowedHand`) and register it in the `covers` map under the slug.
 - Share card: add an `art<Name>()` function to `scripts/build-og-images.mjs` (follow `artKeyMan`) and register it in its `ART` map.
-- Run `npm run og` and `npm run rss`.
+- Run `npm run og`, `npm run stories` and `npm run rss`.
 
 ## 5. Verify, gating the commit
 
@@ -52,7 +54,7 @@ Then `npx vite preview --port 4173` in the background and screenshot `/blog/<slu
 
 ## 6. Commit and publish
 
-- Stage only the post, the art files, `public/rss.xml`, and `public/og/<slug>.png`. Commit message: `Post: <short title>`.
+- Stage only the post, the art files, `public/rss.xml`, `src/lib/photos.json`, `public/photos/<slug>*.jpg`, `public/og/<slug>.png` and `public/story/<slug>.png`. Commit message: `Post: <short title>`.
 - Push to the session's working branch (`git push -u origin <branch>`).
 - Publishing means getting the commit onto `main`:
   - If the user asked to post or publish, open a PR from the branch to `main` with the GitHub MCP tools and merge it (squash), or push to `main` directly if the session allows it. Their request to post is the go-ahead; don't ask again.

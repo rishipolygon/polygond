@@ -1,6 +1,9 @@
 ---
 title: "The crown jewel: FIFA priced 20% of the World Cup and unpriced it in four days"
 date: 2026-08-05
+photo: File:Levi's Stadium 2026 FIFA World Cup Australia v. Paraguay.jpg
+photo_alt: A packed stadium during a 2026 FIFA World Cup match
+photo_focus: 50% 50%
 summary: On July 28 FIFA proposed selling roughly 20% of a new subsidiary holding the commercial rights to the World Cup, at a $20 billion valuation, to a group led by Joshua Kushner's Thrive Capital. Four days later it was dead. The terms were not the problem. This is what the collapse says about outside capital in sport, and why the answer to "is private equity good for the teams" is usually a question about duration and consent instead.
 tags: sport, private equity, governance
 ---

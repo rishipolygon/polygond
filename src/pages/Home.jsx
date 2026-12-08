@@ -77,9 +77,11 @@ export default function Home() {
             </div>
             <div className="hm-latest">
               <Link to={`/blog/${latest.slug}`} className="au-card hm-feature">
-                <span className="hm-feature-cover" aria-hidden="true"><Cover slug={latest.slug} /></span>
+                <span className="hm-feature-cover" aria-hidden="true">
+                  <Cover slug={latest.slug} size="lg" eager />
+                  {pillarOf(latest) && <span className="au-cover-tag">{pillarLabel(pillarOf(latest))}</span>}
+                </span>
                 <span className="hm-meta">
-                  {pillarOf(latest) && <span className="au-tag">{pillarLabel(pillarOf(latest))}</span>}
                   <span>{formatDate(latest.date)} · {readMinutes(latest)} min read</span>
                 </span>
                 <h3>{latest.title}</h3>

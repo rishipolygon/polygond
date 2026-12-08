@@ -12,9 +12,13 @@ good reason to be there.
 
 ## Five principles
 
-**1. The number is the picture.**
-Polygon has no stock photos, mascots or illustrations to lean on. Its imagery is
-figures and charts. A large "122 GW" with a clear label beats any graphic.
+**1. The number is the picture, the photo is the place.**
+Inside a note, imagery is figures and charts. A large "122 GW" with a clear label
+beats any graphic. Each note also has one real photograph of the physical thing
+it is about (the plant, the wires, the tanker, the trading floor). It is used for
+the thumbnail, the top of the note and the share cards. No generic stock photos,
+no mascots, no AI-made images, no photo that centres on a named person. Photos come from
+Wikimedia Commons under an open licence and always carry a credit.
 
 **2. Black, white and grey.**
 Colour is not used to decorate or to emphasise. Emphasis comes from size, weight
@@ -43,6 +47,7 @@ the same publication.
 | Charts | One finding per chart, stated in the title. Direct labels. Source underneath |
 | Motion | Slow and small. Off when the reader asks for reduced motion |
 | Mark | The nested hexagon with the Polygon Digital wordmark |
+| Photos | One per note, full colour, cropped by `photo_focus`, dark scrim under any text, credit shown |
 
 **Where decoration is allowed:** the homepage hero only. The soft glow, gradient
 pill and floating icons give the front door some character. Research pages, note
