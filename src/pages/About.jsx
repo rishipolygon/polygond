@@ -3,6 +3,7 @@ import { Flame, Zap, Cpu, ArrowRight, FileText, BookOpen, Plus, Activity } from 
 import Subscribe from '../components/Subscribe.jsx'
 import { posts, formatDate } from '../lib/posts.js'
 import { PILLARS } from '../lib/energy.js'
+import Mark from '../components/Mark.jsx'
 import { explainers } from '../lib/learn.js'
 
 // About: for someone landing here for the first time. In order: what this is,
@@ -251,7 +252,7 @@ export default function About() {
             <div className="ab-start-cta">
               {latest && <Link to={`/blog/${latest.slug}`} className="au-pill au-pill-dark">Read it <ArrowRight size={17} /></Link>}
               <Link to="/desk" className="au-pill au-pill-light">Start learning</Link>
-              <Link to="/polygon-intel" className="au-pill au-pill-light">Polygon Intel</Link>
+              <Link to="/polygon-intel" className="au-pill au-pill-light au-pill-intel"><Mark size={18} />Polygon Intel</Link>
             </div>
           </div>
         </div>
