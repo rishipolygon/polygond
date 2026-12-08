@@ -14,7 +14,6 @@ export default function Nav() {
         <div className="au-links">
           <NavLink to="/" end className="au-link-home">Home</NavLink>
           <NavLink to="/blog">Research</NavLink>
-          <NavLink to="/intel" className="au-link-intel">Intel</NavLink>
           <NavLink to="/desk">Desk</NavLink>
           {BRIEFS_PAGE_ENABLED && <NavLink to="/brief">Brief</NavLink>}
           <NavLink to="/about">About</NavLink>
@@ -22,6 +21,7 @@ export default function Nav() {
         <div className="au-nav-end">
           <ThemeToggle />
           <Link to="/blog" className="au-pill au-pill-dark au-pill-sm">Read research</Link>
+          <Link to="/polygon-intel" className="au-pill au-pill-green au-pill-sm"><span className="pil-nav-long">Polygon </span>Intel</Link>
         </div>
       </nav>
     </header>

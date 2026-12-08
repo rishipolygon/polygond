@@ -7,6 +7,7 @@ import Home from './pages/Home.jsx'
 import Blog from './pages/Blog.jsx'
 import Post from './pages/Post.jsx'
 import About from './pages/About.jsx'
+import IntelLanding from './pages/IntelLanding.jsx'
 import Desk from './pages/Desk.jsx'
 import Explainer from './pages/Explainer.jsx'
 import Briefs from './pages/Briefs.jsx'
@@ -54,6 +55,7 @@ export default function App() {
           <Route path="/brief" element={BRIEFS_PAGE_ENABLED ? <Briefs /> : <Navigate to="/" replace />} />
           <Route path="/brief/:slug" element={<Brief />} />
           <Route path="/dashboard" element={<Navigate to="/intel" replace />} />
+          <Route path="/polygon-intel" element={<IntelLanding />} />
           <Route path="/about" element={<About />} />
           <Route path="/desk" element={<Desk />} />
           <Route path="/desk/:slug" element={<Explainer />} />

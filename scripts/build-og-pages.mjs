@@ -121,6 +121,12 @@ const ROUTES = [
       'Polygon Intel: WTI, WCS, Brent, crack spreads, Henry Hub, Alberta gas, US storage and Canadian pipeline egress in one terminal, each with its source and a CSV download.',
   },
   {
+    route: 'polygon-intel',
+    title: 'Polygon Intel · Market intelligence for energy desks',
+    description:
+      'Crude differentials, gas, Canadian pipeline egress and power in one terminal. Every number sourced, every series downloads as CSV. Free during early access.',
+  },
+  {
     route: 'intel/login',
     title: 'Sign in · Polygon Intel',
     description: 'Sign in to Polygon Intel, market intelligence for energy desks.',

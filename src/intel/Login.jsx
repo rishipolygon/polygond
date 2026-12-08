@@ -7,7 +7,7 @@ import IntelMark from './IntelMark.jsx'
 export default function Login() {
   const auth = useAuth()
   const [params] = useSearchParams()
-  const [mode, setMode] = useState(params.get('reset') ? 'newpass' : 'signin')
+  const [mode, setMode] = useState(params.get('reset') ? 'newpass' : params.get('mode') === 'signup' ? 'signup' : 'signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
