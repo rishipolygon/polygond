@@ -7,6 +7,7 @@ import EnergyField from '../components/EnergyField.jsx'
 import { pillarLabel, pillarOf } from '../lib/energy.js'
 import Cover from '../lib/covers.jsx'
 import { readMinutes } from '../components/NoteCard.jsx'
+import Mark from '../components/Mark.jsx'
 import { INDUSTRIES, explainers } from '../lib/learn.js'
 
 // Home: what Polygon is in one screen, then the newest research, the two ways
@@ -52,7 +53,7 @@ export default function Home() {
           </p>
           <div className="au-cta au-rise au-d3">
             <Link to="/blog" className="au-pill au-pill-dark">Read the research</Link>
-            <Link to="/polygon-intel" className="au-pill au-pill-light">Open Polygon Intel</Link>
+            <Link to="/polygon-intel" className="au-pill au-pill-light au-pill-intel"><Mark size={18} />Open Polygon Intel</Link>
           </div>
         </div>
         {latest && (
