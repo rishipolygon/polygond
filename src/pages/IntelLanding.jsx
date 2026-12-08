@@ -1,7 +1,9 @@
 import '@fontsource/ibm-plex-mono/400.css'
 import '@fontsource/ibm-plex-mono/500.css'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Sparkles, Bell, Building2, Check, Clock, Database, Fuel, Globe, Landmark, LineChart, Mail, Newspaper, Percent, RefreshCw, Briefcase, SlidersHorizontal, Smartphone, Users, Sigma } from 'lucide-react'
+import { bindUiSounds, soundOn, setSound, playPress } from '../intel/sound.js'
+import { ArrowRight, Sparkles, Bell, Building2, Check, Clock, Database, Fuel, Globe, Landmark, LineChart, Mail, Newspaper, Percent, RefreshCw, Briefcase, SlidersHorizontal, Smartphone, Volume2, VolumeX, Users, Sigma } from 'lucide-react'
 import EnergyField from '../components/EnergyField.jsx'
 
 // Product page for Polygon Intel. Same layout and components as the research
@@ -59,9 +61,22 @@ const NEXT = [
   { icon: Newspaper, t: 'Energy news', d: 'The headlines that move your topics, next to the prices.' },
 ]
 
+// Sound on/off for visitors who have no account menu yet.
+function SoundToggle() {
+  const [on, setOn] = useState(soundOn)
+  const flip = () => { setSound(!on); setOn(!on); if (!on) setTimeout(playPress, 0) }
+  return (
+    <button type="button" className="ix-sound" onClick={flip} aria-pressed={on} title={on ? 'Turn sounds off' : 'Turn sounds on'}>
+      {on ? <Volume2 size={16} /> : <VolumeX size={16} />}<span>{on ? 'Sound on' : 'Sound off'}</span>
+    </button>
+  )
+}
+
 export default function IntelLanding() {
+  useEffect(() => bindUiSounds(document.body), [])
   return (
     <div className="ix-theme">
+      <SoundToggle />
       <section className="au-hero">
         <div className="au-hero-bg" aria-hidden="true">
           <span className="au-blob au-blob-1" />
@@ -72,7 +87,7 @@ export default function IntelLanding() {
           <EnergyField />
         </div>
         <div className="au-hero-copy">
-          <Link to="/intel/login?mode=signup" className="au-badge au-rise">
+          <Link data-sound="open" to="/intel/login?mode=signup" className="au-badge au-rise">
             <LineChart size={15} />
             <span className="au-badge-hot">Polygon Intel</span>
             <i />
@@ -94,8 +109,8 @@ export default function IntelLanding() {
             Built for the people who make the call.
           </p>
           <div className="au-cta au-rise au-d3">
-            <Link to="/intel/login?mode=signup" className="au-pill au-pill-dark">Create a free account</Link>
-            <Link to="/intel/login" className="au-pill au-pill-light">Sign in</Link>
+            <Link data-sound="open" to="/intel/login?mode=signup" className="au-pill au-pill-dark">Create a free account</Link>
+            <Link data-sound="open" to="/intel/login" className="au-pill au-pill-light">Sign in</Link>
           </div>
         </div>
         <div className="au-hero-stat" aria-hidden="true">
@@ -231,8 +246,8 @@ export default function IntelLanding() {
               <p>Free during early access. Sign up with your work email.</p>
             </div>
             <div className="ab-start-cta">
-              <Link to="/intel/login?mode=signup" className="au-pill au-pill-dark">Create a free account <ArrowRight size={17} /></Link>
-              <Link to="/intel/login" className="au-pill au-pill-light">Sign in</Link>
+              <Link data-sound="open" to="/intel/login?mode=signup" className="au-pill au-pill-dark">Create a free account <ArrowRight size={17} /></Link>
+              <Link data-sound="open" to="/intel/login" className="au-pill au-pill-light">Sign in</Link>
             </div>
           </div>
         </div>

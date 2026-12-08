@@ -49,3 +49,55 @@ export function playTick() {
   const a = ac(); if (!a) return
   note(a, 1320, a.currentTime, 0.08, 0.025, 'triangle')
 }
+
+// A very soft blip when the pointer moves onto a button or card.
+// Browsers keep audio locked until the first click, so this is quiet until then.
+let lastHover = 0
+export function playHover() {
+  if (!soundOn() || !ctx || ctx.state !== 'running') return
+  const now = performance.now(); if (now - lastHover < 70) return
+  lastHover = now
+  note(ctx, 2093, ctx.currentTime, 0.05, 0.008, 'sine')
+}
+
+// A short two-step click for buttons and links.
+export function playPress() {
+  if (!soundOn()) return
+  const a = ac(); if (!a) return
+  const t = a.currentTime
+  note(a, 880, t, 0.07, 0.03, 'triangle')
+  note(a, 1320, t + 0.045, 0.1, 0.022, 'triangle')
+}
+
+// A bright rising chord for the main call to action (sign up, sign in).
+export function playOpen() {
+  if (!soundOn()) return
+  const a = ac(); if (!a) return
+  const t = a.currentTime
+  ;[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => note(a, f, t + i * 0.055, 0.45, 0.03))
+}
+
+// Attach hover and click sounds to every link, button and card inside root.
+// Returns a cleanup function.
+export function bindUiSounds(root) {
+  if (!root) return () => {}
+  const SEL = 'a, button, [role="button"], .au-card, .ix-feat-card, .ix-chip'
+  const fine = typeof window !== 'undefined' && window.matchMedia?.('(hover: hover)').matches
+  let cur = null
+  const over = (e) => {
+    const el = e.target.closest?.(SEL)
+    if (el === cur) return
+    cur = el
+    if (el && root.contains(el) && fine) playHover()
+  }
+  const down = (e) => {
+    const el = e.target.closest?.(SEL)
+    if (!el || !root.contains(el)) { ac(); return }
+    if (el.dataset.sound === 'open') playOpen()
+    else if (el.matches('a, button, [role="button"]')) playPress()
+    else ac()
+  }
+  root.addEventListener('pointerover', over)
+  root.addEventListener('pointerdown', down)
+  return () => { root.removeEventListener('pointerover', over); root.removeEventListener('pointerdown', down) }
+}
