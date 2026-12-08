@@ -70,7 +70,7 @@ const VIEWS = [
   ['overview', 'Overview'],
   ['markets', 'Markets'],
   ['technicals', 'Technicals'],
-  // CMA and Outlook are switched off for now (WtiCma.jsx, Outlook.jsx keep the code)
+  // Outlook is switched off for now (Outlook.jsx keeps the code)
   ['balances', 'Balances'],
   ['macro', 'Macro'],
   ['odds', 'Odds'],
