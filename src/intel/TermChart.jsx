@@ -20,7 +20,8 @@ function niceTicks(lo, hi, n = 5) {
 export const fmt = (v, unit) => {
   if (v == null || Number.isNaN(v)) return '—'
   const a = Math.abs(v)
-  const d = unit === 'kb/d' || a >= 1000 ? 0 : /per/.test(unit || '') ? 4 : unit === 'index' ? 1 : a >= 100 ? 1 : 2
+  // prices keep cents at any level ($100.25, not 100.3); flows, Bcf and big numbers are whole
+  const d = unit === 'kb/d' || unit === 'Bcf' || a >= 1000 ? 0 : /per/.test(unit || '') ? 4 : unit === 'index' ? 1 : unit === 'US$/MMBtu' || unit === 'US$/gal' ? 3 : 2
   return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })
 }
 
