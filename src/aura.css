@@ -783,3 +783,9 @@ a.au-card:hover { transform: translateY(-4px); box-shadow: var(--au-shadow-card-
 .footer-legal a:hover { color: var(--au-ink-2); }
 .footer-fine { margin: 0.9rem 0 0; padding: 0; font-size: 0.76rem; line-height: 1.5; color: var(--muted); }
 .footer-fine a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Sound toggle on the Polygon Intel product page */
+.ix-sound { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 60; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 0.9rem; border-radius: 999px; border: 1px solid var(--au-glass-edge); background: var(--au-glass-strong); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); box-shadow: var(--au-shadow-sm); color: var(--au-ink-2); font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: transform 0.2s ease, color 0.2s ease; }
+.ix-sound:hover { transform: translateY(-1px); color: var(--au-ink); }
+.ix-sound[aria-pressed="true"] svg { color: var(--flare); }
+@media (max-width: 640px) { .ix-sound span { display: none; } .ix-sound { padding: 0.6rem; right: 1rem; bottom: 1rem; } }
