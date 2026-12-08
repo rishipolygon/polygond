@@ -10,7 +10,7 @@
 // }
 import { BRAND, canvas, drawWordmark, roundRect, wordmarkPng, fontsReady } from './brand.js'
 import { fmt } from './TermChart.jsx'
-import { CMA, FORECASTS } from './cma.js'
+import { FORECASTS } from './forecasts.js'
 
 const today = () => new Date().toISOString().slice(0, 10)
 const long = (iso) => new Date((iso || today()) + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
@@ -493,13 +493,40 @@ export function outlookExport(data) {
       cols: [{ h: 'Market', w: 22 }, { h: 'Group', w: 16 }, { h: 'Net', w: 12, num: '#,##0', dp: 0, tone: signTone }, { h: 'Week change', w: 12, num: '#,##0', dp: 0, tone: signTone }, { h: '% of OI', w: 10, num: '0.0' }, { h: '3-year pctile', w: 12, num: '0', dp: 0 }],
       rows: data.cot.markets.map((m) => [m.name, m.who, m.net, m.chg, m.netPctOi, m.pctile]) })
   }
-  sheets.push({ name: 'CMA', title: `${CMA.provider}, ${CMA.edition}`, note: `${CMA.horizon}. Long-run averages, not a forecast for any one year.`,
-    cols: [{ h: 'Group', w: 14 }, { h: 'Asset class', w: 30, pw: 2 }, { h: 'Expected return', w: 15, num: '0.0%', show: (v) => `${(v * 100).toFixed(1)}%` }, { h: 'Last year', w: 12, num: '0.0%', show: (v) => (v == null ? '-' : `${(v * 100).toFixed(1)}%`) }],
-    rows: CMA.rows.map((r) => [r.group, r.name, r.ret / 100, r.prior == null ? null : r.prior / 100]) })
   return {
-    slug: 'outlook', title: 'Outlook: forecasts, curves and positioning', sub: 'Agency price forecasts, NYMEX futures curves, CFTC positioning and long-term capital market assumptions',
+    slug: 'outlook', title: 'Outlook: forecasts, curves and positioning', sub: 'Agency price forecasts, NYMEX futures curves and CFTC positioning',
     asOf: data.generated?.slice(0, 10),
     stats: F.rows.map((r) => [`${r.name}, EIA ${y2}`, `$${r.eia[y2].toFixed(2)} ${r.unit.replace('US$/', '/')}`]),
+    sheets,
+  }
+}
+
+// WTI CMA: current month by day, forward months, strips, history
+export function cmaExport(m) {
+  const c = m.current, fx = m.fx, cadOf = (v) => (v == null || fx == null ? null : +(v * fx).toFixed(4))
+  const sheets = [
+    { name: `${c.label} by day`, title: `WTI CMA, ${c.label}: daily prices`, note: `Roll after ${c.roll}: ${c.leg1} for ${c.n1} days, ${c.leg2} for ${c.n2} days. Equal weight per NYMEX trading day.`,
+      cols: [{ h: 'Day', w: 7, num: '0', dp: 0 }, { h: 'Date', w: 13, date: true }, { h: 'Contract', w: 11 }, { h: 'US$/bbl', w: 11, num: '0.00' }, { h: 'C$/bbl', w: 11, num: '0.00' }, { h: 'Status', w: 18 }],
+      rows: c.rows.map((r, i) => [i + 1, r.date, r.leg === 1 ? c.leg1 : c.leg2, r.usd, cadOf(r.usd), r.actual ? 'Settled' : r.flat ? 'Projected (flat)' : 'Projected']) },
+  ]
+  if (m.forward.length) sheets.push({ name: 'Forward months', title: 'Forward CMA by production month', note: 'CMA(M) = (CL[M+1] x n1 + CL[M+2] x n2) / (n1 + n2).',
+    cols: [{ h: 'Month', w: 12 }, { h: 'Leg 1', w: 9 }, { h: 'Leg 1 US$', w: 10, num: '0.00' }, { h: 'Leg 2', w: 9 }, { h: 'Leg 2 US$', w: 10, num: '0.00' }, { h: 'n1', w: 6, num: '0', dp: 0 }, { h: 'n2', w: 6, num: '0', dp: 0 }, { h: 'CMA US$', w: 11, num: '0.00' }, { h: 'CMA C$', w: 11, num: '0.00' }],
+    rows: m.forward.map((f) => [f.label, f.leg1, f.p1, f.leg2, f.p2, f.n1, f.n2, f.usd, cadOf(f.usd)]) })
+  if (m.strips.length) sheets.push({ name: 'Strips', title: 'Strip averages', cols: [{ h: 'Period', w: 12 }, { h: 'US$/bbl', w: 11, num: '0.00' }, { h: 'C$/bbl', w: 11, num: '0.00' }, { h: 'Months', w: 8, num: '0', dp: 0 }],
+    rows: m.strips.map((s) => [s.period, s.usd, cadOf(s.usd), s.months]) })
+  sheets.push({ name: 'Monthly history', title: 'Final calendar month averages', cols: [{ h: 'Month', w: 12 }, { h: 'US$/bbl', w: 11, num: '0.00' }, { h: 'C$/bbl', w: 11, num: '0.00' }, { h: 'USD/CAD', w: 10, num: '0.0000', dp: 4 }, { h: 'Days', w: 7, num: '0', dp: 0 }],
+    rows: [...m.history].reverse().map((h) => [h.label, h.usd, h.cad, h.fx, h.days]) })
+  return {
+    slug: `wti-cma-${c.ym[0]}-${String(c.ym[1]).padStart(2, '0')}`, title: `WTI calendar month average, ${c.label}`,
+    sub: `NYMEX prompt settles, equal weight per trading day${m.estimate ? ' (estimate from Cushing spot until the futures feed loads)' : ''}`,
+    source: m.source, asOf: m.asOf,
+    stats: [
+      [`Projected ${c.label} CMA`, `US$${c.projected.toFixed(2)}${fx ? ` / C$${(c.projected * fx).toFixed(2)}` : ''}`],
+      ['Month to date', c.mtd == null ? '-' : `US$${c.mtd.toFixed(2)} (${c.settledDays} of ${c.days} days)`],
+      ...(m.history.length ? [[`${m.history.at(-1).label} final`, `US$${m.history.at(-1).usd.toFixed(2)}`]] : []),
+      ['Prompt roll', `${c.leg1} to ${c.leg2} (${c.n1}:${c.n2} days)`],
+      ...(fx ? [['USD/CAD', fx.toFixed(4)]] : []),
+    ],
     sheets,
   }
 }

@@ -1,13 +1,13 @@
 import { ArrowUpRight } from 'lucide-react'
 import TermChart, { fmt } from './TermChart.jsx'
-import { CMA, FORECASTS } from './cma.js'
+import { FORECASTS } from './forecasts.js'
 import ExportMenu from './ExportMenu.jsx'
 import { outlookExport } from './exports.js'
 
 // Outlook: what markets and institutions project.
 // 1. NYMEX futures curves (WTI, Henry Hub), contracts 1-4, from the EIA
 // 2. CFTC positioning in CME, NYMEX, COMEX and CBOT futures
-// 3. Long-term capital market assumptions (cma.js)
+// 3. Agency price forecasts (forecasts.js)
 
 const dfmt = (iso) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 
@@ -30,8 +30,6 @@ export default function Outlook({ data, Card, go }) {
       <h2 className="iv-sec">Price forecasts <small>Crude oil and natural gas, annual averages</small></h2>
       <ForecastCard data={data} Card={Card} />
 
-      <h2 className="iv-sec">Long-term projections <small>Capital market assumptions</small></h2>
-      <CmaCard Card={Card} />
     </div>
   )
 }
@@ -140,36 +138,8 @@ function ForecastCard({ data, Card }) {
           ))}
         </div>
       </div>
-      <p className="iv-src-note">Forecasts, not our view. EIA sees inventories building in 2027 as supply recovers, so prices ease through the year. J.P. Morgan's CMAs below give a return for commodities as a group, not a WTI price. NYMEX M4 is the fourth futures contract, the market's price for delivery about four months out.
+      <p className="iv-src-note">Forecasts, not our view. EIA sees inventories building in 2027 as supply recovers, so prices ease through the year. NYMEX M4 is the fourth futures contract, the market's price for delivery about four months out.
         {' '}<a href={E.url} target="_blank" rel="noopener noreferrer">EIA STEO <ArrowUpRight size={13} /></a> · <a href={B.url} target="_blank" rel="noopener noreferrer">World Bank CMO <ArrowUpRight size={13} /></a></p>
-    </Card>
-  )
-}
-
-function CmaCard({ Card }) {
-  const max = Math.max(...CMA.rows.map((r) => r.ret))
-  const groups = [...new Set(CMA.rows.map((r) => r.group))]
-  return (
-    <Card title={`${CMA.provider}`} sub={`${CMA.edition} · ${CMA.horizon} · released ${dfmt(CMA.released)}`}>
-      <div className="ol-cma">
-        {groups.map((g) => (
-          <div key={g} className="ol-cma-g">
-            <h3>{g}</h3>
-            {CMA.rows.filter((r) => r.group === g).map((r) => (
-              <div key={r.name} className="ol-cma-r">
-                <span className="ol-cma-n">{r.name}{r.note && <em>{r.note}</em>}</span>
-                <span className="ol-cma-bar"><i style={{ width: `${(r.ret / max) * 100}%` }} /></span>
-                <b>{r.ret.toFixed(1)}%</b>
-                <span className={`ol-cma-d ${r.prior == null ? '' : r.ret > r.prior ? 'up' : r.ret < r.prior ? 'dn' : 'flat'}`}>
-                  {r.prior == null ? '' : r.ret === r.prior ? 'unch.' : `${r.ret > r.prior ? '+' : ''}${(r.ret - r.prior).toFixed(1)} vs ${r.prior.toFixed(1)}`}
-                </span>
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
-      <p className="iv-src-note">Long-run averages, not a forecast for any one year. Figures as stated in J.P. Morgan's release; the full report lists more asset classes.
-        {' '}<a href={CMA.url} target="_blank" rel="noopener noreferrer">Release <ArrowUpRight size={13} /></a> · <a href={CMA.report} target="_blank" rel="noopener noreferrer">Full report <ArrowUpRight size={13} /></a></p>
     </Card>
   )
 }
