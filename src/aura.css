@@ -654,7 +654,7 @@ a.au-card:hover { transform: translateY(-4px); box-shadow: var(--au-shadow-card-
    Polygon button that opens on hover. */
 .au-nav-intel .au-brand svg { color: #22c55e; }
 @media (hover: hover) and (min-width: 641px) {
-  .au-nav-intel .au-nav { width: fit-content; max-width: 1080px; margin: 0; gap: 0; padding: 0.45rem; transition: gap 0.3s ease, padding 0.3s ease; }
+  .au-nav-intel .au-nav { width: fit-content; max-width: 1080px; margin: 0 auto; gap: 0; padding: 0.45rem; transition: gap 0.3s ease, padding 0.3s ease; }
   .au-nav-intel .au-brand span, .au-nav-intel .au-links, .au-nav-intel .au-nav-end { max-width: 0; opacity: 0; overflow: hidden; pointer-events: none; transition: max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease; }
   .au-nav-intel .au-brand { gap: 0; transition: gap 0.3s ease; }
   .au-nav-intel .au-brand svg { width: 1.9rem; height: 1.9rem; padding: 0.15rem; }
@@ -743,3 +743,10 @@ a.au-card:hover { transform: translateY(-4px); box-shadow: var(--au-shadow-card-
 .ix-ent-list li { align-items: flex-start; }
 .ix-ent-list svg, .ix-ent-list .ix-dot { margin-top: 0.4rem; }
 .ix-ent-list .ix-dot { margin-top: 0.55rem; }
+/* Polygon Intel product page: feature grid */
+.ix-feat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+.ix-feat-card h3 { font-size: 1.12rem; }
+.ix-chips { list-style: none; margin-top: auto; padding-top: 0.9rem; border-top: 1px solid var(--au-border); display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.ix-chips li { padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--au-soft); font-size: 0.74rem; font-weight: 600; color: var(--au-ink-2); }
+@media (max-width: 1100px) { .ix-feat { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .ix-feat { grid-template-columns: minmax(0, 1fr); } }
