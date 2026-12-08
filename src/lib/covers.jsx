@@ -699,7 +699,23 @@ function ReadyMegawatts() {
   )
 }
 
+// The paper gigawatts: a tall stack of outlined requests beside the one solid block that counts.
+function PaperGigawatts() {
+  const sheets = [0, 1, 2, 3, 4, 5, 6]
+  return (
+    <Frame>
+      <line x1="60" y1="360" x2="740" y2="360" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      {sheets.map((i) => (
+        <rect key={i} x={120 + i * 14} y={110 + i * 6} width="300" height={250 - i * 6} fill="none" stroke="currentColor" strokeOpacity={0.18 + i * 0.05} strokeWidth="1.6" strokeDasharray="7 7" />
+      ))}
+      <rect x="520" y="250" width="160" height="110" fill="currentColor" fillOpacity="0.9" />
+      <line x1="520" y1="110" x2="680" y2="110" stroke="currentColor" strokeWidth="2.4" strokeDasharray="9 8" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-paper-gigawatts': PaperGigawatts,
   'the-ready-megawatts': ReadyMegawatts,
   'the-token-economy': TokenEconomy,
   'the-measuring-stick': MeasuringStick,

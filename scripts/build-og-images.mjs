@@ -381,7 +381,13 @@ function artReadyMegawatts() {
   return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${bars}`
 }
 
+function artPaperGigawatts() {
+  const sheets = [0, 1, 2, 3, 4, 5].map((i) => `<rect x="${720 + i * 12}" y="${200 + i * 5}" width="220" height="${220 - i * 5}" fill="none" stroke="${INK}" stroke-opacity="${(0.2 + i * 0.06).toFixed(2)}" stroke-width="2" stroke-dasharray="7 7"/>`).join('')
+  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${sheets}<rect x="1010" y="330" width="110" height="90" fill="${INK}" fill-opacity="0.9"/>`
+}
+
 const ART = {
+  'the-paper-gigawatts': artPaperGigawatts,
   'the-ready-megawatts': artReadyMegawatts,
   'the-storage-hole': artStorageHole,
   'the-capacity-gap': artCapacityGap,
