@@ -685,7 +685,20 @@ function StorageHole() {
   )
 }
 
+// The ready megawatts: turbines already running beside the outlines of ones not yet built.
+function ReadyMegawatts() {
+  return (
+    <Frame>
+      <line x1="60" y1="340" x2="740" y2="340" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <rect key={i} x={96 + i * 108} y="150" width="72" height="190" fill={i < 3 ? 'currentColor' : 'none'} fillOpacity="0.88" stroke="currentColor" strokeOpacity={i < 3 ? 0 : 0.45} strokeWidth="1.8" strokeDasharray={i < 3 ? undefined : '7 7'} />
+      ))}
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-ready-megawatts': ReadyMegawatts,
   'the-token-economy': TokenEconomy,
   'the-measuring-stick': MeasuringStick,
   'the-gigawatt-land-grab': GigawattLandGrab,
