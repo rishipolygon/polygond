@@ -16,7 +16,7 @@ const fmtNum = (v, unit) => {
 const fmtDate = (iso, monthly) =>
   new Date(iso + 'T00:00:00').toLocaleDateString('en-US', monthly ? { month: 'short', year: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' })
 
-export default function LineChart({ lines, unit, monthly = false, zero = false, label }) {
+export default function LineChart({ lines, unit, monthly = false, zero = false, label, area = false }) {
   const [hover, setHover] = useState(null)
   const ref = useRef(null)
 
@@ -70,6 +70,14 @@ export default function LineChart({ lines, unit, monthly = false, zero = false, 
         <text x={PAD.l} y={H - 4} className="dash-axis">{fmtDate(dates[0], monthly)}</text>
         <text x={W - PAD.r} y={H - 4} className="dash-axis" textAnchor="end">{fmtDate(dates[dates.length - 1], monthly)}</text>
 
+        {/* optional soft fill under the main line (Intel terminal style) */}
+        {area && lines.filter((l) => !l.muted).map((l) => l.data.length > 1 && (
+          <path
+            key={l.key + 'area'}
+            d={`${path(l.data)}L${x(l.data[l.data.length - 1][0]).toFixed(1)},${(H - PAD.b).toFixed(1)}L${x(l.data[0][0]).toFixed(1)},${(H - PAD.b).toFixed(1)}Z`}
+            className="dash-area"
+          />
+        ))}
         {lines.map((l) => (
           <path key={l.key} d={path(l.data)} className={l.muted ? 'dash-line dash-line-muted' : 'dash-line'} />
         ))}
