@@ -19,7 +19,9 @@ export default function ProfilePanel({ user, onSave, onClose, onTopics, required
     e.preventDefault()
     setBusy(true); setErr('')
     try {
-      await onSave(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === 'string' ? x.trim() : x])))
+      const out = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === 'string' ? x.trim() : x]))
+      if (out.role === 'Student') { out.company = ''; out.job_title = '' }
+      await onSave(out)
       setSaved(true)
       if (required) onClose()
     } catch (e2) { setErr(friendlyAuthError(e2)) } finally { setBusy(false) }
