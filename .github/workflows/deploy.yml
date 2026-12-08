@@ -33,6 +33,9 @@ jobs:
       # committed values ship, marked as not updated.
       - run: npm run data
         continue-on-error: true
+      # Print a check of the fresh data and the WTI CMA in the log
+      - run: node scripts/data/check.mjs
+        continue-on-error: true
       - run: npm run build
       # SPA fallback so /blog/some-post deep links work on Pages
       - run: cp dist/index.html dist/404.html
