@@ -14,7 +14,7 @@ export default function Nav() {
         <div className="au-links">
           <NavLink to="/" end className="au-link-home">Home</NavLink>
           <NavLink to="/blog">Research</NavLink>
-          <NavLink to="/dashboard">Dashboard</NavLink>
+          <NavLink to="/intel" className="au-link-intel">Intel</NavLink>
           <NavLink to="/desk">Desk</NavLink>
           {BRIEFS_PAGE_ENABLED && <NavLink to="/brief">Brief</NavLink>}
           <NavLink to="/about">About</NavLink>

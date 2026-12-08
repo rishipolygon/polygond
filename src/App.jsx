@@ -1,5 +1,5 @@
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom'
-import { useEffect } from 'react'
+import { useEffect, lazy, Suspense } from 'react'
 import Nav from './components/Nav.jsx'
 import Footer from './components/Footer.jsx'
 import Ambient from './components/Ambient.jsx'
@@ -11,8 +11,11 @@ import Desk from './pages/Desk.jsx'
 import Explainer from './pages/Explainer.jsx'
 import Briefs from './pages/Briefs.jsx'
 import Brief from './pages/Brief.jsx'
-import Dashboard from './pages/Dashboard.jsx'
 import { BRIEFS_PAGE_ENABLED } from './lib/briefs.js'
+
+// Polygon Intel is a separate product with its own layout and theme.
+// It loads on demand, so the research site does not carry its code.
+const IntelApp = lazy(() => import('./intel/IntelApp.jsx'))
 
 // New page: start at the top, or at the #anchor when the link has one
 // (e.g. /desk?industry=power#library).
@@ -27,6 +30,17 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const { pathname } = useLocation()
+  if (pathname === '/intel' || pathname.startsWith('/intel/')) {
+    return (
+      <Suspense fallback={<div className="pi"><div className="pi-boot">POLYGON INTEL</div></div>}>
+        <ScrollToTop />
+        <Routes>
+          <Route path="/intel/*" element={<IntelApp />} />
+        </Routes>
+      </Suspense>
+    )
+  }
   return (
     <>
       <ScrollToTop />
@@ -39,7 +53,7 @@ export default function App() {
           <Route path="/blog/:slug" element={<Post />} />
           <Route path="/brief" element={BRIEFS_PAGE_ENABLED ? <Briefs /> : <Navigate to="/" replace />} />
           <Route path="/brief/:slug" element={<Brief />} />
-          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/dashboard" element={<Navigate to="/intel" replace />} />
           <Route path="/about" element={<About />} />
           <Route path="/desk" element={<Desk />} />
           <Route path="/desk/:slug" element={<Explainer />} />
