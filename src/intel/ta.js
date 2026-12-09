@@ -25,7 +25,7 @@ const P = {
 export const periodsFor = (freq) => P[freq] || P.daily
 
 // Spreads, yields and other series that can be zero or negative.
-export const LEVELS = new Set(['wcs_wti', 'brent_wti', 'crack_321', 'curve_2s10s', 'wti_m1m4', 'ng_m1m4', 'fed_funds', 'ust_2y', 'ust_10y', 'can_10y', 'mich_infl'])
+export const LEVELS = new Set(['wcs_wti', 'brent_wti', 'brent_wti_f', 'crack_321', 'crack_321f', 'curve_2s10s', 'wti_m1m4', 'ng_m1m4', 'fed_funds', 'ust_2y', 'ust_10y', 'can_10y', 'mich_infl'])
 export const isLevel = (id, vals) => LEVELS.has(id) || vals.some((v) => v <= 0)
 
 // —— indicator series (arrays aligned with the closes; null until warm) ——
@@ -116,8 +116,9 @@ function backtest(pos, x, level, start, cost, yr) {
     if (!Number.isFinite(r)) continue
     n++
     const tc = Math.abs(p - last) * cost; turn += Math.abs(p - last)
-    if (p !== last) { if (open && last !== 0) { trades++; if (eq - open > 0) wins++ } open = eq; last = p }
-    const g = Math.max(-1, p * r - tc) // a position cannot lose more than everything
+    if (p !== last) { if (open != null && last !== 0) { trades++; if (eq - open > 0) wins++ } open = eq; last = p }
+    const raw = p * r - tc
+    const g = level ? raw : Math.max(-1, raw) // a price position cannot lose more than everything; spread and yield units can
     pnl.push(g)
     eq = level ? eq + g : eq * (1 + g)
     if (p) exposure++
@@ -139,7 +140,7 @@ const STRATS = [
   {
     id: 'cross', family: 'Trend', name: 'Moving-average cross',
     rule: (p) => `Long when the ${p.mid}-${p.unit} average is above the ${p.slow}-${p.unit} average, short when below.`,
-    pos: (c) => c.x.map((_, i) => (c.mid[i] == null || c.slow[i] == null ? 0 : c.mid[i] > c.slow[i] ? 1 : -1)),
+    pos: (c) => c.x.map((_, i) => (c.mid[i] == null || c.slow[i] == null ? 0 : c.mid[i] > c.slow[i] ? 1 : c.mid[i] < c.slow[i] ? -1 : 0)),
     warm: (p) => p.slow,
     read: (c, s) => {
       let since = 0; for (let i = c.n - 1; i > 0 && Math.sign(c.mid[i] - c.slow[i]) === Math.sign(c.mid[i - 1] - c.slow[i - 1]); i--) since++
@@ -165,7 +166,7 @@ const STRATS = [
   {
     id: 'macd', family: 'Momentum', name: 'MACD',
     rule: (p) => `Long when the MACD line (${p.macd[0]}, ${p.macd[1]}) is above its ${p.macd[2]}-${p.unit} signal line, short when below.`,
-    pos: (c) => c.m.line.map((v, i) => (v == null || c.m.signal[i] == null ? 0 : v > c.m.signal[i] ? 1 : -1)),
+    pos: (c) => c.m.line.map((v, i) => (v == null || c.m.signal[i] == null ? 0 : v > c.m.signal[i] ? 1 : v < c.m.signal[i] ? -1 : 0)),
     warm: (p) => p.macd[1] + p.macd[2],
     read: (c, s) => {
       const h = c.m.hist, now = h.at(-1), was = h.at(-4)
@@ -242,6 +243,10 @@ const STRATS = [
 const VERDICT = [[0.6, 'Signals: strongly long', 'up'], [0.2, 'Signals: long', 'up'], [-0.2, 'Signals: mixed', 'flat'], [-0.6, 'Signals: short', 'dn'], [-Infinity, 'Signals: strongly short', 'dn']]
 const LEAN = { 'Signals: strongly long': 'strongly long', 'Signals: long': 'long', 'Signals: mixed': 'mixed', 'Signals: short': 'short', 'Signals: strongly short': 'strongly short' }
 
+// A t-stat on a few dozen periods means nothing: below this many backtest periods a rule has no verdict weight.
+const MIN_PERIODS = (p) => (p.unit === 'month' ? 30 : p.unit === 'week' ? 52 : 60)
+const T_SIG = 2.5
+
 // —— the whole analysis for one series ——
 export function analyse(s, id) {
   if (!s?.data?.length) return null
@@ -280,7 +285,9 @@ export function analyse(s, id) {
       id: st.id, family: st.family, name: st.name, rule: st.rule(p),
       signal: sig, label: sig > 0 ? 'Long' : sig < 0 ? 'Short' : 'Flat',
       why: st.read(c, sig),
-      bt, edge: bt.t >= 2 ? 'significant' : bt.t >= 1 ? 'weak' : 'none',
+      bt, tested: bt.periods >= MIN_PERIODS(p),
+      // seven rules are tried on each series, so 'significant' asks for t of 2.5, not 2
+      edge: bt.periods < MIN_PERIODS(p) ? 'short' : bt.t >= T_SIG ? 'significant' : bt.t >= 1 ? 'weak' : 'none',
     }
   })
 
@@ -299,7 +306,7 @@ export function analyse(s, id) {
     { k: 'MACD', v: (c.m.line.at(-1) ?? 0).toFixed(3), tone: c.m.hist.at(-1) >= 0 ? 'up' : 'dn', note: `Histogram ${c.m.hist.at(-1) >= 0 ? '+' : ''}${(c.m.hist.at(-1) ?? 0).toFixed(3)}` },
     { k: 'Stochastic %K', v: c.k.at(-1).toFixed(0), tone: c.k.at(-1) >= 80 ? 'dn' : c.k.at(-1) <= 20 ? 'up' : 'flat', note: c.k.at(-1) >= 80 ? 'Near recent highs' : c.k.at(-1) <= 20 ? 'Near recent lows' : 'Mid-range' },
     { k: 'Bollinger %B', v: c.pctB.toFixed(2), tone: c.pctB > 1 ? 'dn' : c.pctB < 0 ? 'up' : 'flat', note: c.squeeze ? 'Squeeze' : `Width ${c.bwPct}th pct` },
-    { k: `ROC ${p.roc}`, v: level ? f(c.last - x[n - 1 - p.roc]) : `${(((c.last / x[n - 1 - p.roc]) - 1) * 100).toFixed(1)}%`, tone: c.last >= x[n - 1 - p.roc] ? 'up' : 'dn', note: `vs ${p.roc} ${p.unit}s ago` },
+    ...(n - 1 - p.roc >= 0 ? [{ k: `ROC ${p.roc}`, v: level ? f(c.last - x[n - 1 - p.roc]) : `${(((c.last / x[n - 1 - p.roc]) - 1) * 100).toFixed(1)}%`, tone: c.last >= x[n - 1 - p.roc] ? 'up' : 'dn', note: `vs ${p.roc} ${p.unit}s ago` }] : []),
     { k: 'Realised vol', v: level ? `${f(rv.now)}/yr` : `${(rv.now * 100).toFixed(0)}%`, tone: 'flat', note: rv.ratio > 1.15 ? 'Above its 1-year norm' : rv.ratio < 0.85 ? 'Below its 1-year norm' : 'Near its 1-year norm' },
   ]
 
@@ -330,11 +337,13 @@ export function analyse(s, id) {
     // rules with no edge still vote, at a quarter weight, against a full-weight total:
     // if nothing has an edge the score stays near zero
     const w = W[st.family] / fam[st.family]
-    num += w * (st.bt.t >= 1 ? 1 : 0.25) * st.signal; den += w
+    // a rule that lost reliably (t at or below -1) gets no vote; one with too few periods to judge counts a quarter
+    const k = !st.tested ? 0.25 : st.bt.t >= 1 ? 1 : st.bt.t > -1 ? 0.25 : 0
+    num += w * k * st.signal; den += w
   }
   const score = den ? num / den : 0
-  const anyEdge = strategies.some((st) => st.bt.t >= 2)
-  const [, verdict, tone] = VERDICT.find(([t]) => score > t) || VERDICT[2]
+  const anyEdge = strategies.some((st) => st.edge === 'significant')
+  const [, verdict, tone] = VERDICT.find(([t]) => (Number.isFinite(score) ? score : 0) > t) || VERDICT[2]
   const bulls = strategies.filter((x) => x.signal > 0).length, bears = strategies.filter((x) => x.signal < 0).length
 
 
@@ -347,7 +356,7 @@ export function analyse(s, id) {
   const trendTxt = trendUp ? (momUp ? 'The long-term trend is up and momentum agrees.' : `The long-term trend is up, but momentum has turned down${fading ? ' and is fading' : ''}.`)
     : (momUp ? `The long-term trend is down, but momentum has turned up${fading ? ', though it is fading' : ''}.` : 'The long-term trend is down and momentum agrees.')
   const lvlTxt = [levels.s1 != null && `support near ${f(levels.s1)}`, levels.r1 != null && `resistance near ${f(levels.r1)}`].filter(Boolean).join(' and ')
-  const summary = `${bulls} of ${strategies.length} rules point long and ${bears} short: the signals are ${LEAN[verdict]}. ${trendTxt}${stretch}${anyEdge ? '' : ' No rule shows a statistically significant edge on this series (all t-stats below 2), so treat the signals as description, not prediction.'}`
+  const summary = `${bulls} of ${strategies.length} rules point long and ${bears} short: the signals are ${LEAN[verdict]}. ${trendTxt}${stretch}${anyEdge ? '' : ' No rule shows a statistically significant edge on this series (none reaches t of 2.5, the bar for seven rules tried together), so treat the signals as description, not prediction.'}`
   const outlook = `${lvlTxt ? `Watch ${lvlTxt}. ` : ''}A close ${levels.r1 != null ? `above ${f(levels.r1)} would strengthen the bullish case` : 'at a new high would extend the trend'}; ${levels.s1 != null ? `below ${f(levels.s1)}, the bearish case` : 'a new low would extend the decline'}. A one-standard-deviation 1-month range from recent (EWMA) volatility is ${f(range[0])} to ${f(range[1])}; a normal curve puts about 68% of outcomes inside it, and fat tails fewer.${c.squeeze ? ' The Bollinger squeeze points to a larger move ahead, in either direction.' : ''}`
 
   return {

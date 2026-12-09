@@ -23,7 +23,7 @@ const SPREADS = LEVELS
 
 export function insights(s, id) {
   if (!s?.data || s.data.length < 8) return []
-  const data = s.data.filter((p) => p[1] != null)
+  const data = s.data.filter((p) => Number.isFinite(p[1]))
   const monthly = s.freq === 'monthly'
   const weekly = s.freq === 'weekly'
   const y = lastYear(data)

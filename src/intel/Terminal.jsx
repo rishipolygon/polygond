@@ -6,7 +6,8 @@ import Mark from '../components/Mark.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
 import TermChart, { Spark, fmt } from './TermChart.jsx'
 import { useLiveData, useSince, useHyperliquid } from './live.js'
-import { applyHL } from './hl.js'
+import { applyHL, tradeDay } from './hl.js'
+import { LEVELS } from './ta.js'
 import { layoutFor } from './interests.js'
 import { insights, marketView } from './insights.js'
 import Onboarding from './Onboarding.jsx'
@@ -87,14 +88,15 @@ const INSTRUMENTS = [
 ]
 const ALL = INSTRUMENTS.flatMap((g) => g.rows.map((r) => ({ ...r, group: g.group })))
 // Spreads and rates: a % change of a number near zero means nothing; show the change itself
-const NO_PCT = new Set(['vix', 'wcs_wti', 'brent_wti', 'crack_321', 'brent_wti_f', 'crack_321f', 'curve_2s10s', 'fed_funds', 'ust_2y', 'ust_10y', 'can_10y', 'mich_infl'])
+// one list with ta.js (spreads, yields and anything that can reach zero), plus the VIX
+const NO_PCT = new Set([...LEVELS, 'vix'])
 // Search also finds views and topics
 const VIEW_SEARCH = [
   { v: 'balances', code: 'Balances', name: 'US oil stocks, Cushing, SPR, imports, exports, production, refinery runs, gas storage', group: 'View' },
   { v: 'odds', code: 'Odds', name: 'Prediction markets: Fed, CPI, recession, oil and gasoline odds', group: 'View' },
   { v: 'technicals', code: 'Technicals', name: 'Signals, RSI, MACD, moving averages, backtests', group: 'View' },
   { v: 'macro', code: 'Macro', name: 'Rates, FX, sentiment, inflation expectations', group: 'View' },
-  { v: 'overview', code: 'Live prices', name: 'Live futures, FX and yields; forward curves, backwardation, contango, calendar spreads', group: 'View' },
+  { v: 'overview', code: 'Live prices', name: 'Live futures, FX and yields; forward curves, backwardation, calendar spreads', group: 'View' },
 ]
 const byId = Object.fromEntries(ALL.map((x) => [x.id, x]))
 
@@ -120,7 +122,8 @@ const cut = (data, months, monthly) => {
 }
 const at = (data, iso) => { let v = null; for (const p of data) { if (p[0] <= iso) v = p[1]; else break } return v }
 const sign = (v) => (v > 0 ? 'up' : v < 0 ? 'dn' : 'fl')
-const pm = (v, unit) => (v == null ? '—' : `${v > 0 ? '+' : ''}${fmt(v, unit)}`)
+// yields and rate spreads move in basis points: +0.04 percentage points is +4.0 bp
+const pm = (v, unit) => (v == null ? '—' : unit === '%' || unit === 'pp' ? `${v > 0 ? '+' : ''}${(v * 100).toFixed(1)} bp` : `${v > 0 ? '+' : ''}${fmt(v, unit)}`)
 const pct = (v, d = 2) => (v == null || !isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(d)}%`)
 const pp = (p) => (p == null ? '—' : `${(p * 100).toFixed(p < 0.01 && p > 0 ? 1 : 0)}%`)
 const dfmt = (iso, freq) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', freq === 'monthly' ? { month: 'short', year: 'numeric', timeZone: 'UTC' } : { month: 'short', day: 'numeric', timeZone: 'UTC' })
@@ -269,7 +272,7 @@ export default function Terminal() {
           <div className="iv-head-r">
             <MarketPills />
             <span className={`iv-live${failed ? ' off' : genMin > 90 ? ' old' : ''}`}
-              title={failed ? 'The data could not load.' : data ? `The data job last ran ${AT.format(new Date(data.generated))}. It runs every 30 minutes on weekdays. Each value shows its own date.` : ''}>
+              title={failed ? 'The data could not load.' : data ? `The data job last ran ${AT.format(new Date(data.generated))}. It runs every 15 minutes on weekdays and hourly overnight. Each value shows its own date.` : ''}>
               <i />{failed ? 'Offline' : data ? `Updated ${ago(data.generated)}` : 'Loading'}
             </span>
           </div>
@@ -425,17 +428,21 @@ function Account({ user, onSignOut, onEdit, onProfile }) {
 const MERGE = { wti_f1: 'wti', brent_f1: 'brent', ng_f1: 'ng', rb_f1: 'rb', ho_f1: 'ho', dxy: 'dxy', gold_f1: 'gold', spx_f1: 'spx', ttf_f1: 'ttf', vix: 'vix', eq_xeg: 'xeg', eq_cnq: 'cnq', eq_su: 'su', eq_cve: 'cve', eq_imo: 'imo', eq_enb: 'enb', eq_trp: 'trp' }
 // Other series show the live quote beside their own (different source) value
 const LIVE_TAG = { wti: 'wti', brent: 'brent', henry_hub: 'ng', cad_usd: 'cad', eur_usd: 'eur', ust_10y: 'us10y', us_gasoline: 'rb' }
-const nyDay = (iso) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/New_York' })
 const fresh = (q) => q && !q.stale && q.price != null && q.time && Date.now() - Date.parse(q.time) < 4 * 864e5
 
 function withLive(raw) {
   if (!raw?.live) return raw
   const series = { ...raw.series }
+  // The daily bar a live price belongs to is the CME trade date (a trade after 18:00 ET is the next day's).
+  // An estimate from a later session never touches the bar of the session its Yahoo price came from, so
+  // a settled close is not overwritten and a weekend or holiday gets no bar.
   const put = (id, price, time, hl = null) => {
     const s = series[id]
     if (!s?.data?.length) return
-    const d = s.data.slice(), last = d.at(-1)[0], day = nyDay(time)
-    if (day <= last) d[d.length - 1] = [last, price]
+    if (hl && tradeDay(hl.baseTime) !== tradeDay(time)) return
+    const d = s.data.slice(), last = d.at(-1)[0], day = tradeDay(hl ? hl.baseTime : time)
+    if (day < last) return
+    if (day === last) d[d.length - 1] = [last, price]
     else d.push([day, price])
     series[id] = { ...s, data: d, liveAt: time, liveHL: hl, asOf: d.at(-1)[0], stale: false, livePrev: prevSettle ?? null }
   }
@@ -443,8 +450,14 @@ function withLive(raw) {
   for (const [id, q] of Object.entries(MERGE)) if (fresh(raw.live[q])) { prevSettle = raw.live[q].prev; put(id, raw.live[q].price, raw.live[q].time, raw.live[q].hl) }
   prevSettle = null
   const L = raw.live, r2 = (v) => Math.round(v * 100) / 100
-  if (fresh(L.brent) && fresh(L.wti)) put('brent_wti_f', r2(L.brent.price - L.wti.price), L.wti.time)
-  if (fresh(L.rb) && fresh(L.ho) && fresh(L.wti)) put('crack_321f', r2(((2 * L.rb.price + L.ho.price) * 42) / 3 - L.wti.price), L.wti.time)
+  // A spread must come from legs on one clock. Both legs on the 3-second feed: live. Otherwise use every leg at its Yahoo price and time.
+  const base = (q) => (q.hl ? q.hl.base : q.price), bt = (q) => (q.hl ? q.hl.baseTime : q.time)
+  const newest = (...qs) => qs.map(bt).sort().at(-1)
+  if (fresh(L.brent) && fresh(L.wti)) {
+    if (L.brent.hl && L.wti.hl) put('brent_wti_f', r2(L.brent.price - L.wti.price), L.wti.time, L.wti.hl)
+    else put('brent_wti_f', r2(base(L.brent) - base(L.wti)), newest(L.brent, L.wti))
+  }
+  if (fresh(L.rb) && fresh(L.ho) && fresh(L.wti)) put('crack_321f', r2(((2 * base(L.rb) + base(L.ho)) * 42) / 3 - base(L.wti)), newest(L.rb, L.ho, L.wti))
   return { ...raw, series }
 }
 
@@ -528,10 +541,11 @@ function CurveCard({ futures }) {
   const x = (i) => P.l + (i / Math.max(1, pts.length - 1)) * (W - P.l - P.r)
   const path = (f) => pts.map((p, i) => (f(p) == null ? null : `${x(i).toFixed(1)},${y(f(p)).toFixed(1)}`)).filter(Boolean).join(' L')
   const sp = c.spreads || {}
-  const back = c.structure === 'backwardation' || (pts[0].price > pts.at(-1).price)
   const s1 = pts.length > 1 ? pts[0].price - pts[1].price : null
+  // the front spread decides the label; M1 against the last contract flips with the season for gas
+  const shape = (s1 ?? sp.m1m2) == null ? null : (s1 ?? sp.m1m2) > 0 ? 'backwardation' : (s1 ?? sp.m1m2) < 0 ? 'upward sloping' : 'flat'
   return (
-    <Card title={<>Forward curve <Stale s={c} /></>} sub={`${c.name || NAME[id]} · ${pts.length} contracts · ${back ? 'backwardation' : 'contango'}${c.asOf ? ` · ${String(c.asOf).length === 10 ? `settles to ${dfmt(c.asOf)}, front live` : ago(c.asOf)}` : ''}`}
+    <Card title={<>Forward curve <Stale s={c} /></>} sub={`${c.name || NAME[id]} · ${pts.length} contracts ${shape ? ` · front spread: ${shape}` : ''}${c.asOf ? ` · ${String(c.asOf).length === 10 ? `settles to ${dfmt(c.asOf)}, front live` : ago(c.asOf)}` : ''}`}
       action={<Seg value={id} onChange={setK} items={keys.map((x2) => [x2, NAME[x2]])} />}>
       <svg viewBox={`0 0 ${W} ${H}`} className="iv-curve" role="img" aria-label={`${NAME[id]} forward curve`}>
         {[0, 0.5, 1].map((f) => { const v = lo - pad + f * (hi - lo + 2 * pad); return <g key={f}><line x1={P.l} x2={W - P.r} y1={y(v)} y2={y(v)} className="grid" /><text x={W - P.r + 6} y={y(v) + 4} className="ax">{fmt(v, c.unit)}</text></g> })}
@@ -744,7 +758,7 @@ function Markets({ data, sel, go }) {
                   {(() => {
                     const lv = data.live?.[LIVE_TAG[sel.id]]
                     if (!fresh(lv)) return null
-                    return <em className="iv-qlive" title={`${lv.name} (${lv.symbol}), last trade ${settleAt(lv.time)}`}><i />Live {lv.code} futures {fmt(lv.price, lv.unit)} · {ago(lv.time)}</em>
+                    return <em className="iv-qlive" title={`${lv.name} (${lv.symbol}), last trade ${settleAt(lv.time)}`}><i />Live {lv.code} {/=F$/.test(lv.symbol || '') ? 'futures' : /=X$/.test(lv.symbol || '') ? 'spot' : 'quote'} {fmt(lv.price, lv.unit)} · {ago(lv.time)}</em>
                   })()}
                 </div>
               </div>
@@ -798,7 +812,15 @@ function Markets({ data, sel, go }) {
 // the range, so there is never a second axis.
 const PAIR = { wti_f1: 'brent_f1', brent_f1: 'wti_f1', ng_f1: 'ttf_f1', ttf_f1: 'ng_f1', rb_f1: 'wti_f1', ho_f1: 'brent_f1', wti: 'brent', brent: 'wti', henry_hub: 'ng_f1', ust_2y: 'ust_10y', ust_10y: 'ust_2y', gold_f1: 'dxy', dxy: 'gold_f1', cad_usd: 'wti_f1', eur_usd: 'dxy' }
 const CMP_RANGES = [['1M', 1], ['3M', 3], ['6M', 6], ['1Y', 12], ['2Y', 24]]
-const cmpOk = (s) => s && s.freq === 'daily' && s.data?.length > 20
+// policy rates move in steps (almost always zero), so no daily comparison means anything
+const cmpOk = (s) => s && s.freq === 'daily' && !s.policy && s.data?.length > 20
+const TENOR = { ust_2y: 2, ust_10y: 10 }
+const CMP_HINT = (a, b) => {
+  const ids = [a, b]
+  if (ids.includes('cad_usd')) return 'USD/CAD is C$ per US$: a falling line is a stronger Canadian dollar. Oil up usually means this line down.'
+  if (ids.includes('eur_usd') && ids.includes('dxy')) return 'Euro in US$ up means the dollar index down, so expect a negative correlation.'
+  return null
+}
 function Compare({ data, sel }) {
   const opts = useMemo(() => ALL.filter((r) => cmpOk(data.series[r.id])), [data])
   const label = (id) => byId[id]?.code || id
@@ -806,7 +828,8 @@ function Compare({ data, sel }) {
   const defaults = useCallback(() => {
     const a = cmpOk(data.series[sel.id]) ? sel.id : 'wti_f1'
     const b = PAIR[a] && cmpOk(data.series[PAIR[a]]) ? PAIR[a] : a === 'wti_f1' ? 'brent_f1' : 'wti_f1'
-    return [a, b]
+    // yield curves read long minus short, as the 2s10s does
+    return TENOR[a] && TENOR[b] && TENOR[a] < TENOR[b] ? [b, a] : [a, b]
   }, [data, sel.id])
   const [[a, b], setPair] = useState(defaults)
   const [range, setRange] = useState('1M')
@@ -815,8 +838,7 @@ function Compare({ data, sel }) {
   useEffect(() => { setPair(defaults()) }, [defaults])
 
   const sa = data.series[a], sb = data.series[b]
-  const same = sa && sb && sa.unit === sb.unit
-  const m = same ? mode : 'index'
+  const same = sa && sb && sa.unit === sb.unit && sa.unit !== 'index'
   const months = CMP_RANGES.find((r) => r[0] === range)[1]
   const g = useMemo(() => {
     if (!sa || !sb) return null
@@ -824,22 +846,29 @@ function Compare({ data, sel }) {
     const mb = new Map(sb.data.map((p) => [p[0], p[1]]))
     const rows = sa.data.filter(([d]) => d >= from && mb.has(d)).map(([d, v]) => [d, v, mb.get(d)])
     if (rows.length < 3) return null
+    // Correlation of daily changes over the last 90 shared days, whatever range is on screen:
+    // a month of data (about 20 points) is too few to say anything.
+    const all = sa.data.filter(([d]) => mb.has(d)).map(([d, v]) => [d, v, mb.get(d)]).slice(-91)
     const ra = [], rb = []
-    for (let i = 1; i < rows.length; i++) {
-      const [, a0, b0] = rows[i - 1], [, a1, b1] = rows[i]
-      // levels that can be near zero (spreads, yields) correlate on changes, prices on % changes
+    for (let i = 1; i < all.length; i++) {
+      const [, a0, b0] = all[i - 1], [, a1, b1] = all[i]
+      // levels that can be near zero (spreads, yields) use changes, prices use % changes
       ra.push(NO_PCT.has(a) || !a0 ? a1 - a0 : a1 / a0 - 1); rb.push(NO_PCT.has(b) || !b0 ? b1 - b0 : b1 / b0 - 1)
     }
     const mean = (x) => x.reduce((s, v) => s + v, 0) / x.length
     const ma = mean(ra), mbm = mean(rb)
     let sab = 0, saa = 0, sbb = 0
     ra.forEach((v, i) => { sab += (v - ma) * (rb[i] - mbm); saa += (v - ma) ** 2; sbb += (rb[i] - mbm) ** 2 })
-    const corr = ra.length >= 10 && saa && sbb ? sab / Math.sqrt(saa * sbb) : null
+    const nObs = ra.length
+    const corr = nObs >= 30 && saa && sbb ? sab / Math.sqrt(saa * sbb) : null
     const f = rows[0], l = rows.at(-1)
     const perf = (v0, v1, id) => (NO_PCT.has(id) || !v0 ? null : (v1 / v0 - 1) * 100)
-    return { rows, corr, f, l, pa: perf(f[1], l[1], a), pb: perf(f[2], l[2], b) }
+    return { rows, corr, nObs, idxOk: f[1] > 0 && f[2] > 0, f, l, pa: perf(f[1], l[1], a), pb: perf(f[2], l[2], b) }
   }, [sa, sb, a, b, months])
 
+  // indexing divides by the first value: it needs both above zero (a spread of -15 widening to -20 would plot as up)
+  const idxOk = !g || g.idxOk
+  const m = same ? (mode === 'index' && !idxOk ? 'price' : mode) : 'index'
   const na = label(a), nb = label(b)
   let lines = [], unit = sa?.unit
   if (g) {
@@ -849,7 +878,8 @@ function Compare({ data, sel }) {
   }
   const spread = g && same ? g.l[1] - g.l[2] : null
   const spread0 = g && same ? g.f[1] - g.f[2] : null
-  const modes = same ? [['price', 'Prices'], ['spread', 'Spread'], ['index', 'Indexed']] : [['index', 'Indexed to 100']]
+  const modes = same ? [['price', 'Prices'], ['spread', 'Spread'], ...(idxOk ? [['index', 'Indexed']] : [])] : [['index', 'Indexed to 100']]
+  const hint = CMP_HINT(a, b)
   const lastUp = lines.length && lines[0].data.at(-1)[1] >= lines[0].data[0][1]
 
   return (
@@ -859,20 +889,21 @@ function Compare({ data, sel }) {
         <label><span><i className="iv-cmp-a" />First</span><Select value={label(a)} options={opts.map((r) => r.code)} onChange={(c) => setPair([idOf[c], b])} /></label>
         <label><span><i className="iv-cmp-b" />Second</span><Select value={label(b)} options={opts.map((r) => r.code)} onChange={(c) => setPair([a, idOf[c]])} /></label>
       </div>
-      {!g ? <p className="iv-empty">These two have too few dates in common in this range.</p> : (
+      {!g ? <p className="iv-empty">These two have too few dates in common in this range.</p> : !same && !idxOk ? <p className="iv-empty">Different units need indexing to 100, which needs positive values on both. Pick a price series, or two with the same unit.</p> : (
         <>
           <div className="iv-bubbles">
             {same && <span className="iv-bubble"><em>Spread now</em><b>{pm(spread, sa.unit)}</b></span>}
             {same && <span className="iv-bubble"><em>Spread change, {range}</em><b className={sign(spread - spread0)}>{pm(spread - spread0, sa.unit)}</b></span>}
             {g.pa != null && <span className="iv-bubble"><em>{na}, {range}</em><b className={sign(g.pa)}>{pct(g.pa, 1)}</b></span>}
             {g.pb != null && <span className="iv-bubble"><em>{nb}, {range}</em><b className={sign(g.pb)}>{pct(g.pb, 1)}</b></span>}
-            <span className="iv-bubble" title="Correlation of daily changes over the range. +1 move together, 0 unrelated, −1 opposite."><em>Correlation, daily</em><b>{g.corr == null ? '—' : (Math.abs(g.corr) < 0.005 ? 0 : g.corr).toFixed(2)}</b></span>
+            <span className="iv-bubble" title={`Correlation of daily changes over the last ${g.nObs} shared days, whatever range is shown. +1 move together, 0 unrelated, −1 opposite. About ±${(2 / Math.sqrt(Math.max(1, g.nObs))).toFixed(2)} is noise at this sample size. Closing times differ between markets, which pulls it toward zero.`}><em>Correlation, 90 days</em><b>{g.corr == null ? '—' : <>{(Math.abs(g.corr) < 0.005 ? 0 : g.corr).toFixed(2)}<small> ±{(2 / Math.sqrt(g.nObs)).toFixed(2)} · n {g.nObs}</small></>}</b></span>
           </div>
           <div className="iv-chart-bar">
             <Seg value={range} onChange={setRange} items={CMP_RANGES.map(([r]) => [r, r])} />
             {modes.length > 1 ? <Seg value={m} onChange={setMode} items={modes} /> : <span className="iv-cmp-note">Indexed to 100 on {dfmt(g.f[0], 'daily')}</span>}
           </div>
           <TermChart lines={lines} unit={unit} up={m === 'spread' ? spread >= 0 : lastUp} area={false} height={300} />
+          {hint && <p className="iv-cmp-note">{hint}</p>}
         </>
       )}
     </Card>

@@ -144,7 +144,7 @@ function Strategies({ a, unit, Card }) {
               <span className="ta-st-n">{s.name}</span>
               <span className={`ta-sig ${s.signal > 0 ? 'up' : s.signal < 0 ? 'dn' : 'flat'}`}>{s.signal > 0 ? '▲' : s.signal < 0 ? '▼' : '■'} {s.label}</span>
               <span className="ta-st-bt" title={`Strategy result vs buy and hold over the same period. Sharpe ${s.bt.sharpe.toFixed(2)}, t-stat ${s.bt.t.toFixed(2)}`}>
-                <b className={s.bt.ret >= 0 ? 'up' : 'dn'}>{f(s.bt.ret)}</b><em>vs hold {f(s.bt.hold)} · t {s.bt.t.toFixed(1)}{s.edge === 'none' ? ' · no edge' : s.edge === 'weak' ? ' · weak' : ''}</em>
+                <b className={s.bt.ret >= 0 ? 'up' : 'dn'}>{f(s.bt.ret)}</b><em>vs hold {f(s.bt.hold)} · t {s.bt.t.toFixed(1)}{s.edge === 'short' ? ' · too little history to test' : s.edge === 'none' ? ' · no edge' : s.edge === 'weak' ? ' · weak' : ''}</em>
               </span>
             </summary>
             <p className="ta-st-why">{s.why}</p>
