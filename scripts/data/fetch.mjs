@@ -7,7 +7,8 @@
 // use; each series carries its source name and URL. If a source fails, the
 // series keeps its last good values from the previous dashboard.json, marked stale.
 //
-// Sources: FRED (St. Louis Fed), EIA (gas storage, weekly petroleum report),
+// Sources: Yahoo Finance (futures, FX, yields: live quotes and daily history),
+// ICE (Brent strip), FRED (St. Louis Fed), EIA (gas storage, weekly petroleum report),
 // Alberta Economic Dashboard, Kalshi and Polymarket (scripts/data/predictions.mjs).
 // Runs in the deploy workflow before each build.
 
@@ -24,15 +25,14 @@ if (process.env.HTTPS_PROXY && !process.env.NODE_USE_ENV_PROXY) {
   process.exit(r.status ?? 1)
 }
 
-import { predictions } from './predictions.mjs'
-import { futures, cot } from './cme.mjs'
+import { predictions, implied } from './predictions.mjs'
+import { cot } from './cme.mjs'
+import { quotes, history, curve, yahooSrc, QUOTES } from './yahoo.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const outDir = join(root, 'public', 'data')
 const outPath = join(outDir, 'dashboard.json')
 mkdirSync(outDir, { recursive: true })
-const previous = existsSync(outPath) ? JSON.parse(readFileSync(outPath, 'utf8')) : { series: {} }
-
 const UA = 'PolygonDigitalData/1.0 (+https://polygond.com/dashboard)'
 async function get(url, type = 'text') {
   const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(60000), redirect: 'follow' })
@@ -40,17 +40,50 @@ async function get(url, type = 'text') {
   return type === 'json' ? res.json() : res.text()
 }
 
+// The last good data is what the live site serves now, not the copy in git
+// (the job never commits its output). Fall back to the checked-in file.
+async function loadPrevious() {
+  try {
+    const res = await fetch('https://polygond.com/data/dashboard.json', { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) })
+    if (res.ok) { const j = await res.json(); if (j?.series) { console.log(`previous: live site, generated ${j.generated}`); return j } }
+  } catch { /* fall through */ }
+  console.log('previous: checked-in public/data/dashboard.json')
+  return existsSync(outPath) ? JSON.parse(readFileSync(outPath, 'utf8')) : { series: {} }
+}
+const previous = await loadPrevious()
+
+// strict number: '' , '.', 'NA', '1,2x' are missing, never 0
+const fin = (v) => {
+  if (v == null) return null
+  const t = String(v).replace(/,/g, '').trim()
+  if (t === '' || t === '.' || !/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(t)) return null
+  const n = +t
+  return Number.isFinite(n) ? n : null
+}
 const round = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d
 const isoDay = (d) => d.slice(0, 10)
 const yearsAgo = (n) => { const d = new Date(); d.setFullYear(d.getFullYear() - n); return d.toISOString().slice(0, 10) }
+
+// ——— Yahoo Finance via yfinance (scripts/data/yf_fetch.py writes .cache/yf.json
+// just before this job; it gets through where plain HTTP clients get 429) ———
+const yfPath = join(root, '.cache', 'yf.json')
+const YF = (() => {
+  try {
+    if (!existsSync(yfPath)) return null
+    const j = JSON.parse(readFileSync(yfPath, 'utf8'))
+    if (Date.now() - Date.parse(j.generated) > 2 * 36e5) return null // not from this run
+    console.log(`yfinance ${j.yfinance}: ${Object.keys(j.quotes || {}).length} quotes, ${Object.keys(j.history || {}).length} histories, ${Object.keys(j.curves || {}).length} curves`)
+    return j
+  } catch { return null }
+})()
 
 // ——— FRED (fredgraph.csv needs no key) ———
 async function fred(id, since = yearsAgo(3)) { // 3 years: enough for 200-day averages and strategy backtests
   const text = await get(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}&cosd=${since}`)
   return text.trim().split('\n').slice(1)
     .map((l) => l.split(','))
-    .filter(([, v]) => v && v !== '.' && !isNaN(+v))
-    .map(([d, v]) => [d, +v])
+    .map(([d, v]) => [d, fin(v)])
+    .filter(([d, v]) => v != null && /^\d{4}-\d{2}-\d{2}$/.test(d))
 }
 const fredSrc = (id) => ({ name: 'FRED, Federal Reserve Bank of St. Louis', url: `https://fred.stlouisfed.org/series/${id}` })
 
@@ -60,14 +93,59 @@ function zip(a, b, f) {
   return a.filter(([d]) => m.has(d)).map(([d, v]) => [d, round(f(v, m.get(d)))])
 }
 
+// overlay b on a by date (b wins), sorted
+function merge(a, b) {
+  const m = new Map(a)
+  for (const [d, v] of b) m.set(d, v)
+  return [...m.entries()].sort((x, y) => (x[0] < y[0] ? -1 : 1))
+}
+
+// ——— US Treasury daily par yield curve: published the same evening, a day
+// before FRED's H.15 copy ———
+async function treasury() {
+  const yr = new Date().getUTCFullYear(), out = {}
+  for (const y of [yr - 1, yr]) {
+    const rows = parseCsv(await get(`https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${y}/all?type=daily_treasury_yield_curve&field_tdr_date_value=${y}&page&_format=csv`))
+    const h = rows[0].map((x) => x.replace(/"/g, '').trim())
+    for (const [k, col] of [['2y', '2 Yr'], ['10y', '10 Yr']]) {
+      const i = h.indexOf(col), di = h.indexOf('Date')
+      if (i < 0 || di < 0) throw new Error(`treasury ${y}: no "${col}" column`)
+      for (const r of rows.slice(1)) {
+        const [m, d, yy] = (r[di] || '').split('/')
+        const v = fin(r[i])
+        if (yy && v != null) (out[k] ||= []).push([`${yy}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`, v])
+      }
+    }
+  }
+  for (const k in out) out[k].sort((a, b) => (a[0] < b[0] ? -1 : 1))
+  if (!out['10y']?.length) throw new Error('treasury: no rows')
+  return out
+}
+const tsySrc = { name: 'US Treasury, daily par yield curve (history: FRED)', url: 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve' }
+
+// ——— ECB euro reference rate (published 16:00 CET each business day) ———
+async function ecbUsd(since) {
+  const rows = parseCsv(await get(`https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?startPeriod=${since}&format=csvdata`))
+  const h = rows[0], di = h.indexOf('TIME_PERIOD'), vi = h.indexOf('OBS_VALUE')
+  if (di < 0 || vi < 0) throw new Error('ecb: columns not found')
+  return rows.slice(1).map((r) => [r[di], fin(r[vi])]).filter(([d, v]) => v != null && /^\d{4}-\d{2}-\d{2}$/.test(d))
+}
+
+// ——— Bank of Canada daily exchange rate (Valet API) ———
+async function bocUsdCad(since) {
+  const j = await get(`https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?start_date=${since}`, 'json')
+  return j.observations.map((o) => [o.d, fin(o.FXUSDCAD?.v)]).filter(([, v]) => v != null)
+}
+
 // ——— Alberta Economic Dashboard (monthly) ———
 async function alberta(table, type) {
   const rows = await get(`https://api.economicdata.alberta.ca/data?table=${table}${type ? `&Type=${type}` : ''}`, 'json')
   const byType = {}
   for (const r of rows) {
     const t = (r['Type '] ?? r.Type ?? '').trim()
-    if (r.Value == null) continue
-    ;(byType[t] ||= []).push([isoDay(r.Date), +r.Value])
+    const v = fin(r.Value)
+    if (v == null) continue
+    ;(byType[t] ||= []).push([isoDay(r.Date), v])
   }
   for (const k in byType) byType[k] = byType[k].filter(([d]) => d >= yearsAgo(6))
   return byType
@@ -152,85 +230,187 @@ async function wpsrBalance() {
 // ——— assemble ———
 const series = {}
 const errors = []
+const warnings = []
+// Oldest last observation that still counts as current, in calendar days.
+// FRED/EIA spot oil and gas are posted weekly, so they get 12 days.
+const MAX_AGE = { daily: 6, weekly: 12, monthly: 95 }
+const ageDays = (iso) => (Date.now() - Date.parse(iso + 'T00:00:00Z')) / 864e5
+function validate(id, data, meta, prevData) {
+  if (!Array.isArray(data) || !data.length) throw new Error('no rows')
+  let last = ''
+  for (const [d, v] of data) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new Error(`bad date ${d}`)
+    if (d <= last) throw new Error(`dates out of order at ${d}`)
+    if (!Number.isFinite(v)) throw new Error(`non-number at ${d}`)
+    if (meta.range && (v < meta.range[0] || v > meta.range[1])) throw new Error(`${v} on ${d} is outside ${meta.range[0]}..${meta.range[1]}`)
+    last = d
+  }
+  if (prevData?.length) {
+    if (last < prevData.at(-1)[0]) throw new Error(`last date ${last} is older than the previous run's ${prevData.at(-1)[0]}`)
+    if (data.length < prevData.length * 0.6) throw new Error(`only ${data.length} rows, previous run had ${prevData.length}`)
+  }
+}
 async function add(id, meta, fn) {
+  const prev = previous.series?.[id]
   try {
-    const data = await fn()
-    if (!data?.length) throw new Error('no rows')
-    series[id] = { id, ...meta, data, updated: new Date().toISOString(), stale: false }
+    let data = await fn(), extra = {}
+    if (data && !Array.isArray(data)) { extra = data.meta || {}; data = data.data }
+    validate(id, data, meta, prev?.data)
+    const asOf = data.at(-1)[0]
+    const maxAge = meta.maxAge ?? MAX_AGE[meta.freq] ?? 12
+    const old = ageDays(asOf) > maxAge
+    if (old) warnings.push(`${id}: last observation ${asOf} is older than ${maxAge} days`)
+    const { range, ...keep } = meta
+    series[id] = { id, ...keep, ...extra, data, asOf, updated: new Date().toISOString(), stale: old, ...(old ? { staleReason: `No new data since ${asOf}` } : {}) }
   } catch (e) {
     errors.push(`${id}: ${e.message}`)
-    if (previous.series?.[id]) series[id] = { ...previous.series[id], stale: true }
+    if (prev) {
+      const since = prev.failingSince || new Date().toISOString()
+      // a series that has failed for 14 days is dropped, not shown
+      if (Date.now() - Date.parse(since) > 14 * 864e5) { errors.push(`${id}: dropped after failing since ${since.slice(0, 10)}`); return }
+      series[id] = { ...prev, asOf: prev.data?.at(-1)?.[0], stale: true, staleReason: `Source failed: ${e.message}`, failingSince: since }
+    }
   }
 }
 
 const cache = {}
 const once = (k, fn) => (cache[k] ||= fn())
 
-await add('wti', { label: 'WTI crude, Cushing', unit: 'US$/bbl', freq: 'daily', source: fredSrc('DCOILWTICO') }, () => fred('DCOILWTICO'))
-await add('brent', { label: 'Brent crude', unit: 'US$/bbl', freq: 'daily', source: fredSrc('DCOILBRENTEU') }, () => fred('DCOILBRENTEU'))
-await add('brent_wti', { label: 'Brent minus WTI', unit: 'US$/bbl', freq: 'daily', source: fredSrc('DCOILBRENTEU'), derived: 'Brent minus WTI, same day' },
+const OIL = [-50, 300]
+await add('wti', { label: 'WTI crude, Cushing spot', unit: 'US$/bbl', freq: 'daily', maxAge: 12, lag: 'EIA posts spot prices weekly, about 5 business days behind', range: OIL, source: fredSrc('DCOILWTICO') }, () => fred('DCOILWTICO'))
+await add('brent', { label: 'Brent crude, Europe spot (FOB)', unit: 'US$/bbl', freq: 'daily', maxAge: 12, lag: 'EIA posts spot prices weekly, about 5 business days behind', range: OIL, source: fredSrc('DCOILBRENTEU') }, () => fred('DCOILBRENTEU'))
+await add('brent_wti', { label: 'Brent minus WTI, spot', unit: 'US$/bbl', freq: 'daily', maxAge: 12, range: [-30, 40], source: fredSrc('DCOILBRENTEU'), derived: 'Brent Europe spot minus WTI Cushing spot, same day. Spot, not the futures arb' },
   async () => zip(await fred('DCOILBRENTEU'), await fred('DCOILWTICO'), (b, w) => b - w))
-await add('crack_321', { label: '3-2-1 crack, New York Harbor', unit: 'US$/bbl', freq: 'daily', source: fredSrc('DGASNYH'),
-  derived: '(2 x NYH gasoline + 1 x NYH ULSD) x 42 / 3, minus WTI. Spot prices, not futures' },
+await add('crack_321', { label: '3-2-1 crack, NYH spot', unit: 'US$/bbl', freq: 'daily', maxAge: 12, range: [-30, 120], source: fredSrc('DGASNYH'),
+  derived: '(2 x NYH conventional gasoline + 1 x NYH ULSD) x 42 / 3, minus WTI Cushing. All spot; not RBOB/HO futures' },
   async () => {
     const [g, u, w] = await Promise.all([fred('DGASNYH'), fred('DDFUELNYH'), fred('DCOILWTICO')])
     const gu = zip(g, u, (gv, uv) => ((2 * gv + uv) * 42) / 3)
     return zip(gu, w, (p, wv) => p - wv)
   })
-await add('henry_hub', { label: 'Henry Hub natural gas, spot', unit: 'US$/MMBtu', freq: 'daily', source: fredSrc('DHHNGSP') }, () => fred('DHHNGSP'))
-// Bank of Canada daily average exchange rate (Valet API, no key). Canadian
-// crude contracts usually convert at this rate, not the New York noon rate.
-await add('usdcad_boc', { label: 'USD/CAD, Bank of Canada daily rate', unit: 'C$ per US$', freq: 'daily',
-  source: { name: 'Bank of Canada, daily exchange rates', url: 'https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/' } },
+await add('henry_hub', { label: 'Henry Hub natural gas, spot', unit: 'US$/MMBtu', freq: 'daily', maxAge: 12, lag: 'EIA posts spot prices weekly, about 5 business days behind', range: [0, 60], source: fredSrc('DHHNGSP') }, () => fred('DHHNGSP'))
+// USD/CAD: the Bank of Canada daily rate (posted 16:30 ET the same day), which
+// Canadian crude contracts usually convert at. FRED's H.10 copy is a week behind;
+// it is only the fallback.
+const bocSrc = { name: 'Bank of Canada, daily exchange rates', url: 'https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/' }
+await add('cad_usd', { label: 'USD/CAD, Bank of Canada daily rate', unit: 'C$ per US$', freq: 'daily', range: [0.9, 2], source: bocSrc },
   async () => {
-    const j = await get(`https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?start_date=${yearsAgo(3)}`, 'json')
-    return j.observations.map((o) => [o.d, Number(o.FXUSDCAD?.v)]).filter(([, v]) => Number.isFinite(v))
+    try { return await bocUsdCad(yearsAgo(3)) } catch (e) {
+      warnings.push(`cad_usd: Bank of Canada failed (${e.message}); using FRED DEXCAUS`)
+      return { data: await fred('DEXCAUS'), meta: { label: 'USD/CAD, Fed H.10 noon rate', source: fredSrc('DEXCAUS') } }
+    }
   })
-await add('cad_usd', { label: 'Canadian dollars per US dollar', unit: 'C$ per US$', freq: 'daily', source: fredSrc('DEXCAUS') }, () => fred('DEXCAUS'))
 
-await add('wcs', { label: 'WCS, Hardisty (monthly average)', unit: 'US$/bbl', freq: 'monthly', source: abSrc('OilPrice') },
+await add('wcs', { label: 'WCS, Hardisty (monthly average)', unit: 'US$/bbl', freq: 'monthly', range: OIL, source: abSrc('OilPrice') },
   async () => (await once('ab_oil', () => alberta('OilPrices', 'WCS;WTI'))).WCS)
-await add('wcs_wti', { label: 'WCS minus WTI (monthly average)', unit: 'US$/bbl', freq: 'monthly', source: abSrc('OilPrice'), derived: 'Monthly WCS minus monthly WTI, both from the Alberta dashboard' },
+await add('wcs_wti', { label: 'WCS minus WTI (monthly average)', unit: 'US$/bbl', freq: 'monthly', source: abSrc('OilPrice'), range: [-80, 20], derived: 'Monthly average WCS Hardisty minus monthly average WTI, both from the Alberta dashboard. Not the trade-cycle index differential' },
   async () => { const o = await once('ab_oil', () => alberta('OilPrices', 'WCS;WTI')); return zip(o.WCS, o.WTI, (c, w) => c - w) })
-await add('ab_gas', { label: 'Alberta natural gas price (monthly)', unit: 'C$/GJ', freq: 'monthly', source: abSrc('NaturalGasPrice') },
-  async () => { const g = await alberta('NaturalGasPrices'); return Object.values(g)[0] })
+await add('ab_gas', { label: 'Alberta natural gas price, monthly (government)', unit: 'C$/GJ', freq: 'monthly', range: [-5, 50], note: 'Alberta government monthly gas price. Not AECO 5A daily', source: abSrc('NaturalGasPrice') },
+  async () => { const g = await alberta('NaturalGasPrices'); if (!g.NatGas) throw new Error(`no "NatGas" type, got ${Object.keys(g).join(', ')}`); return g.NatGas })
 
 // FX
-await add('eur_usd', { label: 'US dollars per euro', unit: 'US$ per €', freq: 'daily', source: fredSrc('DEXUSEU') }, () => fred('DEXUSEU'))
-await add('usd_broad', { label: 'Broad US dollar index (Fed, nominal)', unit: 'index', freq: 'daily', source: fredSrc('DTWEXBGS') }, () => fred('DTWEXBGS'))
+await add('eur_usd', { label: 'EUR/USD, ECB reference rate', unit: 'US$ per €', freq: 'daily', range: [0.6, 2], source: { name: 'European Central Bank, euro reference rates', url: 'https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html' } },
+  async () => {
+    try { return await ecbUsd(yearsAgo(3)) } catch (e) {
+      warnings.push(`eur_usd: ECB failed (${e.message}); using FRED DEXUSEU`)
+      return { data: await fred('DEXUSEU'), meta: { label: 'EUR/USD, Fed H.10 noon rate', source: fredSrc('DEXUSEU') } }
+    }
+  })
+await add('usd_broad', { label: 'Broad US dollar index (Fed, nominal)', unit: 'index', freq: 'daily', maxAge: 12, lag: 'The Fed posts it weekly', source: fredSrc('DTWEXBGS') }, () => fred('DTWEXBGS'))
 
 // interest rates
-await add('fed_funds', { label: 'Effective federal funds rate', unit: '%', freq: 'daily', source: fredSrc('DFF') }, () => fred('DFF'))
-await add('ust_2y', { label: 'US Treasury 2-year yield', unit: '%', freq: 'daily', source: fredSrc('DGS2') }, () => fred('DGS2'))
-await add('ust_10y', { label: 'US Treasury 10-year yield', unit: '%', freq: 'daily', source: fredSrc('DGS10') }, () => fred('DGS10'))
-await add('curve_2s10s', { label: 'US 10-year minus 2-year', unit: 'pp', freq: 'daily', source: fredSrc('T10Y2Y') }, () => fred('T10Y2Y'))
-await add('can_10y', { label: 'Canada 10-year government bond yield', unit: '%', freq: 'monthly', source: fredSrc('IRLTLT01CAM156N') }, () => fred('IRLTLT01CAM156N', yearsAgo(6)))
+// DFF is published for every calendar day (weekends repeat Friday): keep business days only
+await add('fed_funds', { label: 'Effective federal funds rate', unit: '%', freq: 'daily', policy: true, range: [-1, 25], source: fredSrc('DFF') },
+  async () => (await fred('DFF')).filter(([d]) => { const w = new Date(d + 'T00:00:00Z').getUTCDay(); return w !== 0 && w !== 6 }))
+// Treasury yields: FRED history, with the Treasury's same-day prints on top
+let tsy = null
+try { tsy = await treasury() } catch (e) { warnings.push(`treasury: ${e.message}; FRED only`) }
+const YLD = [-2, 25]
+const withTsy = async (fid, k) => { const f = await fred(fid); return tsy?.[k] ? merge(f, tsy[k].filter(([d]) => d >= f[0]?.[0])) : f }
+await add('ust_2y', { label: 'US Treasury 2-year yield', unit: '%', freq: 'daily', range: YLD, source: tsy ? tsySrc : fredSrc('DGS2') }, () => withTsy('DGS2', '2y'))
+await add('ust_10y', { label: 'US Treasury 10-year yield', unit: '%', freq: 'daily', range: YLD, source: tsy ? tsySrc : fredSrc('DGS10') }, () => withTsy('DGS10', '10y'))
+await add('curve_2s10s', { label: 'US 10-year minus 2-year', unit: 'pp', freq: 'daily', range: [-5, 5], source: tsy ? tsySrc : fredSrc('T10Y2Y'), derived: '10-year minus 2-year yield, same day' },
+  async () => zip(await withTsy('DGS10', '10y'), await withTsy('DGS2', '2y'), (a, b) => a - b))
+await add('can_10y', { label: 'Canada 10-year government bond yield (monthly average)', unit: '%', freq: 'monthly', range: YLD, source: fredSrc('IRLTLT01CAM156N') },
+  async () => (await fred('IRLTLT01CAM156N', yearsAgo(6))).map(([d, v]) => [d, round(v, 3)]))
 
 // consumer sentiment and expectations (monthly, longer history)
-await add('umcsent', { label: 'University of Michigan consumer sentiment', unit: 'index', freq: 'monthly', source: fredSrc('UMCSENT') }, () => fred('UMCSENT', yearsAgo(6)))
-await add('mich_infl', { label: 'UMich 1-year inflation expectations', unit: '%', freq: 'monthly', source: fredSrc('MICH') }, () => fred('MICH', yearsAgo(6)))
+await add('umcsent', { label: 'University of Michigan consumer sentiment', unit: 'index', freq: 'monthly', lag: 'FRED posts it about a month after release', source: fredSrc('UMCSENT') }, () => fred('UMCSENT', yearsAgo(6)))
+await add('mich_infl', { label: 'UMich 1-year inflation expectations', unit: '%', freq: 'monthly', lag: 'FRED posts it about a month after release', source: fredSrc('MICH') }, () => fred('MICH', yearsAgo(6)))
 await add('us_gasoline', { label: 'US regular gasoline, retail', unit: 'US$/gal', freq: 'weekly', source: fredSrc('GASREGW') }, () => fred('GASREGW', yearsAgo(3)))
 
-// NYMEX futures (EIA) and CFTC positioning: scripts/data/cme.mjs
-let fut = null
-try {
-  fut = await futures(yearsAgo(3))
-  for (const e of fut.errors || []) errors.push(`futures ${e}`)
-  delete fut.errors
-} catch (e) {
-  errors.push(`futures: ${e.message}`)
+// —— Futures, FX and yields from Yahoo Finance (scripts/data/yahoo.mjs) ——
+// Daily closes (front-month continuous contracts) for charts and technicals.
+const yh = {}
+// yfinance output first; the direct Yahoo call only as a fallback
+const yhist = (sym) => (yh[sym] ||= (YF?.history?.[sym]?.length ? Promise.resolve(YF.history[sym]) : history(sym)))
+const FUT = [-50, 400]
+await add('wti_f1', { label: 'WTI crude futures, front month (NYMEX CL)', unit: 'US$/bbl', freq: 'daily', range: FUT, source: yahooSrc('CL=F') }, () => yhist('CL=F'))
+await add('brent_f1', { label: 'Brent crude futures, front month (NYMEX BZ)', unit: 'US$/bbl', freq: 'daily', range: FUT, source: yahooSrc('BZ=F') }, () => yhist('BZ=F'))
+await add('ng_f1', { label: 'Henry Hub natural gas futures, front month (NYMEX NG)', unit: 'US$/MMBtu', freq: 'daily', range: [0, 60], source: yahooSrc('NG=F') }, () => yhist('NG=F'))
+await add('rb_f1', { label: 'RBOB gasoline futures, front month (NYMEX RB)', unit: 'US$/gal', freq: 'daily', range: [0, 10], source: yahooSrc('RB=F') }, () => yhist('RB=F'))
+await add('ho_f1', { label: 'ULSD futures, front month (NYMEX HO)', unit: 'US$/gal', freq: 'daily', range: [0, 10], source: yahooSrc('HO=F') }, () => yhist('HO=F'))
+await add('brent_wti_f', { label: 'Brent minus WTI, futures (front months)', unit: 'US$/bbl', freq: 'daily', range: [-30, 40], source: yahooSrc('BZ=F'), derived: 'NYMEX Brent (BZ) minus NYMEX WTI (CL), front months, same day' },
+  async () => zip(await yhist('BZ=F'), await yhist('CL=F'), (b, w) => b - w))
+await add('crack_321f', { label: '3-2-1 crack, NYMEX futures', unit: 'US$/bbl', freq: 'daily', range: [-30, 150], source: yahooSrc('RB=F'),
+  derived: '(2 x RBOB + 1 x ULSD) x 42 / 3, minus WTI. NYMEX front months, same day' },
+  async () => zip(zip(await yhist('RB=F'), await yhist('HO=F'), (r, h) => ((2 * r + h) * 42) / 3), await yhist('CL=F'), (p, w) => p - w))
+await add('dxy', { label: 'US dollar index (ICE DXY)', unit: 'index', freq: 'daily', range: [50, 200], source: yahooSrc('DX-Y.NYB') }, () => yhist('DX-Y.NYB'))
+await add('gold_f1', { label: 'Gold futures, front month (COMEX GC)', unit: 'US$/oz', freq: 'daily', range: [100, 20000], source: yahooSrc('GC=F') }, () => yhist('GC=F'))
+await add('spx_f1', { label: 'S&P 500 E-mini futures, front month (CME ES)', unit: 'index', freq: 'daily', range: [500, 50000], source: yahooSrc('ES=F') }, () => yhist('ES=F'))
+await add('ttf_f1', { label: 'Dutch TTF natural gas futures, front month (ICE Endex)', unit: '€/MWh', freq: 'daily', range: [0, 500], source: yahooSrc('TTF=F') }, () => yhist('TTF=F'))
+await add('vix', { label: 'Cboe volatility index (VIX)', unit: 'index', freq: 'daily', range: [5, 150], source: yahooSrc('^VIX') }, () => yhist('^VIX'))
+// Canadian energy stocks (TSX, C$). Prices are not adjusted for dividends.
+for (const [id, sym, name] of [['eq_xeg', 'XEG.TO', 'iShares S&P/TSX Capped Energy ETF'], ['eq_cnq', 'CNQ.TO', 'Canadian Natural Resources'], ['eq_su', 'SU.TO', 'Suncor Energy'],
+  ['eq_cve', 'CVE.TO', 'Cenovus Energy'], ['eq_imo', 'IMO.TO', 'Imperial Oil'], ['eq_enb', 'ENB.TO', 'Enbridge'], ['eq_trp', 'TRP.TO', 'TC Energy']]) {
+  await add(id, { label: `${name} (TSX)`, unit: 'C$', freq: 'daily', range: [0.5, 5000], source: yahooSrc(sym) }, () => yhist(sym))
 }
-const futSrc = (k) => fut?.[k]?.source || previous.futures?.[k]?.source || { name: 'EIA, NYMEX futures prices', url: 'https://www.eia.gov/dnav/pet/pet_pri_fut_s1_d.htm' }
-if (fut?.wti) await add('wti_f1', { label: 'WTI crude futures, front month (NYMEX)', unit: 'US$/bbl', freq: 'daily', source: futSrc('wti') }, async () => fut.wti.m1)
-if (fut?.ng) await add('ng_f1', { label: 'Henry Hub futures, front month (NYMEX)', unit: 'US$/MMBtu', freq: 'daily', source: futSrc('ng') }, async () => fut.ng.m1)
-if (fut?.wti) await add('wti_m1m4', { label: 'WTI futures, month 1 minus month 4', unit: 'US$/bbl', freq: 'daily', source: futSrc('wti'), derived: 'Contract 1 minus contract 4. Above zero: backwardation (near barrels cost more)' }, async () => fut.wti.spread14)
-if (fut?.ng) await add('ng_m1m4', { label: 'Henry Hub futures, month 1 minus month 4', unit: 'US$/MMBtu', freq: 'daily', source: futSrc('ng'), derived: 'Contract 1 minus contract 4. Above zero: backwardation' }, async () => fut.ng.spread14)
-let futures_ = null // only current curves ship
-if (fut && Object.keys(fut).length) futures_ = Object.fromEntries(Object.entries(fut).map(([k, v]) => [k, { name: v.name, unit: v.unit, source: v.source, curve: v.curve, stale: false }]))
+
+// Live quotes (last, previous settle, day range, intraday path), refreshed every run
+const META = Object.fromEntries(QUOTES.map((q) => [q.id, q]))
+// only symbols we name in QUOTES ship
+let live = null
+if (YF?.quotes && Object.keys(YF.quotes).length) {
+  live = Object.fromEntries(Object.entries(YF.quotes).map(([k, v]) => {
+    const m = META[k] || {}
+    return [k, { ...v, name: m.name, code: m.code, tick: m.tick, unit: m.unit, group: m.group, source: yahooSrc(v.symbol) }]
+  }))
+  for (const e of YF.errors || []) errors.push(`yfinance ${e}`)
+} else {
+  try {
+    const q = await quotes()
+    for (const e of q.errors) errors.push(`live ${e}`)
+    live = Object.keys(q.quotes).length ? q.quotes : null
+  } catch (e) { errors.push(`live: ${e.message}`) }
+}
+if (!live && previous.live && previous.live.wti?.symbol) live = Object.fromEntries(Object.entries(previous.live).map(([k, v]) => [k, { ...v, stale: true }]))
+
+// Forward curves: the next 12 NYMEX contracts
+const CURVE_META = {
+  wti: { name: 'WTI crude (NYMEX CL)', unit: 'US$/bbl', root: 'CL' },
+  brent: { name: 'Brent crude (NYMEX BZ, Brent last-day financial)', unit: 'US$/bbl', root: 'BZ' },
+  ng: { name: 'Henry Hub natural gas (NYMEX NG)', unit: 'US$/MMBtu', root: 'NG' },
+}
+let futures_ = null
+if (YF?.curves && Object.keys(YF.curves).length) {
+  futures_ = Object.fromEntries(Object.entries(YF.curves).map(([k, c]) => [k, {
+    id: k, ...CURVE_META[k], ...c, asOf: c.points[0]?.date,
+    source: { name: 'Yahoo Finance, NYMEX contracts (delayed about 10 minutes)', url: `https://finance.yahoo.com/quote/${CURVE_META[k].root}=F/futures` },
+  }]))
+} else {
+  try {
+    const c = await curve(12)
+    for (const e of c.errors) errors.push(`curve ${e}`)
+    futures_ = Object.keys(c.curves).length ? c.curves : null
+  } catch (e) { errors.push(`curve: ${e.message}`) }
+}
+if (!futures_ && previous.futures) futures_ = Object.fromEntries(Object.entries(previous.futures).map(([k, v]) => [k, { ...v, stale: true }]))
 
 let positioning = previous.cot || null
 try {
   positioning = { ...(await cot()), stale: false }
+  for (const e of positioning.errors || []) errors.push(`cot ${e}`)
+  delete positioning.errors
 } catch (e) {
   errors.push(`cot: ${e.message}`)
   if (positioning) positioning.stale = true
@@ -254,6 +434,15 @@ try {
   if (storage) storage.stale = true
 }
 
+// market-implied prices from Kalshi ladders: a cross-check on the futures
+let impl = previous.implied || null
+try {
+  impl = await implied(previous.implied)
+  for (const v of Object.values(impl)) if (v.error) warnings.push(`implied ${v.id}: ${v.error}`)
+} catch (e) {
+  warnings.push(`implied: ${e.message}`)
+}
+
 // prediction markets (Kalshi, Polymarket)
 let markets = previous.predictions || null
 try {
@@ -266,7 +455,7 @@ try {
   if (markets) markets.stale = true
 }
 
-const out = { generated: new Date().toISOString(), series, storage, balance, futures: futures_, cot: positioning, predictions: markets, errors }
+const out = { schema: 3, generated: new Date().toISOString(), series, live, implied: impl, storage, balance, futures: futures_, cot: positioning, predictions: markets, errors, warnings }
 writeFileSync(outPath, JSON.stringify(out) + '\n')
 
 // one CSV per series, for download
@@ -275,4 +464,4 @@ for (const s of Object.values(series)) {
   writeFileSync(join(outDir, `${s.id}.csv`), csv)
 }
 
-console.log(`dashboard.json: ${Object.keys(series).length} series` + (errors.length ? `, ${errors.length} problem(s):\n  ` + errors.join('\n  ') : ''))
+console.log(`dashboard.json: ${Object.keys(series).length} series` + (errors.length ? `, ${errors.length} problem(s):\n  ` + errors.join('\n  ') : '') + (warnings.length ? `\nwarnings:\n  ` + warnings.join('\n  ') : ''))
