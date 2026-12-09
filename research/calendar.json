@@ -36,6 +36,12 @@
    "slug": "the-billion-barrel-refill",
    "pillar": "oil-gas",
    "signal": "EIA's December outlook: oil averages $96 this year then $85, with a 3.81 million b/d surplus in 2027"
+  },
+  {
+   "date": "2026-12-09",
+   "slug": "the-gas-landlords",
+   "pillar": "ai-infra",
+   "signal": "Permian gas owners (Chevron, Williams, Diamondback) are turning negative-priced gas into 20-year AI power contracts"
   }
  ]
 }

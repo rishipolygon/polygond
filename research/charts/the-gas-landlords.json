@@ -1,0 +1,48 @@
+[
+ {
+  "title": "Permian gas spent a record 87 days below zero by late May",
+  "subtitle": "Days with a negative next-day price at the Waha hub in West Texas",
+  "source": "Reuters via BOE Report, May 28, 2026",
+  "note": "2026 counts days through May 28, 2026. Full-year counts for 2024 and 2025.",
+  "spec": {
+   "type": "hbar",
+   "data": [
+    { "label": "2024, full year", "value": 49 },
+    { "label": "2025, full year", "value": 39 },
+    { "label": "2026, to May 28", "value": 87 }
+   ],
+   "highlight": 2
+  }
+ },
+ {
+  "title": "Three Permian gas deals put 5.7 GW of power behind the meter",
+  "subtitle": "Gigawatts of contracted on-site gas generation for data centres, West Texas",
+  "source": "World Oil, June 22, 2026; OK Energy Today, December 3, 2026; BIC Magazine, December 2, 2026",
+  "note": "Chevron and Microsoft: 20-year agreement, final investment decision expected by end of 2026. Williams Project Argo: 20-year term from 2030. Vistra, Diamondback and Helix: phase one, 15-year agreement.",
+  "spec": {
+   "type": "hbar",
+   "data": [
+    { "label": "Chevron, Project Kilby", "value": 2.67, "display": "2.67" },
+    { "label": "Williams, Project Argo", "value": 2.5, "display": "2.50" },
+    { "label": "Vistra and Diamondback", "value": 0.486, "display": "0.49" },
+    { "label": "All three", "value": 5.656, "display": "5.66" }
+   ],
+   "highlight": 3
+  }
+ },
+ {
+  "title": "At full output the three plants would burn about 40% of a new pipeline",
+  "subtitle": "Billion cubic feet a day (Bcf/d): estimated gas burn against new Permian pipeline capacity",
+  "source": "Polygon Digital estimate from company figures and EIA heat rate and heat content data; pipeline capacity from EIA, May 26, 2026",
+  "note": "Burn assumes all 5.66 GW run around the clock at the 2025 US gas fleet heat rate of 7,781 Btu/kWh and 1,037 Btu per cubic foot. Simple-cycle turbines burn more, so this is a floor at full output.",
+  "spec": {
+   "type": "hbar",
+   "data": [
+    { "label": "Blackcomb pipeline", "value": 2.5, "display": "2.5" },
+    { "label": "Hugh Brinson pipeline", "value": 2.2, "display": "2.2" },
+    { "label": "The three plants, full output", "value": 1.02, "display": "1.02" }
+   ],
+   "highlight": 2
+  }
+ }
+]

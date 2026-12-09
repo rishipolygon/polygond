@@ -731,7 +731,26 @@ function BillionBarrelRefill() {
   )
 }
 
+// The gas landlords: a row of faded wellheads piped straight into one solid power block.
+function GasLandlords() {
+  const wells = [0, 1, 2, 3]
+  return (
+    <Frame>
+      <line x1="60" y1="360" x2="740" y2="360" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      {wells.map((i) => (
+        <g key={i}>
+          <rect x={100 + i * 90} y="220" width="14" height="140" fill="currentColor" fillOpacity="0.35" />
+          <line x1={80 + i * 90} y1="220" x2={134 + i * 90} y2="220" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.8" />
+        </g>
+      ))}
+      <line x1="107" y1="300" x2="540" y2="300" stroke="currentColor" strokeWidth="2.4" strokeDasharray="9 8" />
+      <rect x="540" y="170" width="160" height="190" fill="currentColor" fillOpacity="0.9" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-gas-landlords': GasLandlords,
   'the-billion-barrel-refill': BillionBarrelRefill,
   'the-paper-gigawatts': PaperGigawatts,
   'the-ready-megawatts': ReadyMegawatts,

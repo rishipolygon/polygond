@@ -52,5 +52,14 @@
     "alt": "Crude oil storage tanks at a tank farm in Wyoming",
     "focus": "50% 50%",
     "ratio": 1.567
+  },
+  "the-gas-landlords": {
+    "source": "File:Oil pumpjack in the Permian Basin.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Oil_pumpjack_in_the_Permian_Basin.jpg",
+    "author": "Quintin Soloviev",
+    "license": "CC BY 4.0",
+    "alt": "An oil pumpjack in the Permian Basin of West Texas",
+    "focus": "50% 50%",
+    "ratio": 1.5
   }
 }

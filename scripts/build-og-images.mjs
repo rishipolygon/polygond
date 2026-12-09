@@ -392,7 +392,13 @@ function artBillionBarrelRefill() {
   return `<line x1="710" x2="1140" y1="262" y2="262" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/><line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${tanks}`
 }
 
+function artGasLandlords() {
+  const wells = [0, 1, 2, 3].map((i) => `<rect x="${730 + i * 62}" y="300" width="12" height="120" fill="${INK}" fill-opacity="0.35"/><line x1="${716 + i * 62}" x2="${756 + i * 62}" y1="300" y2="300" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/>`).join('')
+  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${wells}<line x1="736" x2="1000" y1="360" y2="360" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/><rect x="1000" y="260" width="120" height="160" fill="${INK}" fill-opacity="0.9"/>`
+}
+
 const ART = {
+  'the-gas-landlords': artGasLandlords,
   'the-billion-barrel-refill': artBillionBarrelRefill,
   'the-paper-gigawatts': artPaperGigawatts,
   'the-ready-megawatts': artReadyMegawatts,
