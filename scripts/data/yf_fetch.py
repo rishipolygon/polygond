@@ -53,7 +53,7 @@ def daily(h):
     for idx, v in h["Close"].items():
         v = num(v)
         if v is not None:
-            out[idx.date().isoformat()] = v
+            out[idx.date().isoformat()] = round(v, 4)
     return sorted(out.items())
 
 
@@ -66,13 +66,26 @@ def quote(qid, sym, d):
     last_ts = intra.index[-1]
     price = num(intra["Close"].iloc[-1])
     fi = t.fast_info
-    lp = num(fi.get("lastPrice"))
+    try:
+        lp = num(fi["lastPrice"])
+    except Exception:
+        lp = None
     if lp is not None:
         price = lp
-    # previous settlement: the last daily close before the current session's date
-    cur_day = day.index[-1].date()
-    prev_rows = day[day.index.date < cur_day]
-    prev = num(prev_rows["Close"].iloc[-1]) if len(prev_rows) else num(fi.get("previousClose"))
+    # previous settlement: Yahoo's own "previous close" for the session, else the
+    # last daily close before the current session's date
+    prev = None
+    for key in ("regularMarketPreviousClose", "previousClose"):
+        try:
+            prev = num(fi[key])
+        except Exception:
+            prev = None
+        if prev is not None:
+            break
+    if prev is None:
+        cur_day = day.index[-1].date()
+        prev_rows = day[day.index.date < cur_day]
+        prev = num(prev_rows["Close"].iloc[-1]) if len(prev_rows) else None
     today = intra[intra.index.date == intra.index[-1].date()]
     path = [[iso(i), rd(num(v), d)] for i, v in today["Close"].items() if num(v) is not None]
     return {

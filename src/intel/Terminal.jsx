@@ -118,6 +118,11 @@ function quote(s) {
   if (!s?.data?.length) return null
   const d = s.data
   const last = d[d.length - 1], prev = d.length > 1 ? d[d.length - 2] : null
+  // live series: change against the previous settlement, as on a trading screen
+  if (s.livePrev != null) {
+    const c = last[1] - s.livePrev
+    return { last, prev, chg: c, chgPct: s.livePrev && !NO_PCT.has(s.id) ? (c / Math.abs(s.livePrev)) * 100 : null, vs: 'vs settle' }
+  }
   const chg = prev ? last[1] - prev[1] : null
   const vs = !prev ? '' : s.freq === 'monthly' ? 'm/m' : `vs ${dfmt(prev[0], s.freq)}`
   return { last, prev, chg, chgPct: prev && prev[1] && !NO_PCT.has(s.id) ? (chg / Math.abs(prev[1])) * 100 : null, vs }
@@ -416,9 +421,11 @@ function withLive(raw) {
     const d = s.data.slice(), last = d.at(-1)[0], day = nyDay(time)
     if (day <= last) d[d.length - 1] = [last, price]
     else d.push([day, price])
-    series[id] = { ...s, data: d, liveAt: time, asOf: d.at(-1)[0], stale: false }
+    series[id] = { ...s, data: d, liveAt: time, asOf: d.at(-1)[0], stale: false, livePrev: prevSettle ?? null }
   }
-  for (const [id, q] of Object.entries(MERGE)) if (fresh(raw.live[q])) put(id, raw.live[q].price, raw.live[q].time)
+  let prevSettle = null
+  for (const [id, q] of Object.entries(MERGE)) if (fresh(raw.live[q])) { prevSettle = raw.live[q].prev; put(id, raw.live[q].price, raw.live[q].time) }
+  prevSettle = null
   const L = raw.live, r2 = (v) => Math.round(v * 100) / 100
   if (fresh(L.brent) && fresh(L.wti)) put('brent_wti_f', r2(L.brent.price - L.wti.price), L.wti.time)
   if (fresh(L.rb) && fresh(L.ho) && fresh(L.wti)) put('crack_321f', r2(((2 * L.rb.price + L.ho.price) * 42) / 3 - L.wti.price), L.wti.time)
@@ -493,7 +500,7 @@ function CurveCard({ futures }) {
   const c = futures[id]
   const pts = c.points
   const NAME = { wti: 'WTI', brent: 'Brent', brent_ice: 'ICE Brent', ng: 'Henry Hub' }
-  const W = 640, H = 220, P = { l: 8, r: 58, t: 14, b: 30 }
+  const W = 1100, H = 250, P = { l: 30, r: 70, t: 14, b: 30 }
   const vals = pts.flatMap((p) => [p.price, p.weekAgo]).filter((v) => v != null)
   const lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.12 || 1
   const y = (v) => P.t + (1 - (v - lo + pad) / (hi - lo + 2 * pad)) * (H - P.t - P.b)
@@ -503,7 +510,7 @@ function CurveCard({ futures }) {
   const back = c.structure === 'backwardation' || (pts[0].price > pts.at(-1).price)
   const s1 = pts.length > 1 ? pts[0].price - pts[1].price : null
   return (
-    <Card title={<>Forward curve <Stale s={c} /></>} sub={`${c.name || NAME[id]} · ${pts.length} contracts · ${back ? 'backwardation' : 'contango'}${c.asOf ? ` · ${ago(c.asOf)}` : ''}`}
+    <Card title={<>Forward curve <Stale s={c} /></>} sub={`${c.name || NAME[id]} · ${pts.length} contracts · ${back ? 'backwardation' : 'contango'}${c.asOf ? ` · ${String(c.asOf).length === 10 ? `settles to ${dfmt(c.asOf)}, front live` : ago(c.asOf)}` : ''}`}
       action={<Seg value={id} onChange={setK} items={keys.map((x2) => [x2, NAME[x2]])} />}>
       <svg viewBox={`0 0 ${W} ${H}`} className="iv-curve" role="img" aria-label={`${NAME[id]} forward curve`}>
         {[0, 0.5, 1].map((f) => { const v = lo - pad + f * (hi - lo + 2 * pad); return <g key={f}><line x1={P.l} x2={W - P.r} y1={y(v)} y2={y(v)} className="grid" /><text x={W - P.r + 6} y={y(v) + 4} className="ax">{fmt(v, c.unit)}</text></g> })}
@@ -551,6 +558,9 @@ function Overview({ data, livePoly, go, interests, onEdit }) {
   const venues = [...new Set(odds.map((m) => m.venue))].join(' · ')
   const bal = data.balance
   const cards = L.cards
+  // the live strip already shows these; keep the KPI row for the rest
+  const inStrip = new Set(STRIP.filter((q) => data.live?.[q]?.price != null).map((q) => SERIES_OF[q]))
+  const kpis = L.kpis.filter((k) => !inStrip.has(k))
 
   return (
     <div className="iv-stack">
@@ -562,9 +572,11 @@ function Overview({ data, livePoly, go, interests, onEdit }) {
         </div>
       )}
       <LiveStrip data={data} go={go} />
-      <div className="iv-kpis" style={{ '--n': L.kpis.length }}>
-        {L.kpis.map((k) => <Kpi key={k} id={k} data={data} onOpen={() => go({ v: 'markets', s: k })} />)}
-      </div>
+      {kpis.length > 0 && (
+        <div className="iv-kpis" style={{ '--n': Math.max(kpis.length, 4) }}>
+          {kpis.map((k) => <Kpi key={k} id={k} data={data} onOpen={() => go({ v: 'markets', s: k })} />)}
+        </div>
+      )}
 
       <div className="iv-row iv-row-21">
         <Card title={<>{byId[id].name} <Stale s={s} /></>} sub={s ? `${unitLabel(s.unit)} · ${s.freq} · as of ${dfmt(s.data.at(-1)[0], s.freq)}` : ''}
