@@ -13,6 +13,7 @@ const M3 = 6.2898 // barrels per cubic metre
 const GJ = 1.055056 // GJ per MMBtu
 const MWH = 3.412142 // MMBtu per MWh
 const PRODUCTS = [['wti', 'WTI'], ['brent', 'Brent'], ['ng', 'Natural gas']]
+const PRODUCTS_ROOT = { wti: 'CL', brent: 'BZ', ng: 'NG' }
 const sg = (v) => (v > 0 ? 'up' : v < 0 ? 'dn' : 'fl')
 const pmv = (v, u) => (v == null || !isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${fmt(v, u)}`)
 const pc = (v) => (v == null || !isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(2)}%`)
@@ -39,20 +40,21 @@ export default function Cme({ data, Card, Seg }) {
     // the live front-month price stands in for the front contract, unless it may be quoting another month
     const q = live.wti, f0 = curve.points[0]
     const ok = freshQ(q) && !rollDay('xyz:CL', now.ymd) && f0.live != null && Math.abs(q.price / f0.live - 1) < 0.03
-    const book = wtiBook(curve, ok ? { price: q.price, time: q.time, hl: q.hl } : null)
+    const book = wtiBook(curve, ok ? { price: q.price, time: q.time, hl: q.hl } : null, data.settlements?.wti)
     const fb = data.series.wti_f1?.data
     const thisM = monthDays(book, y, m, fb)
     const pk = cur - 1, prevM = monthDays(book, Math.floor(pk / 12), (pk % 12) + 1, fb)
     const fwd = forwardMonths(book, cur + 1)
     const months = [...(thisM.proj != null ? [{ key: cur, live: thisM.proj, settle: thisM.projSettle, plan: thisM.plan, current: true }] : []), ...fwd]
     return { book, thisM, prevM, fwd, months, strips: strips(months, cur), frontLive: ok ? q : null }
-  }, [curve, live.wti, data.series.wti_f1, y, m, cur, now.ymd])
+  }, [curve, live.wti, data.series.wti_f1, data.settlements, y, m, cur, now.ymd])
 
   if (!view) return <Card><p className="iv-empty">The WTI contract curve did not load. It comes with the next run of the data job.</p></Card>
   const { thisM, prevM, fwd, months } = view
   const u = 'US$/bbl'
   const cadOf = (v) => (v == null || cad == null ? null : v * cad)
   const front = view.book.by.get(view.book.front)
+  const st = data.settlements, cmeOk = st?.wti?.rows?.length && !st.wti.stale
 
   return (
     <div className="iv-stack cme">
@@ -62,7 +64,7 @@ export default function Cme({ data, Card, Seg }) {
         <div className="iv-livegrid iv-livegrid-4">
           <Tile label="Projected average" v={thisM.proj} u={u} sub={<>C$ {fmt(cadOf(thisM.proj), u)} · {pmv(thisM.proj - thisM.projSettle, u)} vs settle</>} />
           <Tile label="Settled so far" v={thisM.settledAvg} u={u} sub={`${thisM.nSettled} days, locked`} />
-          <Tile label={`Front · ${keyShort(view.book.front)}`} v={front?.live} u={u} sub={<>{pmv(front?.live - front?.settle, u)} vs settle {fmt(front?.settle, u)}</>} />
+          <Tile label={`Front · ${keyShort(view.book.front)}`} v={front?.live} u={u} sub={<>{pmv(front?.live - front?.settle, u)} vs {front?.settleDate ? `CME settle ${day(front.settleDate)}` : 'prior close'} {fmt(front?.settle, u)}</>} />
           <Tile label={`${keyShort(thisM.plan.near)} expires`} v={null} text={day(thisM.plan.expiry)} sub={`${thisM.plan.nNear} days on ${keyShort(thisM.plan.near)}, ${thisM.plan.nNext} on ${keyShort(thisM.plan.next)}`} />
         </div>
       </section>
@@ -129,7 +131,8 @@ export default function Cme({ data, Card, Seg }) {
 
       <Quarters curve={curve} front={view.book} Card={Card} />
 
-      <p className="iv-src-note cme-foot">Contract prices from Yahoo Finance (NYMEX, about 10 minutes delayed), read every 15 minutes. Daily closes are Yahoo&apos;s end-of-day prices, which can differ from the official settlement by a cent or two.
+      <p className="iv-src-note cme-foot">{cmeOk ? <>Settled days and prior settlements: CME Group official settlements, to {day(st.wti.tradeDate)}. </> : <>CME settlements did not load: settled days use Yahoo&apos;s end-of-day prices, which can differ from the official settlement by a cent or two. </>}
+        Live prices: Yahoo Finance contract quotes (NYMEX, about 10 minutes delayed), read every 15 minutes; the front month moves every 3 seconds when the Hyperliquid feed is on.
         Expiry dates follow CME rules and US exchange holidays; a one-off exchange closure is not included. Not investment advice.</p>
     </div>
   )
@@ -170,37 +173,48 @@ function DayTable({ rows, cad, u, compact }) {
 }
 
 function Settlements({ data, Card, Seg }) {
-  const keys = PRODUCTS.filter(([k]) => data.futures?.[k]?.points?.length)
+  const keys = PRODUCTS.filter(([k]) => data.futures?.[k]?.points?.length || data.settlements?.[k]?.rows?.length)
   const [k, setK] = useState('wti')
   const id = keys.some(([x]) => x === k) ? k : keys[0]?.[0]
   if (!id) return null
-  const c = data.futures[id], u = c.unit
+  const c = data.futures?.[id], u = c?.unit || (id === 'ng' ? 'US$/MMBtu' : 'US$/bbl')
+  const st = data.settlements?.[id]
+  const yb = new Map((c?.points || []).map((p) => [p.ym, p]))
+  // CME's official rows when they loaded; Yahoo's contract quotes otherwise
+  const rows = st?.rows?.length
+    ? st.rows.map((r) => ({ ...r, contract: keyName(r.ym), sym: `${PRODUCTS_ROOT[id]}${'FGHJKMNQUVXZ'[r.ym % 12]}${String(Math.floor(r.ym / 12)).slice(2)}`, live: yb.get(r.ym)?.live ?? null, expiry: yb.get(r.ym)?.expiry }))
+    : (c?.points || []).map((p) => ({ ym: p.ym, contract: p.contract, sym: p.symbol?.replace('.NYM', ''), settle: p.settle, change: null, open: p.open, high: p.high, low: p.low, volume: p.volume, oi: null, live: p.live ?? p.price, expiry: p.expiry }))
+  const cme = Boolean(st?.rows?.length)
   return (
-    <Card title="Settlements" sub={`${c.name || ''} · last, change against the prior settlement, and today's range and volume`} action={<Seg value={id} onChange={setK} items={keys} />}>
+    <Card title={<>Settlements{st?.stale && <span className="iv-stale">not updated</span>}</>}
+      sub={cme ? `${st.name} · CME settlement for ${day(st.tradeDate)} · live is Yahoo, about 10 minutes delayed` : `${c?.name || ''} · CME settlements did not load; Yahoo prior closes shown`}
+      action={<Seg value={id} onChange={setK} items={keys} />}>
       <div className="cme-scroll">
         <table className="iv-tbl cme-set">
-          <thead><tr><th>Month</th><th>Last</th><th>Change</th><th>Prior settle</th><th>Open</th><th>High</th><th>Low</th><th>Volume</th><th>Expires</th></tr></thead>
+          <thead><tr><th>Month</th><th>Settle</th><th>Change</th><th>Open</th><th>High</th><th>Low</th><th>Volume</th><th>Open int.</th><th>Live</th><th>Δ vs settle</th><th>Expires</th></tr></thead>
           <tbody>
-            {c.points.map((p) => {
-              const last = p.live ?? p.price, chg = p.settle != null && last != null ? last - p.settle : null
+            {rows.map((r) => {
+              const d = r.live != null && r.settle != null ? r.live - r.settle : null
               return (
-                <tr key={p.ym ?? p.contract}>
-                  <td>{p.contract}<em>{p.symbol?.replace('.NYM', '')}</em></td>
-                  <td>{fmt(last, u)}</td>
-                  <td><span className={`iv-pill ${sg(chg)}`}>{pmv(chg, u)}</span></td>
-                  <td className="mut">{fmt(p.settle, u)}</td>
-                  <td className="mut">{fmt(p.open, u)}</td>
-                  <td className="mut">{fmt(p.high, u)}</td>
-                  <td className="mut">{fmt(p.low, u)}</td>
-                  <td className="mut">{p.volume ? p.volume.toLocaleString('en-US') : '—'}</td>
-                  <td className="mut">{p.expiry ? day(p.expiry) : '—'}</td>
+                <tr key={r.ym}>
+                  <td>{r.contract}<em>{r.sym}</em></td>
+                  <td>{fmt(r.settle, u)}</td>
+                  <td>{r.change == null ? <span className="mut">—</span> : <span className={`iv-pill ${sg(r.change)}`}>{pmv(r.change, u)}</span>}</td>
+                  <td className="mut">{fmt(r.open, u)}</td>
+                  <td className="mut">{fmt(r.high, u)}</td>
+                  <td className="mut">{fmt(r.low, u)}</td>
+                  <td className="mut">{r.volume != null ? r.volume.toLocaleString('en-US') : '—'}</td>
+                  <td className="mut">{r.oi != null ? r.oi.toLocaleString('en-US') : '—'}</td>
+                  <td>{fmt(r.live, u)}</td>
+                  <td>{d == null ? <span className="mut">—</span> : <span className={`iv-pill ${sg(d)}`}>{pmv(d, u)}</span>}</td>
+                  <td className="mut">{r.expiry ? day(r.expiry) : '—'}</td>
                 </tr>
               )
             })}
           </tbody>
         </table>
       </div>
-      <p className="iv-src-note">Open interest is not in the free source. Volume is Yahoo&apos;s count for the day so far.</p>
+      <p className="iv-src-note">{cme ? <>Settle, change, range, volume and open interest: <a href={st.source?.url || data.settlements?.source?.url} target="_blank" rel="noopener noreferrer">CME Group settlements</a>, end of day. </> : 'Open interest needs the CME settlements. '}Live: Yahoo Finance contract quotes.</p>
     </Card>
   )
 }
