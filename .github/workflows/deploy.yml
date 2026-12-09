@@ -4,11 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # refresh the terminal data every 30 minutes on weekdays, 11:00-23:30 UTC
-  # (market-implied prices, odds, Treasury, BoC, ECB), plus a Sunday evening run
+  # refresh the terminal data every 15 minutes on weekdays, 11:00-23:45 UTC
+  # (live quotes, curves, odds, Treasury, BoC, ECB), and from the Sunday evening
+  # futures open
   schedule:
-    - cron: '7,37 11-23 * * 1-5'
-    - cron: '17 22 * * 0'
+    - cron: '7,22,37,52 11-23 * * 1-5'
+    - cron: '7,37 22-23 * * 0'
 
 permissions:
   contents: read

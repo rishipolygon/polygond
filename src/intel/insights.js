@@ -95,12 +95,12 @@ export function insights(s, id) {
 
 // What a prediction market implies for a series, if one is linked.
 const LINK = { wti: 'k_wti', us_gasoline: 'k_gas', fed_funds: 'k_fed' }
-const LIVE = { wti: 'wti', brent: 'brent', henry_hub: 'ng' }
+const LIVE = { wti: 'wti', brent: 'brent', henry_hub: 'ng', wti_f1: 'wti', brent_f1: 'brent', ng_f1: 'ng' }
 export function marketView(id, markets, live) {
   const lv = live?.[LIVE[id]]
   if (lv?.price != null) {
     return { venue: 'Kalshi', title: `${lv.label}${lv.contract ? `, ${lv.contract}` : ''}`, url: lv.url,
-      text: `The price ladder settling ${new Date(lv.settles).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' })} centres on ${lv.price} (half the odds between ${lv.lo} and ${lv.hi}). This is the market's read of the front month now; the spot series above lags.` }
+      text: `The price ladder settling ${new Date(lv.settles).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' })} centres on ${lv.price} (half the odds between ${lv.lo} and ${lv.hi}). A cross-check on the futures price from a separate market.` }
   }
   const m = markets?.find((x) => x.id === LINK[id])
   if (!m || m.error || !m.rows?.length) return null

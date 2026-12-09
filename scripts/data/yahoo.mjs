@@ -19,15 +19,37 @@ async function chart(symbol, range, interval) {
   if (failsInRow >= 4) throw new Error(`yahoo ${symbol}: skipped, Yahoo unreachable this run`)
   try { const r = await chart1(symbol, range, interval); failsInRow = 0; return r } catch (e) { if (!/\b404\b/.test(e.message)) failsInRow++; throw e }
 }
+// Yahoo answers 429 to calls without a session: get the consent cookie from
+// fc.yahoo.com, then a crumb, and send both (as yfinance does).
+let session = null
+async function getSession() {
+  if (session) return session
+  const r1 = await fetch('https://fc.yahoo.com/', { headers: { 'User-Agent': UA }, redirect: 'manual', signal: AbortSignal.timeout(20000) })
+  const set = typeof r1.headers.getSetCookie === 'function' ? r1.headers.getSetCookie() : [r1.headers.get('set-cookie') || '']
+  const cookie = set.map((c) => c.split(';')[0]).filter(Boolean).join('; ')
+  let crumb = ''
+  for (const host of HOSTS) {
+    try {
+      const r2 = await fetch(`${host}/v1/test/getcrumb`, { headers: { 'User-Agent': UA, Cookie: cookie }, signal: AbortSignal.timeout(20000) })
+      const t = (await r2.text()).trim()
+      if (r2.ok && t && !t.includes('<') && t.length < 40) { crumb = t; break }
+    } catch { /* next host */ }
+  }
+  session = { cookie, crumb }
+  console.log(`yahoo session: cookie ${cookie ? 'yes' : 'no'}, crumb ${crumb ? 'yes' : 'no'}`)
+  return session
+}
+
 async function chart1(symbol, range, interval) {
+  const ses = await getSession().catch(() => ({ cookie: '', crumb: '' }))
   let last = null
   for (let attempt = 0; attempt < 3; attempt++) {
     const host = HOSTS[attempt % 2]
     try {
-      const res = await fetch(`${host}/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=${interval}&includePrePost=false`, {
-        headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(30000),
+      const res = await fetch(`${host}/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=${interval}&includePrePost=false${ses.crumb ? `&crumb=${encodeURIComponent(ses.crumb)}` : ''}`, {
+        headers: { 'User-Agent': UA, Accept: 'application/json', ...(ses.cookie ? { Cookie: ses.cookie } : {}) }, signal: AbortSignal.timeout(30000),
       })
-      if (res.status === 429 || res.status >= 500) { last = new Error(`${res.status}`); await sleep(1500 * (attempt + 1)); continue }
+      if (res.status === 429 || res.status >= 500) { last = new Error(`${res.status}`); await sleep(2500 * (attempt + 1)); continue }
       if (!res.ok) throw new Error(`${res.status}`)
       const j = await res.json()
       const r = j?.chart?.result?.[0]
