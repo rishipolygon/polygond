@@ -10,3 +10,4 @@ One line per automated run: date, routine, result.
 2026-12-08 06:56 | daily-research | added 7 signals (4 note candidates); December STEO not yet released at run time; 3 sources blocked (403), their claims left out; no notes planned in calendar
 2026-12-08 16:18 | research-note | published the-paper-gigawatts (power), 3 charts, 9 sources, no social queue; npm install needed for new supabase dependency before build
 2026-12-08 16:21 | research-note | skipped, this slot is already published
+2026-12-09 10:51 | daily-research | added 11 signals (6 note candidates); December STEO read from the EIA page (PDF unreadable, month-over-month changes left out); EIA weekly petroleum not out at run time; 4 sources blocked (403: NGI, RBN, Bloomberg, Kalkine), their claims left out; no notes planned in calendar; local main realigned to force-pushed origin/main (old tip kept on local branch backup/pre-rewrite-2026-12-09)
