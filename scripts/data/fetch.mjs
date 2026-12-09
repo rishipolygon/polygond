@@ -7,7 +7,8 @@
 // use; each series carries its source name and URL. If a source fails, the
 // series keeps its last good values from the previous dashboard.json, marked stale.
 //
-// Sources: FRED (St. Louis Fed), EIA (gas storage, weekly petroleum report),
+// Sources: Yahoo Finance (futures, FX, yields: live quotes and daily history),
+// ICE (Brent strip), FRED (St. Louis Fed), EIA (gas storage, weekly petroleum report),
 // Alberta Economic Dashboard, Kalshi and Polymarket (scripts/data/predictions.mjs).
 // Runs in the deploy workflow before each build.
 
@@ -25,7 +26,8 @@ if (process.env.HTTPS_PROXY && !process.env.NODE_USE_ENV_PROXY) {
 }
 
 import { predictions, implied } from './predictions.mjs'
-import { futures, cot } from './cme.mjs'
+import { cot } from './cme.mjs'
+import { quotes, history, curve, iceBrent, yahooSrc } from './yahoo.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const outDir = join(root, 'public', 'data')
@@ -324,22 +326,46 @@ await add('umcsent', { label: 'University of Michigan consumer sentiment', unit:
 await add('mich_infl', { label: 'UMich 1-year inflation expectations', unit: '%', freq: 'monthly', lag: 'FRED posts it about a month after release', source: fredSrc('MICH') }, () => fred('MICH', yearsAgo(6)))
 await add('us_gasoline', { label: 'US regular gasoline, retail', unit: 'US$/gal', freq: 'weekly', source: fredSrc('GASREGW') }, () => fred('GASREGW', yearsAgo(3)))
 
-// NYMEX futures (EIA) and CFTC positioning: scripts/data/cme.mjs
-let fut = null
+// —— Futures, FX and yields from Yahoo Finance (scripts/data/yahoo.mjs) ——
+// Daily closes (front-month continuous contracts) for charts and technicals.
+const yh = {}
+const yhist = (sym) => (yh[sym] ||= history(sym))
+const FUT = [-50, 400]
+await add('wti_f1', { label: 'WTI crude futures, front month (NYMEX CL)', unit: 'US$/bbl', freq: 'daily', range: FUT, source: yahooSrc('CL=F') }, () => yhist('CL=F'))
+await add('brent_f1', { label: 'Brent crude futures, front month (NYMEX BZ)', unit: 'US$/bbl', freq: 'daily', range: FUT, source: yahooSrc('BZ=F') }, () => yhist('BZ=F'))
+await add('ng_f1', { label: 'Henry Hub natural gas futures, front month (NYMEX NG)', unit: 'US$/MMBtu', freq: 'daily', range: [0, 60], source: yahooSrc('NG=F') }, () => yhist('NG=F'))
+await add('rb_f1', { label: 'RBOB gasoline futures, front month (NYMEX RB)', unit: 'US$/gal', freq: 'daily', range: [0, 10], source: yahooSrc('RB=F') }, () => yhist('RB=F'))
+await add('ho_f1', { label: 'ULSD futures, front month (NYMEX HO)', unit: 'US$/gal', freq: 'daily', range: [0, 10], source: yahooSrc('HO=F') }, () => yhist('HO=F'))
+await add('brent_wti_f', { label: 'Brent minus WTI, futures (front months)', unit: 'US$/bbl', freq: 'daily', range: [-30, 40], source: yahooSrc('BZ=F'), derived: 'NYMEX Brent (BZ) minus NYMEX WTI (CL), front months, same day' },
+  async () => zip(await yhist('BZ=F'), await yhist('CL=F'), (b, w) => b - w))
+await add('crack_321f', { label: '3-2-1 crack, NYMEX futures', unit: 'US$/bbl', freq: 'daily', range: [-30, 150], source: yahooSrc('RB=F'),
+  derived: '(2 x RBOB + 1 x ULSD) x 42 / 3, minus WTI. NYMEX front months, same day' },
+  async () => zip(zip(await yhist('RB=F'), await yhist('HO=F'), (r, h) => ((2 * r + h) * 42) / 3), await yhist('CL=F'), (p, w) => p - w))
+await add('dxy', { label: 'US dollar index (ICE DXY)', unit: 'index', freq: 'daily', range: [50, 200], source: yahooSrc('DX-Y.NYB') }, () => yhist('DX-Y.NYB'))
+await add('gold_f1', { label: 'Gold futures, front month (COMEX GC)', unit: 'US$/oz', freq: 'daily', range: [100, 20000], source: yahooSrc('GC=F') }, () => yhist('GC=F'))
+await add('spx_f1', { label: 'S&P 500 E-mini futures, front month (CME ES)', unit: 'index', freq: 'daily', range: [500, 50000], source: yahooSrc('ES=F') }, () => yhist('ES=F'))
+
+// Live quotes (last, previous settle, day range, intraday path), refreshed every run
+let live = null
 try {
-  fut = await futures(yearsAgo(3))
-  for (const e of fut.errors || []) errors.push(`futures ${e}`)
-  delete fut.errors
-} catch (e) {
-  errors.push(`futures: ${e.message}`)
-}
-const futSrc = (k) => fut?.[k]?.source || previous.futures?.[k]?.source || { name: 'EIA, NYMEX futures prices', url: 'https://www.eia.gov/dnav/pet/pet_pri_fut_s1_d.htm' }
-if (fut?.wti) await add('wti_f1', { label: 'WTI crude futures, front month (NYMEX)', unit: 'US$/bbl', freq: 'daily', source: futSrc('wti') }, async () => fut.wti.m1)
-if (fut?.ng) await add('ng_f1', { label: 'Henry Hub futures, front month (NYMEX)', unit: 'US$/MMBtu', freq: 'daily', source: futSrc('ng') }, async () => fut.ng.m1)
-if (fut?.wti) await add('wti_m1m4', { label: 'WTI futures, month 1 minus month 4', unit: 'US$/bbl', freq: 'daily', source: futSrc('wti'), derived: 'Contract 1 minus contract 4. Above zero: backwardation (near barrels cost more)' }, async () => fut.wti.spread14)
-if (fut?.ng) await add('ng_m1m4', { label: 'Henry Hub futures, month 1 minus month 4', unit: 'US$/MMBtu', freq: 'daily', source: futSrc('ng'), derived: 'Contract 1 minus contract 4. Above zero: backwardation' }, async () => fut.ng.spread14)
-let futures_ = null // only current curves ship
-if (fut && Object.keys(fut).length) futures_ = Object.fromEntries(Object.entries(fut).map(([k, v]) => [k, { name: v.name, unit: v.unit, source: v.source, curve: v.curve, stale: false }]))
+  const q = await quotes()
+  for (const e of q.errors) errors.push(`live ${e}`)
+  live = Object.keys(q.quotes).length ? q.quotes : null
+} catch (e) { errors.push(`live: ${e.message}`) }
+if (!live && previous.live && previous.live.wti?.symbol) live = Object.fromEntries(Object.entries(previous.live).map(([k, v]) => [k, { ...v, stale: true }]))
+
+// Forward curves: next 12 NYMEX contracts; ICE Brent strip on top when it loads
+let futures_ = null
+try {
+  const c = await curve(12)
+  for (const e of c.errors) errors.push(`curve ${e}`)
+  futures_ = Object.keys(c.curves).length ? c.curves : null
+} catch (e) { errors.push(`curve: ${e.message}`) }
+try {
+  const ice = await iceBrent()
+  futures_ = { ...(futures_ || {}), brent_ice: ice }
+} catch (e) { warnings.push(`ice brent: ${e.message}`) }
+if (!futures_ && previous.futures) futures_ = Object.fromEntries(Object.entries(previous.futures).map(([k, v]) => [k, { ...v, stale: true }]))
 
 let positioning = previous.cot || null
 try {
@@ -369,13 +395,13 @@ try {
   if (storage) storage.stale = true
 }
 
-// market-implied front-month prices from Kalshi ladders (refreshed every run)
-let live = previous.live || null
+// market-implied prices from Kalshi ladders: a cross-check on the futures
+let impl = previous.implied || null
 try {
-  live = await implied(previous.live)
-  for (const v of Object.values(live)) if (v.error) errors.push(`live ${v.id}: ${v.error}`)
+  impl = await implied(previous.implied)
+  for (const v of Object.values(impl)) if (v.error) warnings.push(`implied ${v.id}: ${v.error}`)
 } catch (e) {
-  errors.push(`live: ${e.message}`)
+  warnings.push(`implied: ${e.message}`)
 }
 
 // prediction markets (Kalshi, Polymarket)
@@ -390,7 +416,7 @@ try {
   if (markets) markets.stale = true
 }
 
-const out = { schema: 2, generated: new Date().toISOString(), series, live, storage, balance, futures: futures_, cot: positioning, predictions: markets, errors, warnings }
+const out = { schema: 3, generated: new Date().toISOString(), series, live, implied: impl, storage, balance, futures: futures_, cot: positioning, predictions: markets, errors, warnings }
 writeFileSync(outPath, JSON.stringify(out) + '\n')
 
 // one CSV per series, for download
