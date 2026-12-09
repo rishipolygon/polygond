@@ -870,9 +870,10 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
 @media (max-width: 760px) { .iv-livegrid { grid-template-columns: 1fr; gap: 0.7rem; } }
 .iv-livegrid-8 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .iv-livecard { font: inherit; text-align: left; cursor: pointer; border: 0; }
-.iv-curve { width: 100%; height: auto; display: block; }
+.iv-curve { width: 100%; height: auto; max-height: 280px; display: block; }
+.iv-curve text { font-family: inherit; }
 .iv-curve .grid { stroke: var(--au-glass-edge, rgba(0,0,0,0.08)); stroke-width: 1; }
-.iv-curve .ax { font-size: 11px; fill: var(--au-ink-2); }
+.iv-curve .ax { font-size: 13px; fill: var(--au-ink-2); }
 .iv-curve .now { fill: none; stroke: var(--flare); stroke-width: 2; }
 .iv-curve .wk { fill: none; stroke: var(--au-ink-2); stroke-width: 1.5; stroke-dasharray: 4 4; opacity: 0.6; }
 .iv-curve .now-dot { fill: var(--flare); stroke: var(--au-glass-strong, #fff); stroke-width: 2; }
