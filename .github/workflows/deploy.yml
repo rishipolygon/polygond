@@ -5,10 +5,12 @@ on:
     branches: [main]
   workflow_dispatch:
   # refresh the terminal data every 15 minutes on weekdays, 11:00-23:45 UTC
-  # (live quotes, curves, odds, Treasury, BoC, ECB), and from the Sunday evening
-  # futures open
+  # (live quotes, curves, odds, Treasury, BoC, ECB), hourly through the
+  # overnight futures session (00:00-10:00 UTC, Monday to Friday), and from the
+  # Sunday evening futures open
   schedule:
     - cron: '7,22,37,52 11-23 * * 1-5'
+    - cron: '7 0-10 * * 1-5'
     - cron: '7,37 22-23 * * 0'
 
 permissions:

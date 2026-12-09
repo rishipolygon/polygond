@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { HL_COINS, hlNow, hlAt, estimate } from './hl.js'
+import { HL_COINS, MAX_ANCHOR_AGE, hlNow, hlAt, estimate, cmeOpen, tradeDay, rollDay } from './hl.js'
 
 // Live data for the Intel terminal.
 //  - Every 10 seconds: re-read /data/dashboard.json (no cache). It changes when
@@ -43,7 +43,8 @@ export function useLiveData() {
       if (busy || document.hidden) return
       busy = true
       try {
-        const r = await fetch(`/data/dashboard.json?t=${Date.now()}`, { cache: 'no-store' })
+        // 'no-cache' revalidates with the ETag: a 304 costs a few hundred bytes, not the 200 KB file
+        const r = await fetch('/data/dashboard.json', { cache: 'no-cache' })
         if (!r.ok) throw new Error()
         const d = await r.json()
         if (!alive) return
@@ -91,6 +92,8 @@ export function useHyperliquid(live) {
       const L = liveRef.current
       if (busy || document.hidden || !L) return
       if (wait > 0) { wait--; return }
+      // Globex shut: no estimate, and no polling
+      if (!cmeOpen(new Date().toISOString())) { setHl((h) => (h ? null : h)); return }
       busy = true
       try {
         const now = await hlNow()
@@ -98,13 +101,15 @@ export function useHyperliquid(live) {
         for (const [k, coin] of Object.entries(HL_COINS)) {
           const q = L[k], n = now[coin]
           if (!q?.price || !q.time || !n) continue
-          // Yahoo quote older than 4 days: no sound anchor
-          if (Date.now() - Date.parse(q.time) > 4 * 864e5) continue
+          // Yahoo quote older than the candles Hyperliquid keeps: no anchor
+          if (Date.now() - Date.parse(q.time) > MAX_ANCHOR_AGE) continue
+          // contract roll days: Yahoo and Hyperliquid may be on different months
+          if (rollDay(coin, tradeDay(new Date().toISOString()))) continue
           const key = `${coin}@${q.time}`
           const got = anchors.current.get(key)
           if (!got || (got.v == null && Date.now() - got.at > 6e4)) anchors.current.set(key, { v: await hlAt(coin, q.time).catch(() => null), at: Date.now() })
           const anchor = anchors.current.get(key).v
-          const price = estimate(q, n, anchor)
+          const price = estimate(q, n, anchor, coin)
           if (price != null) est[k] = { price, coin, mid: n.mid, anchor }
         }
         fails = 0

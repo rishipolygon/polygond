@@ -102,10 +102,9 @@ def quote(qid, sym, d):
 
 def curve(cid, root, d):
     now = datetime.now(timezone.utc)
-    pts = []
-    for k in range(16):
-        if len(pts) >= 12:
-            break
+    cand = []
+    # look at 18 delivery months, then keep the first 12 that are really trading
+    for k in range(18):
         m = (now.month - 1 + k) % 12
         y = now.year + (now.month - 1 + k) // 12
         sym = f"{root}{MCODE[m]}{str(y)[2:]}.NYM"
@@ -115,23 +114,41 @@ def curve(cid, root, d):
             continue
         if h.empty:
             continue
-        last = h.index[-1]
-        if (now - last.to_pydatetime().astimezone(timezone.utc)) > timedelta(days=6):
-            continue  # expired or not trading
         closes = daily(h)
-        cutoff = (last.date() - timedelta(days=7)).isoformat()
-        wk = [v for dd, v in closes if dd <= cutoff]
-        pts.append({"contract": f"{MNAME[m]} {y}", "symbol": sym, "price": rd(closes[-1][1], d),
-                    "weekAgo": rd(wk[-1], d) if wk else None, "date": closes[-1][0]})
+        if not closes:
+            continue
+        cand.append((y * 12 + m, m, y, sym, closes))
         time.sleep(0.15)
+    if not cand:
+        raise RuntimeError("no contracts")
+    # An expired contract keeps its last bar. Keep only contracts whose last bar is
+    # within 3 days of the newest bar of any contract, so a dead month is never the front.
+    newest = max(c[4][-1][0] for c in cand)
+    cutoff_live = (datetime.fromisoformat(newest) - timedelta(days=3)).date().isoformat()
+    pts = []
+    for ym, m, y, sym, closes in cand:
+        if closes[-1][0] < cutoff_live:
+            continue
+        last = closes[-1][0]
+        cutoff = (datetime.fromisoformat(last) - timedelta(days=7)).date().isoformat()
+        wk = [v for dd, v in closes if dd <= cutoff]
+        pts.append({"contract": f"{MNAME[m]} {y}", "symbol": sym, "ym": ym, "price": rd(closes[-1][1], d),
+                    "weekAgo": rd(wk[-1], d) if wk else None, "date": last})
+        if len(pts) >= 12:
+            break
     if len(pts) < 3:
         raise RuntimeError(f"only {len(pts)} contracts")
-    p = [x["price"] for x in pts]
+    by = {x["ym"]: x["price"] for x in pts}
+    f = pts[0]["ym"]
+    def spread(n):
+        # n months after the front delivery month; None if that month is missing
+        return rd(by[f] - by[f + n], d) if (f + n) in by else None
+    m1m2 = spread(1)
     return {
         "points": pts,
-        "spreads": {"m1m2": rd(p[0] - p[1], d), "m1m6": rd(p[0] - p[5], d) if len(p) >= 6 else None,
-                    "m1m12": rd(p[0] - p[11], d) if len(p) >= 12 else None},
-        "structure": "backwardation" if p[0] > p[min(5, len(p) - 1)] else "contango",
+        "spreads": {"m1m2": m1m2, "m1m6": spread(5), "m1m12": spread(11)},
+        # the front spread only: M1 against M6 flips with the season for gas
+        "structure": None if m1m2 is None else ("backwardation" if m1m2 > 0 else "upward" if m1m2 < 0 else "flat"),
     }
 
 

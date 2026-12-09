@@ -171,7 +171,7 @@ export async function curve(n = 12) {
         m1m6: p.length >= 6 ? rd(p[0] - p[5]) : null,
         m1m12: p.length >= 12 ? rd(p[0] - p[11]) : null,
       },
-      structure: p[0] > p[Math.min(5, p.length - 1)] ? 'backwardation' : 'contango',
+      structure: p[0] > p[Math.min(5, p.length - 1)] ? 'backwardation' : 'upward',
       source: { name: 'Yahoo Finance, NYMEX contracts (delayed about 10 minutes)', url: `https://finance.yahoo.com/quote/${c.root}=F/futures` },
     }
   }

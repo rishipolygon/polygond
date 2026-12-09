@@ -16,11 +16,12 @@ const localInterests = () => { try { return JSON.parse(localStorage.getItem(INTE
 // Profile and topic changes made while the sign-in session had lapsed: kept on
 // this device and written to the account at the next sign-in.
 const PENDING_KEY = 'pi-pending-meta'
-const pending = () => { try { return JSON.parse(localStorage.getItem(PENDING_KEY) || 'null') } catch { return null } }
+// Stored with the id of the user who made the change, so it can only ever land on that account.
+const pending = (uid) => { try { const p = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null'); return p && p.uid === uid ? p.meta : null } catch { return null } }
 
 // Write user metadata to the account. If the session has lapsed ("Auth session
 // missing"), refresh it once; failing that, keep the change locally and sync later.
-async function writeMeta(meta) {
+async function writeMeta(meta, uid) {
   let { data: { session } } = await supabase.auth.getSession()
   if (!session) ({ data: { session } } = await supabase.auth.refreshSession().catch(() => ({ data: { session: null } })))
   if (session) {
@@ -28,7 +29,7 @@ async function writeMeta(meta) {
     if (!error) return { user: data.user, synced: true }
     if (!/session/i.test(error.message || '')) throw error
   }
-  localStorage.setItem(PENDING_KEY, JSON.stringify({ ...(pending() || {}), ...meta }))
+  if (uid) localStorage.setItem(PENDING_KEY, JSON.stringify({ uid, meta: { ...(pending(uid) || {}), ...meta } }))
   return { user: null, synced: false }
 }
 
@@ -51,7 +52,7 @@ export function AuthProvider({ children }) {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
       setUser(session?.user ?? null)
       // push changes saved while signed out (after the auth callback, not inside it)
-      const p = pending()
+      const p = session ? pending(session.user.id) : null
       if (session && p) setTimeout(async () => {
         const { data, error } = await supabase.auth.updateUser({ data: p })
         if (!error) { localStorage.removeItem(PENDING_KEY); setUser(data.user) }
@@ -70,7 +71,7 @@ export function AuthProvider({ children }) {
       localStorage.setItem(INTERESTS_KEY, JSON.stringify(list))
       const local = () => setUser((u) => (u ? { ...u, user_metadata: { ...(u.user_metadata || {}), interests: list } } : u))
       if (supabase && user && !user.preview) {
-        const r = await writeMeta({ interests: list })
+        const r = await writeMeta({ interests: list }, user.id)
         if (r.synced) setUser(r.user); else local()
       } else local()
     },
@@ -97,7 +98,7 @@ export function AuthProvider({ children }) {
     async updateProfile(meta) {
       const local = () => setUser((u) => (u ? { ...u, user_metadata: { ...(u.user_metadata || {}), ...meta } } : u))
       if (supabase && user && !user.preview) {
-        const r = await writeMeta(meta)
+        const r = await writeMeta(meta, user.id)
         if (r.synced) setUser(r.user); else local()
       } else local()
     },
@@ -107,6 +108,8 @@ export function AuthProvider({ children }) {
     },
     async signOut() {
       if (supabase) await supabase.auth.signOut()
+      // nothing of this user stays on the device for the next person
+      localStorage.removeItem(PENDING_KEY); localStorage.removeItem(INTERESTS_KEY)
       sessionStorage.removeItem(PREVIEW_KEY)
       setUser(null)
     },
