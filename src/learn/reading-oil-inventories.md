@@ -26,7 +26,7 @@ Cushing, Oklahoma, is a large tank and pipeline hub and the delivery point for t
 - Low Cushing stocks can push near-month WTI futures above later months, a sign of a tight prompt market.
 - High stocks, especially near tank limits, can push near-month prices down hard.
 
-See [Contango and backwardation](/desk/contango-and-backwardation) for how inventories shape the futures curve.
+See [Backwardation and the shape of the curve](/desk/backwardation-and-curve-shape) for how inventories shape the futures curve.
 
 ## Strategic reserves
 

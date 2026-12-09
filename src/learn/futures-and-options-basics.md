@@ -13,7 +13,7 @@ Most energy price headlines quote a futures price, not a price for oil or gas ch
 
 A futures contract is a standardized agreement to buy or sell a fixed quantity of a commodity at a set price on a future date. The exchange fixes everything except the price: the quantity, the quality, the delivery location and the month. Examples include WTI (West Texas Intermediate) crude oil and Henry Hub natural gas futures.
 
-Because contracts are standardized, they can be traded easily. The buyer is said to be **long** (gains if the price rises) and the seller **short** (gains if the price falls). The prices across delivery months form the futures curve (see [Contango and backwardation](/desk/contango-and-backwardation)).
+Because contracts are standardized, they can be traded easily. The buyer is said to be **long** (gains if the price rises) and the seller **short** (gains if the price falls). The prices across delivery months form the futures curve (see [Backwardation and the shape of the curve](/desk/backwardation-and-curve-shape)).
 
 ## Margin
 

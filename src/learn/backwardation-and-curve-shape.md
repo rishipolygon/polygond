@@ -1,5 +1,5 @@
 ---
-title: Contango and backwardation
+title: Backwardation and the shape of the curve
 industry: finance
 order: 5
 track: core
@@ -11,14 +11,14 @@ Commodities like oil and gas trade for delivery months and years ahead. Plot tho
 
 ## The two shapes
 
-- **Contango:** later delivery months are priced higher than nearby ones. The curve slopes up.
+- **Upward-sloping curve:** later delivery months are priced higher than nearby ones. Also called a carry market.
 - **Backwardation:** nearby months are priced higher than later ones. The curve slopes down.
 
-## Why contango happens
+## Why the curve slopes up
 
-Holding a physical commodity costs money: storage, insurance and the interest on the cash tied up. In a well-supplied market, a later price has to be higher to pay someone to store the barrel or the gas until then. So contango usually signals ample supply and inventories that are filling.
+Holding a physical commodity costs money: storage, insurance and the interest on the cash tied up. In a well-supplied market, a later price has to be higher to pay someone to store the barrel or the gas until then. So an upward-sloping curve usually signals ample supply and inventories that are filling.
 
-When contango is steep, it can pay to buy now, store, and sell forward. That trade fills up storage.
+When the upward slope is steep, it can pay to buy now, store, and sell forward. That trade fills up storage.
 
 ## Why backwardation happens
 
@@ -26,7 +26,7 @@ When supply is tight, buyers pay up for delivery now. The nearby price rises abo
 
 ## Roll yield
 
-Investors who hold futures must sell expiring contracts and buy later ones, called rolling. In backwardation they sell high and buy lower, which helps returns. In contango they sell low and buy higher, which drags on returns even if the spot price does not move.
+Investors who hold futures must sell expiring contracts and buy later ones, called rolling. In backwardation they sell high and buy lower, which helps returns. In an upward-sloping market they sell low and buy higher, which drags on returns even if the spot price does not move.
 
 ## Seasonal curves
 

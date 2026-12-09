@@ -35,7 +35,7 @@ Every week the market also compares the actual change in storage with analysts' 
 
 ## Storage and the futures curve
 
-Storage earns money from the gap between summer and winter prices. If winter futures sit well above summer prices, it pays to buy gas now, store it and sell it later. That spread is a form of contango (see [Contango and backwardation](/desk/contango-and-backwardation)). If the spread narrows, the incentive to store weakens.
+Storage earns money from the gap between summer and winter prices. If winter futures sit well above summer prices, it pays to buy gas now, store it and sell it later. That spread is an upward-sloping curve (see [Backwardation and the shape of the curve](/desk/backwardation-and-curve-shape)). If the spread narrows, the incentive to store weakens.
 
 ## Why it matters
 
