@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { HL_COINS, hlNow, hlAt, estimate } from './hl.js'
 
 // Live data for the Intel terminal.
 //  - Every 10 seconds: re-read /data/dashboard.json (no cache). It changes when
@@ -73,4 +74,53 @@ export function useSince(t) {
   const [, force] = useState(0)
   useEffect(() => { const id = setInterval(() => force((n) => n + 1), 1000); return () => clearInterval(id) }, [])
   return t ? Math.max(0, Math.round((Date.now() - t) / 1000)) : null
+}
+
+// Hyperliquid every 3 seconds (see hl.js). Returns { at, est: { key: { price, coin, mid, anchor } } }.
+// Anchors (Hyperliquid at each Yahoo quote time) are read once per quote.
+export const HL_MS = 3_000
+export function useHyperliquid(live) {
+  const [hl, setHl] = useState(null)
+  const anchors = useRef(new Map()) // `${coin}@${time}` → { v, at }; a miss is retried after a minute
+  const liveRef = useRef(live), tickRef = useRef(null)
+  // first data load: ask Hyperliquid at once instead of waiting for the next tick
+  useEffect(() => { const first = !liveRef.current && live; liveRef.current = live; if (first) tickRef.current?.() }, [live])
+  useEffect(() => {
+    let alive = true, busy = false, fails = 0, wait = 0
+    async function tick() {
+      const L = liveRef.current
+      if (busy || document.hidden || !L) return
+      if (wait > 0) { wait--; return }
+      busy = true
+      try {
+        const now = await hlNow()
+        const est = {}
+        for (const [k, coin] of Object.entries(HL_COINS)) {
+          const q = L[k], n = now[coin]
+          if (!q?.price || !q.time || !n) continue
+          // Yahoo quote older than 4 days: no sound anchor
+          if (Date.now() - Date.parse(q.time) > 4 * 864e5) continue
+          const key = `${coin}@${q.time}`
+          const got = anchors.current.get(key)
+          if (!got || (got.v == null && Date.now() - got.at > 6e4)) anchors.current.set(key, { v: await hlAt(coin, q.time).catch(() => null), at: Date.now() })
+          const anchor = anchors.current.get(key).v
+          const price = estimate(q, n, anchor)
+          if (price != null) est[k] = { price, coin, mid: n.mid, anchor }
+        }
+        fails = 0
+        if (alive) setHl({ at: new Date().toISOString(), est })
+      } catch {
+        fails++
+        wait = Math.min(20, 2 ** fails) // back off: 2, 4, 8 … ticks
+        if (alive && fails >= 3) setHl(null) // fall back to Yahoo
+      } finally {
+        busy = false
+      }
+    }
+    tickRef.current = tick
+    tick()
+    const id = setInterval(tick, HL_MS)
+    return () => { alive = false; clearInterval(id) }
+  }, [])
+  return hl
 }
