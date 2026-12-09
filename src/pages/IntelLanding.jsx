@@ -3,7 +3,7 @@ import '@fontsource/ibm-plex-mono/500.css'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { bindUiSounds, soundOn, setSound, playPress } from '../intel/sound.js'
-import { Activity, ArrowRight, Calculator, CalendarRange, GitCompareArrows, Sparkles, Bell, Building2, Check, Clock, Database, Fuel, Globe, Landmark, LineChart, Mail, Newspaper, Percent, RefreshCw, Briefcase, SlidersHorizontal, Smartphone, Volume2, VolumeX, Users, Sigma } from 'lucide-react'
+import { Activity, ArrowRight, CalendarRange, GitCompareArrows, Sparkles, Bell, Building2, Check, Clock, Database, Fuel, Globe, Landmark, LineChart, Mail, Newspaper, Percent, RefreshCw, Briefcase, SlidersHorizontal, Smartphone, Volume2, VolumeX, Users, Sigma } from 'lucide-react'
 import EnergyField from '../components/EnergyField.jsx'
 
 // Product page for Polygon Intel. Same layout and components as the research
@@ -15,7 +15,6 @@ const FEATURES = [
   { icon: RefreshCw, t: 'Live prices every 3 seconds', d: 'WTI, Brent, natural gas, gold, the S&P 500 and the euro move every 3 seconds. Other futures follow with a short delay. Prediction-market odds move live.' },
   { icon: Fuel, t: 'Prices and spreads', d: 'Crude, products and gas, with the spreads that matter.', c: ['WTI', 'Brent', 'WCS–WTI', 'WCS in C$', 'Brent–WTI', '3-2-1 crack', 'Henry Hub', 'TTF', 'Alberta gas', 'Canadian energy stocks'] },
   { icon: CalendarRange, t: 'CMA and the forward curve', d: 'The WTI calendar-month average, day by day, with the contract roll done for you. Forward months, quarterly and calendar strips, and settlements for WTI, Brent and gas.', c: ['This month', 'Forward months', 'Quarter strips', 'Calendar strips', 'Settlements'] },
-  { icon: Calculator, t: 'Netback and converter', d: 'WTI plus your differential, less tolls, in US$/bbl, C$/bbl and C$/m³ at live FX. Gas in C$/GJ and US$/MMBtu, side by side.' },
   { icon: Activity, t: 'Technicals', d: 'Signals, RSI, MACD and moving averages on every daily series. Each rule shows how it did in the past.' },
   { icon: GitCompareArrows, t: 'Compare any two', d: 'Put two series on one chart: prices, the spread between them, or both indexed to 100, with their correlation.' },
   { icon: Percent, t: 'Market odds', d: 'What traders on Kalshi and Polymarket expect, with the change since the last close.', c: ['Fed', 'CPI', 'Recession', 'WTI', 'Gasoline', 'Natural gas', 'OPEC'] },
@@ -29,7 +28,7 @@ const PHASES = [
   {
     n: 'Phase 1', status: 'Live now', live: true, t: 'Energy and macro',
     d: 'The prices, spreads and balances behind energy markets, with the macro around them.',
-    v: ['Prices and spreads for crude, products and gas', 'Live prices every 3 seconds', 'CMA, forward curves and strips', 'Netback and unit converter', 'Technicals and compare charts', 'FX, rates and consumer sentiment', 'EIA stocks, imports and exports', 'Kalshi and Polymarket odds', 'Three insights on every series', 'A dashboard built from your topics', 'Desktop, tablet and phone'],
+    v: ['Prices and spreads for crude, products and gas', 'Live prices every 3 seconds', 'CMA, forward curves and strips', 'Technicals and compare charts', 'FX, rates and consumer sentiment', 'EIA stocks, imports and exports', 'Kalshi and Polymarket odds', 'Three insights on every series', 'A dashboard built from your topics', 'Desktop, tablet and phone'],
   },
   {
     n: 'Phase 2', status: 'Coming soon', t: 'More markets, more context',

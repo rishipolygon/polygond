@@ -30,7 +30,7 @@ const FAQ = [
   },
   {
     q: 'What is Polygon Intel?',
-    a: 'Our live market terminal. It shows live prices, forward curves, spreads, balances, rates, FX and prediction-market odds on one screen, with technicals, a netback calculator, three insights on every series and a dashboard built from the topics you pick. It is free during early access.',
+    a: 'Our live market terminal. It shows live prices, forward curves, spreads, balances, rates, FX and prediction-market odds on one screen, with technicals, three insights on every series and a dashboard built from the topics you pick. It is free during early access.',
   },
   {
     q: 'Where do the numbers come from?',

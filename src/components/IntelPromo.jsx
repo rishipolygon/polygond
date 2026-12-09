@@ -9,7 +9,7 @@ import { ArrowRight, LineChart, Percent, SlidersHorizontal, Sparkles, Activity }
 const POINTS = [
   { icon: LineChart, t: '40+ series', d: 'Crude, heavy oil, products, gas, FX and rates, with live prices every 3 seconds.' },
   { icon: Percent, t: 'Live market odds', d: 'Kalshi and Polymarket, next to the prices.' },
-  { icon: Sparkles, t: 'CMA and the curve', d: 'Monthly averages, forward months, strips and a netback calculator.' },
+  { icon: Sparkles, t: 'CMA and the curve', d: 'Monthly averages, forward months and strips.' },
   { icon: SlidersHorizontal, t: 'Your topics', d: 'A dashboard built from what you follow.' },
 ]
 
