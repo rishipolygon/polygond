@@ -471,7 +471,7 @@ export function technicalsExport({ a, sel, s }) {
   }
 }
 
-// Outlook: forecasts, futures curves, positioning, CMAs
+// Outlook: forecasts, futures curves and positioning
 export function outlookExport(data) {
   const F = FORECASTS, [y1, y2] = F.years
   const last = (id) => data.series[id]?.data?.at(-1)?.[1] ?? null

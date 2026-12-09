@@ -28,6 +28,7 @@ jobs:
         continue-on-error: true
       - run: npm run data
       - run: node scripts/data/check.mjs
+      - run: gzip -c public/data/dashboard.json | base64 -w0; echo  # temporary: the file for local screenshots
       - run: node scripts/data/hl_check.mjs
         continue-on-error: true
       - uses: actions/upload-artifact@v4
