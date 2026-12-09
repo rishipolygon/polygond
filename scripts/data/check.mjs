@@ -30,6 +30,9 @@ if (freshLive.length < 8) fatal.push(`only ${freshLive.length} fresh live quotes
 else if (d.live?.wti?.stale) warn('the live WTI quote is stale')
 for (const v of Object.values(d.implied || {})) line(`  implied ${v.id.padEnd(6)} ${v.price ?? '—'} (${v.lo ?? ''}-${v.hi ?? ''})${v.stale ? ' STALE' : ''}`)
 for (const [k, c] of Object.entries(d.futures || {})) line(`  curve ${k.padEnd(9)} ${c.points.map((p) => `${p.contract}:${p.price}`).join('  ')}`)
+if (d.settlements) { const st = d.settlements
+  for (const k of ['wti', 'brent', 'ng']) line(`  cme ${k.padEnd(10)} ${st[k] ? `${st[k].tradeDate}${st[k].stale ? ' STALE' : ''} · ${st[k].rows.length} months · front ${st[k].rows[0]?.month} settle ${st[k].rows[0]?.settle} OI ${st[k].rows[0]?.oi}${k === 'wti' ? ` · ${Object.keys(st[k].history || {}).length} days of history` : ''}` : 'not loaded'}`) }
+for (const [k, c] of Object.entries(d.futures || {})) line(`  closes ${k.padEnd(8)} ${[...(c.expired || []).map((p) => `${p.contract} (expired)`), ...c.points.filter((p) => p.hist).map((p) => p.contract)].join(', ') || 'none'} · daily closes: ${[...(c.expired || []), ...c.points].filter((p) => p.hist).map((p) => `${p.contract.slice(0, 3)} ${p.hist.length}`).join(', ')}`)
 line(`  storage week ${d.storage?.week}${d.storage?.stale ? ' STALE' : ''}; balance week ${d.balance?.week}${d.balance?.stale ? ' STALE' : ''}`)
 line(`  cot ${d.cot?.markets?.length || 0} markets, week to ${d.cot?.markets?.[0]?.date}${d.cot?.stale ? ' STALE' : ''}`)
 line(`  predictions ${d.predictions?.markets?.length || 0} markets${d.predictions?.stale ? ' STALE' : ''}`)

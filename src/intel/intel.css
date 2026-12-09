@@ -916,3 +916,41 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
 @keyframes iv-hl-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .iv-hl i { animation: none; } }
 .iv-bubble b small { font-size: 0.68rem; font-weight: 500; color: var(--muted); margin-left: 0.3rem; }
+
+/* CME view */
+.cme .iv-livegrid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .cme .iv-livegrid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cme-tile { cursor: default; }
+.cme-scroll { overflow-x: auto; }
+.cme-days { max-height: 34rem; overflow-y: auto; }
+.cme-scroll .iv-tbl th { position: sticky; top: 0; background: var(--au-card); z-index: 1; }
+.cme-scroll .iv-tbl td, .cme-scroll .iv-tbl th { white-space: nowrap; }
+.cme .iv-tbl tr.proj td { color: var(--muted); }
+.cme .iv-tbl tr.proj td:nth-child(3) { color: var(--au-ink-2); font-style: italic; }
+.cme .iv-tbl tr.cur td { background: var(--au-hover); }
+.cme-lock { margin-right: 0.35rem; vertical-align: -1px; color: var(--muted); }
+.cme .iv-pill.cme-proj { background: var(--iv-up-bg); color: var(--flare); }
+.cme-mix { font-size: 0.78rem; }
+.cme-set td em, .cme-fwd td em { white-space: nowrap; }
+.cme-qgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; }
+.cme-q { padding: 0.75rem 0.9rem; border-radius: 1rem; background: var(--au-hover); display: grid; gap: 0.35rem; }
+.cme-q header { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.8rem; }
+.cme-q header b { font-weight: 700; color: var(--au-ink-2); }
+.cme-q header span { color: var(--muted); font-size: 0.72rem; }
+.cme-q-r { display: grid; grid-template-columns: 3.6rem 1fr auto; gap: 0.5rem; font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+.cme-q-r span { color: var(--muted); }
+.cme-q-r b { font-weight: 600; color: var(--au-ink-2); text-align: right; }
+.cme-q-r em { font-style: normal; font-size: 0.76rem; min-width: 3.6rem; text-align: right; }
+.cme-q-r em.fl { color: var(--muted); }
+.cme-nb { display: grid; gap: 0.8rem; }
+.cme-seg-row { display: inline-flex; flex-wrap: wrap; gap: 0.2rem; padding: 0.25rem; border-radius: 999px; background: var(--au-hover); justify-self: start; }
+.cme-seg-row button { border: 0; background: none; padding: 0.35rem 0.75rem; border-radius: 999px; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--au-text-3); cursor: pointer; }
+.cme-seg-row button.on { background: var(--au-card); color: var(--au-ink-2); box-shadow: var(--au-shadow-sm); }
+.cme-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+.cme-form.cme-gas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cme-form label { display: grid; gap: 0.3rem; font-size: 0.72rem; color: var(--muted); }
+.cme-form input, .cme-form output { height: 2.5rem; box-sizing: border-box; width: 100%; min-width: 0; padding: 0 0.8rem; border-radius: 0.8rem; border: 1px solid var(--au-border); background: var(--au-hover); font: inherit; font-size: 0.95rem; font-weight: 600; color: var(--au-ink-2); font-variant-numeric: tabular-nums; display: flex; align-items: center; }
+.cme-form output { background: none; }
+.cme-form input:focus { outline: none; border-color: var(--flare); background: var(--au-card); box-shadow: 0 0 0 4px var(--iv-up-bg); }
+.cme-foot { margin-top: -0.4rem; }
+@media (max-width: 640px) { .cme-form { grid-template-columns: 1fr; } .cme-form.cme-gas { grid-template-columns: 1fr 1fr; } }
