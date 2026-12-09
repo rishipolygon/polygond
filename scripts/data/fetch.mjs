@@ -448,11 +448,27 @@ if (YF?.curves && Object.keys(YF.curves).length) {
   } catch (e) { errors.push(`curve: ${e.message}`) }
 }
 if (!futures_ && previous.futures) futures_ = Object.fromEntries(Object.entries(previous.futures).map(([k, v]) => [k, { ...v, stale: true }]))
+// A curve that did not load this run, or came back much shorter than the one the site has (Yahoo
+// throttling returns empty months), keeps the previous curve, marked stale: the page re-prices
+// every month off the live front month either way, and a cut-off curve would cut the forward months.
+if (futures_ && previous.futures) {
+  for (const [k, old] of Object.entries(previous.futures)) {
+    const cur = futures_[k]
+    if (!old?.points?.length || old.points[0].ym == null) continue
+    if (!cur?.points?.length || cur.points.length < 0.7 * old.points.length) {
+      warnings.push(`curve ${k}: ${cur?.points?.length || 0} months this run against ${old.points.length} before; kept the previous curve`)
+      futures_[k] = { ...old, stale: true }
+    }
+  }
+}
 
-// CME Group official settlements (switched off, see below): latest day for WTI, Brent and gas; WTI daily from the first of last month.
-// A failure here is a warning: the Yahoo prices still carry the view.
+// Daily settlements. The page builds its settlement table from each contract's daily closes in the
+// curves above (NYMEX settlement prices as Yahoo carries them): every listed month, last 12 days.
+// CME Group's own settlement feed (switched off, see below) overrides those when it is on: latest day
+// for WTI, Brent and gas; WTI daily from the first of last month. A failure here is a warning.
 let settlements = previous.settlements || null
-// Off unless CME_SETTLEMENTS=1: cmegroup.com holds automated requests open until they time out
+// Off unless CME_SETTLEMENTS=1: cmegroup.com refuses automated requests (its terms of use bar
+// scripted access to the website; the licensed route is a CME market data subscription)
 if (process.env.CME_SETTLEMENTS === '1') try {
   const today = nyNow().ymd, y = +today.slice(0, 4), m = +today.slice(5, 7)
   const py = m === 1 ? y - 1 : y, pm = m === 1 ? 12 : m - 1

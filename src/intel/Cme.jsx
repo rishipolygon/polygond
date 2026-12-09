@@ -1,26 +1,30 @@
 import { useMemo, useState } from 'react'
-import { ChevronDown, Lock } from 'lucide-react'
+import { ChevronDown, Download, Lock } from 'lucide-react'
 import { fmt } from './TermChart.jsx'
-import { rollDay } from './hl.js'
-import { wtiBook, monthDays, forwardMonths, strips, keyOf, keyName, keyShort, nyNow } from './cme.js'
+import { wtiBook, bookAt, monthDays, forwardMonths, strips, settleTable, contractCode, keyOf, keyName, keyShort, nyNow } from './cme.js'
 
-// CME view: WTI calendar-month averages (this month day by day, forward months, strips),
-// settlements and every monthly contract.
-// Prices: Yahoo Finance contract quotes (about 10 minutes delayed, read every 15 minutes);
-// the front WTI month follows the live front-month price (Hyperliquid every 3 seconds when on).
+// CMA view: WTI calendar-month averages (this month day by day, forward months, strips),
+// daily settlements and every monthly contract.
+// Every figure is live: the front month moves every 3 seconds (Yahoo price moved by Hyperliquid) and
+// every other month follows it through the live curve (cme.js liveCurve), so each calendar-month
+// average, strip and spread re-prices on every tick.
 
 const M3 = 6.2898 // barrels per cubic metre
 const PRODUCTS = [['wti', 'WTI'], ['brent', 'Brent'], ['ng', 'Natural gas']]
 const PRODUCTS_ROOT = { wti: 'CL', brent: 'BZ', ng: 'NG' }
 const sg = (v) => (v > 0 ? 'up' : v < 0 ? 'dn' : 'fl')
 const pmv = (v, u) => (v == null || !isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${fmt(v, u)}`)
-const pc = (v) => (v == null || !isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(2)}%`)
 const day = (ymd) => new Date(ymd + 'T00:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
+const dshort = (ymd) => new Date(ymd + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 const freshQ = (q) => q && !q.stale && q.price != null && q.time && Date.now() - Date.parse(q.time) < 4 * 864e5
 const ago = (iso) => { const m = Math.round((Date.now() - Date.parse(iso)) / 6e4); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago` }
+const ET = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' })
+// how a price was arrived at (cme.js liveCurve)
+const BASIS = { live: ['Live', 'On the 3-second feed'], quoted: ['Traded', 'Traded today: its Yahoo price, moved with the front month since'], model: ['Settle + front', 'No trade today: its prior settle, moved with the front month'], interp: ['Interpolated', 'Not a listed month in the data: a straight line between the listed contracts either side'] }
+const LiveTag = ({ on }) => (on ? <em className="iv-hl iv-hl-t"><i />Live</em> : null)
 
 export default function Cme({ data, Card, Seg }) {
-  const curve = data.futures?.wti
+  const curve = data.futures?.wti, lc = data.curves?.wti
   const live = data.live || {}
   const cad = freshQ(live.cad) ? live.cad.price : data.series.cad_usd?.data?.at(-1)?.[1] ?? null
   const now = nyNow()
@@ -29,21 +33,24 @@ export default function Cme({ data, Card, Seg }) {
   const [tab, setTab] = useState('month')
 
   const view = useMemo(() => {
-    if (!curve?.points?.length || !curve.points[0].hist) return null
-    // the live front-month price stands in for the front contract, unless it may be quoting another month
-    const q = live.wti, f0 = curve.points[0]
-    const ok = freshQ(q) && !rollDay('xyz:CL', now.ymd) && f0.live != null && Math.abs(q.price / f0.live - 1) < 0.03
-    const book = wtiBook(curve, ok ? { price: q.price, time: q.time, hl: q.hl } : null, data.settlements?.wti)
+    if (!curve?.points?.length || !curve.points[0].hist || !lc) return null
+    const book = wtiBook(curve, lc, data.settlements?.wti)
     const fb = data.series.wti_f1?.data
     const thisM = monthDays(book, y, m, fb)
     const pk = cur - 1, prevM = monthDays(book, Math.floor(pk / 12), (pk % 12) + 1, fb)
     const fwd = forwardMonths(book, cur + 1)
-    const months = [...(thisM.proj != null ? [{ key: cur, live: thisM.proj, settle: thisM.projSettle, plan: thisM.plan, current: true }] : []), ...fwd]
-    return { book, thisM, prevM, fwd, months, strips: strips(months, cur), frontLive: ok ? q : null }
-  }, [curve, live.wti, data.series.wti_f1, data.settlements, y, m, cur, now.ymd])
+    const months = [...(thisM.proj != null ? [{ key: cur, live: thisM.proj, settle: thisM.projSettle, plan: thisM.plan, current: true, basis: lc.hl ? 'live' : 'quoted' }] : []), ...fwd]
+    // The projected average is a straight line in the front-month price (every unsettled day is a + b × front),
+    // so today's path of the front month gives today's path of the projected average.
+    const up = monthDays(bookAt(book, lc.front + 1), y, m, fb).proj
+    const slope = thisM.proj != null && up != null ? up - thisM.proj : null
+    const src = lc.frontLive?.path || []
+    const path = slope == null ? [] : src.filter(([, v]) => v != null).map(([t, v]) => [t, thisM.proj + slope * (lc.toFront(v) - lc.front)])
+    return { book, thisM, prevM, fwd, months, strips: strips(months, cur), slope, path }
+  }, [curve, lc, data.series.wti_f1, data.settlements, y, m, cur])
 
   if (!view) return <Card><p className="iv-empty">The WTI contract curve did not load. It comes with the next run of the data job.</p></Card>
-  const { thisM, prevM, fwd, months } = view
+  const { thisM, prevM, months } = view
   const u = 'US$/bbl'
   const cadOf = (v) => (v == null || cad == null ? null : v * cad)
   const front = view.book.by.get(view.book.front)
@@ -51,23 +58,26 @@ export default function Cme({ data, Card, Seg }) {
   const TABS = [['month', 'This month'], ['forward', 'Forward'], ['settle', 'Settlements']]
   const split = thisM.rows.findIndex((r) => r.kind !== 'settled' && r.kind !== 'missing')
   const qStrips = view.strips.filter((x) => x.id.startsWith('Q')), yStrips = view.strips.filter((x) => !x.id.startsWith('Q'))
+  const lastKey = months.at(-1)?.key
+  const firstInterp = months.find((x) => x.basis === 'interp')
+  const feed = lc.hl ? 'every month re-prices off the live front, every 3 seconds' : lc.frontLive ? `front month from Yahoo, ${ago(lc.frontLive.time)}; every month re-prices with it` : 'at the last prices read'
 
   return (
     <div className="iv-stack cme">
       <div className="cme-bar">
         <Seg value={tab} onChange={setTab} items={TABS} />
-        <span>USD/CAD {cad?.toFixed(4) ?? '—'} · front {view.frontLive ? (view.frontLive.hl ? 'live every 3 seconds' : `Yahoo, ${ago(view.frontLive.time)}`) : 'at the last close'}</span>
+        <span><LiveTag on={lc.hl} /> USD/CAD {cad?.toFixed(4) ?? '—'} · {feed}</span>
       </div>
 
       {tab === 'month' && <>
         <div className="iv-livegrid iv-livegrid-4">
-          <Tile label={`${keyName(cur)} average, projected`} v={thisM.proj} u={u} sub={<>C$ {fmt(cadOf(thisM.proj), u)} · {pmv(thisM.proj - thisM.projSettle, u)} vs settle</>} />
+          <Tile live={lc.hl} label={`${keyName(cur)} average, projected`} v={thisM.proj} u={u} sub={<>C$ {fmt(cadOf(thisM.proj), u)} · {pmv(thisM.proj - thisM.projSettle, u)} vs settle</>} />
           <Tile label="Settled so far" v={thisM.settledAvg} u={u} sub={`${thisM.nSettled} of ${thisM.rows.length} trading days, locked`} />
-          <Tile label={`Front · ${keyShort(view.book.front)}`} v={front?.live} u={u} sub={<>{pmv(front?.live - front?.settle, u)} vs settle {fmt(front?.settle, u)}</>} />
+          <Tile live={lc.hl} label={`Front · ${keyShort(view.book.front)}`} v={front?.live} u={u} sub={<>{pmv(front?.live - front?.settle, u)} vs settle {fmt(front?.settle, u)}</>} />
           <Tile label={`${keyShort(thisM.plan.near)} expires`} v={null} text={day(thisM.plan.expiry)} sub={`${thisM.plan.nNear} days on ${keyShort(thisM.plan.near)}, ${thisM.plan.nNext} on ${keyShort(thisM.plan.next)}`} />
         </div>
-        <Card title={`WTI calendar-month average, ${keyName(cur)}`} sub="Each day's price and the average so far. Days to the right of the line are projected at today's prices.">
-          <LineChart unit={u} labels={thisM.rows.map((r) => day(r.d).replace(/^\w+, /, ''))} split={split > 0 ? split : null} splitLabel="projected"
+        <Card title={<>WTI calendar-month average, {keyName(cur)} <LiveTag on={lc.hl} /></>} sub="Each day's price and the average so far. Days to the right of the line are projected at the live prices, and move with them.">
+          <LineChart unit={u} labels={thisM.rows.map((r) => day(r.d).replace(/^\w+, /, ''))} split={split > 0 ? split : null} splitLabel="projected" mark={split >= 0 ? split : null}
             series={[{ name: 'Daily price', cls: 'a', values: thisM.rows.map((r) => r.v) }, { name: 'Average so far', cls: 'b', values: thisM.rows.map((r) => r.avg) }]} />
           <Fold label="Day-by-day table">
             <DayTable rows={thisM.rows} cad={cad} u={u} />
@@ -76,16 +86,23 @@ export default function Cme({ data, Card, Seg }) {
             <DayTable rows={prevM.rows.filter((r) => r.kind === 'settled')} cad={cad} u={u} compact />
           </Fold>
         </Card>
+        {view.path.length > 2 && (
+          <Card title={<>{keyName(cur)} average today <LiveTag on={lc.hl} /></>}
+            sub={`Where the month's projected average has been since midnight New York time, as the front month traded. A US$1.00 move in the front month moves it US$${view.slope.toFixed(2)} now (${thisM.rows.length - thisM.nSettled} of ${thisM.rows.length} days still open).`}>
+            <LineChart unit={u} h={240} labels={view.path.map(([t]) => ET.format(new Date(t)))} mark={view.path.length - 1}
+              series={[{ name: 'Projected average', cls: 'a', values: view.path.map(([, v]) => v) }, { name: 'At the prior settlements', cls: 'b', dash: true, values: view.path.map(() => thisM.projSettle) }]} />
+          </Card>
+        )}
       </>}
 
       {tab === 'forward' && <>
-        <Card title="Forward calendar-month averages" sub={`${months.length} months · each month blends its two prompt contracts by trading days`}>
+        <Card title={<>Forward calendar-month averages <LiveTag on={lc.hl} /></>} sub={`${months.length} months, to ${lastKey != null ? keyName(lastKey) : '—'} · each month blends its two prompt contracts by trading days, at live prices`}>
           <LineChart unit={u} labels={months.map((x) => keyShort(x.key))}
             series={[{ name: 'Live', cls: 'a', values: months.map((x) => x.live) }, { name: 'Prior settle', cls: 'b', dash: true, values: months.map((x) => x.settle) }]} />
-          <Fold label="Month-by-month table">
+          <Fold label={`Month-by-month table, ${months.length} months`}>
             <div className="cme-scroll cme-days">
               <table className="iv-tbl cme-fwd">
-                <thead><tr><th>Month</th><th>Prices off</th><th>Settle</th><th>Live</th><th>Δ</th><th>C$/bbl</th><th>C$/m³</th></tr></thead>
+                <thead><tr><th>Month</th><th>Prices off</th><th>Settle</th><th>Live</th><th>Δ</th><th>Priced</th><th>C$/bbl</th><th>C$/m³</th></tr></thead>
                 <tbody>
                   {months.map((x) => (
                     <tr key={x.key} className={x.current ? 'cur' : ''}>
@@ -93,7 +110,8 @@ export default function Cme({ data, Card, Seg }) {
                       <td className="mut cme-mix">{keyShort(x.plan.near)} × {x.plan.nNear} · {keyShort(x.plan.next)} × {x.plan.nNext}</td>
                       <td className="mut">{fmt(x.settle, u)}</td>
                       <td>{fmt(x.live, u)}</td>
-                      <td><span className={`iv-pill ${sg(x.live - x.settle)}`}>{pmv(x.live - x.settle, u)}</span></td>
+                      <td><span className={`iv-pill ${sg(Math.round((x.live - x.settle) * 100))}`}>{pmv(x.live - x.settle, u)}</span></td>
+                      <td><span className={`iv-pill sm cme-b-${x.basis}`} title={BASIS[x.basis]?.[1]}>{BASIS[x.basis]?.[0]}</span></td>
                       <td className="mut">{fmt(cadOf(x.live), u)}</td>
                       <td className="mut">{fmt(cadOf(x.live) == null ? null : cadOf(x.live) * M3, u)}</td>
                     </tr>
@@ -102,8 +120,9 @@ export default function Cme({ data, Card, Seg }) {
               </table>
             </div>
           </Fold>
+          <p className="iv-src-note">Traded: both contracts traded today. Settle + front: a contract with no trade today is its prior settle moved by its own sensitivity to the front month (the slope of its daily settle changes on the front month's, about three months).{firstInterp ? ` From ${keyName(firstInterp.key)} only some months are listed in the data; the months between them are a straight line between the listed contracts.` : ''}</p>
         </Card>
-        <Card title="Strip averages" sub="The one price a strip locks in for a block of months · live against the prior settlements">
+        <Card title={<>Strip averages <LiveTag on={lc.hl} /></>} sub="The one price a strip locks in for a block of months · live against the prior settlements">
           <div className="cme-strips">
             {[...yStrips, ...qStrips].map((x) => {
               const d = x.live - x.settle
@@ -111,13 +130,13 @@ export default function Cme({ data, Card, Seg }) {
                 <div key={x.id} className="cme-strip">
                   <em>{x.id}</em>
                   <b>{fmt(x.live, u)}</b>
-                  <span className={`iv-pill sm ${sg(d)}`}>{pmv(d, u)}</span>
+                  <span className={`iv-pill sm ${sg(Math.round(d * 100))}`}>{pmv(d, u)}</span>
                   <small>C$ {fmt(cadOf(x.live), u)}</small>
                 </div>
               )
             })}
           </div>
-          <StripBars rows={qStrips} u={u} />
+          <StripBars rows={qStrips.slice(0, 8)} u={u} />
         </Card>
       </>}
 
@@ -132,7 +151,8 @@ function Fold({ label, children }) {
 }
 
 // Line chart on one axis: up to two series, hover for values. split: index where projected days start.
-function LineChart({ labels, series, unit, split, splitLabel, h = 300 }) {
+// mark: index of the live point (a pulsing dot on the first series).
+function LineChart({ labels, series, unit, split, splitLabel, mark, h = 300 }) {
   const [hov, setHov] = useState(null)
   const W = 1100, P = { l: 12, r: 64, t: 16, b: 30 }
   const vals = series.flatMap((x) => x.values).filter((v) => v != null)
@@ -154,6 +174,7 @@ function LineChart({ labels, series, unit, split, splitLabel, h = 300 }) {
           ? <g key={sr.name}><path d={path(sr.values, 0, split)} className={`ln ${sr.cls}`} /><path d={path(sr.values, Math.max(0, split - 1), n)} className={`ln ${sr.cls} dash`} /></g>
           : <path key={sr.name} d={path(sr.values)} className={`ln ${sr.cls}${sr.dash ? ' dash' : ''}`} />))}
         {labels.map((l, i) => (i % step === 0 ? <text key={i} x={x(i)} y={h - 8} className="ax" textAnchor={i === 0 ? 'start' : 'middle'}>{l}</text> : null))}
+        {mark != null && series[0].values[mark] != null && <g className="cme-mark"><circle cx={x(mark)} cy={y(series[0].values[mark])} r="9" className="halo" /><circle cx={x(mark)} cy={y(series[0].values[mark])} r="4.5" className={`dot ${series[0].cls}`} /></g>}
         {hov != null && <g><line x1={x(hov)} x2={x(hov)} y1={P.t} y2={h - P.b} className="cross" />{series.map((sr) => (sr.values[hov] == null ? null : <circle key={sr.name} cx={x(hov)} cy={y(sr.values[hov])} r="5" className={`dot ${sr.cls}`} />))}</g>}
       </svg>
       {hov != null && (
@@ -184,10 +205,10 @@ function StripBars({ rows, u }) {
   )
 }
 
-function Tile({ label, v, u, text, sub }) {
+function Tile({ label, v, u, text, sub, live }) {
   return (
     <div className="au-card iv-livecard cme-tile">
-      <span className="iv-kpi-top"><b>{label}</b></span>
+      <span className="iv-kpi-top"><b>{label}</b>{live && <em className="iv-hl"><i />Live</em>}</span>
       <span className="iv-kpi-v">{text ?? fmt(v, u)}{!text && <small>US$/bbl</small>}</span>
       {sub && <span className="iv-live-meta mut"><span>{sub}</span></span>}
     </div>
@@ -218,38 +239,52 @@ function DayTable({ rows, cad, u, compact }) {
   )
 }
 
+// Daily settlements for every listed month: NYMEX's settlement prices, with the days before and the live price.
+// CME's own settlement feed is used when the data job has it (it needs a licence); otherwise the settlement
+// prices are the contracts' daily closes as Yahoo Finance carries them.
 function Settlements({ data, Card, Seg, book }) {
   const keys = PRODUCTS.filter(([k]) => data.futures?.[k]?.points?.length || data.settlements?.[k]?.rows?.length)
   const [k, setK] = useState('wti')
   const id = keys.some(([x]) => x === k) ? k : keys[0]?.[0]
   if (!id) return null
   const c = data.futures?.[id], u = c?.unit || (id === 'ng' ? 'US$/MMBtu' : 'US$/bbl')
-  const st = data.settlements?.[id]
-  const yb = new Map((c?.points || []).map((p) => [p.ym, p]))
-  // CME's official rows when they loaded; Yahoo's contract quotes otherwise
-  const rows = st?.rows?.length
-    ? st.rows.map((r) => ({ ...r, contract: keyName(r.ym), sym: `${PRODUCTS_ROOT[id]}${'FGHJKMNQUVXZ'[r.ym % 12]}${String(Math.floor(r.ym / 12)).slice(2)}`, live: yb.get(r.ym)?.live ?? null, expiry: yb.get(r.ym)?.expiry }))
-    : (c?.points || []).map((p) => ({ ym: p.ym, contract: p.contract, sym: p.symbol?.replace('.NYM', ''), settle: p.settle, change: null, open: p.open, high: p.high, low: p.low, volume: p.volume, oi: null, live: p.live ?? p.price, expiry: p.expiry }))
-  const cme = Boolean(st?.rows?.length)
+  const st = data.settlements?.[id], lc = data.curves?.[id]
+  const cme = Boolean(st?.rows?.length && !st.stale)
+  const tbl = settleTable(c, 6)
+  const liveOf = (ym) => lc?.by.get(ym)?.live ?? null
+  const rows = cme
+    ? st.rows.map((r) => ({ ...r, contract: keyName(r.ym), by: tbl.rows.find((x) => x.ym === r.ym)?.by, expiry: c?.points?.find((p) => p.ym === r.ym)?.expiry }))
+    : tbl.rows
+  const tradeDate = cme ? st.tradeDate : tbl.tradeDate
+  if (!rows.length || !tradeDate) return <Card title="Settlements"><p className="iv-empty">No settlement prices yet. They come with the next run of the data job.</p></Card>
+  const prior = tbl.days.filter((d) => d < tradeDate).slice(-4).reverse()
+  const csv = () => {
+    const head = ['Contract', 'Code', `Settle ${tradeDate}`, 'Change', ...prior.map((d) => `Settle ${d}`), 'Open', 'High', 'Low', 'Volume', ...(cme ? ['Open interest'] : []), 'Last trading day']
+    const lines = rows.map((r) => [r.contract, contractCode(PRODUCTS_ROOT[id], r.ym), r.settle, r.change == null ? '' : +r.change.toFixed(4), ...prior.map((d) => r.by?.get(d) ?? ''), r.open ?? '', r.high ?? '', r.low ?? '', r.volume ?? '', ...(cme ? [r.oi ?? ''] : []), r.expiry ?? ''].join(','))
+    const url = URL.createObjectURL(new Blob([[head.join(','), ...lines].join('\n')], { type: 'text/csv' }))
+    const a = document.createElement('a'); a.href = url; a.download = `${PRODUCTS_ROOT[id]}-settlements-${tradeDate}.csv`; a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
   return (
-    <Card title={<>Settlements{st?.stale && <span className="iv-stale">not updated</span>}</>}
-      sub={cme ? `${st.name} · CME settlement for ${day(st.tradeDate)}` : `${c?.name || ''} · live price against the prior close`}
+    <Card title={<>Daily settlements <LiveTag on={lc?.hl} /></>}
+      sub={`${c?.name || st?.name || ''} · settlement for ${day(tradeDate)} · ${rows.length} months`}
       action={<Seg value={id} onChange={setK} items={keys} />}>
       <LineChart unit={u} h={260} labels={rows.map((r) => keyShort(r.ym))}
-        series={[{ name: 'Live', cls: 'a', values: rows.map((r) => r.live ?? r.settle) }, { name: 'Prior settle', cls: 'b', dash: true, values: rows.map((r) => r.settle) }]} />
+        series={[{ name: 'Live', cls: 'a', values: rows.map((r) => liveOf(r.ym) ?? r.settle) }, { name: `Settle, ${dshort(tradeDate)}`, cls: 'b', dash: true, values: rows.map((r) => r.settle) }]} />
       <div className="cme-scroll cme-days">
         <table className="iv-tbl cme-set">
-          <thead><tr><th>Month</th><th>Settle</th>{cme && <th>Change</th>}<th>Live</th><th>Δ vs settle</th><th>Open</th><th>High</th><th>Low</th><th>Volume</th>{cme && <th>Open int.</th>}<th>Expires</th></tr></thead>
+          <thead><tr><th>Month</th><th>Settle<em>{dshort(tradeDate)}</em></th><th>Change</th><th>Live</th><th>Δ vs settle</th>{prior.map((d) => <th key={d} className="mut">{dshort(d)}</th>)}<th>Open</th><th>High</th><th>Low</th><th>Volume</th>{cme && <th>Open int.</th>}<th>Last trading day</th></tr></thead>
           <tbody>
             {rows.map((r) => {
-              const d = r.live != null && r.settle != null ? r.live - r.settle : null
+              const lv = liveOf(r.ym), d = lv != null && r.settle != null ? lv - r.settle : null, basis = lc?.by.get(r.ym)?.basis
               return (
                 <tr key={r.ym}>
-                  <td>{r.contract}<em>{r.sym}</em></td>
-                  <td>{fmt(r.settle, u)}</td>
-                  {cme && <td>{r.change == null ? <span className="mut">—</span> : <span className={`iv-pill ${sg(r.change)}`}>{pmv(r.change, u)}</span>}</td>}
-                  <td>{fmt(r.live, u)}</td>
-                  <td>{d == null ? <span className="mut">—</span> : <span className={`iv-pill ${sg(d)}`}>{pmv(d, u)}</span>}</td>
+                  <td>{r.contract}<em>{contractCode(PRODUCTS_ROOT[id], r.ym)}</em></td>
+                  <td><b>{fmt(r.settle, u)}</b></td>
+                  <td>{r.change == null ? <span className="mut">—</span> : <span className={`iv-pill ${sg(Math.round(r.change * 1e4))}`}>{pmv(r.change, u)}</span>}</td>
+                  <td title={BASIS[basis]?.[1]}>{fmt(lv, u)}</td>
+                  <td>{d == null ? <span className="mut">—</span> : <span className={`iv-pill ${sg(Math.round(d * 1e4))}`}>{pmv(d, u)}</span>}</td>
+                  {prior.map((dd) => <td key={dd} className="mut">{fmt(r.by?.get(dd) ?? null, u)}</td>)}
                   <td className="mut">{fmt(r.open, u)}</td>
                   <td className="mut">{fmt(r.high, u)}</td>
                   <td className="mut">{fmt(r.low, u)}</td>
@@ -261,6 +296,12 @@ function Settlements({ data, Card, Seg, book }) {
             })}
           </tbody>
         </table>
+      </div>
+      <div className="cme-setfoot">
+        <p className="iv-src-note">{cme
+          ? <>Official CME Group settlements for {day(tradeDate)}.</>
+          : <>NYMEX (CME Group) daily settlement prices, as carried in Yahoo Finance's contract data. A day is added once its session has closed (5 p.m. New York), when the settlement has replaced the last trade. Open, high, low and volume are that session's, where the month traded. Open interest is not in this feed.</>}</p>
+        <button type="button" className="iv-link" onClick={csv}><Download size={14} /> Download CSV</button>
       </div>
       {id === 'wti' && c?.points?.length > 0 && <Fold label="WTI contracts by quarter"><Quarters curve={c} front={book} /></Fold>}
     </Card>

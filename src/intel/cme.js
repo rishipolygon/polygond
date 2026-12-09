@@ -81,12 +81,108 @@ export function settled(ymd, now = nyNow()) {
   return ymd === now.ymd && (now.h > 14 || (now.h === 14 && now.min >= 30))
 }
 
+// —— the live curve: every listed month priced off the live front month ——
+// Yahoo gives each contract a last trade (about 10 minutes delayed, read every 15 minutes) and, for
+// months that have not traded, only the prior settlement. The front month is live (Hyperliquid's move
+// applied to the Yahoo price, every 3 seconds). Every other month follows it:
+//
+//   traded today      live = its Yahoo price + β × (front now − front at the same Yahoo read)
+//   not traded today  live = its prior settle + β × (front now − front's prior settle)
+//
+// β is that contract's own sensitivity to the front month: the slope of its daily settlement changes
+// on the front contract's, over about three months (the data job works it out; near 1 at the front,
+// lower down the curve). basis says which rule priced a month: 'live', 'quoted' or 'model'.
+const MIN_VOLUME = 25 // contracts traded today for a Yahoo last price to count as a quote
+const freshQ = (q) => q && !q.stale && q.price != null && q.time && Date.now() - Date.parse(q.time) < 4 * 864e5
+// q: the live front-month quote (data.live.wti and so on). roll: today is a roll day for that quote.
+export function liveCurve(curve, q, roll = false) {
+  const pts = curve?.points
+  if (!pts?.length) return null
+  const f0 = pts[0]
+  const y0 = f0.live ?? f0.price, s0 = f0.settle ?? f0.prevClose ?? null
+  if (y0 == null) return null
+  // Which listed month is the quote? Yahoo's front-month symbol moves to the next contract some days
+  // before the old one expires, so it is matched by price against the first three months: the closest,
+  // within 0.6% at the Yahoo read and clearly closer than the runner-up. No match (or a roll day): no live move.
+  const base = q?.hl ? q.hl.base : q?.price
+  const betas = []
+  pts.reduce((b, p) => { const v = p.beta ?? b; betas.push(v); return v }, 1)
+  betas[0] = 1
+  let j = -1
+  if (freshQ(q) && !roll && base != null) {
+    const errs = pts.slice(0, 3).map((p) => { const v = p.live ?? p.price; return v == null ? Infinity : Math.abs(base / v - 1) })
+    const best = Math.min(...errs), second = Math.min(...errs.filter((e) => e !== best), Infinity)
+    if (best < 0.006 && best < 0.5 * second) j = errs.indexOf(best)
+  }
+  const yj = j >= 0 ? pts[j].live ?? pts[j].price : null, bj = j >= 0 ? Math.max(betas[j], 0.3) : 1
+  // the quoted month's move, carried to the front month through that month's β
+  const toFront = (v) => (j < 0 ? y0 : j === 0 ? v : y0 + (v - yj) / bj)
+  const F = Math.round(toFront(j >= 0 ? q.price : y0) * 1e4) / 1e4
+  const hl = j >= 0 && Boolean(q.hl)
+  const newest = pts.reduce((m, p) => (p.date > m ? p.date : m), '')
+  const points = pts.map((p, i) => {
+    const settle = p.settle ?? p.prevClose ?? p.price ?? null
+    const beta = i === j ? bj : betas[i]
+    if (i === 0) return { ...p, settle, live: F, beta: 1, a: 0, b: 1, basis: hl && j === 0 ? 'live' : 'quoted' }
+    const quoted = i === j || (p.date === newest && (p.volume ?? 0) >= MIN_VOLUME && p.live != null && (settle == null || Math.abs(p.live / settle - 1) < 0.2))
+    // live(F) = a + b × F, so the whole curve can be re-priced at any front-month price
+    const a = quoted ? (p.live ?? p.price) - beta * y0 : settle != null && s0 != null ? settle - beta * s0 : null
+    if (a == null) return { ...p, settle, live: p.live ?? p.price ?? settle, beta, a: p.live ?? p.price ?? settle, b: 0, basis: 'quoted' }
+    return { ...p, settle, live: Math.round((a + beta * F) * 1e4) / 1e4, beta, a, b: beta, basis: i === j && hl ? 'live' : quoted ? 'quoted' : 'model' }
+  })
+  // Far out, only some months are listed (for WTI: a few a year past the fourth year). The months
+  // between two listed contracts are a straight line between them, marked 'interp'.
+  const all = []
+  points.forEach((p, i) => {
+    all.push(p)
+    const n = points[i + 1], gap = n ? n.ym - p.ym : 0
+    for (let k = 1; k < gap && gap <= 12; k++) {
+      const w = k / gap, mix = (x, y) => (x == null || y == null ? null : x + (y - x) * w)
+      all.push({ ym: p.ym + k, contract: keyName(p.ym + k), interp: true, basis: 'interp', settle: mix(p.settle, n.settle), live: mix(p.live, n.live), a: mix(p.a, n.a), b: mix(p.b, n.b), beta: mix(p.beta, n.beta) })
+    }
+  })
+  return {
+    id: curve.id, unit: curve.unit, name: curve.name, points, all, by: new Map(all.map((p) => [p.ym, p])),
+    front: F, frontSettle: s0, hl, time: j >= 0 ? q.time : pts[0]?.fetched ?? null,
+    // the live quote, the month it is, and its price as a front-month price (for intraday paths)
+    frontLive: j >= 0 ? q : null, anchor: j >= 0 ? points[j] : null, toFront,
+  }
+}
+
+// Calendar spreads off the live curve, near minus far: above zero is backwardation.
+// Each has the live value and the same spread at the prior settlements.
+const MC = 'FGHJKMNQUVXZ'
+export function calSpreads(lc) {
+  if (!lc?.points?.length) return []
+  const f = lc.points[0].ym, out = []
+  const add = (id, a, b, label) => {
+    const x = lc.by.get(a), y = lc.by.get(b)
+    if (!x || !y || x.interp || y.interp || x.live == null || y.live == null) return
+    out.push({
+      id, label: label || `${keyShort(a)} – ${keyShort(b)}`, near: a, far: b, unit: lc.unit,
+      value: x.live - y.live, settle: x.settle != null && y.settle != null ? x.settle - y.settle : null,
+      formula: `${keyShort(a)} − ${keyShort(b)}`, legs: [x, y].map((p) => ({ code: keyShort(p.ym), price: p.live, basis: p.basis })),
+    })
+  }
+  add('m1m2', f, f + 1); add('m1m6', f, f + 5); add('m1m12', f, f + 11)
+  const first = (mi, from = f) => { for (let k = from; k <= from + 12; k++) if (k % 12 === mi) return k; return null }
+  if (lc.id === 'ng') {
+    const h = first(2); add('hj', h, h + 1) // March–April: the end-of-winter spread
+    const v = first(9); add('vf', v, v + 3) // October–January: summer against winter
+  } else {
+    const z = first(11); add('zz', z, z + 12)
+  }
+  return out
+}
+export const contractCode = (root, ym) => `${root}${MC[ym % 12]}${String(Math.floor(ym / 12)).slice(2)}`
+
 // —— the WTI book: contracts by key with settle, live and daily closes ——
-// st: CME Group settlements for WTI ({ tradeDate, rows, history }); official settles win over Yahoo's
-export function wtiBook(curve, liveFront, st) {
+// lc: the live curve (liveCurve above). st: CME Group settlements for WTI ({ tradeDate, rows, history });
+// official settles win over Yahoo's when that feed is on.
+export function wtiBook(curve, lc, st) {
   if (!curve?.points?.length) return null
   const by = new Map()
-  for (const c of [...(curve.expired || []), ...curve.points]) by.set(c.ym, { ...c, hist: c.hist ? new Map(c.hist) : null })
+  for (const c of [...(curve.expired || []), ...curve.points]) by.set(c.ym, { ...c, ...(lc?.by.get(c.ym) || {}), hist: c.hist ? new Map(c.hist) : null })
   if (st?.rows?.length && !st.stale) {
     for (const r of st.rows) {
       const c = by.get(r.ym)
@@ -101,14 +197,44 @@ export function wtiBook(curve, liveFront, st) {
       by.set(ym, c)
     }
   }
-  // the front contract takes the live front-month price (Yahoo, moved by Hyperliquid every few seconds)
+  // months interpolated between listed contracts (far end of the curve)
+  for (const [k, c] of lc?.by || []) if (!by.has(k)) by.set(k, { ...c, hist: null })
   const front = curve.points[0]
-  if (front && liveFront?.price != null) by.set(front.ym, { ...by.get(front.ym), live: liveFront.price, liveAt: liveFront.time, liveHL: !!liveFront.hl })
-  const keys = curve.points.map((p) => p.ym)
-  return { by, front: front.ym, last: Math.max(...keys) }
+  return { by, front: front.ym, last: Math.max(...by.keys()) }
+}
+// The same book with every month re-priced at front-month price F (see liveCurve: live = a + b × F)
+export function bookAt(book, F) {
+  const by = new Map()
+  for (const [k, c] of book.by) by.set(k, c.a != null && c.b != null ? { ...c, live: c.a + c.b * F } : c)
+  return { ...book, by }
 }
 const liveOf = (c) => c?.live ?? c?.price ?? null
 const settleOf = (c) => c?.settle ?? c?.prevClose ?? c?.price ?? null
+
+// Daily settlement table: the last n settled trade dates for every listed month, from the contracts'
+// own daily closes. A day counts once its session has closed (17:00 New York), when the exchange's
+// settlement price has replaced the last trade in the daily bar.
+export function settleFinal(ymd, now = nyNow()) { return ymd < now.ymd || (ymd === now.ymd && now.h >= 17) }
+export function settleTable(curve, n = 6) {
+  const now = nyNow(), dates = new Set()
+  const rows = (curve?.points || []).map((p) => {
+    const h = (p.hist || []).filter(([d]) => settleFinal(d, now))
+    for (const [d] of h.slice(-n)) dates.add(d)
+    return { p, h: new Map(h), last: h.at(-1), prev: h.at(-2) }
+  })
+  const days = [...dates].sort().slice(-n)
+  const tradeDate = days.at(-1) || null
+  return {
+    days, tradeDate,
+    rows: rows.filter((r) => r.h.size).map(({ p, h }) => {
+      const s = tradeDate ? h.get(tradeDate) ?? null : null, pd = days.at(-2), ps = pd ? h.get(pd) ?? null : null
+      // the day's own bar (open, high, low, volume) is only this settlement's if the bar is that date
+      const bar = p.date === tradeDate
+      return { ym: p.ym, contract: p.contract, symbol: p.symbol, expiry: p.expiry, settle: s, change: s != null && ps != null ? s - ps : null, by: h,
+        open: bar ? p.open : null, high: bar ? p.high : null, low: bar ? p.low : null, volume: bar ? p.volume : null }
+    }),
+  }
+}
 
 // This month (or any month with daily closes), day by day
 export function monthDays(book, y, m, fallback = null) {
@@ -152,7 +278,8 @@ export function forwardMonths(book, fromKey) {
     const n = p.nNear + p.nNext
     const live = (p.nNear * liveOf(a) + p.nNext * liveOf(b)) / n
     const settle = (p.nNear * settleOf(a) + p.nNext * settleOf(b)) / n
-    out.push({ key: k, y, m, plan: p, live, settle, basis: a.live != null && b.live != null ? 'live' : 'settle' })
+    // how the month is priced: 'interp' if a contract is interpolated, 'model' if one is its settle moved with the front, else traded today
+    out.push({ key: k, y, m, plan: p, live, settle, basis: a.interp || b.interp ? 'interp' : a.basis === 'model' || b.basis === 'model' ? 'model' : a.basis === 'live' ? 'live' : 'quoted' })
   }
   return out
 }
@@ -170,11 +297,11 @@ export function strips(months, curKey) {
   const b = avg(bal); if (b) out.push({ id: `BAL ${y0}`, label: `Balance of ${y0}`, ...b })
   // quarters that start after the current month
   let q0 = Math.floor(curKey / 3) * 3 + 3
-  for (let i = 0; i < 8; i++, q0 += 3) {
+  for (let i = 0; i < 12; i++, q0 += 3) {
     const r = avg([q0, q0 + 1, q0 + 2]); if (!r) break
     out.push({ id: `Q${((q0 % 12) / 3) + 1} ${Math.floor(q0 / 12)}`, label: `${keyShort(q0)} to ${keyShort(q0 + 2)}`, ...r })
   }
-  for (let y = y0 + 1; y <= y0 + 3; y++) {
+  for (let y = y0 + 1; y <= y0 + 12; y++) {
     const ks = Array.from({ length: 12 }, (_, i) => y * 12 + i)
     const r = avg(ks); if (!r) break
     out.push({ id: `CAL ${y}`, label: `Jan to Dec ${y}`, ...r })

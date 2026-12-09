@@ -20,6 +20,7 @@ import { LEGAL_VERSION } from '../lib/legal.js'
 import { marketStatus } from './markets.js'
 import Technicals from './Technicals.jsx'
 import Cme from './Cme.jsx'
+import { liveCurves, liveSpreads } from './spreads.js'
 import { displayName, initials, profileOf, profileDone } from './profile.js'
 import { ARRIVE_KEY } from './Login.jsx'
 import { soundOn, setSound, playTick } from './sound.js'
@@ -495,16 +496,11 @@ function withLive(raw) {
   let prevSettle = null
   for (const [id, q] of Object.entries(MERGE)) if (fresh(raw.live[q])) { prevSettle = raw.live[q].prev; put(id, raw.live[q].price, raw.live[q].time, raw.live[q].hl) }
   prevSettle = null
-  const L = raw.live, r2 = (v) => Math.round(v * 100) / 100
-  // A spread must come from legs on one clock. Both legs on the 3-second feed: live. Otherwise use every leg at its Yahoo price and time.
-  const base = (q) => (q.hl ? q.hl.base : q.price), bt = (q) => (q.hl ? q.hl.baseTime : q.time)
-  const newest = (...qs) => qs.map(bt).sort().at(-1)
-  if (fresh(L.brent) && fresh(L.wti)) {
-    if (L.brent.hl && L.wti.hl) put('brent_wti_f', r2(L.brent.price - L.wti.price), L.wti.time, L.wti.hl)
-    else put('brent_wti_f', r2(base(L.brent) - base(L.wti)), newest(L.brent, L.wti))
-  }
-  if (fresh(L.rb) && fresh(L.ho) && fresh(L.wti)) put('crack_321f', r2(((2 * base(L.rb) + base(L.ho)) * 42) / 3 - base(L.wti)), newest(L.rb, L.ho, L.wti))
-  return { ...raw, series }
+  // Spreads are formulas over the live prices (spreads.js): the latest point of each spread series is
+  // the formula on its legs as they stand now, so a spread moves whenever a leg does.
+  const curves = liveCurves(raw), spreads = liveSpreads(raw, curves)
+  for (const sp of spreads) if (sp.series) put(sp.series, Math.round(sp.value * 100) / 100, sp.newest, sp.hlRef)
+  return { ...raw, series, curves, spreads }
 }
 
 const settleAt = (iso) => new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' })
@@ -571,43 +567,94 @@ function ImpliedStrip({ implied, series }) {
   )
 }
 
-// Forward curve: next 12 contracts today against a week ago, with calendar spreads
-function CurveCard({ futures }) {
+// Forward curve: next 12 contracts, live, against the prior settle and a week ago, with live calendar spreads
+function CurveCard({ futures, curves, spreads }) {
   const keys = ['wti', 'brent', 'brent_ice', 'ng'].filter((k) => futures?.[k]?.points?.length >= 2)
   const [k, setK] = useState(null)
   const id = keys.includes(k) ? k : keys[0]
   if (!id) return null
-  const c = futures[id]
-  const pts = c.points.slice(0, 12) // the full WTI curve is on the CME view
+  const c = futures[id], lc = curves?.[id]
+  // live prices where the live curve built (spreads.js), the data job's prices otherwise; the full WTI curve is on the CMA view
+  const pts = (lc?.points || c.points).slice(0, 12).map((p) => ({ ...p, now: p.live ?? p.price }))
   const NAME = { wti: 'WTI crude', brent: 'Brent crude', brent_ice: 'ICE Brent', ng: 'Natural gas' }
   const W = 1100, H = 250, P = { l: 30, r: 70, t: 14, b: 30 }
-  const vals = pts.flatMap((p) => [p.price, p.weekAgo]).filter((v) => v != null)
+  const vals = pts.flatMap((p) => [p.now, p.weekAgo, lc ? p.settle : null]).filter((v) => v != null)
   const lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.12 || 1
   const y = (v) => P.t + (1 - (v - lo + pad) / (hi - lo + 2 * pad)) * (H - P.t - P.b)
   const x = (i) => P.l + (i / Math.max(1, pts.length - 1)) * (W - P.l - P.r)
   const path = (f) => pts.map((p, i) => (f(p) == null ? null : `${x(i).toFixed(1)},${y(f(p)).toFixed(1)}`)).filter(Boolean).join(' L')
+  const cal = (spreads || []).filter((sp) => sp.cal === id)
   const sp = c.spreads || {}
-  const s1 = pts.length > 1 ? pts[0].price - pts[1].price : null
+  const s1 = pts.length > 1 ? pts[0].now - pts[1].now : null
   // the front spread decides the label; M1 against the last contract flips with the season for gas
-  const shape = (s1 ?? sp.m1m2) == null ? null : (s1 ?? sp.m1m2) > 0 ? 'backwardation' : (s1 ?? sp.m1m2) < 0 ? 'upward sloping' : 'flat'
+  const shape = s1 == null ? null : s1 > 0 ? 'backwardation' : s1 < 0 ? 'upward sloping' : 'flat'
   return (
-    <Card title={<>Forward curve <Stale s={c} /></>} sub={`${c.name || NAME[id]} · ${pts.length} contracts ${shape ? ` · front spread: ${shape}` : ''}${c.asOf ? ` · ${String(c.asOf).length === 10 ? `settles to ${dfmt(c.asOf)}, front live` : ago(c.asOf)}` : ''}`}
+    <Card title={<>Forward curve <Stale s={c} />{lc?.hl && <em className="iv-hl iv-hl-t"><i />Live</em>}</>} sub={`${c.name || NAME[id]} · ${pts.length} contracts ${shape ? ` · front spread: ${shape}` : ''}${lc ? ` · ${lc.hl ? 'every month moves with the live front' : lc.time ? `prices ${ago(lc.time)}` : ''}` : c.asOf ? ` · ${String(c.asOf).length === 10 ? `settles to ${dfmt(c.asOf)}` : ago(c.asOf)}` : ''}`}
       action={<Seg value={id} onChange={setK} items={keys.map((x2) => [x2, NAME[x2]])} />}>
       <svg viewBox={`0 0 ${W} ${H}`} className="iv-curve" role="img" aria-label={`${NAME[id]} forward curve`}>
         {[0, 0.5, 1].map((f) => { const v = lo - pad + f * (hi - lo + 2 * pad); return <g key={f}><line x1={P.l} x2={W - P.r} y1={y(v)} y2={y(v)} className="grid" /><text x={W - P.r + 6} y={y(v) + 4} className="ax">{fmt(v, c.unit)}</text></g> })}
         {pts.some((p) => p.weekAgo != null) && <path d={`M${path((p) => p.weekAgo)}`} className="wk" />}
-        <path d={`M${path((p) => p.price)}`} className="now" />
-        {pts.map((p, i) => <circle key={p.contract} cx={x(i)} cy={y(p.price)} r="3.5" className="now-dot"><title>{`${p.contract}: ${fmt(p.price, c.unit)}${p.weekAgo != null ? ` (week ago ${fmt(p.weekAgo, c.unit)})` : ''}`}</title></circle>)}
+        <path d={`M${path((p) => p.now)}`} className="now" />
+        {pts.map((p, i) => <circle key={p.contract} cx={x(i)} cy={y(p.now)} r="3.5" className="now-dot"><title>{`${p.contract}: ${fmt(p.now, c.unit)}${p.settle != null ? ` (settle ${fmt(p.settle, c.unit)})` : ''}${p.weekAgo != null ? ` (week ago ${fmt(p.weekAgo, c.unit)})` : ''}${p.basis === 'model' ? ' · no trade today: settle moved with the front month' : ''}`}</title></circle>)}
         {pts.map((p, i) => (i % Math.ceil(pts.length / 6) === 0 ? <text key={`l${i}`} x={x(i)} y={H - 8} className="ax" textAnchor="middle">{String(p.contract).replace(/ 20(\d\d)$/, " '$1")}</text> : null))}
       </svg>
-      <div className="iv-curve-key"><span><i className="now" />Today</span>{pts.some((p) => p.weekAgo != null) && <span><i className="wk" />A week ago</span>}</div>
+      <div className="iv-curve-key"><span><i className="now" />{lc ? 'Live' : 'Today'}</span>{pts.some((p) => p.weekAgo != null) && <span><i className="wk" />A week ago</span>}</div>
       <div className="iv-bubbles">
-        <span className="iv-bubble"><em>M1–M2</em><b>{pm(sp.m1m2 ?? s1, c.unit)}</b></span>
-        {sp.m1m6 != null && <span className="iv-bubble"><em>M1–M6</em><b>{pm(sp.m1m6, c.unit)}</b></span>}
-        {sp.m1m12 != null && <span className="iv-bubble"><em>M1–M12</em><b>{pm(sp.m1m12, c.unit)}</b></span>}
-        <span className="iv-bubble"><em>Front ({pts[0].contract})</em><b>{fmt(pts[0].price, c.unit)}</b></span>
+        {cal.length > 0
+          ? cal.map((x2) => (
+            <span key={x2.id} className="iv-bubble" title={`${x2.formula}${x2.settle != null ? ` · at the prior settle ${pm(x2.settle, c.unit)}` : ''}`}>
+              <em>{x2.note.startsWith('M1') ? x2.note : x2.name.replace(/^(WTI|Brent|Henry Hub) /, '')}</em><b>{pm(x2.value, c.unit)}</b>
+              {x2.chg != null && <small className={sign(x2.chg)}>{pm(x2.chg, c.unit)}</small>}
+            </span>
+          ))
+          : <>
+            <span className="iv-bubble"><em>M1–M2</em><b>{pm(sp.m1m2 ?? s1, c.unit)}</b></span>
+            {sp.m1m6 != null && <span className="iv-bubble"><em>M1–M6</em><b>{pm(sp.m1m6, c.unit)}</b></span>}
+            {sp.m1m12 != null && <span className="iv-bubble"><em>M1–M12</em><b>{pm(sp.m1m12, c.unit)}</b></span>}
+          </>}
+        <span className="iv-bubble"><em>Front ({pts[0].contract})</em><b>{fmt(pts[0].now, c.unit)}</b></span>
       </div>
-      <p className="iv-src-note"><a href={c.source?.url} target="_blank" rel="noopener noreferrer">{c.source?.name}</a>. Spreads are near minus far: above zero is backwardation.</p>
+      <p className="iv-src-note"><a href={c.source?.url} target="_blank" rel="noopener noreferrer">{c.source?.name}</a>. Spreads are near minus far, from the live prices: above zero is backwardation. The small figure is the change from the same spread at the prior settlements.</p>
+    </Card>
+  )
+}
+
+// Live spreads: every row is a formula over the live prices above, re-run on each tick
+const BASIS = { live: 'live', quoted: 'traded today', model: 'settle moved with the front' }
+function SpreadsCard({ spreads, go }) {
+  const [open, setOpen] = useState(null)
+  if (!spreads?.length) return null
+  const groups = ['Crude', 'Products', 'Gas'].map((g) => [g, spreads.filter((x) => x.group === g)]).filter(([, l]) => l.length)
+  const anyHl = spreads.some((x) => x.hl)
+  return (
+    <Card title={<>Live spreads{anyHl && <em className="iv-hl iv-hl-t"><i />Live</em>}</>} sub="Worked out here from the live prices on this page, leg by leg. The change is against the same formula at the prior settlements.">
+      <div className="iv-spreads">
+        {groups.map(([g, list]) => (
+          <div key={g} className="iv-spread-g">
+            <h3>{g}</h3>
+            {list.map((x) => (
+              <div key={x.id} className={`iv-spread${open === x.id ? ' open' : ''}`}>
+                <button type="button" className="iv-spread-r" aria-expanded={open === x.id} onClick={() => setOpen(open === x.id ? null : x.id)}>
+                  <span className="iv-spread-n"><b>{x.name}</b><em>{x.note}</em></span>
+                  <span className="iv-spread-v">{x.level ? fmt(x.value, x.unit) : pm(x.value, x.unit)}{x.hl && <i className="iv-spread-dot" title="At least one leg is on the 3-second feed" />}</span>
+                  <span className={`iv-pill sm ${sign(Math.round((x.chg ?? 0) * 1000))}`}>{x.chg == null ? '—' : pm(x.chg, x.unit)}</span>
+                </button>
+                {open === x.id && (
+                  <div className="iv-spread-d">
+                    <p><code>{x.formula}</code> = <b>{fmt(x.value, x.unit)}</b> {x.unit}</p>
+                    <ul>
+                      {x.legs.map((l) => <li key={l.code}><span>{l.code}</span><b>{fmt(l.price, l.unit || x.unit)}</b><em>{l.basis ? BASIS[l.basis] : l.hl ? 'live, 3 seconds' : l.time ? `Yahoo, ${ago(l.time)}` : ''}</em></li>)}
+                    </ul>
+                    {x.settle != null && <p className="mut">At the prior settlements: {x.level ? fmt(x.settle, x.unit) : pm(x.settle, x.unit)}</p>}
+                    {x.series && <button type="button" className="iv-link" onClick={() => go({ v: 'markets', s: x.series })}>History <ArrowRight size={14} /></button>}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <p className="iv-src-note">WTI, Brent and Henry Hub front months move every 3 seconds while Globex is open; gasoline, diesel, TTF and the euro are Yahoo quotes (futures about 10 to 20 minutes behind). A month that has not traded today is its prior settle moved with the front month. Tap a spread for its formula and legs.</p>
     </Card>
   )
 }
@@ -681,7 +728,9 @@ function Overview({ data, livePoly, go, interests, onEdit }) {
         </Card>
       </div>
 
-      {data.futures && <CurveCard futures={data.futures} />}
+      <SpreadsCard spreads={data.spreads} go={go} />
+
+      {data.futures && <CurveCard futures={data.futures} curves={data.curves} spreads={data.spreads} />}
 
       <div className={`iv-row iv-row-${Math.min(3, cards.length)}`}>
         {cards.includes('stocks') && bal && (

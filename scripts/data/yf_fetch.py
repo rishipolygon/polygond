@@ -29,8 +29,14 @@ QUOTES = [
 ]
 HISTORY = ["CL=F", "BZ=F", "NG=F", "RB=F", "HO=F", "TTF=F", "DX-Y.NYB", "GC=F", "ES=F", "^VIX",
            "XEG.TO", "CNQ.TO", "SU.TO", "CVE.TO", "IMO.TO", "ENB.TO", "TRP.TO"]
-# product, root, decimals, months of curve. WTI goes out about three years for strips and monthly averages.
-CURVES = [("wti", "CL", 2, 38), ("brent", "BZ", 2, 12), ("ng", "NG", 3, 12)]
+# product, root, decimals, months of curve. WTI runs as far as Yahoo lists the contracts (about nine
+# years) for strips and calendar-month averages; the scan stops at the first run of unlisted months.
+CURVES = [("wti", "CL", 2, 132), ("brent", "BZ", 2, 14), ("ng", "NG", 3, 18)]
+# Months past this index are read once every few hours (they change once a day, at the settlement);
+# between reads the row from the dashboard.json the site serves now is kept.
+NEAR = 36
+FAR_MAX_AGE = 4 * 3600
+SITE = "https://polygond.com/data/dashboard.json"
 MCODE = "FGHJKMNQUVXZ"
 MNAME = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -163,27 +169,84 @@ def expiry(root, y, m):  # last trading day of the contract for delivery month m
     return None
 
 
-def curve(cid, root, d, n_months):
+def previous_curves():
+    """Curves in the dashboard.json the site serves now, for the far months. {} if it cannot be read."""
+    try:
+        import urllib.request
+        req = urllib.request.Request(SITE, headers={"User-Agent": "PolygonDigitalData/1.0 (+https://polygond.com/dashboard)"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.load(r).get("futures") or {}
+    except Exception as e:
+        print(f"previous curves: not read ({type(e).__name__})")
+        return {}
+
+
+def beta(closes, front):
+    """How far this contract moves for a US$1 move in the front contract: the slope of its daily
+    settle changes on the front contract's, over the days both have (about three months)."""
+    a, b = dict(closes), dict(front)
+    days = sorted(set(a) & set(b))
+    xs = [b[days[i]] - b[days[i - 1]] for i in range(1, len(days))]
+    ys = [a[days[i]] - a[days[i - 1]] for i in range(1, len(days))]
+    if len(xs) < 15:
+        return None
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    var = sum((x - mx) ** 2 for x in xs)
+    if var <= 0:
+        return None
+    return round(max(0.0, min(1.5, sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / var)), 3)
+
+
+def curve(cid, root, d, n_months, prev=None):
     now = datetime.now(timezone.utc)
     today = now.astimezone(timezone(timedelta(hours=-5))).date()
     pts, expired = [], []
+    front, misses = None, 0
+    # Past the first NEAR months Yahoo carries only some contracts (for WTI: every month for about
+    # four years, then a few a year out to about nine). Those change once a day, at the settlement,
+    # and most of the scan is months that are not there. So the far end is scanned once every few
+    # hours; between scans the rows the site serves now are kept.
+    far_scan = (prev or {}).get("farScan")
+    try:
+        far_age = (now - datetime.fromisoformat(far_scan.replace("Z", "+00:00"))).total_seconds() if far_scan else None
+    except Exception:
+        far_age = None
+    far_fresh = far_age is not None and 0 <= far_age < FAR_MAX_AGE
     for k in range(n_months + 3):
-        if len(pts) >= n_months:
+        if len(pts) >= n_months or misses >= 13:
             break
         m = (now.month - 1 + k) % 12
         y = now.year + (now.month - 1 + k) // 12
         sym = f"{root}{MCODE[m]}{str(y)[2:]}.NYM"
         exp = expiry(root, y, m + 1)
+        if len(pts) >= NEAR and far_fresh:
+            last = pts[-1]["ym"]
+            pts.extend(x for x in prev.get("points") or [] if x.get("ym", 0) > last)
+            break
+        h = None
+        # a listed month that comes back empty is Yahoo throttling: wait and ask once more
+        # (only where every month is listed; further out, empty usually means not listed)
+        for attempt in range(2 if pts and len(pts) < 24 else 1):
+            try:
+                t = yf.Ticker(sym)
+                h = t.history(period="3mo", interval="1d", auto_adjust=False)
+            except Exception:
+                h = None
+            if h is not None and not h.empty:
+                break
+            if attempt == 0 and pts and len(pts) < 24:
+                time.sleep(3)
+        if h is None or h.empty:
+            misses += 1
+            continue
         try:
-            t = yf.Ticker(sym)
-            h = t.history(period="3mo", interval="1d", auto_adjust=False)
-        except Exception:
-            continue
-        if h.empty:
-            continue
-        closes = daily(h)
+            closes = daily(h)
+        except Exception:  # an unlisted month can come back as a frame with no dates
+            closes = None
         if not closes:
+            misses += 1
             continue
+        misses = 0
         bar = h.iloc[-1]
         row = {"contract": f"{MNAME[m]} {y}", "symbol": sym, "ym": y * 12 + m, "expiry": exp.isoformat() if exp else None,
                "price": rd(closes[-1][1], d), "date": closes[-1][0],
@@ -193,9 +256,10 @@ def curve(cid, root, d, n_months):
         cutoff = (datetime.fromisoformat(closes[-1][0]) - timedelta(days=7)).date().isoformat()
         wk = [v for dd, v in closes if dd <= cutoff]
         row["weekAgo"] = rd(wk[-1], d) if wk else None
-        # the delivery months that are, or were last month, the prompt: keep their daily settles
-        if k <= 3:
-            row["hist"] = [[dd, rd(v, d)] for dd, v in closes[-70:]]
+        # daily settles: about three months for the delivery months that are, or were last month, the
+        # prompt (calendar-month averages); the last twelve days for every other month (settlement table)
+        row["hist"] = [[dd, rd(v, d)] for dd, v in closes[-70 if k <= 3 else -12:]]
+        row["fetched"] = now.isoformat().replace("+00:00", "Z")
         if exp and exp < today:
             expired.append(row)
             time.sleep(0.15)
@@ -207,8 +271,24 @@ def curve(cid, root, d, n_months):
             row["settle"] = rd(num(fi["regularMarketPreviousClose"]) or num(fi["previousClose"]), d)
         except Exception:
             row["live"], row["settle"] = None, None
+        if front is None:
+            front = closes
+            row["beta"] = 1.0
+        else:
+            row["beta"] = beta(closes, front)
         pts.append(row)
         time.sleep(0.15)
+    # a far scan that came back short (Yahoo throttling) keeps the far months read before, up to three days old
+    if not far_fresh and prev and len(pts) >= NEAR:
+        have, edge = {x["ym"] for x in pts}, pts[NEAR - 1]["ym"]
+        for x in prev.get("points") or []:
+            try:
+                age = (now - datetime.fromisoformat(x["fetched"].replace("Z", "+00:00"))).total_seconds()
+            except Exception:
+                continue
+            if x.get("ym", 0) > edge and x["ym"] not in have and age < 3 * 86400:
+                pts.append(x)
+        pts.sort(key=lambda x: x["ym"])
     # an expired or dead month must never be the front: also drop any contract whose last bar is
     # more than 3 days older than the newest bar on the curve
     if pts:
@@ -224,6 +304,7 @@ def curve(cid, root, d, n_months):
     m1m2 = spread(1)
     return {
         "points": pts, "expired": expired,
+        "farScan": far_scan if far_fresh else now.isoformat().replace("+00:00", "Z"),
         "spreads": {"m1m2": m1m2, "m1m6": spread(5), "m1m12": spread(11)},
         "structure": None if m1m2 is None else ("backwardation" if m1m2 > 0 else "upward" if m1m2 < 0 else "flat"),
     }
@@ -244,9 +325,10 @@ def main():
         except Exception as e:
             out["errors"].append(f"history {sym}: {type(e).__name__}: {e}")
         time.sleep(0.15)
+    prev = previous_curves()
     for cid, root, d, n in CURVES:
         try:
-            out["curves"][cid] = curve(cid, root, d, n)
+            out["curves"][cid] = curve(cid, root, d, n, prev.get(cid))
         except Exception as e:
             out["errors"].append(f"curve {cid}: {type(e).__name__}: {e}")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -258,7 +340,7 @@ def main():
     for q in out["quotes"].values():
         print(f"  {q['symbol']:10} {q['price']}  prev {q['prev']}  {q['time']}")
     for k, c in out["curves"].items():
-        print(f"  curve {k}: " + "  ".join(f"{p['contract']}:{p['price']}" for p in c["points"]))
+        print(f"  curve {k} ({len(c['points'])} months): " + "  ".join(f"{p['contract']}:{p['price']}" for p in c["points"]))
     return 0 if out["quotes"] else 1
 
 

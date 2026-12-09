@@ -30,6 +30,12 @@ if (freshLive.length < 8) fatal.push(`only ${freshLive.length} fresh live quotes
 else if (d.live?.wti?.stale) warn('the live WTI quote is stale')
 for (const v of Object.values(d.implied || {})) line(`  implied ${v.id.padEnd(6)} ${v.price ?? '—'} (${v.lo ?? ''}-${v.hi ?? ''})${v.stale ? ' STALE' : ''}`)
 for (const [k, c] of Object.entries(d.futures || {})) line(`  curve ${k.padEnd(9)} ${c.points.map((p) => `${p.contract}:${p.price}`).join('  ')}`)
+// daily settlements the page shows: latest closed session per curve, and how far the curve runs
+for (const [k, c] of Object.entries(d.futures || {})) {
+  const withHist = c.points.filter((p) => p.hist?.length), days = [...new Set(withHist.flatMap((p) => p.hist.map(([x]) => x)))].sort()
+  line(`  settles ${k.padEnd(7)} ${withHist.length} of ${c.points.length} months with daily settles, ${days.at(0) ?? '—'} to ${days.at(-1) ?? '—'} · curve to ${c.points.at(-1)?.contract}${c.stale ? ' STALE' : ''} · betas ${c.points.filter((p) => p.beta != null).length}`)
+  if (k === 'wti' && withHist.length < c.points.length * 0.9) warn(`wti: only ${withHist.length} of ${c.points.length} months carry daily settles`)
+}
 if (d.settlements) { const st = d.settlements
   for (const k of ['wti', 'brent', 'ng']) line(`  cme ${k.padEnd(10)} ${st[k] ? `${st[k].tradeDate}${st[k].stale ? ' STALE' : ''} · ${st[k].rows.length} months · front ${st[k].rows[0]?.month} settle ${st[k].rows[0]?.settle} OI ${st[k].rows[0]?.oi}${k === 'wti' ? ` · ${Object.keys(st[k].history || {}).length} days of history` : ''}` : 'not loaded'}`) }
 for (const [k, c] of Object.entries(d.futures || {})) line(`  closes ${k.padEnd(8)} ${[...(c.expired || []).map((p) => `${p.contract} (expired)`), ...c.points.filter((p) => p.hist).map((p) => p.contract)].join(', ') || 'none'} · daily closes: ${[...(c.expired || []), ...c.points].filter((p) => p.hist).map((p) => `${p.contract.slice(0, 3)} ${p.hist.length}`).join(', ')}`)
