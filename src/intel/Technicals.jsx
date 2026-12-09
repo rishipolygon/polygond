@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import ExportMenu from './ExportMenu.jsx'
+import { screenerSpec } from './cardExports.js'
 import { technicalsExport } from './exports.js'
 import { fmt } from './TermChart.jsx'
 import { analyse, screen } from './ta.js'
@@ -12,6 +13,9 @@ import { analyse, screen } from './ta.js'
 const RANGES = [['3M', 63], ['6M', 126], ['1Y', 252], ['Max', 0]]
 const SCALE = { daily: 1, weekly: 1 / 5, monthly: 1 / 21 }
 
+// one card's part of the technicals workbook
+const only = (spec, sheet) => ({ ...spec, title: `${spec.title.split(':')[0]}: ${sheet.toLowerCase()}`, slug: `${spec.slug}-${sheet.toLowerCase()}`, chart: null, sheets: spec.sheets.filter((x) => x.name === sheet) })
+
 export default function Technicals({ data, list, sel, go, Card }) {
   const ids = list.map((x) => x.id)
   const rows = useMemo(() => screen(data.series, ids), [data.series, ids.join()]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -23,6 +27,7 @@ export default function Technicals({ data, list, sel, go, Card }) {
   return (
     <div className="iv-row iv-row-mk">
       <Card title="Signals" sub="Every series, by technical score" className="iv-list-card ta-scr"
+        exp={() => screenerSpec(sorted.map((r) => [meta[r.id]?.code || r.id, meta[r.id]?.group || '', r.a.verdict, r.a.score, r.trend, r.mom, r.rsi]))}
         action={<div className="iv-seg ta-sort" role="group">{[['score', 'Score'], ['rsi', 'RSI'], ['list', 'List']].map(([k, l]) => <button key={k} type="button" className={sort === k ? 'on' : ''} onClick={() => setSort(k)}>{l}</button>)}</div>}>
         <div className="ta-scr-h"><span>Series</span><span>Trend</span><span>Mom.</span><span>RSI</span><span>Score</span></div>
         {sorted.map((r) => (
@@ -40,11 +45,11 @@ export default function Technicals({ data, list, sel, go, Card }) {
         {!a ? <Card><p className="iv-empty">Not enough history for technical analysis of {sel.name}.</p></Card> : (
           <>
             <Summary a={a} sel={sel} />
-            <Card className="iv-chart-card ta-chart-card" title={`${sel.name}: price, averages and bands`} action={<ExportMenu what={`${sel.name} technical analysis`} make={() => technicalsExport({ a, sel, s: data.series[sel.id] })} />} sub={`${a.freq} closes · ${a.p.fast}/${a.p.mid}/${a.p.slow}-${a.p.unit} averages · Bollinger ${a.p.bb}, 2σ`}>
+            <Card noExport className="iv-chart-card ta-chart-card" title={`${sel.name}: price, averages and bands`} action={<ExportMenu what={`${sel.name} technical analysis`} formats={['xlsx', 'pdf', 'png', 'snap', 'csv']} hints={{ snap: 'PNG of this card, as shown' }} make={() => ({ ...technicalsExport({ a, sel, s: data.series[sel.id] }), node: () => document.querySelector('.ta-chart-card') })} />} sub={`${a.freq} closes · ${a.p.fast}/${a.p.mid}/${a.p.slow}-${a.p.unit} averages · Bollinger ${a.p.bb}, 2σ`}>
               <TAChart a={a} unit={data.series[sel.id].unit} />
             </Card>
-            <Strategies a={a} unit={data.series[sel.id].unit} Card={Card} />
-            <Card title="Indicators" sub={`Latest readings · ${a.date}`}>
+            <Strategies a={a} unit={data.series[sel.id].unit} Card={Card} exp={() => only(technicalsExport({ a, sel, s: data.series[sel.id] }), 'Strategies')} />
+            <Card title="Indicators" sub={`Latest readings · ${a.date}`} exp={() => only(technicalsExport({ a, sel, s: data.series[sel.id] }), 'Indicators')}>
               <div className="ta-ind">
                 {a.indicators.map((x) => (
                   <div key={x.k} className={`ta-ind-i ${x.tone}`}>
@@ -130,12 +135,12 @@ function Gauge({ score, verdict, tone }) {
   )
 }
 
-function Strategies({ a, unit, Card }) {
+function Strategies({ a, unit, Card, exp }) {
   const f = (v) => (a.level ? `${v >= 0 ? '+' : ''}${fmt(v, unit)}` : `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`)
   const span = a.strategies[0]?.bt.periods
   const costTxt = a.level ? `${fmt(a.cost, unit)} per trade unit` : '5 bp per trade unit'
   return (
-    <Card title="Strategies" sub={`Today's signal and a backtest on this series: all rules over the same ${Math.round(span / (a.p.yr || 252) * 10) / 10} years, cost ${costTxt}${a.level ? `, results in ${unit}` : ''}. t below 2 means the result could be luck.`}>
+    <Card title="Strategies" exp={exp} sub={`Today's signal and a backtest on this series: all rules over the same ${Math.round(span / (a.p.yr || 252) * 10) / 10} years, cost ${costTxt}${a.level ? `, results in ${unit}` : ''}. t below 2 means the result could be luck.`}>
       <div className="ta-strats">
         {a.strategies.map((s) => (
           <details key={s.id} className={`ta-st ${s.signal > 0 ? 'up' : s.signal < 0 ? 'dn' : 'flat'}`}>

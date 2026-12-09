@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { WRITERS } from './exports.js'
-import { Download, FileSpreadsheet, FileText, Image, Loader2, Table2 } from 'lucide-react'
+import { Camera, Download, FileSpreadsheet, FileText, Image, Loader2, Table2 } from 'lucide-react'
 
 const ITEMS = {
   xlsx: [FileSpreadsheet, 'Excel workbook', 'Formatted, with summary and full data'],
   pdf: [FileText, 'PDF report', 'Branded report to print or share'],
   png: [Image, 'Chart image', 'PNG for slides and email'],
+  snap: [Camera, 'Picture', 'PNG of this, as shown on screen'],
   csv: [Table2, 'CSV', 'Raw data for other tools'],
 }
 
 // Export button with a menu of formats. make() returns the export spec.
-export default function ExportMenu({ make, formats = ['xlsx', 'pdf', 'png', 'csv'], what = 'this view' }) {
+// compact: an icon-only button, for card headers. hints: per-format hint text overrides.
+export default function ExportMenu({ make, formats = ['xlsx', 'pdf', 'png', 'csv'], what = 'this view', compact = false, hints = {}, label = 'Export' }) {
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(null)
   const [err, setErr] = useState('')
@@ -36,17 +38,18 @@ export default function ExportMenu({ make, formats = ['xlsx', 'pdf', 'png', 'csv
 
   return (
     <div className="iv-exp" ref={box}>
-      <button type="button" className="iv-link iv-exp-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <Download size={14} /> Export
+      <button type="button" className={compact ? 'iv-icon-btn iv-exp-ico-btn' : 'iv-link iv-exp-btn'} aria-haspopup="menu" aria-expanded={open}
+        aria-label={compact ? `Download ${what}` : undefined} title={compact ? `Download ${what}: Excel or picture` : undefined} onClick={() => setOpen((o) => !o)}>
+        <Download size={compact ? 15 : 14} />{!compact && ` ${label}`}
       </button>
       {open && (
         <div className="iv-exp-pop" role="menu" aria-label={`Export ${what}`}>
           {formats.map((k) => {
-            const [Icon, label, hint] = ITEMS[k]
+            const [Icon, name, hint] = ITEMS[k]
             return (
               <button key={k} type="button" role="menuitem" disabled={Boolean(busy)} onClick={() => run(k)}>
                 <span className="iv-exp-ico">{busy === k ? <Loader2 size={16} className="iv-spin" /> : <Icon size={16} />}</span>
-                <span><b>{label}</b><small>{busy === k ? 'Preparing…' : hint}</small></span>
+                <span><b>{name}</b><small>{busy === k ? 'Preparing…' : hints[k] || hint}</small></span>
               </button>
             )
           })}

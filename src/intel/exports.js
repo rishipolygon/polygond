@@ -11,6 +11,7 @@
 import { BRAND, canvas, drawWordmark, roundRect, wordmarkPng, fontsReady } from './brand.js'
 import { fmt } from './TermChart.jsx'
 import { FORECASTS } from './forecasts.js'
+import { snapCanvas } from './snap.js'
 
 const today = () => new Date().toISOString().slice(0, 10)
 const long = (iso) => new Date((iso || today()) + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
@@ -166,12 +167,35 @@ async function writePng(spec) {
   await new Promise((r) => c.toBlob((b) => { save(b, fileName(spec, 'png')); r() }, 'image/png'))
 }
 
+// —— picture of the card or view as shown ——
+// spec.node: the element (or a function returning it) to capture
+const nodeOf = (spec) => (typeof spec.node === 'function' ? spec.node() : spec.node)
+async function writeSnap(spec) {
+  const c = await snapCanvas(nodeOf(spec), { source: spec.source?.name })
+  await new Promise((r) => c.toBlob((b) => { save(b, fileName(spec, 'png')); r() }, 'image/png'))
+}
+
+// Excel sheet names: at most 31 characters, none of []:*?/\, and unique in the workbook
+function sheetNamer() {
+  const used = new Set()
+  return (name) => {
+    const base = String(name || 'Sheet').replace(/[[\]:*?/\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 31) || 'Sheet'
+    // Excel reserves "History"
+    let n = /^history$/i.test(base) ? 'History data' : base, i = 2
+    while (used.has(n.toLowerCase())) { const sfx = ` (${i++})`; n = base.slice(0, 31 - sfx.length) + sfx }
+    used.add(n.toLowerCase())
+    return n
+  }
+}
+
 // —— Excel ——
 const hex = (h) => 'FF' + h.replace('#', '').toUpperCase()
 async function writeXlsx(spec) {
   const { default: ExcelJS } = await import('exceljs')
   await fontsReady()
   const wb = new ExcelJS.Workbook()
+  const sheetName = sheetNamer()
+  const addSheet = (name) => wb.addWorksheet(sheetName(name))
   wb.creator = 'Polygon Intel'; wb.company = 'Polygon Digital'; wb.title = spec.title; wb.created = new Date()
   const logo = wordmarkPng(36)
   const logoId = wb.addImage({ base64: logo.url, extension: 'png' })
@@ -212,7 +236,7 @@ async function writeXlsx(spec) {
 
   // summary sheet when there are stats or text
   if (spec.stats?.length || spec.text?.length) {
-    const ws = wb.addWorksheet('Summary'); setup(ws)
+    const ws = addSheet('Summary'); setup(ws)
     ws.columns = [{ width: 26 }, { width: 22 }, { width: 22 }, { width: 22 }, { width: 22 }]
     banner(ws, spec.title, 5)
     let r = 6
@@ -234,7 +258,7 @@ async function writeXlsx(spec) {
 
   // chart sheet
   if (spec.chart) {
-    const ws = wb.addWorksheet('Chart'); setup(ws)
+    const ws = addSheet('Chart'); setup(ws)
     ws.columns = Array.from({ length: 12 }, () => ({ width: 12 }))
     banner(ws, spec.title, 12)
     const c = await chartCanvas(spec, { bare: true })
@@ -243,9 +267,21 @@ async function writeXlsx(spec) {
     footer(ws, 36, 12)
   }
 
+  // a picture of the card as shown, when it has no drawn chart
+  if (!spec.chart && spec.picture && nodeOf({ node: spec.picture })) {
+    const ws = addSheet('Picture'); setup(ws)
+    ws.columns = Array.from({ length: 12 }, () => ({ width: 12 }))
+    banner(ws, spec.title, 12)
+    const c = await snapCanvas(nodeOf({ node: spec.picture }), { source: spec.source?.name })
+    const w = Math.min(1100, c.width / 2), h = Math.round(w * c.height / c.width)
+    const id = wb.addImage({ base64: c.toDataURL('image/png'), extension: 'png' })
+    ws.addImage(id, { tl: { col: 0.2, row: 5.4 }, ext: { width: w, height: h } })
+    footer(ws, 6 + Math.ceil(h / 20) + 1, 12)
+  }
+
   // data sheets
   for (const sh of spec.sheets || []) {
-    const ws = wb.addWorksheet(sh.name.slice(0, 31)); setup(ws)
+    const ws = addSheet(sh.name); setup(ws)
     const span = sh.cols.length
     ws.columns = [...sh.cols.map((c) => ({ width: c.w || Math.max(12, c.h.length + 4) })), ...Array.from({ length: Math.max(0, 4 - span) }, () => ({ width: 18 }))]
     banner(ws, sh.title || spec.title, Math.max(span, 4))
@@ -393,17 +429,18 @@ async function writePdf(spec) {
 
 // —— CSV (raw, for other tools) ——
 function writeCsv(spec) {
-  const sh = spec.sheets[0]
+  const sh = spec.sheets?.[0]
+  if (!sh) throw new Error('No table to export')
   const q = (v) => (v == null ? '' : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v)
   const body = [sh.cols.map((c) => q(c.h)).join(','), ...sh.rows.map((r) => r.map(q).join(','))].join('\n') + '\n'
   save(new Blob([body], { type: 'text/csv' }), fileName(spec, 'csv'))
 }
 
-export const WRITERS = { xlsx: writeXlsx, png: writePng, pdf: writePdf, csv: writeCsv }
+export const WRITERS = { xlsx: writeXlsx, png: writePng, snap: writeSnap, pdf: writePdf, csv: writeCsv }
 
 // —— view specs ——
-const numFmt = (unit) => (unit === 'kb/d' ? '#,##0' : /per/.test(unit || '') ? '0.0000' : unit === 'index' ? '0.0' : '#,##0.00')
-const signTone = (v) => (v == null ? null : v > 0 ? 'up' : v < 0 ? 'dn' : null)
+export const numFmt = (unit) => (unit === 'kb/d' ? '#,##0' : /per/.test(unit || '') ? '0.0000' : unit === 'index' ? '0.0' : '#,##0.00')
+export const signTone = (v) => (v == null ? null : v > 0 ? 'up' : v < 0 ? 'dn' : null)
 
 // Markets: one series
 export function seriesExport({ s, meta, stats, q }) {

@@ -15,6 +15,8 @@ import ProfilePanel from './ProfilePanel.jsx'
 import ExportMenu from './ExportMenu.jsx'
 import Select from './Select.jsx'
 import { seriesExport } from './exports.js'
+import { CardExport, ExportScope, ViewExport, useExport } from './exportKit.jsx'
+import { balanceSpec, compareSpec, curvesSpec, insightsSpec, instrumentsSpec, oddsSpec, quotesSpec, seriesSpec, seriesTableSpec, spreadsSpec, storageSpec } from './cardExports.js'
 import TermsGate from './TermsGate.jsx'
 import { LEGAL_VERSION } from '../lib/legal.js'
 import { marketStatus } from './markets.js'
@@ -189,16 +191,28 @@ function Chg({ v, unit, p, vs, neutral }) {
   )
 }
 
-function Card({ title, sub, action, children, className = '', id }) {
+// The text of a title that may be JSX
+function plain(n) {
+  if (n == null || typeof n === 'boolean') return ''
+  if (typeof n === 'string' || typeof n === 'number') return String(n)
+  if (Array.isArray(n)) return n.map(plain).join('')
+  return plain(n.props?.children)
+}
+
+// exp: () => the card's export spec (cardExports.js). Every titled card can be saved as a picture;
+// one with exp also as a formatted Excel workbook, PDF or CSV. noExport: no download button.
+function Card({ title, sub, action, children, className = '', id, exp, noExport }) {
+  const box = useRef(null)
+  const dl = title && !noExport ? <CardExport box={box} make={exp} name={plain(title).replace(/\s*Live$/, '').trim()} /> : null
   return (
-    <section id={id} className={`au-card iv-card ${className}`}>
+    <section id={id} ref={box} className={`au-card iv-card ${className}`}>
       {(title || action) && (
         <header className="iv-card-h">
           <div>
             {title && <h2>{title}</h2>}
             {sub && <p>{sub}</p>}
           </div>
-          {action}
+          {dl ? <div className="iv-card-acts">{action}{dl}</div> : action}
         </header>
       )}
       {children}
@@ -252,6 +266,7 @@ export default function Terminal() {
     return () => clearTimeout(t)
   }, [hasData, view])
 
+  const viewBox = useRef(null)
   const genMin = data ? (Date.now() - Date.parse(data.generated)) / 6e4 : null
   const name = displayName(user)
 
@@ -282,6 +297,7 @@ export default function Terminal() {
         ))}
       </nav>
 
+      <ExportScope>
       <main className="iv-main">
         <div className="iv-head">
           <div>
@@ -290,6 +306,7 @@ export default function Terminal() {
           </div>
           <div className="iv-head-r">
             <MarketPills />
+            {data && <ViewExport key={view} label={VIEWS.find(([k]) => k === view)?.[1] || 'Intel'} box={viewBox} />}
             <span className={`iv-live${failed ? ' off' : genMin > 90 ? ' old' : ''}`}
               title={failed ? 'The data could not load.' : data ? `The data job last ran ${AT.format(new Date(data.generated))}. It runs every 15 minutes on weekdays and hourly overnight. Each value shows its own date.` : ''}>
               <i />{failed ? 'Offline' : data ? `Updated ${ago(data.generated)}` : 'Loading'}
@@ -297,6 +314,7 @@ export default function Terminal() {
           </div>
         </div>
 
+        <div ref={viewBox} className="iv-viewbox">
         {data && view === 'overview' && <Overview data={data} livePoly={livePoly} go={go} interests={interests} onEdit={() => setEditing(true)} />}
         {data && view === 'markets' && <Markets data={data} sel={sel} go={go} />}
         {data && view === 'technicals' && (() => {
@@ -308,6 +326,7 @@ export default function Terminal() {
         {data && view === 'balances' && <Balances data={data} />}
         {data && view === 'macro' && <Macro data={data} go={go} />}
         {data && view === 'odds' && <Odds data={data} livePoly={livePoly} />}
+        </div>
 
         <div className="iv-fine">
           <p><b>Not investment advice.</b> Polygon Intel gives general market information only. It is not a recommendation to buy, sell or hold
@@ -317,6 +336,7 @@ export default function Terminal() {
           <p className="iv-fine-links"><Link to="/disclaimer">Disclaimer</Link><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link></p>
         </div>
       </main>
+      </ExportScope>
 
       {needTerms && <TermsGate onAccept={updateProfile} onSignOut={signOut} />}
 
@@ -522,6 +542,7 @@ const STRIP = ['wti', 'brent', 'ng', 'rb', 'ho', 'cad', 'us10y', 'dxy']
 const SERIES_OF = { wti: 'wti_f1', brent: 'brent_f1', ng: 'ng_f1', rb: 'rb_f1', ho: 'ho_f1', cad: 'cad_usd', us10y: 'ust_10y', dxy: 'dxy', eur: 'eur_usd', gold: 'gold_f1', spx: 'spx_f1', ttf: 'ttf_f1', vix: 'vix', xeg: 'eq_xeg' }
 
 function LiveStrip({ data, go }) {
+  const box = useRef(null)
   const live = data.live || {}
   const list = STRIP.map((k) => live[k]).filter((q) => q?.price != null)
   if (!list.length) return <ImpliedStrip implied={data.implied} series={data.series} />
@@ -529,8 +550,8 @@ function LiveStrip({ data, go }) {
   const hlNames = list.filter((q) => q.hl).map((q) => q.code)
   const anyHL = hlNames.length > 0
   return (
-    <section className="iv-livestrip" aria-label="Live prices">
-      <header><b><i />Live prices</b><span>{anyHL ? `${hlNames.join(', ')}: every 3 seconds (Yahoo price moved by Hyperliquid) · others Yahoo, about 10–20 minutes` : 'Futures delayed about 10 minutes · FX and yields near real time'} · {newest ? `updated ${ago(newest)}` : ''}</span></header>
+    <section className="iv-livestrip" aria-label="Live prices" ref={box}>
+      <header><b><i />Live prices</b><CardExport box={box} name="Live prices" make={() => quotesSpec(list)} /><span>{anyHL ? `${hlNames.join(', ')}: every 3 seconds (Yahoo price moved by Hyperliquid) · others Yahoo, about 10–20 minutes` : 'Futures delayed about 10 minutes · FX and yields near real time'} · {newest ? `updated ${ago(newest)}` : ''}</span></header>
       <div className="iv-livegrid iv-livegrid-8">
         {list.map((q) => {
           const old = !fresh(q) || Date.now() - Date.parse(q.time) > 36e5 * 3
@@ -603,7 +624,7 @@ function CurveCard({ futures, curves, spreads }) {
   // the front spread decides the label; M1 against the last contract flips with the season for gas
   const shape = s1 == null ? null : s1 > 0 ? 'backwardation' : s1 < 0 ? 'upward sloping' : 'flat'
   return (
-    <Card id="curve" title={<>Forward curve <Stale s={c} />{lc?.hl && <em className="iv-hl iv-hl-t"><i />Live</em>}</>} sub={`${c.name || NAME[id]} · ${pts.length} contracts ${shape ? ` · front spread: ${shape}` : ''}${lc ? ` · ${lc.hl ? 'every month moves with the live front' : lc.time ? `prices ${ago(lc.time)}` : ''}` : c.asOf ? ` · ${String(c.asOf).length === 10 ? `settles to ${dfmt(c.asOf)}` : ago(c.asOf)}` : ''}`}
+    <Card id="curve" exp={() => curvesSpec(futures, curves, spreads, id)} title={<>Forward curve <Stale s={c} />{lc?.hl && <em className="iv-hl iv-hl-t"><i />Live</em>}</>} sub={`${c.name || NAME[id]} · ${pts.length} contracts ${shape ? ` · front spread: ${shape}` : ''}${lc ? ` · ${lc.hl ? 'every month moves with the live front' : lc.time ? `prices ${ago(lc.time)}` : ''}` : c.asOf ? ` · ${String(c.asOf).length === 10 ? `settles to ${dfmt(c.asOf)}` : ago(c.asOf)}` : ''}`}
       action={<Seg value={id} onChange={setK} items={keys.map((x2) => [x2, NAME[x2]])} />}>
       <svg viewBox={`0 0 ${W} ${H}`} className="iv-curve" role="img" aria-label={`${NAME[id]} forward curve`}>
         {[0, 0.5, 1].map((f) => { const v = lo - pad + f * (hi - lo + 2 * pad); return <g key={f}><line x1={P.l} x2={W - P.r} y1={y(v)} y2={y(v)} className="grid" /><text x={W - P.r + 6} y={y(v) + 4} className="ax">{fmt(v, c.unit)}</text></g> })}
@@ -654,7 +675,7 @@ function SpreadsCard({ spreads, go }) {
   const groups = ['Crude', 'Products', 'Gas'].map((g) => [g, spreads.filter((x) => x.group === g)]).filter(([, l]) => l.length)
   const anyHl = spreads.some((x) => x.hl)
   return (
-    <Card id="spreads" title={<>Live spreads{anyHl && <em className="iv-hl iv-hl-t"><i />Live</em>}</>} sub="Worked out here from the live prices on this page, leg by leg. The change is against the same formula at the prior settlements.">
+    <Card id="spreads" exp={() => spreadsSpec(spreads)} title={<>Live spreads{anyHl && <em className="iv-hl iv-hl-t"><i />Live</em>}</>} sub="Worked out here from the live prices on this page, leg by leg. The change is against the same formula at the prior settlements.">
       <div className="iv-spreads">
         {groups.map(([g, list]) => (
           <div key={g} className="iv-spread-g">
@@ -706,6 +727,18 @@ function Kpi({ id, data, onOpen }) {
   )
 }
 
+// The KPI row has no header: it goes into the view's workbook and picture
+function KpiRow({ kpis, data, go }) {
+  const box = useRef(null)
+  const make = () => seriesTableSpec(kpis.map((k) => ({ name: byId[k]?.name || k, s: data.series[k] })), 'Key prices')
+  useExport(true, { node: () => box.current, name: () => 'Key prices', make: () => ({ title: 'Key prices', ...make() }) })
+  return (
+    <div className="iv-kpis" ref={box} style={{ '--n': Math.max(kpis.length, 4) }}>
+      {kpis.map((k) => <Kpi key={k} id={k} data={data} onOpen={() => go({ v: 'markets', s: k })} />)}
+    </div>
+  )
+}
+
 function Overview({ data, livePoly, go, interests, onEdit }) {
   const preds = data.predictions?.markets || []
   const L = useMemo(() => layoutFor(interests, data.series, preds), [interests, data.series, preds])
@@ -731,14 +764,11 @@ function Overview({ data, livePoly, go, interests, onEdit }) {
         </div>
       )}
       <LiveStrip data={data} go={go} />
-      {kpis.length > 0 && (
-        <div className="iv-kpis" style={{ '--n': Math.max(kpis.length, 4) }}>
-          {kpis.map((k) => <Kpi key={k} id={k} data={data} onOpen={() => go({ v: 'markets', s: k })} />)}
-        </div>
-      )}
+      {kpis.length > 0 && <KpiRow kpis={kpis} data={data} go={go} />}
 
       <div className="iv-row iv-row-21">
         <Card title={<>{byId[id].name} <Stale s={s} /></>} sub={s ? `${unitLabel(s.unit)} · ${s.freq} · as of ${dfmt(s.data.at(-1)[0], s.freq)}` : ''}
+          exp={s ? () => seriesSpec(s, byId[id].name) : undefined}
           action={<Seg value={id} onChange={setId} items={L.chart.map((k) => [k, byId[k].code])} />}>
           {q && (
             <div className="iv-big">
@@ -751,7 +781,7 @@ function Overview({ data, livePoly, go, interests, onEdit }) {
           <button type="button" className="iv-link" onClick={() => go({ v: 'markets', s: id })}>Open in Markets <ArrowRight size={15} /></button>
         </Card>
 
-        <Card title="Market odds" sub={venues ? `${venues} · implied odds` : 'Implied odds'} action={<button type="button" className="iv-link" onClick={() => go({ v: 'odds' })}>All odds <ArrowRight size={15} /></button>}>
+        <Card title="Market odds" sub={venues ? `${venues} · implied odds` : 'Implied odds'} exp={odds.length ? () => oddsSpec(odds, (mid) => livePoly.get(mid)) : undefined} action={<button type="button" className="iv-link" onClick={() => go({ v: 'odds' })}>All odds <ArrowRight size={15} /></button>}>
           <div className="iv-odds-mini">
             {odds.map((m) => <OddsMini key={m.id} m={m} live={livePoly.get(m.id)} />)}
             {!odds.length && <p className="iv-empty">No market data yet.</p>}
@@ -765,7 +795,7 @@ function Overview({ data, livePoly, go, interests, onEdit }) {
 
       <div className={`iv-row iv-row-${Math.min(3, cards.length)}`}>
         {cards.includes('stocks') && bal && (
-          <Card title={<>US oil stocks <Stale s={bal} /></>} sub={`EIA · week to ${dfmt(bal.week)}`} action={<button type="button" className="iv-link" onClick={() => go({ v: 'balances' })}>Balances <ArrowRight size={15} /></button>}>
+          <Card title={<>US oil stocks <Stale s={bal} /></>} sub={`EIA · week to ${dfmt(bal.week)}`} exp={() => balanceSpec(bal, ['Stocks'])} action={<button type="button" className="iv-link" onClick={() => go({ v: 'balances' })}>Balances <ArrowRight size={15} /></button>}>
             <BalanceRows rows={bal.rows.filter((r) => r.group === 'Stocks').slice(0, 4)} />
           </Card>
         )}
@@ -808,7 +838,7 @@ function BalanceRows({ rows }) {
 
 function GasStorage({ st }) {
   return (
-    <Card title={<>US gas storage <Stale s={st} /></>} sub={`EIA · week to ${dfmt(st.week)}`}>
+    <Card title={<>US gas storage <Stale s={st} /></>} sub={`EIA · week to ${dfmt(st.week)}`} exp={() => storageSpec(st)}>
       <div className="iv-big"><span className="iv-big-v">{fmt(st.stocks, 'Bcf')}</span><small className="iv-unit">Bcf</small><Chg v={st.net_change} unit="Bcf" vs="w/w" neutral /></div>
       <div className="iv-bubbles">
         <span className="iv-bubble"><em>vs 5-yr avg</em><b className={sign(st.vs_five_year_pct)}>{pct(st.vs_five_year_pct, 1)}</b></span>
@@ -822,7 +852,7 @@ function SentimentCard({ data, go }) {
   const s = data.series.umcsent, q = quote(s)
   if (!q) return null
   return (
-    <Card title="Consumer sentiment" sub="University of Michigan · monthly" action={<button type="button" className="iv-link" onClick={() => go({ v: 'macro' })}>Macro <ArrowRight size={15} /></button>}>
+    <Card title="Consumer sentiment" sub="University of Michigan · monthly" exp={() => seriesSpec(s, 'Consumer sentiment')} action={<button type="button" className="iv-link" onClick={() => go({ v: 'macro' })}>Macro <ArrowRight size={15} /></button>}>
       <div className="iv-big"><span className="iv-big-v">{fmt(q.last[1], s.unit)}</span><Chg v={q.chg} unit={s.unit} vs="m/m" /></div>
       <TermChart lines={[{ key: 'u', name: 'Sentiment', data: cut(s.data, 36, true) }]} unit={s.unit} monthly up={(q.chg ?? 0) >= 0} height={150} />
     </Card>
@@ -846,7 +876,10 @@ function Markets({ data, sel, go }) {
 
   return (
     <div className="iv-row iv-row-mk">
-      <Card title="Markets" sub="Select to chart" className="iv-list-card">
+      <Card title="Markets" sub="Select to chart" className="iv-list-card" exp={() => instrumentsSpec(INSTRUMENTS.flatMap((g) => g.rows.filter((r) => data.series[r.id]?.data?.length).map((r) => {
+        const x = data.series[r.id], qx = quote(x)
+        return [g.group, r.code, r.tick || '', r.name, qx?.last[1] ?? null, x.unit === 'index' ? '' : x.unit, qx?.chg ?? null, qx?.chgPct == null ? null : qx.chgPct / 100, qx?.last[0] ?? null, x.freq, x.source?.name || '']
+      })))}>
         {INSTRUMENTS.filter((g) => g.rows.some((r) => data.series[r.id])).map((g) => (
           <div key={g.group} className="iv-grp">
             <h3>{g.group}</h3>
@@ -899,7 +932,8 @@ function Markets({ data, sel, go }) {
               </div>
               <div className="iv-chart-bar">
                 <Seg value={range} onChange={setRange} items={RANGES.map(([r]) => [r, r])} />
-                <ExportMenu what={sel.name} make={() => seriesExport({ s, meta: sel, stats, q })} />
+                <ExportMenu what={sel.name} formats={['xlsx', 'snap', 'png', 'pdf', 'csv']} hints={{ snap: 'PNG of this card, as shown' }}
+                  make={() => ({ ...seriesExport({ s, meta: sel, stats, q }), node: () => document.querySelector('.iv-row-mk .iv-chart-card') })} />
               </div>
               <TermChart lines={[{ key: s.id, name: sel.name, data: cut(s.data, months, monthly) }]} unit={s.unit} monthly={monthly} up={(q.chg ?? 0) >= 0} height={360} />
             </>
@@ -912,7 +946,7 @@ function Markets({ data, sel, go }) {
 
         {q && (
           <div className="iv-row iv-row-2">
-            <Card title="Recent values">
+            <Card title="Recent values" exp={() => seriesSpec(s, sel.name)}>
               <ul className="iv-hist">
                 {s.data.slice(-8).reverse().map((p, i, arr) => {
                   const c = arr[i + 1] ? p[1] - arr[i + 1][1] : null
@@ -1011,6 +1045,7 @@ function Compare({ data, sel }) {
 
   return (
     <Card title="Compare" sub={same ? `Two instruments, ${unitLabel(sa.unit) || 'index'}` : 'Different units: both start at 100'} className="iv-cmp"
+      exp={g && (same || idxOk) ? () => compareSpec({ na, nb, rows: g.rows, unit: sa.unit, same, corr: g.corr, nObs: g.nObs }) : undefined}
       action={<button type="button" className="iv-cmp-reset" onClick={reset}>Reset chart</button>}>
       <div className="iv-cmp-pick">
         <label><span><i className="iv-cmp-a" />First</span><Select value={label(a)} options={opts.map((r) => r.code)} onChange={(c) => setPair([idOf[c], b])} /></label>
@@ -1062,7 +1097,7 @@ function Insights({ s, id, markets, live, compact, onTech }) {
   )
   if (compact) return body
   return (
-    <Card title="Insights" sub="Computed from this series' own history. Not investment advice."
+    <Card title="Insights" sub="Computed from this series' own history. Not investment advice." exp={() => insightsSpec(list, byId[id]?.name || id)}
       action={onTech && <button type="button" className="iv-link" onClick={onTech}>Technical analysis <ArrowRight size={15} /></button>}>
       {body}
     </Card>
@@ -1078,7 +1113,7 @@ function Balances({ data }) {
     <div className="iv-stack">
       <div className="iv-row iv-row-3">
         {groups.map(([g, sub]) => (
-          <Card key={g} title={<>{g === 'Stocks' ? 'US oil stocks' : g === 'Trade' ? 'US crude and product trade' : 'US supply'} <Stale s={b} /></>} sub={`${sub} · week to ${dfmt(b.week)}`}>
+          <Card key={g} title={<>{g === 'Stocks' ? 'US oil stocks' : g === 'Trade' ? 'US crude and product trade' : 'US supply'} <Stale s={b} /></>} sub={`${sub} · week to ${dfmt(b.week)}`} exp={() => balanceSpec(b, [g])}>
             <table className="iv-tbl">
               <thead><tr><th>Series</th><th>Latest</th><th>w/w</th><th>Year ago</th></tr></thead>
               <tbody>
@@ -1125,7 +1160,7 @@ function Macro({ data, go }) {
         if (!q) return null
         const monthly = s.freq === 'monthly'
         return (
-          <Card key={id} title={<>{title} <Stale s={s} /></>} sub={`${s.freq} · as of ${dfmt(q.last[0], s.freq)}`} className="iv-mini"
+          <Card key={id} title={<>{title} <Stale s={s} /></>} sub={`${s.freq} · as of ${dfmt(q.last[0], s.freq)}`} className="iv-mini" exp={() => seriesSpec(s, title)}
             action={<button type="button" className="iv-icon-btn" onClick={() => go({ v: 'markets', s: id })} aria-label={`Open ${title} in Markets`}><ArrowUpRight size={16} /></button>}>
             <div className="iv-big"><span className="iv-big-v">{fmt(q.last[1], s.unit)}</span><small className="iv-unit">{unitLabel(s.unit)}</small><Chg v={q.chg} unit={s.unit} vs={q.vs} /></div>
             <TermChart lines={[{ key: id, name: title, data: cut(s.data, monthly ? 36 : 12, monthly) }]} unit={s.unit} monthly={monthly} up={(q.chg ?? 0) >= 0} height={150} />
@@ -1156,13 +1191,15 @@ function Odds({ data, livePoly }) {
 }
 
 function OddsCard({ m, live, asOf }) {
+  const box = useRef(null)
   const rows = live || m.rows
   const closes = m.closes && new Date(m.closes).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' })
   return (
-    <section className="au-card iv-card iv-odds">
+    <section className="au-card iv-card iv-odds" ref={box}>
       <header className="iv-odds-h">
         <span className={`iv-venue ${m.venue.toLowerCase()}`}>{m.venue}</span>
         {live && <span className="iv-live-dot" title="Refreshing live">Live</span>}
+        <CardExport box={box} name={m.title} make={() => oddsSpec([m], () => live)} />
         <a href={m.url} target="_blank" rel="noopener noreferrer" className="iv-icon-btn" aria-label={`Open on ${m.venue}`}><ArrowUpRight size={16} /></a>
       </header>
       <h3>{m.title}</h3>

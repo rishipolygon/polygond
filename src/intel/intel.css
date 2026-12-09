@@ -1072,3 +1072,15 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
 .cme-learn { display: inline-flex; align-items: center; gap: 0.3rem; margin-right: 0.9rem; text-decoration: none; }
 .cme-learn svg { color: var(--flare); }
 
+
+/* downloads on every card: Excel, picture, PDF, CSV (exportKit.jsx) */
+.iv-card-acts { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
+.iv-exp-ico-btn { width: 1.9rem; height: 1.9rem; flex: none; }
+.iv-exp-ico-btn[aria-expanded='true'] { background: var(--au-soft); color: var(--flare) !important; }
+.iv-card-h .iv-exp-pop, .iv-odds-h .iv-exp-pop, .iv-livestrip .iv-exp-pop { z-index: 60; }
+.iv-odds-h .iv-exp { margin-left: auto; }
+.iv-odds-h .iv-exp + .iv-icon-btn { margin-left: 0; }
+.iv-livestrip > header .iv-exp { order: 3; margin-left: auto; }
+/* the view download menu opens over the cards below */
+.iv-head { position: relative; z-index: 30; }
+.iv-head-r .iv-exp-btn { white-space: nowrap; }
