@@ -19,13 +19,14 @@ import TermsGate from './TermsGate.jsx'
 import { LEGAL_VERSION } from '../lib/legal.js'
 import { marketStatus } from './markets.js'
 import Technicals from './Technicals.jsx'
+import Cme from './Cme.jsx'
 import { displayName, initials, profileOf, profileDone } from './profile.js'
 import { ARRIVE_KEY } from './Login.jsx'
 import { soundOn, setSound, playTick } from './sound.js'
 
 // Polygon Intel terminal, in the research site's design language: floating
 // pill nav, rounded cards with soft shadows, Plus Jakarta throughout.
-// Views (?v=): overview, markets, technicals, outlook, balances, macro, odds.
+// Views (?v=): overview, markets, technicals, cme, outlook, balances, macro, odds.
 
 // code: the plain name shown on screen. tick: the exchange code, shown small.
 const INSTRUMENTS = [
@@ -33,6 +34,7 @@ const INSTRUMENTS = [
     { id: 'wti_f1', code: 'WTI crude', tick: 'CL', name: 'WTI crude oil, front-month futures (NYMEX)' },
     { id: 'brent_f1', code: 'Brent crude', tick: 'BZ', name: 'Brent crude oil, front-month futures (NYMEX)' },
     { id: 'wcs', code: 'WCS Hardisty', name: 'Western Canadian Select at Hardisty', note: 'Monthly' },
+    { id: 'wcs_cad', code: 'WCS in C$', name: 'Western Canadian Select at Hardisty, in Canadian dollars', note: 'Monthly' },
     { id: 'wti', code: 'WTI spot', name: 'WTI crude, Cushing spot', note: 'EIA' },
     { id: 'brent', code: 'Brent spot', name: 'Brent crude, Europe spot', note: 'EIA' },
   ] },
@@ -43,6 +45,8 @@ const INSTRUMENTS = [
   ] },
   { group: 'Spreads', rows: [
     { id: 'wcs_wti', code: 'WCS–WTI', name: 'WCS heavy differential to WTI', note: 'Monthly' },
+    { id: 'hh_ab', code: 'Henry Hub–Alberta', name: 'Henry Hub minus Alberta gas, US$/MMBtu (stand-in for the AECO basis)', note: 'Monthly' },
+    { id: 'ttf_hh', code: 'TTF–Henry Hub', name: 'Dutch TTF minus Henry Hub, front months, US$/MMBtu' },
     { id: 'brent_wti_f', code: 'Brent–WTI', name: 'Brent minus WTI, futures' },
     { id: 'crack_321f', code: '3-2-1 crack', name: 'Refining margin: 2 gasoline + 1 diesel vs 3 crude, futures' },
     { id: 'brent_wti', code: 'Brent–WTI spot', name: 'Brent minus WTI, spot', note: 'EIA' },
@@ -52,6 +56,8 @@ const INSTRUMENTS = [
     { id: 'ng_f1', code: 'Natural gas', tick: 'NG', name: 'Henry Hub natural gas, front-month futures (NYMEX)' },
     { id: 'ttf_f1', code: 'European gas', tick: 'TTF', name: 'Dutch TTF natural gas, front-month futures (ICE Endex)' },
     { id: 'ab_gas', code: 'Alberta gas', name: 'Alberta natural gas price', note: 'Monthly' },
+    { id: 'ab_gas_usd', code: 'Alberta gas in US$', name: 'Alberta natural gas price in US$/MMBtu', note: 'Monthly' },
+    { id: 'ttf_usd', code: 'TTF in US$', name: 'Dutch TTF gas, front month, in US$/MMBtu' },
     { id: 'henry_hub', code: 'Henry Hub spot', name: 'Henry Hub natural gas, spot', note: 'EIA' },
   ] },
   { group: 'Canadian energy stocks', rows: [
@@ -94,6 +100,7 @@ const NO_PCT = new Set([...LEVELS, 'vix'])
 const VIEW_SEARCH = [
   { v: 'balances', code: 'Balances', name: 'US oil stocks, Cushing, SPR, imports, exports, production, refinery runs, gas storage', group: 'View' },
   { v: 'odds', code: 'Odds', name: 'Prediction markets: Fed, CPI, recession, oil and gasoline odds', group: 'View' },
+  { v: 'cme', code: 'CME', name: 'WTI calendar-month average, forward months, strips, settlements, monthly contracts, netback and unit converter', group: 'View' },
   { v: 'technicals', code: 'Technicals', name: 'Signals, RSI, MACD, moving averages, backtests', group: 'View' },
   { v: 'macro', code: 'Macro', name: 'Rates, FX, sentiment, inflation expectations', group: 'View' },
   { v: 'overview', code: 'Live prices', name: 'Live futures, FX and yields; forward curves, backwardation, calendar spreads', group: 'View' },
@@ -104,12 +111,13 @@ const VIEWS = [
   ['overview', 'Overview'],
   ['markets', 'Markets'],
   ['technicals', 'Technicals'],
+  ['cme', 'CME'],
   // Outlook is switched off for now (Outlook.jsx keeps the code)
   ['balances', 'Balances'],
   ['macro', 'Macro'],
   ['odds', 'Odds'],
 ]
-// Short labels for the phone's bottom bar (seven views)
+// Short labels for the phone's bottom bar
 const DOCK = { overview: 'Home', technicals: 'Charts', balances: 'Supply' }
 const RANGES = [['1M', 1], ['3M', 3], ['6M', 6], ['1Y', 12], ['2Y', 24], ['Max', 0]]
 
@@ -285,6 +293,7 @@ export default function Terminal() {
           const list = ALL.filter((x) => { const s = data.series[x.id]; return s?.data?.length && s.freq === 'daily' && !s.policy })
           return <Technicals data={data} list={list} sel={list.some((x) => x.id === sel.id) ? sel : byId.wti} go={go} Card={Card} />
         })()}
+        {data && view === 'cme' && <Cme data={data} Card={Card} Seg={Seg} />}
         {data && view === 'balances' && <Balances data={data} />}
         {data && view === 'macro' && <Macro data={data} go={go} />}
         {data && view === 'odds' && <Odds data={data} livePoly={livePoly} />}
@@ -532,7 +541,7 @@ function CurveCard({ futures }) {
   const id = keys.includes(k) ? k : keys[0]
   if (!id) return null
   const c = futures[id]
-  const pts = c.points
+  const pts = c.points.slice(0, 12) // the full WTI curve is on the CME view
   const NAME = { wti: 'WTI crude', brent: 'Brent crude', brent_ice: 'ICE Brent', ng: 'Natural gas' }
   const W = 1100, H = 250, P = { l: 30, r: 70, t: 14, b: 30 }
   const vals = pts.flatMap((p) => [p.price, p.weekAgo]).filter((v) => v != null)

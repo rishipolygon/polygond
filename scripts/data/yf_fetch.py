@@ -12,7 +12,7 @@ import math
 import os
 import sys
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import yfinance as yf
 
@@ -29,7 +29,8 @@ QUOTES = [
 ]
 HISTORY = ["CL=F", "BZ=F", "NG=F", "RB=F", "HO=F", "TTF=F", "DX-Y.NYB", "GC=F", "ES=F", "^VIX",
            "XEG.TO", "CNQ.TO", "SU.TO", "CVE.TO", "IMO.TO", "ENB.TO", "TRP.TO"]
-CURVES = [("wti", "CL", 2), ("brent", "BZ", 2), ("ng", "NG", 3)]
+# product, root, decimals, months of curve. WTI goes out about three years for strips and monthly averages.
+CURVES = [("wti", "CL", 2, 38), ("brent", "BZ", 2, 12), ("ng", "NG", 3, 12)]
 MCODE = "FGHJKMNQUVXZ"
 MNAME = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -100,16 +101,82 @@ def quote(qid, sym, d):
     }
 
 
-def curve(cid, root, d):
+# —— US exchange holidays (no NYMEX settlement) and contract expiry ——
+def _easter(y):
+    a = y % 19; b = y // 100; c = y % 100; d = b // 4; e = b % 4; f = (b + 8) // 25; g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30; i = c // 4; k = c % 4; l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451; mo = (h + l - 7 * m + 114) // 31; da = ((h + l - 7 * m + 114) % 31) + 1
+    return date(y, mo, da)
+
+
+def _nth(y, m, wd, n):  # n-th weekday (0=Mon) of a month; n=-1 for the last
+    if n > 0:
+        d = date(y, m, 1)
+        d += timedelta(days=(wd - d.weekday()) % 7)
+        return d + timedelta(weeks=n - 1)
+    d = date(y, m + 1, 1) - timedelta(days=1) if m < 12 else date(y, 12, 31)
+    return d - timedelta(days=(d.weekday() - wd) % 7)
+
+
+def _obs(d):  # Saturday -> Friday, Sunday -> Monday
+    return d - timedelta(days=1) if d.weekday() == 5 else d + timedelta(days=1) if d.weekday() == 6 else d
+
+
+_HOL = {}
+def holidays(y):
+    if y not in _HOL:
+        ny = date(y, 1, 1)
+        hs = {ny + timedelta(days=1) if ny.weekday() == 6 else ny,  # a Saturday New Year is not moved
+              _nth(y, 1, 0, 3), _nth(y, 2, 0, 3), _easter(y) - timedelta(days=2), _nth(y, 5, 0, -1),
+              _obs(date(y, 6, 19)), _obs(date(y, 7, 4)), _nth(y, 9, 0, 1), _nth(y, 11, 3, 4), _obs(date(y, 12, 25))}
+        _HOL[y] = hs
+    return _HOL[y]
+
+
+def trading(d):
+    return d.weekday() < 5 and d not in holidays(d.year)
+
+
+def bd_back(d, n):  # n trading days before d
+    while n > 0:
+        d -= timedelta(days=1)
+        if trading(d):
+            n -= 1
+    return d
+
+
+def expiry(root, y, m):  # last trading day of the contract for delivery month m (1-12) of year y
+    py, pm = (y, m - 1) if m > 1 else (y - 1, 12)
+    if root == "CL":  # 3 trading days before the 25th of the prior month (or before the trading day before it)
+        base = date(py, pm, 25)
+        while not trading(base):
+            base -= timedelta(days=1)
+        return bd_back(base, 3)
+    if root == "NG":  # 3 trading days before the first day of the delivery month
+        return bd_back(date(y, m, 1), 3)
+    if root == "BZ":  # last trading day of the second month before delivery
+        qy, qm = (py, pm - 1) if pm > 1 else (py - 1, 12)
+        d = (date(qy, qm + 1, 1) if qm < 12 else date(qy + 1, 1, 1)) - timedelta(days=1)
+        while not trading(d):
+            d -= timedelta(days=1)
+        return d
+    return None
+
+
+def curve(cid, root, d, n_months):
     now = datetime.now(timezone.utc)
-    cand = []
-    # look at 18 delivery months, then keep the first 12 that are really trading
-    for k in range(18):
+    today = now.astimezone(timezone(timedelta(hours=-5))).date()
+    pts, expired = [], []
+    for k in range(n_months + 3):
+        if len(pts) >= n_months:
+            break
         m = (now.month - 1 + k) % 12
         y = now.year + (now.month - 1 + k) // 12
         sym = f"{root}{MCODE[m]}{str(y)[2:]}.NYM"
+        exp = expiry(root, y, m + 1)
         try:
-            h = yf.Ticker(sym).history(period="1mo", interval="1d", auto_adjust=False)
+            t = yf.Ticker(sym)
+            h = t.history(period="3mo", interval="1d", auto_adjust=False)
         except Exception:
             continue
         if h.empty:
@@ -117,37 +184,47 @@ def curve(cid, root, d):
         closes = daily(h)
         if not closes:
             continue
-        cand.append((y * 12 + m, m, y, sym, closes))
-        time.sleep(0.15)
-    if not cand:
-        raise RuntimeError("no contracts")
-    # An expired contract keeps its last bar. Keep only contracts whose last bar is
-    # within 3 days of the newest bar of any contract, so a dead month is never the front.
-    newest = max(c[4][-1][0] for c in cand)
-    cutoff_live = (datetime.fromisoformat(newest) - timedelta(days=3)).date().isoformat()
-    pts = []
-    for ym, m, y, sym, closes in cand:
-        if closes[-1][0] < cutoff_live:
-            continue
-        last = closes[-1][0]
-        cutoff = (datetime.fromisoformat(last) - timedelta(days=7)).date().isoformat()
+        bar = h.iloc[-1]
+        row = {"contract": f"{MNAME[m]} {y}", "symbol": sym, "ym": y * 12 + m, "expiry": exp.isoformat() if exp else None,
+               "price": rd(closes[-1][1], d), "date": closes[-1][0],
+               "prevClose": rd(closes[-2][1], d) if len(closes) > 1 else None,
+               "open": rd(num(bar["Open"]), d), "high": rd(num(bar["High"]), d), "low": rd(num(bar["Low"]), d),
+               "volume": int(num(bar["Volume"]) or 0)}
+        cutoff = (datetime.fromisoformat(closes[-1][0]) - timedelta(days=7)).date().isoformat()
         wk = [v for dd, v in closes if dd <= cutoff]
-        pts.append({"contract": f"{MNAME[m]} {y}", "symbol": sym, "ym": ym, "price": rd(closes[-1][1], d),
-                    "weekAgo": rd(wk[-1], d) if wk else None, "date": last})
-        if len(pts) >= 12:
-            break
+        row["weekAgo"] = rd(wk[-1], d) if wk else None
+        # the delivery months that are, or were last month, the prompt: keep their daily settles
+        if k <= 3:
+            row["hist"] = [[dd, rd(v, d)] for dd, v in closes[-70:]]
+        if exp and exp < today:
+            expired.append(row)
+            time.sleep(0.15)
+            continue
+        # live (about 10 minutes delayed) and the prior settlement
+        try:
+            fi = t.fast_info
+            row["live"] = rd(num(fi["lastPrice"]), d)
+            row["settle"] = rd(num(fi["regularMarketPreviousClose"]) or num(fi["previousClose"]), d)
+        except Exception:
+            row["live"], row["settle"] = None, None
+        pts.append(row)
+        time.sleep(0.15)
+    # an expired or dead month must never be the front: also drop any contract whose last bar is
+    # more than 3 days older than the newest bar on the curve
+    if pts:
+        newest = max(x["date"] for x in pts)
+        cut = (datetime.fromisoformat(newest) - timedelta(days=3)).date().isoformat()
+        pts = [x for x in pts if x["date"] >= cut]
     if len(pts) < 3:
         raise RuntimeError(f"only {len(pts)} contracts")
     by = {x["ym"]: x["price"] for x in pts}
     f = pts[0]["ym"]
     def spread(n):
-        # n months after the front delivery month; None if that month is missing
         return rd(by[f] - by[f + n], d) if (f + n) in by else None
     m1m2 = spread(1)
     return {
-        "points": pts,
+        "points": pts, "expired": expired,
         "spreads": {"m1m2": m1m2, "m1m6": spread(5), "m1m12": spread(11)},
-        # the front spread only: M1 against M6 flips with the season for gas
         "structure": None if m1m2 is None else ("backwardation" if m1m2 > 0 else "upward" if m1m2 < 0 else "flat"),
     }
 
@@ -167,9 +244,9 @@ def main():
         except Exception as e:
             out["errors"].append(f"history {sym}: {type(e).__name__}: {e}")
         time.sleep(0.15)
-    for cid, root, d in CURVES:
+    for cid, root, d, n in CURVES:
         try:
-            out["curves"][cid] = curve(cid, root, d)
+            out["curves"][cid] = curve(cid, root, d, n)
         except Exception as e:
             out["errors"].append(f"curve {cid}: {type(e).__name__}: {e}")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

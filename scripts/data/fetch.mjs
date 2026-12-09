@@ -27,6 +27,8 @@ if (process.env.HTTPS_PROXY && !process.env.NODE_USE_ENV_PROXY) {
 
 import { predictions, implied } from './predictions.mjs'
 import { cot } from './cme.mjs'
+import { cmeSettlements } from './cme_settle.mjs'
+import { tradingDays as monthTradingDays, nyNow } from '../../src/intel/cme.js'
 import { quotes, history, curve, yahooSrc, QUOTES } from './yahoo.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -138,8 +140,23 @@ async function bocUsdCad(since) {
 }
 
 // ——— Alberta Economic Dashboard (monthly) ———
+// One type per request (a request for two types joined by ';' was refused with 403 while single types were served),
+// with a pause between calls and up to three tries.
+async function albertaRows(table, type) {
+  const url = `https://api.economicdata.alberta.ca/data?table=${table}${type ? `&Type=${type}` : ''}`
+  let last
+  for (let i = 0; i < 3; i++) {
+    if (i) await new Promise((r) => setTimeout(r, 4000 * i))
+    try { return await get(url, 'json') } catch (e) { last = e }
+  }
+  throw last
+}
 async function alberta(table, type) {
-  const rows = await get(`https://api.economicdata.alberta.ca/data?table=${table}${type ? `&Type=${type}` : ''}`, 'json')
+  const rows = []
+  for (const t of type ? type.split(';') : [null]) {
+    rows.push(...(await albertaRows(table, t)))
+    await new Promise((r) => setTimeout(r, 1500))
+  }
   const byType = {}
   for (const r of rows) {
     const t = (r['Type '] ?? r.Type ?? '').trim()
@@ -366,6 +383,32 @@ for (const [id, sym, name] of [['eq_xeg', 'XEG.TO', 'iShares S&P/TSX Capped Ener
   await add(id, { label: `${name} (TSX)`, unit: 'C$', freq: 'daily', range: [0.5, 5000], source: yahooSrc(sym) }, () => yhist(sym))
 }
 
+// —— Unit and currency conversions for Canadian desks ——
+// 1 MMBtu = 1.055056 GJ; 1 MWh = 3.412142 MMBtu.
+const GJ_PER_MMBTU = 1.055056, MMBTU_PER_MWH = 3.412142
+const need = (id) => { const s = series[id]; if (!s?.data?.length) throw new Error(`needs ${id}`); return s.data }
+// calendar-month average of a daily series, dated the first of the month (as the Alberta series are)
+const monthAvg = (data) => {
+  const m = new Map()
+  for (const [d, v] of data) { const k = `${d.slice(0, 7)}-01`; const a = m.get(k) || [0, 0]; a[0] += v; a[1]++; m.set(k, a) }
+  return [...m].sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, [sum, n]]) => [k, round(sum / n)])
+}
+await add('wcs_cad', { label: 'WCS, Hardisty, in Canadian dollars (monthly average)', unit: 'C$/bbl', freq: 'monthly', range: [-50, 400], source: abSrc('OilPrice'),
+  derived: 'Monthly average WCS (US$/bbl, Alberta dashboard) times the monthly average Bank of Canada USD/CAD rate. 1 bbl = 0.158987 m³, so C$/m³ = C$/bbl × 6.2898' },
+  async () => zip(need('wcs'), monthAvg(need('cad_usd')), (w, fx) => w * fx))
+await add('ab_gas_usd', { label: 'Alberta gas price in US$/MMBtu (monthly)', unit: 'US$/MMBtu', freq: 'monthly', range: [-5, 50], source: abSrc('NaturalGasPrice'),
+  derived: 'Alberta government monthly gas price (C$/GJ) times 1.055056 GJ per MMBtu, divided by the monthly average Bank of Canada USD/CAD rate' },
+  async () => zip(need('ab_gas'), monthAvg(need('cad_usd')), (g, fx) => (g * GJ_PER_MMBTU) / fx))
+await add('hh_ab', { label: 'Henry Hub minus Alberta gas (monthly)', unit: 'US$/MMBtu', freq: 'monthly', range: [-20, 40], source: fredSrc('DHHNGSP'),
+  derived: 'Monthly average Henry Hub spot (EIA) minus the Alberta government monthly gas price converted to US$/MMBtu. A proxy for the AECO basis, not the traded AECO basis swap' },
+  async () => zip(monthAvg(need('henry_hub')), series.ab_gas_usd ? need('ab_gas_usd') : [], (h, a) => h - a))
+await add('ttf_usd', { label: 'Dutch TTF gas in US$/MMBtu, front month', unit: 'US$/MMBtu', freq: 'daily', range: [0, 200], source: yahooSrc('TTF=F'),
+  derived: 'ICE Endex TTF front month (€/MWh) times the ECB EUR/USD reference rate, divided by 3.412142 MMBtu per MWh. Same-day values' },
+  async () => zip(need('ttf_f1'), need('eur_usd'), (t, fx) => (t * fx) / MMBTU_PER_MWH))
+await add('ttf_hh', { label: 'TTF minus Henry Hub, front months', unit: 'US$/MMBtu', freq: 'daily', range: [-20, 200], source: yahooSrc('TTF=F'),
+  derived: 'TTF in US$/MMBtu minus NYMEX Henry Hub front month, same day. The gross transatlantic gas spread before liquefaction, shipping and regas costs' },
+  async () => zip(series.ttf_usd ? need('ttf_usd') : [], need('ng_f1'), (t, h) => t - h))
+
 // Live quotes (last, previous settle, day range, intraday path), refreshed every run
 const META = Object.fromEntries(QUOTES.map((q) => [q.id, q]))
 // only symbols we name in QUOTES ship
@@ -405,6 +448,24 @@ if (YF?.curves && Object.keys(YF.curves).length) {
   } catch (e) { errors.push(`curve: ${e.message}`) }
 }
 if (!futures_ && previous.futures) futures_ = Object.fromEntries(Object.entries(previous.futures).map(([k, v]) => [k, { ...v, stale: true }]))
+
+// CME Group official settlements (switched off, see below): latest day for WTI, Brent and gas; WTI daily from the first of last month.
+// A failure here is a warning: the Yahoo prices still carry the view.
+let settlements = previous.settlements || null
+// Off unless CME_SETTLEMENTS=1: cmegroup.com holds automated requests open until they time out
+if (process.env.CME_SETTLEMENTS === '1') try {
+  const today = nyNow().ymd, y = +today.slice(0, 4), m = +today.slice(5, 7)
+  const py = m === 1 ? y - 1 : y, pm = m === 1 ? 12 : m - 1
+  const days = [...monthTradingDays(py, pm), ...monthTradingDays(y, m)].filter((d) => d <= today)
+  const st = await cmeSettlements({ ua: UA, tradingDays: days, previous: previous.settlements })
+  for (const e of st.errors) warnings.push(`cme settlements ${e}`)
+  delete st.errors
+  settlements = ['wti', 'brent', 'ng'].some((k) => st[k]) ? st : settlements && { ...settlements, stale: true }
+  if (st.wti) console.log(`cme settlements: wti ${st.wti.tradeDate}${st.wti.stale ? ' (stale)' : ''}, ${st.wti.rows.length} months, ${Object.keys(st.wti.history || {}).length} days of history`)
+} catch (e) {
+  warnings.push(`cme settlements: ${e.message}`)
+  if (settlements) settlements.stale = true
+}
 
 let positioning = previous.cot || null
 try {
@@ -455,7 +516,7 @@ try {
   if (markets) markets.stale = true
 }
 
-const out = { schema: 3, generated: new Date().toISOString(), series, live, implied: impl, storage, balance, futures: futures_, cot: positioning, predictions: markets, errors, warnings }
+const out = { schema: 3, generated: new Date().toISOString(), series, live, implied: impl, storage, balance, futures: futures_, settlements, cot: positioning, predictions: markets, errors, warnings }
 writeFileSync(outPath, JSON.stringify(out) + '\n')
 
 // one CSV per series, for download
