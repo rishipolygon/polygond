@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import useNarrow from './useNarrow.js'
 import { BookOpen, ChevronDown, Download, Lock } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { deskFor } from '../lib/links.js'
@@ -112,7 +113,7 @@ export default function Cme({ data, Card, Seg }) {
                 <tbody>
                   {months.map((x) => (
                     <tr key={x.key} className={x.current ? 'cur' : ''}>
-                      <td>{keyName(x.key)}{x.current && <em>this month, settled days included</em>}</td>
+                      <td>{keyName(x.key)}{x.current && <em>this month, settled days included</em>}<small className="cme-mix-s">{keyShort(x.plan.near)} × {x.plan.nNear} · {keyShort(x.plan.next)} × {x.plan.nNext}</small></td>
                       <td className="mut cme-mix">{keyShort(x.plan.near)} × {x.plan.nNear} · {keyShort(x.plan.next)} × {x.plan.nNext}</td>
                       <td className="mut">{fmt(x.settle, u)}</td>
                       <td>{fmt(x.live, u)}</td>
@@ -153,14 +154,6 @@ export default function Cme({ data, Card, Seg }) {
 
 // The month in one chart: locked settles, today live (with the session's range and the prior settle),
 // the days still to come at live prices, and the average so far running into the projected average.
-// On a phone a 1100-wide chart shrinks its text to a few pixels: draw it narrower instead
-function useNarrow() {
-  const q = '(max-width: 640px)'
-  const [n, setN] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches)
-  useEffect(() => { const mq = window.matchMedia(q); const f = () => setN(mq.matches); mq.addEventListener('change', f); return () => mq.removeEventListener('change', f) }, [])
-  return n
-}
-
 function MonthChart({ m, lc, front, today, u }) {
   const [hov, setHov] = useState(null)
   const narrow = useNarrow()
@@ -186,7 +179,7 @@ function MonthChart({ m, lc, front, today, u }) {
   const last = rows[n - 1]
   // labels at the right edge, kept apart
   const tags = [
-    { k: 'avg', cls: 'b', top: ti < 0 ? 'Month average' : 'Projected average', v: last.avg },
+    { k: 'avg', cls: 'b', top: ti < 0 ? (narrow ? 'Month avg' : 'Month average') : (narrow ? 'Proj. avg' : 'Projected average'), v: last.avg },
     ...(ti >= 0 && last.v != null ? [{ k: 'px', cls: 'a', top: `${last.contract} live`, v: last.v }] : []),
   ].map((g) => ({ ...g, y: y(g.v) })).sort((p, q2) => p.y - q2.y)
   if (tags[1] && tags[1].y - tags[0].y < 34) { const mid = (tags[0].y + tags[1].y) / 2; tags[0].y = mid - 17; tags[1].y = mid + 17 }
@@ -206,11 +199,11 @@ function MonthChart({ m, lc, front, today, u }) {
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Calendar-month average: settled days, today's live price and the projected days" onMouseMove={move} onMouseLeave={() => setHov(null)} onTouchStart={(e) => e.touches[0] && move({ currentTarget: e.currentTarget, clientX: e.touches[0].clientX })}>
         {ti >= 0 && <rect x={P.l + step * (ti + 1)} y={P.t} width={Math.max(0, step * (n - ti - 1))} height={H - P.t - P.b} className="zone-proj" />}
         {ti >= 0 && <rect x={P.l + step * ti} y={P.t} width={step} height={H - P.t - P.b} className="zone-today" />}
-        {[0, 1 / 3, 2 / 3, 1].map((f) => { const v = mn - pad + f * (mx - mn + 2 * pad); return <g key={f}><line x1={P.l} x2={W - P.r} y1={y(v)} y2={y(v)} className="grid" /><text x={P.l + 4} y={y(v) - 5} className="ax">{fmt(v, u)}</text></g> })}
+        {[0, 1 / 3, 2 / 3, 1].map((f) => { const v = mn - pad + f * (mx - mn + 2 * pad); return <g key={f}><line x1={P.l} x2={W - P.r} y1={y(v)} y2={y(v)} className="grid" /><text x={P.l + 4} y={f === 1 ? y(v) + 18 : y(v) - 5} className="ax">{fmt(v, u)}</text></g> })}
         {end > 0 && <text x={P.l + (step * end) / 2} y={P.t - 12} className="zone-l" textAnchor="middle">{end} settled</text>}
         {ti >= 0 && <text x={x(ti)} y={P.t - 12} className="zone-l on" textAnchor="middle">{isToday ? 'Today' : 'Next'}</text>}
         {ti >= 0 && n - ti - 1 > 1 && <text x={P.l + step * (ti + 1) + (step * (n - ti - 1)) / 2} y={P.t - 12} className="zone-l" textAnchor="middle">{n - ti - 1} to come, projected</text>}
-        {roll > 0 && roll > ti && <g><line x1={P.l + step * roll} x2={P.l + step * roll} y1={P.t} y2={H - P.b} className="split" /><text x={P.l + step * roll + 6} y={H - P.b - 8} className="ax">{keyShort(m.plan.next)} from here</text></g>}
+        {roll > 0 && roll > ti && <g><line x1={P.l + step * roll} x2={P.l + step * roll} y1={P.t} y2={H - P.b} className="split" /><text x={P.l + step * roll + 6} y={P.t + 18} className="ax">{keyShort(m.plan.next)} from here</text></g>}
         {m.settledAvg != null && end > 1 && <g><line x1={P.l} x2={P.l + step * end} y1={y(m.settledAvg)} y2={y(m.settledAvg)} className="ref" /></g>}
         {/* average: solid through the settled days, dashed into the projection */}
         <path d={line((r) => r.avg, 0, end)} className="ln b" />
@@ -224,7 +217,7 @@ function MonthChart({ m, lc, front, today, u }) {
         {isToday && prevSettle != null && <line x1={x(ti) - step * 0.4} x2={x(ti) + step * 0.4} y1={y(prevSettle)} y2={y(prevSettle)} className="prev" />}
         {t?.v != null && <g className="cme-mark"><circle cx={x(ti)} cy={y(t.v)} r="11" className="halo" /><circle cx={x(ti)} cy={y(t.v)} r="6" className="dot live" /></g>}
         {tags.map((g) => <g key={g.k}><line x1={x(n - 1) + 6} x2={W - P.r + 10} y1={y(g.v)} y2={g.y} className={`lead ${g.cls}`} /><text x={W - P.r + 14} y={g.y - 3} className="tag-t">{g.top}</text><text x={W - P.r + 14} y={g.y + 14} className={`tag-v ${g.cls}`}>{fmt(g.v, u)}</text></g>)}
-        {rows.map((r, i) => (narrow && i % 2 && i !== ti) ? null : <text key={r.d} x={x(i)} y={H - 16} className={`ax${i === ti ? ' on' : ''}`} textAnchor="middle">{dnum(r.d)}</text>)}
+        {rows.map((r, i) => (narrow && i !== ti && (i % 2 || Math.abs(i - ti) === 1)) ? null : <text key={r.d} x={x(i)} y={H - 16} className={`ax${i === ti ? ' on' : ''}`} textAnchor="middle">{dnum(r.d)}</text>)}
         {hov != null && <line x1={x(hov)} x2={x(hov)} y1={P.t} y2={H - P.b} className="cross" />}
       </svg>
       <div className="cme-month-key">
@@ -274,7 +267,7 @@ function LineChart({ labels, series, unit, split, splitLabel, mark, h = 300 }) {
         {series.map((sr) => (split != null
           ? <g key={sr.name}><path d={path(sr.values, 0, split)} className={`ln ${sr.cls}`} /><path d={path(sr.values, Math.max(0, split - 1), n)} className={`ln ${sr.cls} dash`} /></g>
           : <path key={sr.name} d={path(sr.values)} className={`ln ${sr.cls}${sr.dash ? ' dash' : ''}`} />))}
-        {labels.map((l, i) => (i % step === 0 ? <text key={i} x={x(i)} y={h - 8} className="ax" textAnchor={i === 0 ? 'start' : 'middle'}>{l}</text> : null))}
+        {labels.map((l, i) => (i % step === 0 ? <text key={i} x={x(i)} y={h - 8} className="ax" textAnchor={i === 0 ? 'start' : 'middle'}>{narrow ? String(l).replace(':00 ', ' ') : l}</text> : null))}
         {mark != null && series[0].values[mark] != null && <g className="cme-mark"><circle cx={x(mark)} cy={y(series[0].values[mark])} r="9" className="halo" /><circle cx={x(mark)} cy={y(series[0].values[mark])} r="4.5" className={`dot ${series[0].cls}`} /></g>}
         {hov != null && <g><line x1={x(hov)} x2={x(hov)} y1={P.t} y2={h - P.b} className="cross" />{series.map((sr) => (sr.values[hov] == null ? null : <circle key={sr.name} cx={x(hov)} cy={y(sr.values[hov])} r="5" className={`dot ${sr.cls}`} />))}</g>}
       </svg>
@@ -322,14 +315,14 @@ function DayTable({ rows, cad, u, compact }) {
   return (
     <div className="cme-scroll cme-days">
       <table className="iv-tbl">
-        <thead><tr><th>Day</th><th>Contract</th><th>Price</th>{!compact && <th>Basis</th>}<th>Running avg</th><th>C$</th></tr></thead>
+        <thead><tr><th>Day</th><th>Contract</th><th>Price</th>{!compact && <th className="ph-x">Basis</th>}<th>Running avg</th><th>C$</th></tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.d} className={r.kind === 'settled' ? 'set' : 'proj'}>
               <td>{r.kind === 'settled' && <Lock size={11} className="cme-lock" aria-label="Settled" />}{day(r.d)}</td>
               <td className="mut">{r.contract}</td>
               <td>{fmt(r.v, u)}</td>
-              {!compact && <td><span className={`iv-pill sm ${r.kind === 'settled' ? 'fl' : 'cme-proj'}`}>{KIND[r.kind]}</span></td>}
+              {!compact && <td className="ph-x"><span className={`iv-pill sm ${r.kind === 'settled' ? 'fl' : 'cme-proj'}`}>{KIND[r.kind]}</span></td>}
               <td>{fmt(r.avg, u)}</td>
               <td className="mut">{fmt(r.v == null || cad == null ? null : r.v * cad, u)}</td>
             </tr>
@@ -383,7 +376,7 @@ function Settlements({ data, Card, Seg, book }) {
         series={[{ name: 'Live', cls: 'a', values: rows.map((r) => liveOf(r.ym) ?? r.settle) }, { name: `Settle, ${dshort(tradeDate)}`, cls: 'b', dash: true, values: rows.map((r) => r.settle) }]} />
       <div className="cme-scroll cme-days">
         <table className="iv-tbl cme-set">
-          <thead><tr><th>Month</th><th>Settle<em>{dshort(tradeDate)}</em></th><th>Change</th><th>Live</th><th>Δ vs settle</th>{prior.map((d) => <th key={d} className="mut">{dshort(d)}</th>)}<th>Open</th><th>High</th><th>Low</th><th>Volume</th>{cme && <th>Open int.</th>}<th>Last trading day</th></tr></thead>
+          <thead><tr><th>Month</th><th className="nw">Settle<em>{dshort(tradeDate)}</em></th><th>Change</th><th>Live</th><th>Δ vs settle</th>{prior.map((d) => <th key={d} className="mut ph-x">{dshort(d)}</th>)}<th className="ph-x">Open</th><th className="ph-x">High</th><th className="ph-x">Low</th><th className="ph-x">Volume</th>{cme && <th className="ph-x">Open int.</th>}<th className="ph-x">Last trading day</th></tr></thead>
           <tbody>
             {rows.map((r) => {
               const lv = liveOf(r.ym), d = lv != null && r.settle != null ? lv - r.settle : null, basis = lc?.by.get(r.ym)?.basis
@@ -394,13 +387,13 @@ function Settlements({ data, Card, Seg, book }) {
                   <td>{r.change == null ? <span className="mut">—</span> : <span className={`iv-pill ${sg(Math.round(r.change * 1e4))}`}>{pmv(r.change, u)}</span>}</td>
                   <td title={BASIS[basis]?.[1]}>{fmt(lv, u)}</td>
                   <td>{d == null ? <span className="mut">—</span> : <span className={`iv-pill ${sg(Math.round(d * 1e4))}`}>{pmv(d, u)}</span>}</td>
-                  {prior.map((dd) => <td key={dd} className="mut">{fmt(r.by?.get(dd) ?? null, u)}</td>)}
-                  <td className="mut">{fmt(r.open, u)}</td>
-                  <td className="mut">{fmt(r.high, u)}</td>
-                  <td className="mut">{fmt(r.low, u)}</td>
-                  <td className="mut">{r.volume != null ? r.volume.toLocaleString('en-US') : '—'}</td>
-                  {cme && <td className="mut">{r.oi != null ? r.oi.toLocaleString('en-US') : '—'}</td>}
-                  <td className="mut">{r.expiry ? day(r.expiry) : '—'}</td>
+                  {prior.map((dd) => <td key={dd} className="mut ph-x">{fmt(r.by?.get(dd) ?? null, u)}</td>)}
+                  <td className="mut ph-x">{fmt(r.open, u)}</td>
+                  <td className="mut ph-x">{fmt(r.high, u)}</td>
+                  <td className="mut ph-x">{fmt(r.low, u)}</td>
+                  <td className="mut ph-x">{r.volume != null ? r.volume.toLocaleString('en-US') : '—'}</td>
+                  {cme && <td className="mut ph-x">{r.oi != null ? r.oi.toLocaleString('en-US') : '—'}</td>}
+                  <td className="mut ph-x">{r.expiry ? day(r.expiry) : '—'}</td>
                 </tr>
               )
             })}

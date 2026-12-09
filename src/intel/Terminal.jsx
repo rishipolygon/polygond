@@ -5,6 +5,7 @@ import { useAuth } from './auth.jsx'
 import Mark from '../components/Mark.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
 import TermChart, { Spark, fmt } from './TermChart.jsx'
+import useNarrow from './useNarrow.js'
 import { useLiveData, useSince, useHyperliquid } from './live.js'
 import { applyHL, tradeDay } from './hl.js'
 import { LEVELS } from './ta.js'
@@ -292,6 +293,51 @@ export default function Terminal() {
   const view = VIEWS.find(([k]) => k === params.get('v'))?.[0] || 'overview'
   const sel = byId[params.get('s')] || byId.wti
   const go = (next) => setParams({ ...Object.fromEntries(params), ...next }, { replace: false })
+  // Rows that scroll sideways (tab pickers, wide tables) fade at the edge that has more,
+  // and a picker starts scrolled to its selected option.
+  useEffect(() => {
+    const mark = (el) => {
+      const more = el.scrollWidth - el.clientWidth > 2
+      el.classList.toggle('ovf-r', more && el.scrollLeft + el.clientWidth < el.scrollWidth - 2)
+      el.classList.toggle('ovf-l', more && el.scrollLeft > 2)
+      if (more && !el.dataset.seen) { el.dataset.seen = '1'; const on = el.querySelector('.on'); if (on && el.classList.contains('iv-seg')) el.scrollLeft = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2 }
+    }
+    document.querySelectorAll('.iv-seg, .cme-scroll, .pl-tbl-wrap').forEach(mark)
+  })
+  useEffect(() => {
+    const on = (e) => { const el = e.target; if (el.classList?.contains('iv-seg') || el.classList?.contains('cme-scroll') || el.classList?.contains('pl-tbl-wrap')) { el.classList.toggle('ovf-l', el.scrollLeft > 2); el.classList.toggle('ovf-r', el.scrollLeft + el.clientWidth < el.scrollWidth - 2) } }
+    document.addEventListener('scroll', on, true)
+    return () => document.removeEventListener('scroll', on, true)
+  }, [])
+  // touch screens have no hover: tapping something that explains itself in a tooltip shows that text
+  const [tapTip, setTapTip] = useState(null)
+  useEffect(() => {
+    if (!window.matchMedia('(pointer: coarse)').matches) return undefined
+    let t
+    const on = (e) => {
+      const el = e.target.closest?.('[title]')
+      if (!el || !el.closest('.iv') || el.closest('button, a, input, label, select, svg') || !el.title) { return }
+      setTapTip(el.title); clearTimeout(t); t = setTimeout(() => setTapTip(null), 5000)
+    }
+    document.addEventListener('click', on)
+    return () => { document.removeEventListener('click', on); clearTimeout(t) }
+  }, [])
+  // a new view opens at its top (unless a #card deep link is scrolling somewhere)
+  const firstView = useRef(true)
+  useEffect(() => {
+    if (firstView.current) { firstView.current = false; return }
+    if (!window.location.hash) window.scrollTo({ top: 0 })
+  }, [view])
+  // phones: the instrument list sits under the chart, so after a pick bring the chart back into view
+  const selParam = params.get('s'), firstSel = useRef(true)
+  useEffect(() => {
+    if (firstSel.current) { firstSel.current = false; return }
+    if (!window.matchMedia('(max-width: 980px)').matches) return
+    const c = document.querySelector('.iv-chart-card')
+    if (!c) return
+    const top = c.getBoundingClientRect().top
+    if (top < 60 || top > window.innerHeight * 0.6) window.scrollTo({ top: top + window.scrollY - 84, behavior: 'smooth' })
+  }, [selParam])
   // deep links from the Desk: /intel?v=overview#spreads scrolls to that card once the data is in
   const hasData = Boolean(data)
   useEffect(() => {
@@ -327,6 +373,7 @@ export default function Terminal() {
         </nav>
       </header>
 
+      {tapTip && <button type="button" className="iv-taptip" role="status" onClick={() => setTapTip(null)}>{tapTip}</button>}
       <nav className="iv-dock" aria-label="Views">
         {VIEWS.filter(([k]) => DOCK_MAIN.includes(k)).map(([k, l]) => (
           <button key={k} type="button" aria-current={view === k ? 'page' : undefined} aria-label={l} className={view === k ? 'on' : ''} onClick={() => go({ v: k })}>{DOCK[k] || l}</button>
@@ -478,7 +525,7 @@ function SearchBox({ onPick, onView, has }) {
   }, [])
   const pick = (id) => { if (id.startsWith('view:')) onView(id.slice(5)); else onPick(id); setQ(''); setOpen(false); ref.current?.blur() }
   return (
-    <div className="iv-search">
+    <label className="iv-search">
       <Search size={15} aria-hidden="true" />
       <input ref={ref} value={q} placeholder="Search" aria-label="Search markets"
         onChange={(e) => { setQ(e.target.value); setOpen(true) }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 120)}
@@ -489,7 +536,7 @@ function SearchBox({ onPick, onView, has }) {
           {!list.length && <li className="none">No match</li>}
         </ul>
       )}
-    </div>
+    </label>
   )
 }
 
@@ -602,7 +649,7 @@ function LiveStrip({ data, go }) {
               title={q.hl
                 ? `${q.name}. Estimate: Yahoo ${q.hl.base} at ${settleAt(q.hl.baseTime)}, moved by Hyperliquid ${q.hl.coin} (${q.hl.anchor} → ${q.hl.mid}). Change against the previous settlement ${q.prev ?? '—'}.`
                 : `${q.name} (${q.symbol}${q.exchange ? `, ${q.exchange}` : ''}). Last trade ${q.time ? settleAt(q.time) : '—'}. Change against the previous settlement ${q.prev ?? '—'}.`}>
-              <span className="iv-kpi-top"><b>{q.code}</b>{q.hl ? <em className="iv-hl"><i />Live</em> : <em>{q.time ? ago(q.time) : ''}</em>}</span>
+              <span className="iv-kpi-top"><b>{q.code}</b>{q.hl ? <em className="iv-hl"><i />Live</em> : <em>{q.time && (!newest || Math.abs(Date.parse(q.time) - Date.parse(newest)) > 9e5) ? ago(q.time) : ''}</em>}</span>
               {q.tick && <span className="iv-tick-line">{q.tick}</span>}
               <span className="iv-kpi-v">{fmt(q.price, q.unit)}<small>{unit}</small></span>
               <span className="iv-live-meta">
@@ -647,13 +694,14 @@ function ImpliedStrip({ implied, series }) {
 function CurveCard({ futures, curves, spreads }) {
   const keys = ['wti', 'brent', 'brent_ice', 'ng'].filter((k) => futures?.[k]?.points?.length >= 2)
   const [k, setK] = useState(null)
+  const narrow = useNarrow()
   const id = keys.includes(k) ? k : keys[0]
   if (!id) return null
   const c = futures[id], lc = curves?.[id]
   // live prices where the live curve built (spreads.js), the data job's prices otherwise; the full WTI curve is on the CMA view
   const pts = (lc?.points || c.points).slice(0, 12).map((p) => ({ ...p, now: p.live ?? p.price }))
   const NAME = { wti: 'WTI crude', brent: 'Brent crude', brent_ice: 'ICE Brent', ng: 'Natural gas' }
-  const W = 1100, H = 250, P = { l: 30, r: 70, t: 14, b: 30 }
+  const W = narrow ? 560 : 1100, H = narrow ? 300 : 250, P = { l: 30, r: narrow ? 64 : 70, t: 14, b: 30 }
   const vals = pts.flatMap((p) => [p.now, p.weekAgo, lc ? p.settle : null]).filter((v) => v != null)
   const lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.12 || 1
   const y = (v) => P.t + (1 - (v - lo + pad) / (hi - lo + 2 * pad)) * (H - P.t - P.b)
@@ -672,7 +720,7 @@ function CurveCard({ futures, curves, spreads }) {
         {pts.some((p) => p.weekAgo != null) && <path d={`M${path((p) => p.weekAgo)}`} className="wk" />}
         <path d={`M${path((p) => p.now)}`} className="now" />
         {pts.map((p, i) => <circle key={p.contract} cx={x(i)} cy={y(p.now)} r="3.5" className="now-dot"><title>{`${p.contract}: ${fmt(p.now, c.unit)}${p.settle != null ? ` (settle ${fmt(p.settle, c.unit)})` : ''}${p.weekAgo != null ? ` (week ago ${fmt(p.weekAgo, c.unit)})` : ''}${p.basis === 'model' ? ' · no trade today: settle moved with the front month' : ''}`}</title></circle>)}
-        {pts.map((p, i) => (i % Math.ceil(pts.length / 6) === 0 ? <text key={`l${i}`} x={x(i)} y={H - 8} className="ax" textAnchor="middle">{String(p.contract).replace(/ 20(\d\d)$/, " '$1")}</text> : null))}
+        {pts.map((p, i) => (i % Math.ceil(pts.length / (narrow ? 4 : 6)) === 0 ? <text key={`l${i}`} x={x(i)} y={H - 8} className="ax" textAnchor="middle">{String(p.contract).replace(/ 20(\d\d)$/, " '$1")}</text> : null))}
       </svg>
       <div className="iv-curve-key"><span><i className="now" />{lc ? 'Live' : 'Today'}</span>{pts.some((p) => p.weekAgo != null) && <span><i className="wk" />A week ago</span>}</div>
       <div className="iv-bubbles">
@@ -703,7 +751,7 @@ function DeskLinks({ list, label = 'Learn on the Desk' }) {
   return (
     <p className="iv-desk">
       <BookOpen size={14} aria-hidden="true" /><span>{label}:</span>
-      {xs.map((e, i) => <span key={e.slug}>{i > 0 && ' · '}<Link to={`/desk/${e.slug}`}>{e.title}</Link></span>)}
+      {xs.map((e, i) => <span key={e.slug}>{i > 0 && <i className="iv-desk-sep"> · </i>}<Link to={`/desk/${e.slug}`}>{e.title}</Link></span>)}
     </p>
   )
 }
@@ -946,7 +994,7 @@ function Markets({ data, sel, go }) {
                 <div>
                   <span className="iv-tag">{sel.group}</span>
                   <h2 className="iv-qname">{sel.name}</h2>
-                  <p className="iv-qsub">{s.label} · {unitLabel(s.unit) || 'index'} · {s.freq}<Stale s={s} /></p>
+                  <p className="iv-qsub">{s.label && s.label !== sel.name ? `${s.label} · ` : ''}{unitLabel(s.unit) || 'index'} · {s.freq}<Stale s={s} /></p>
                   <DeskLinks list={deskFor({ view: 'markets', series: sel.id }).slice(0, 2)} />
                 </div>
                 <div className="iv-qlast">
@@ -1240,8 +1288,8 @@ function OddsCard({ m, live, asOf }) {
       <header className="iv-odds-h">
         <span className={`iv-venue ${m.venue.toLowerCase()}`}>{m.venue}</span>
         {live && <span className="iv-live-dot" title="Refreshing live">Live</span>}
+        <a href={m.url} target="_blank" rel="noopener noreferrer" className="iv-icon-btn iv-odds-open" aria-label={`Open on ${m.venue}`}><ArrowUpRight size={16} /></a>
         <CardExport box={box} name={m.title} make={() => oddsSpec([m], () => live)} />
-        <a href={m.url} target="_blank" rel="noopener noreferrer" className="iv-icon-btn" aria-label={`Open on ${m.venue}`}><ArrowUpRight size={16} /></a>
       </header>
       <h3>{m.title}</h3>
       {m.kind === 'ladder' && (

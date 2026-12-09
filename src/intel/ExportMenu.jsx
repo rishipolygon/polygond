@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { WRITERS } from './exports.js'
 import { Camera, Download, FileSpreadsheet, FileText, Image, Loader2, Table2 } from 'lucide-react'
 
@@ -16,10 +17,12 @@ export default function ExportMenu({ make, formats = ['xlsx', 'pdf', 'png', 'csv
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(null)
   const [err, setErr] = useState('')
-  const box = useRef(null)
+  const box = useRef(null), pop = useRef(null)
+  // phones: the menu is a sheet along the bottom of the screen, above the view bar, so it is never cut off
+  const sheet = open && typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
   useEffect(() => {
     if (!open) return
-    const out = (e) => { if (!box.current?.contains(e.target)) setOpen(false) }
+    const out = (e) => { if (!box.current?.contains(e.target) && !pop.current?.contains(e.target)) setOpen(false) }
     const esc = (e) => { if (e.key === 'Escape') setOpen(false) }
     document.addEventListener('pointerdown', out); document.addEventListener('keydown', esc)
     return () => { document.removeEventListener('pointerdown', out); document.removeEventListener('keydown', esc) }
@@ -36,26 +39,29 @@ export default function ExportMenu({ make, formats = ['xlsx', 'pdf', 'png', 'csv
     } finally { setBusy(null) }
   }
 
+  const menu = (
+    <div ref={pop} className={`iv-exp-pop${sheet ? ' iv-exp-sheet' : ''}`} role="menu" aria-label={`Export ${what}`}>
+      {formats.map((k) => {
+        const [Icon, name, hint] = ITEMS[k]
+        return (
+          <button key={k} type="button" role="menuitem" disabled={Boolean(busy)} onClick={() => run(k)}>
+            <span className="iv-exp-ico">{busy === k ? <Loader2 size={16} className="iv-spin" /> : <Icon size={16} />}</span>
+            <span><b>{name}</b><small>{busy === k ? 'Preparing…' : hints[k] || hint}</small></span>
+          </button>
+        )
+      })}
+      {err && <p className="iv-exp-err" role="alert">{err}</p>}
+    </div>
+  )
+
   return (
     <div className="iv-exp" ref={box}>
       <button type="button" className={compact ? 'iv-icon-btn iv-exp-ico-btn' : 'iv-link iv-exp-btn'} aria-haspopup="menu" aria-expanded={open}
         aria-label={compact ? `Download ${what}` : undefined} title={compact ? `Download ${what}: Excel or picture` : undefined} onClick={() => setOpen((o) => !o)}>
         <Download size={compact ? 15 : 14} />{!compact && ` ${label}`}
       </button>
-      {open && (
-        <div className="iv-exp-pop" role="menu" aria-label={`Export ${what}`}>
-          {formats.map((k) => {
-            const [Icon, name, hint] = ITEMS[k]
-            return (
-              <button key={k} type="button" role="menuitem" disabled={Boolean(busy)} onClick={() => run(k)}>
-                <span className="iv-exp-ico">{busy === k ? <Loader2 size={16} className="iv-spin" /> : <Icon size={16} />}</span>
-                <span><b>{name}</b><small>{busy === k ? 'Preparing…' : hints[k] || hint}</small></span>
-              </button>
-            )
-          })}
-          {err && <p className="iv-exp-err" role="alert">{err}</p>}
-        </div>
-      )}
+      {open && !sheet && menu}
+      {sheet && createPortal(<><div className="iv-exp-back" aria-hidden="true" />{menu}</>, document.querySelector('.ix-theme') || document.body)}
     </div>
   )
 }

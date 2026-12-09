@@ -67,6 +67,8 @@ export default function Pipelines({ data, Card, go }) {
   const [hover, setHover] = useState(null) // { kind: 'pipe'|'hub', id, x, y }
   // phones get a taller map that opens on Western Canada
   const phone = typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
+  // touch screens: one finger scrolls the page and taps; two fingers move and zoom the map
+  const touch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
   const asp = phone ? 1.05 : VH / VW
   const [vb, setVb] = useState(() => boxOf(phone ? PHONE_WCSB : null, asp))
   const [region, setRegion] = useState(phone ? 'wcsb' : 'all')
@@ -135,6 +137,7 @@ export default function Pipelines({ data, Card, go }) {
       return
     }
     const dx = e.clientX - d.x, dy = e.clientY - d.y
+    if (e.pointerType === 'touch') { if (Math.hypot(dx, dy) >= 8) d.moved = true; return } // one finger on a phone: leave it to the page
     if (!d.moved && Math.hypot(dx, dy) < 4) return
     if (!d.moved) { d.moved = true; svg.current.setPointerCapture?.(e.pointerId) }
     setVb(fit({ ...d.b, x: d.b.x - (dx / r.width) * d.b.w, y: d.b.y - (dy / r.height) * d.b.h }, asp)); setRegion(null); setHover(null)
@@ -143,7 +146,13 @@ export default function Pipelines({ data, Card, go }) {
     pts.current.delete(e.pointerId)
     if (!pts.current.size) setTimeout(() => { drag.current = null }, 0)
   }
-  const clicked = (t, id) => { if (drag.current?.moved) return; select(t, sel?.t === t && sel.id === id ? null : id) }
+  const clicked = (t, id) => {
+    if (drag.current?.moved) return
+    const off = sel?.t === t && sel.id === id
+    select(t, off ? null : id)
+    // phones: line the map up under the top bar so the details start just below it
+    if (phone && !off) { const top = wrap.current.getBoundingClientRect().top; if (Math.abs(top - 80) > 24) window.scrollTo({ top: top + window.scrollY - 80, behavior: 'smooth' }) }
+  }
   const goRegion = (k) => { setRegion(k); setVb(boxOf(phone && k === 'wcsb' ? PHONE_WCSB : REGIONS.find((r) => r[0] === k)[2], asp)) }
   const tip = (kind, id, e) => { const r = wrap.current.getBoundingClientRect(); setHover({ kind, id, x: e.clientX - r.left, y: e.clientY - r.top }) }
 
@@ -163,6 +172,7 @@ export default function Pipelines({ data, Card, go }) {
       const tries = [[x + r + 3, 'start'], [x - r - 3 - w, 'end']]
       for (const [bx, anchor] of tries) {
         const b = [bx - 2, y - fs * 0.75, bx + w + 2, y + fs * 0.45]
+        if (b[0] < 2 || b[2] > px - 2) continue // keep labels inside the map
         if (boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) continue
         boxes.push(b); out.set(h.id, anchor); break
       }
@@ -173,7 +183,7 @@ export default function Pipelines({ data, Card, go }) {
   return (
     <div className="iv-stack pl">
       <div className="pl-row">
-        <Card className="pl-map-card" title="Canadian pipelines" sub="The lines that take Western Canadian oil and gas to market. Line width is capacity. Click a line or a hub."
+        <Card className="pl-map-card" title="Canadian pipelines" sub="The lines that take Western Canadian oil and gas to market. Line width is capacity. Tap or click a line or a hub."
           exp={() => pipelinesSpec()}
           action={<div className="pl-acts">
             <div className="iv-seg pl-regions" role="group" aria-label="Region">
@@ -186,7 +196,7 @@ export default function Pipelines({ data, Card, go }) {
                 <i />{x.label}
               </button>
             ))}
-            <span className="pl-hint">Drag to pan · scroll or pinch to zoom</span>
+            <span className="pl-hint">{touch ? 'Two fingers to move or zoom the map' : 'Drag to pan · scroll or pinch to zoom'}</span>
           </div>
           <div className={`pl-map${zoom > 1.01 ? ' zoomed' : ''}`} ref={wrap}>
             <svg ref={svg} viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`} style={{ aspectRatio: `1 / ${asp}` }} role="img" aria-label="Map of Canadian oil and gas pipelines"
@@ -206,7 +216,7 @@ export default function Pipelines({ data, Card, go }) {
                   <g key={p.id} className={`pl-line pl-k-${p.kind}${dim ? ' dim' : ''}${on ? ' sel' : ''}${hover?.id === p.id ? ' hov' : ''}${p.status === 'construction' ? ' build' : ''}`}>
                     {on && <path d={d} className="pl-glow" strokeWidth={(width(p) + 7) * u} />}
                     <path d={d} className="pl-stroke" strokeWidth={width(p) * u} strokeDasharray={p.status === 'construction' ? `${4 * u} ${3 * u}` : undefined} />
-                    <path d={d} className="pl-hit" strokeWidth={Math.max(14, width(p) + 10) * u}
+                    <path d={d} className="pl-hit" strokeWidth={Math.max(touch ? 22 : 14, width(p) + 10) * u}
                       onPointerEnter={(e) => tip('pipe', p.id, e)} onPointerMove={(e) => tip('pipe', p.id, e)} onPointerLeave={() => setHover(null)}
                       onClick={() => clicked('pipe', p.id)} />
                   </g>
@@ -218,7 +228,7 @@ export default function Pipelines({ data, Card, go }) {
                 return (
                   <g key={h.id} className={`pl-hub pl-r-${h.role}${dim ? ' dim' : ''}${sel?.id === h.id ? ' sel' : ''}`}
                     onPointerEnter={(e) => tip('hub', h.id, e)} onPointerLeave={() => setHover(null)} onClick={() => clicked('hub', h.id)}>
-                    <circle cx={x} cy={y} r={Math.max(r, 9 * u)} className="pl-hub-hit" />
+                    <circle cx={x} cy={y} r={Math.max(r, (touch ? 16 : 9) * u)} className="pl-hub-hit" />
                     {h.role === 'border' ? <rect x={x - r} y={y - r} width={2 * r} height={2 * r} transform={`rotate(45 ${x} ${y})`} strokeWidth={1.4 * u} /> : <circle cx={x} cy={y} r={r} strokeWidth={1.4 * u} />}
                     {labels.has(h.id) && (labels.get(h.id) === 'start'
                       ? <text x={x + r + 3 * u} y={y + labelFs * 0.35} fontSize={labelFs} strokeWidth={3 * u}>{h.name}</text>
@@ -247,7 +257,7 @@ export default function Pipelines({ data, Card, go }) {
             <tbody>
               {shown.map((p) => (
                 <tr key={p.id} className={sel?.id === p.id ? 'on' : ''} onClick={() => { select('pipe', p.id); focusPipe(p.id); document.querySelector('.pl-map-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>
-                  <td><i className={`pl-sw pl-k-${p.kind}`} /><b>{p.short}</b>{p.status !== 'operating' && <em>{STATUS[p.status]}</em>}</td>
+                  <td><span className="pl-nm"><i className={`pl-sw pl-k-${p.kind}`} /><span><b>{p.short}</b>{p.status !== 'operating' && <em>{STATUS[p.status]}</em>}</span></span></td>
                   <td className="mut">{p.carries}</td>
                   <td>{p.from || fromHub(p)?.name || '—'}</td>
                   <td>{p.to || toHub(p)?.name || '—'}</td>
@@ -363,6 +373,8 @@ function Detail({ selPipe, selHub, select, go, data, Card }) {
   )
 }
 
+const DAY = new Intl.DateTimeFormat('en-CA', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+
 // Live prices tied to a line or a hub, from the dashboard data
 function Prices({ ids, data, go }) {
   const list = (ids || []).map((id) => [id, data?.series?.[id]]).filter(([, s]) => s?.data?.length)
@@ -375,7 +387,7 @@ function Prices({ ids, data, go }) {
           <button key={id} type="button" className="pl-pq" onClick={() => go({ v: 'markets', s: id })}>
             <em>{SERIES_NAME[id] || s.label}</em>
             <b>{v.toFixed(2)} <small>{s.unit}</small></b>
-            <span className={chg > 0 ? 'up' : chg < 0 ? 'dn' : ''}>{chg == null ? '' : `${chg > 0 ? '+' : ''}${chg.toFixed(2)}`} · {d}</span>
+            <span><i className={chg > 0 ? 'up' : chg < 0 ? 'dn' : ''}>{chg == null ? '' : `${chg > 0 ? '+' : ''}${chg.toFixed(2)}`}</i> · {DAY.format(new Date(`${d}T12:00:00Z`))}</span>
             <ArrowRight size={14} />
           </button>
         )

@@ -176,6 +176,13 @@ function TAChart({ a, unit }) {
   const [w, setW] = useState(800)
   const [range, setRange] = useState('1Y')
   const [hover, setHover] = useState(null)
+  const touched = useRef(false)
+  useEffect(() => {
+    if (hover == null || !touched.current) return undefined
+    const out = (e) => { if (!box.current?.contains(e.target)) { touched.current = false; setHover(null) } }
+    document.addEventListener('pointerdown', out)
+    return () => document.removeEventListener('pointerdown', out)
+  }, [hover])
   const [show, setShow] = useState({ fast: true, mid: true, slow: true, bb: true })
   useEffect(() => {
     const el = box.current; if (!el) return
@@ -214,6 +221,7 @@ function TAChart({ a, unit }) {
   const dl = (iso) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', a.freq === 'monthly' || idx.length > 300 ? { month: 'short', year: '2-digit', timeZone: 'UTC' } : { month: 'short', day: 'numeric', timeZone: 'UTC' })
 
   const onMove = (e) => {
+    touched.current = e.pointerType === 'touch'
     const r = e.currentTarget.getBoundingClientRect()
     const px = ((e.clientX - r.left) / r.width) * w
     const k = Math.round(((px - PAD.l) / (w - PAD.l - PAD.r)) * (idx.length - 1))
@@ -244,7 +252,7 @@ function TAChart({ a, unit }) {
         </div>
       </div>
       <div ref={box} className="ta-svgbox">
-        <svg viewBox={`0 0 ${w} ${H}`} width={w} height={H} onMouseMove={onMove} onMouseLeave={() => setHover(null)} role="img"
+        <svg viewBox={`0 0 ${w} ${H}`} width={w} height={H} onPointerMove={onMove} onPointerDown={onMove} onPointerLeave={(e) => { if (e.pointerType !== 'touch') setHover(null) }} role="img"
           aria-label={`Technical chart. Close ${f(c.x[n - 1])}, RSI ${c.rsi[n - 1]?.toFixed(0)}, MACD ${c.macd[n - 1]?.toFixed(3)}`}>
           {/* price pane */}
           {ticks.map((v) => <g key={v}><line x1={PAD.l} x2={w - PAD.r} y1={Y1(v)} y2={Y1(v)} className="tc-grid" /><text x={w - PAD.r + 8} y={Y1(v) + 3.5} className="tc-ax">{fmt(v, unit)}</text></g>)}

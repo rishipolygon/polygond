@@ -48,6 +48,14 @@ export default function TermChart({ lines, unit, monthly, height: tall = 380, up
   const [w, setW] = useState(800)
   const [hover, setHover] = useState(null)
   const height = w < 560 ? Math.min(240, tall) : tall
+  // touch: a tap or a sideways drag reads the chart; the value stays until a tap elsewhere
+  const touched = useRef(false)
+  useEffect(() => {
+    if (!hover || !touched.current) return undefined
+    const out = (e) => { if (!box.current?.contains(e.target)) { touched.current = false; setHover(null) } }
+    document.addEventListener('pointerdown', out)
+    return () => document.removeEventListener('pointerdown', out)
+  }, [hover])
 
   useEffect(() => {
     const el = box.current
@@ -81,6 +89,7 @@ export default function TermChart({ lines, unit, monthly, height: tall = 380, up
   const last = g.main.data[g.main.data.length - 1]
 
   function move(e) {
+    touched.current = e.pointerType === 'touch'
     const r = e.currentTarget.getBoundingClientRect()
     const px = ((e.clientX - r.left) / r.width) * w
     const t = g.t0 + ((px - PAD.l) / (w - PAD.l - PAD.r)) * (g.t1 - g.t0)
@@ -95,12 +104,12 @@ export default function TermChart({ lines, unit, monthly, height: tall = 380, up
 
   return (
     <div ref={box} className="tc">
-      <svg viewBox={`0 0 ${w} ${height}`} width={w} height={height} onMouseMove={move} onMouseLeave={() => setHover(null)} role="img"
+      <svg viewBox={`0 0 ${w} ${height}`} width={w} height={height} onPointerMove={move} onPointerDown={move} onPointerLeave={(e) => { if (e.pointerType !== 'touch') setHover(null) }} role="img"
         aria-label={`${g.main.name}: latest ${fmt(last[1], unit)} ${unit} on ${last[0]}`}>
         {g.ticks.map((v) => (
           <g key={v}>
             <line x1={PAD.l} x2={w - PAD.r} y1={g.y(v)} y2={g.y(v)} className={v === 0 ? 'tc-zero' : 'tc-grid'} />
-            <text x={w - PAD.r + 8} y={g.y(v) + 3.5} className="tc-ax">{v.toLocaleString('en-US', { minimumFractionDigits: g.dec, maximumFractionDigits: g.dec })}</text>
+            {Math.abs(g.y(v) - g.y(last[1])) > 13 && <text x={w - PAD.r + 8} y={g.y(v) + 3.5} className="tc-ax">{v.toLocaleString('en-US', { minimumFractionDigits: g.dec, maximumFractionDigits: g.dec })}</text>}
           </g>
         ))}
         {g.xt.map((k) => (
