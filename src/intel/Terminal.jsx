@@ -5,7 +5,7 @@ import { useAuth } from './auth.jsx'
 import Mark from '../components/Mark.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
 import TermChart, { Spark, fmt } from './TermChart.jsx'
-import { useLiveData, useSince, REFRESH_MS } from './live.js'
+import { useLiveData, useSince } from './live.js'
 import { layoutFor } from './interests.js'
 import { insights, marketView } from './insights.js'
 import Onboarding from './Onboarding.jsx'
@@ -24,46 +24,76 @@ import { soundOn, setSound, playTick } from './sound.js'
 // pill nav, rounded cards with soft shadows, Plus Jakarta throughout.
 // Views (?v=): overview, markets, technicals, outlook, balances, macro, odds.
 
+// code: the plain name shown on screen. tick: the exchange code, shown small.
 const INSTRUMENTS = [
-  { group: 'Crude', rows: [
-    { id: 'wti', code: 'WTI', name: 'WTI Cushing' },
-    { id: 'brent', code: 'Brent', name: 'Brent' },
-    { id: 'wcs', code: 'WCS', name: 'WCS Hardisty', note: 'Monthly' },
+  { group: 'Crude oil', rows: [
+    { id: 'wti_f1', code: 'WTI crude', tick: 'CL1', name: 'WTI crude oil, front-month futures (NYMEX)' },
+    { id: 'brent_f1', code: 'Brent crude', tick: 'BZ1', name: 'Brent crude oil, front-month futures (NYMEX)' },
+    { id: 'wcs', code: 'WCS Hardisty', name: 'Western Canadian Select at Hardisty', note: 'Monthly' },
+    { id: 'wti', code: 'WTI spot', name: 'WTI crude, Cushing spot', note: 'EIA' },
+    { id: 'brent', code: 'Brent spot', name: 'Brent crude, Europe spot', note: 'EIA' },
   ] },
-  { group: 'Futures (NYMEX)', rows: [
-    { id: 'wti_f1', code: 'CL1', name: 'WTI futures, front month' },
-    { id: 'ng_f1', code: 'NG1', name: 'Henry Hub futures, front month' },
-    { id: 'wti_m1m4', code: 'CL1–CL4', name: 'WTI calendar spread, M1–M4' },
-    { id: 'ng_m1m4', code: 'NG1–NG4', name: 'Henry Hub calendar spread, M1–M4' },
+  { group: 'Refined products', rows: [
+    { id: 'rb_f1', code: 'Gasoline', tick: 'RBOB', name: 'RBOB gasoline, front-month futures (NYMEX)' },
+    { id: 'ho_f1', code: 'Diesel', tick: 'ULSD', name: 'Ultra-low sulphur diesel (heating oil), front-month futures (NYMEX)' },
+    { id: 'us_gasoline', code: 'US pump price', name: 'US regular gasoline, retail', note: 'Weekly' },
   ] },
   { group: 'Spreads', rows: [
-    { id: 'wcs_wti', code: 'WCS–WTI', name: 'WCS differential', note: 'Monthly' },
-    { id: 'brent_wti', code: 'Brent–WTI', name: 'Brent–WTI' },
-    { id: 'crack_321', code: '3-2-1', name: '3-2-1 crack' },
+    { id: 'wcs_wti', code: 'WCS–WTI', name: 'WCS heavy differential to WTI', note: 'Monthly' },
+    { id: 'brent_wti_f', code: 'Brent–WTI', name: 'Brent minus WTI, futures' },
+    { id: 'crack_321f', code: '3-2-1 crack', name: 'Refining margin: 2 gasoline + 1 diesel vs 3 crude, futures' },
+    { id: 'brent_wti', code: 'Brent–WTI spot', name: 'Brent minus WTI, spot', note: 'EIA' },
+    { id: 'crack_321', code: '3-2-1 crack spot', name: 'Refining margin, New York Harbor spot', note: 'EIA' },
   ] },
-  { group: 'Gas and products', rows: [
-    { id: 'henry_hub', code: 'HH', name: 'Henry Hub' },
-    { id: 'ab_gas', code: 'AB gas', name: 'Alberta gas', note: 'Monthly' },
-    { id: 'us_gasoline', code: 'US gasoline', name: 'US retail gasoline', note: 'Weekly' },
+  { group: 'Natural gas', rows: [
+    { id: 'ng_f1', code: 'Natural gas', tick: 'NG', name: 'Henry Hub natural gas, front-month futures (NYMEX)' },
+    { id: 'ttf_f1', code: 'European gas', tick: 'TTF', name: 'Dutch TTF natural gas, front-month futures (ICE Endex)' },
+    { id: 'ab_gas', code: 'Alberta gas', name: 'Alberta natural gas price', note: 'Monthly' },
+    { id: 'henry_hub', code: 'Henry Hub spot', name: 'Henry Hub natural gas, spot', note: 'EIA' },
   ] },
-  { group: 'FX', rows: [
-    { id: 'cad_usd', code: 'USD/CAD', name: 'US dollar / Canadian dollar' },
-    { id: 'eur_usd', code: 'EUR/USD', name: 'Euro / US dollar' },
-    { id: 'usd_broad', code: 'USD index', name: 'Broad US dollar index' },
+  { group: 'Canadian energy stocks', rows: [
+    { id: 'eq_xeg', code: 'TSX energy', tick: 'XEG', name: 'iShares S&P/TSX Capped Energy Index ETF' },
+    { id: 'eq_cnq', code: 'Canadian Natural', tick: 'CNQ', name: 'Canadian Natural Resources (TSX)' },
+    { id: 'eq_su', code: 'Suncor', tick: 'SU', name: 'Suncor Energy (TSX)' },
+    { id: 'eq_cve', code: 'Cenovus', tick: 'CVE', name: 'Cenovus Energy (TSX)' },
+    { id: 'eq_imo', code: 'Imperial Oil', tick: 'IMO', name: 'Imperial Oil (TSX)' },
+    { id: 'eq_enb', code: 'Enbridge', tick: 'ENB', name: 'Enbridge (TSX)' },
+    { id: 'eq_trp', code: 'TC Energy', tick: 'TRP', name: 'TC Energy (TSX)' },
   ] },
-  { group: 'Rates', rows: [
-    { id: 'fed_funds', code: 'Fed funds', name: 'Effective fed funds' },
-    { id: 'ust_2y', code: 'UST 2Y', name: 'US 2-year yield' },
-    { id: 'ust_10y', code: 'UST 10Y', name: 'US 10-year yield' },
-    { id: 'curve_2s10s', code: '2s10s', name: 'US 10Y minus 2Y' },
-    { id: 'can_10y', code: 'Canada 10Y', name: 'Canada 10-year yield', note: 'Monthly' },
+  { group: 'Currencies', rows: [
+    { id: 'cad_usd', code: 'US dollar in C$', tick: 'USD/CAD', name: 'Canadian dollars per US dollar (Bank of Canada)' },
+    { id: 'eur_usd', code: 'Euro in US$', tick: 'EUR/USD', name: 'US dollars per euro (ECB)' },
+    { id: 'dxy', code: 'US dollar index', tick: 'DXY', name: 'US dollar index against six currencies (ICE)' },
+    { id: 'usd_broad', code: 'Broad US dollar', name: 'Broad trade-weighted US dollar (Fed)' },
+  ] },
+  { group: 'Interest rates', rows: [
+    { id: 'fed_funds', code: 'Fed funds rate', name: 'Effective federal funds rate' },
+    { id: 'ust_2y', code: 'US 2-year yield', name: 'US Treasury 2-year yield' },
+    { id: 'ust_10y', code: 'US 10-year yield', name: 'US Treasury 10-year yield' },
+    { id: 'curve_2s10s', code: 'Yield curve', tick: '2s10s', name: 'US 10-year minus 2-year yield' },
+    { id: 'can_10y', code: 'Canada 10-year yield', name: 'Government of Canada 10-year yield', note: 'Monthly' },
+  ] },
+  { group: 'Markets', rows: [
+    { id: 'spx_f1', code: 'S&P 500', tick: 'ES', name: 'S&P 500 E-mini futures (CME)' },
+    { id: 'vix', code: 'Volatility index', tick: 'VIX', name: 'Cboe VIX, expected S&P 500 volatility' },
+    { id: 'gold_f1', code: 'Gold', tick: 'GC', name: 'Gold, front-month futures (COMEX)' },
   ] },
   { group: 'Sentiment', rows: [
-    { id: 'umcsent', code: 'UMich', name: 'Consumer sentiment', note: 'Monthly' },
-    { id: 'mich_infl', code: 'Infl. exp.', name: '1-year inflation expectations', note: 'Monthly' },
+    { id: 'umcsent', code: 'Consumer sentiment', name: 'University of Michigan consumer sentiment', note: 'Monthly' },
+    { id: 'mich_infl', code: 'Inflation expectations', name: 'UMich 1-year inflation expectations', note: 'Monthly' },
   ] },
 ]
 const ALL = INSTRUMENTS.flatMap((g) => g.rows.map((r) => ({ ...r, group: g.group })))
+// Spreads and rates: a % change of a number near zero means nothing; show the change itself
+const NO_PCT = new Set(['vix', 'wcs_wti', 'brent_wti', 'crack_321', 'brent_wti_f', 'crack_321f', 'curve_2s10s', 'fed_funds', 'ust_2y', 'ust_10y', 'can_10y', 'mich_infl'])
+// Search also finds views and topics
+const VIEW_SEARCH = [
+  { v: 'balances', code: 'Balances', name: 'US oil stocks, Cushing, SPR, imports, exports, production, refinery runs, gas storage', group: 'View' },
+  { v: 'odds', code: 'Odds', name: 'Prediction markets: Fed, CPI, recession, oil and gasoline odds', group: 'View' },
+  { v: 'technicals', code: 'Technicals', name: 'Signals, RSI, MACD, moving averages, backtests', group: 'View' },
+  { v: 'macro', code: 'Macro', name: 'Rates, FX, sentiment, inflation expectations', group: 'View' },
+  { v: 'overview', code: 'Live prices', name: 'Live futures, FX and yields; forward curves, backwardation, contango, calendar spreads', group: 'View' },
+]
 const byId = Object.fromEntries(ALL.map((x) => [x.id, x]))
 
 const VIEWS = [
@@ -94,12 +124,37 @@ const pp = (p) => (p == null ? '—' : `${(p * 100).toFixed(p < 0.01 && p > 0 ? 
 const dfmt = (iso, freq) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', freq === 'monthly' ? { month: 'short', year: 'numeric', timeZone: 'UTC' } : { month: 'short', day: 'numeric', timeZone: 'UTC' })
 const unitLabel = (u) => (u === 'index' ? '' : u === 'pp' ? 'pts' : u)
 
+// Last value and its change against the print before it. The label names that
+// earlier date, so a gap over a holiday or a late source is never called "d/d".
 function quote(s) {
   if (!s?.data?.length) return null
   const d = s.data
   const last = d[d.length - 1], prev = d.length > 1 ? d[d.length - 2] : null
+  // live series: change against the previous settlement, as on a trading screen
+  if (s.livePrev != null) {
+    const c = last[1] - s.livePrev
+    return { last, prev, chg: c, chgPct: s.livePrev && !NO_PCT.has(s.id) ? (c / Math.abs(s.livePrev)) * 100 : null, vs: 'vs settle' }
+  }
   const chg = prev ? last[1] - prev[1] : null
-  return { last, chg, chgPct: prev && prev[1] ? (chg / Math.abs(prev[1])) * 100 : null, vs: s.freq === 'monthly' ? 'm/m' : s.freq === 'weekly' ? 'w/w' : 'd/d' }
+  const vs = !prev ? '' : s.freq === 'monthly' ? 'm/m' : `vs ${dfmt(prev[0], s.freq)}`
+  return { last, prev, chg, chgPct: prev && prev[1] && !NO_PCT.has(s.id) ? (chg / Math.abs(prev[1])) * 100 : null, vs }
+}
+const isNoPct = (id) => NO_PCT.has(id)
+
+// How old a value is, in words, from an ISO time
+function ago(iso) {
+  const m = Math.round((Date.now() - Date.parse(iso)) / 6e4)
+  if (m < 1) return 'just now'
+  if (m < 60) return `${m} min ago`
+  const h = Math.round(m / 60)
+  if (h < 36) return `${h} h ago`
+  return `${Math.round(h / 24)} days ago`
+}
+const AT = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' })
+
+function Stale({ s }) {
+  if (!s?.stale) return null
+  return <span className="iv-stale" title={s.staleReason || 'Not updated by the last data run'}>Stale</span>
 }
 
 function greeting() {
@@ -108,10 +163,11 @@ function greeting() {
 }
 
 // —— small pieces ——
-function Chg({ v, unit, p, vs }) {
+// neutral: a change with no good/bad colour (inventories: a build is not "up = good")
+function Chg({ v, unit, p, vs, neutral }) {
   if (v == null) return null
   return (
-    <span className={`iv-chg ${sign(v)}`}>
+    <span className={`iv-chg ${neutral ? 'fl' : sign(v)}`}>
       {v > 0 ? '▲' : v < 0 ? '▼' : '■'} {pm(v, unit)}{p != null && <> · {pct(p)}</>}{vs && <em> {vs}</em>}
     </span>
   )
@@ -159,8 +215,9 @@ export default function Terminal() {
     return () => clearTimeout(t)
   }, [arrive])
   const [params, setParams] = useSearchParams()
-  const { data, failed, tick, livePoly } = useLiveData()
-  const since = useSince(tick)
+  const { data: raw, failed, tick, livePoly } = useLiveData()
+  const data = useMemo(() => withLive(raw), [raw])
+  useSince(tick) // re-render each second so "x min ago" stays true
   const view = VIEWS.find(([k]) => k === params.get('v'))?.[0] || 'overview'
   const sel = byId[params.get('s')] || byId.wti
   // phones: keep the active tab in view in the scrolling dock
@@ -170,7 +227,7 @@ export default function Terminal() {
   }, [view])
   const go = (next) => setParams({ ...Object.fromEntries(params), ...next }, { replace: false })
 
-  const updated = data && new Date(data.generated).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Edmonton', timeZoneName: 'short' })
+  const genMin = data ? (Date.now() - Date.parse(data.generated)) / 6e4 : null
   const name = displayName(user)
 
   return (
@@ -187,7 +244,7 @@ export default function Terminal() {
             ))}
           </div>
           <div className="au-nav-end iv-nav-end">
-            <SearchBox onPick={(id) => go({ v: 'markets', s: id })} />
+            <SearchBox has={(id) => Boolean(data?.series?.[id]?.data?.length)} onPick={(id) => go({ v: 'markets', s: id })} onView={(v) => go({ v })} />
             <ThemeToggle />
             <Account user={user} onSignOut={signOut} onEdit={() => setEditing(true)} onProfile={() => setProfOpen(true)} />
           </div>
@@ -208,15 +265,20 @@ export default function Terminal() {
           </div>
           <div className="iv-head-r">
             <MarketPills />
-            <span className={`iv-live${failed ? ' off' : ''}`} title={failed ? 'The data could not load.' : `Data updated ${updated || '…'}. The screen refreshes every ${REFRESH_MS / 1000} seconds.`}>
-              <i />Live · {since == null ? '—' : since < 2 ? 'just now' : `${since}s ago`}
+            <span className={`iv-live${failed ? ' off' : genMin > 90 ? ' old' : ''}`}
+              title={failed ? 'The data could not load.' : data ? `The data job last ran ${AT.format(new Date(data.generated))}. It runs every 30 minutes on weekdays. Each value shows its own date.` : ''}>
+              <i />{failed ? 'Offline' : data ? `Updated ${ago(data.generated)}` : 'Loading'}
             </span>
           </div>
         </div>
 
         {data && view === 'overview' && <Overview data={data} livePoly={livePoly} go={go} interests={interests} onEdit={() => setEditing(true)} />}
         {data && view === 'markets' && <Markets data={data} sel={sel} go={go} />}
-        {data && view === 'technicals' && <Technicals data={data} list={ALL.filter((x) => data.series[x.id]?.data?.length)} sel={data.series[sel.id] ? sel : byId.wti} go={go} Card={Card} />}
+        {data && view === 'technicals' && (() => {
+          // trading signals only make sense on daily, traded prices: not policy rates or monthly averages
+          const list = ALL.filter((x) => { const s = data.series[x.id]; return s?.data?.length && s.freq === 'daily' && !s.policy })
+          return <Technicals data={data} list={list} sel={list.some((x) => x.id === sel.id) ? sel : byId.wti} go={go} Card={Card} />
+        })()}
         {data && view === 'balances' && <Balances data={data} />}
         {data && view === 'macro' && <Macro data={data} go={go} />}
         {data && view === 'odds' && <Odds data={data} livePoly={livePoly} />}
@@ -225,8 +287,9 @@ export default function Terminal() {
           <p><b>Not investment advice.</b> Polygon Intel gives general market information only. It is not a recommendation to buy, sell or hold
             any security, commodity or contract. Insights and technical signals are statistics and rules applied to past data, not forecasts. Prediction-market odds are what traders
             on those platforms price, not our view. Talk to a registered adviser before you act.</p>
-          <p>Prices from FRED, EIA and the Government of Alberta are end-of-day or period averages and lag the market. Polymarket odds refresh
-            live; Kalshi odds refresh with each data job. CFTC positioning is weekly. Live exchange data (CME, ICE, NGX) needs a licence and is not shown.</p>
+          <p>Live futures, FX and yield quotes come from Yahoo Finance (futures delayed about 10 minutes) and ICE delayed data, read every
+            15 minutes on weekdays; the page shows the time of each last trade. Spot prices from FRED and EIA lag about a week; Alberta data are monthly
+            averages. Treasury, Bank of Canada and ECB rates are same-day official fixes. Polymarket odds refresh live. Each value shows its own date; stale values are marked.</p>
           <p className="iv-fine-links"><Link to="/disclaimer">Disclaimer</Link><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link></p>
         </div>
       </main>
@@ -270,19 +333,21 @@ function MarketPills() {
   )
 }
 
-function SearchBox({ onPick }) {
+function SearchBox({ onPick, onView, has }) {
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   const list = useMemo(() => {
     const t = q.trim().toLowerCase()
-    return (t ? ALL.filter((x) => `${x.code} ${x.name} ${x.group}`.toLowerCase().includes(t)) : ALL).slice(0, 8)
-  }, [q])
+    const pool = [...ALL.filter((x) => has(x.id)), ...VIEW_SEARCH.map((x) => ({ ...x, id: `view:${x.v}` }))]
+    const words = t.split(/\s+/).filter(Boolean)
+    return (t ? pool.filter((x) => words.every((w) => `${x.code} ${x.tick || ''} ${x.name} ${x.group}`.toLowerCase().includes(w))) : pool.filter((x) => !x.v)).slice(0, 8)
+  }, [q, has])
   useEffect(() => {
     const k = (e) => { if (e.key === '/' && e.target.tagName !== 'INPUT') { e.preventDefault(); ref.current?.focus() } }
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k)
   }, [])
-  const pick = (id) => { onPick(id); setQ(''); setOpen(false); ref.current?.blur() }
+  const pick = (id) => { if (id.startsWith('view:')) onView(id.slice(5)); else onPick(id); setQ(''); setOpen(false); ref.current?.blur() }
   return (
     <div className="iv-search">
       <Search size={15} aria-hidden="true" />
@@ -291,7 +356,7 @@ function SearchBox({ onPick }) {
         onKeyDown={(e) => { if (e.key === 'Enter' && list[0]) pick(list[0].id); if (e.key === 'Escape') ref.current?.blur() }} />
       {open && (
         <ul className="iv-pop" role="listbox">
-          {list.map((x) => <li key={x.id} onMouseDown={() => pick(x.id)}><b>{x.code}</b><span>{x.name}</span><em>{x.group}</em></li>)}
+          {list.map((x) => <li key={x.id} onMouseDown={() => pick(x.id)}><b>{x.code}</b><span>{x.name}</span><em>{x.tick || x.group}</em></li>)}
           {!list.length && <li className="none">No match</li>}
         </ul>
       )}
@@ -350,6 +415,135 @@ function Account({ user, onSignOut, onEdit, onProfile }) {
   )
 }
 
+// —— Live prices (Yahoo Finance quotes, refreshed by the data job) ——
+// Series that come from the same Yahoo contract take the live price as their
+// latest point, so charts, insights and technicals are current too.
+const MERGE = { wti_f1: 'wti', brent_f1: 'brent', ng_f1: 'ng', rb_f1: 'rb', ho_f1: 'ho', dxy: 'dxy', gold_f1: 'gold', spx_f1: 'spx', ttf_f1: 'ttf', vix: 'vix', eq_xeg: 'xeg', eq_cnq: 'cnq', eq_su: 'su', eq_cve: 'cve', eq_imo: 'imo', eq_enb: 'enb', eq_trp: 'trp' }
+// Other series show the live quote beside their own (different source) value
+const LIVE_TAG = { wti: 'wti', brent: 'brent', henry_hub: 'ng', cad_usd: 'cad', eur_usd: 'eur', ust_10y: 'us10y', us_gasoline: 'rb' }
+const nyDay = (iso) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/New_York' })
+const fresh = (q) => q && !q.stale && q.price != null && q.time && Date.now() - Date.parse(q.time) < 4 * 864e5
+
+function withLive(raw) {
+  if (!raw?.live) return raw
+  const series = { ...raw.series }
+  const put = (id, price, time) => {
+    const s = series[id]
+    if (!s?.data?.length) return
+    const d = s.data.slice(), last = d.at(-1)[0], day = nyDay(time)
+    if (day <= last) d[d.length - 1] = [last, price]
+    else d.push([day, price])
+    series[id] = { ...s, data: d, liveAt: time, asOf: d.at(-1)[0], stale: false, livePrev: prevSettle ?? null }
+  }
+  let prevSettle = null
+  for (const [id, q] of Object.entries(MERGE)) if (fresh(raw.live[q])) { prevSettle = raw.live[q].prev; put(id, raw.live[q].price, raw.live[q].time) }
+  prevSettle = null
+  const L = raw.live, r2 = (v) => Math.round(v * 100) / 100
+  if (fresh(L.brent) && fresh(L.wti)) put('brent_wti_f', r2(L.brent.price - L.wti.price), L.wti.time)
+  if (fresh(L.rb) && fresh(L.ho) && fresh(L.wti)) put('crack_321f', r2(((2 * L.rb.price + L.ho.price) * 42) / 3 - L.wti.price), L.wti.time)
+  return { ...raw, series }
+}
+
+const settleAt = (iso) => new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' })
+const STRIP = ['wti', 'brent', 'ng', 'rb', 'ho', 'cad', 'us10y', 'dxy']
+const SERIES_OF = { wti: 'wti_f1', brent: 'brent_f1', ng: 'ng_f1', rb: 'rb_f1', ho: 'ho_f1', cad: 'cad_usd', us10y: 'ust_10y', dxy: 'dxy', eur: 'eur_usd', gold: 'gold_f1', spx: 'spx_f1', ttf: 'ttf_f1', vix: 'vix', xeg: 'eq_xeg' }
+
+function LiveStrip({ data, go }) {
+  const live = data.live || {}
+  const list = STRIP.map((k) => live[k]).filter((q) => q?.price != null)
+  if (!list.length) return <ImpliedStrip implied={data.implied} series={data.series} />
+  const newest = list.map((q) => q.time).filter(Boolean).sort().at(-1)
+  return (
+    <section className="iv-livestrip" aria-label="Live prices">
+      <header><b><i />Live prices</b><span>Futures delayed about 10 minutes · FX and yields near real time · {newest ? `last trade ${ago(newest)}` : ''} · Yahoo Finance</span></header>
+      <div className="iv-livegrid iv-livegrid-8">
+        {list.map((q) => {
+          const old = !fresh(q) || Date.now() - Date.parse(q.time) > 36e5 * 3
+          const unit = q.unit === 'index' ? '' : q.unit
+          return (
+            <button key={q.id} type="button" className={`au-card iv-livecard${old ? ' old' : ''}`} onClick={() => go({ v: 'markets', s: SERIES_OF[q.id] })}
+              title={`${q.name} (${q.symbol}${q.exchange ? `, ${q.exchange}` : ''}). Last trade ${q.time ? settleAt(q.time) : '—'}. Change against the previous settlement ${q.prev ?? '—'}.`}>
+              <span className="iv-kpi-top"><b>{q.code}</b><em>{q.time ? ago(q.time) : ''}</em></span>
+              {q.tick && <span className="iv-tick-line">{q.tick}</span>}
+              <span className="iv-kpi-v">{fmt(q.price, q.unit)}<small>{unit}</small></span>
+              <span className="iv-live-meta">
+                <Chg v={q.chg} unit={q.unit} p={q.unit === '%' ? null : q.chgPct} />
+              </span>
+              {q.low != null && q.high != null && <span className="iv-live-meta mut"><span>Day {fmt(q.low, q.unit)}–{fmt(q.high, q.unit)}</span></span>}
+              {q.path?.length > 2 && <span className="iv-kpi-spark"><Spark data={q.path} up={(q.chg ?? 0) >= 0} w={120} h={24} /></span>}
+            </button>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
+// Fallback when the live quotes did not load: Kalshi price ladders' median
+function ImpliedStrip({ implied, series }) {
+  const list = ['wti', 'brent', 'ng'].map((k) => implied?.[k]).filter((v) => v?.price != null)
+  if (!list.length) return null
+  const CODE = { wti: 'WTI', brent: 'Brent', ng: 'Henry Hub' }, SPOT = { wti: 'wti', brent: 'brent', ng: 'henry_hub' }
+  return (
+    <section className="iv-livestrip" aria-label="Market-implied prices">
+      <header><b><i />Market-implied prices</b><span>Live quotes did not load; these are the medians of Kalshi price ladders</span></header>
+      <div className="iv-livegrid">
+        {list.map((v) => {
+          const sp = series[SPOT[v.id]]?.data?.at(-1)
+          return (
+            <a key={v.id} className="au-card iv-livecard" href={v.url} target="_blank" rel="noopener noreferrer">
+              <span className="iv-kpi-top"><b>{CODE[v.id]}</b><em>{v.contract || 'front month'}</em></span>
+              <span className="iv-kpi-v">{v.price.toFixed(v.id === 'ng' ? 3 : 2)}<small>{v.unit}</small></span>
+              <span className="iv-live-meta"><span>50% range {v.lo}–{v.hi}</span></span>
+              <span className="iv-live-meta mut"><span>Read {ago(v.asOf)} · settles {settleAt(v.settles)}</span>{sp && <span>Spot {fmt(sp[1], v.unit)} on {dfmt(sp[0])}</span>}</span>
+            </a>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
+// Forward curve: next 12 contracts today against a week ago, with calendar spreads
+function CurveCard({ futures }) {
+  const keys = ['wti', 'brent', 'brent_ice', 'ng'].filter((k) => futures?.[k]?.points?.length >= 2)
+  const [k, setK] = useState(null)
+  const id = keys.includes(k) ? k : keys[0]
+  if (!id) return null
+  const c = futures[id]
+  const pts = c.points
+  const NAME = { wti: 'WTI crude', brent: 'Brent crude', brent_ice: 'ICE Brent', ng: 'Natural gas' }
+  const W = 1100, H = 250, P = { l: 30, r: 70, t: 14, b: 30 }
+  const vals = pts.flatMap((p) => [p.price, p.weekAgo]).filter((v) => v != null)
+  const lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.12 || 1
+  const y = (v) => P.t + (1 - (v - lo + pad) / (hi - lo + 2 * pad)) * (H - P.t - P.b)
+  const x = (i) => P.l + (i / Math.max(1, pts.length - 1)) * (W - P.l - P.r)
+  const path = (f) => pts.map((p, i) => (f(p) == null ? null : `${x(i).toFixed(1)},${y(f(p)).toFixed(1)}`)).filter(Boolean).join(' L')
+  const sp = c.spreads || {}
+  const back = c.structure === 'backwardation' || (pts[0].price > pts.at(-1).price)
+  const s1 = pts.length > 1 ? pts[0].price - pts[1].price : null
+  return (
+    <Card title={<>Forward curve <Stale s={c} /></>} sub={`${c.name || NAME[id]} · ${pts.length} contracts · ${back ? 'backwardation' : 'contango'}${c.asOf ? ` · ${String(c.asOf).length === 10 ? `settles to ${dfmt(c.asOf)}, front live` : ago(c.asOf)}` : ''}`}
+      action={<Seg value={id} onChange={setK} items={keys.map((x2) => [x2, NAME[x2]])} />}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="iv-curve" role="img" aria-label={`${NAME[id]} forward curve`}>
+        {[0, 0.5, 1].map((f) => { const v = lo - pad + f * (hi - lo + 2 * pad); return <g key={f}><line x1={P.l} x2={W - P.r} y1={y(v)} y2={y(v)} className="grid" /><text x={W - P.r + 6} y={y(v) + 4} className="ax">{fmt(v, c.unit)}</text></g> })}
+        {pts.some((p) => p.weekAgo != null) && <path d={`M${path((p) => p.weekAgo)}`} className="wk" />}
+        <path d={`M${path((p) => p.price)}`} className="now" />
+        {pts.map((p, i) => <circle key={p.contract} cx={x(i)} cy={y(p.price)} r="3.5" className="now-dot"><title>{`${p.contract}: ${fmt(p.price, c.unit)}${p.weekAgo != null ? ` (week ago ${fmt(p.weekAgo, c.unit)})` : ''}`}</title></circle>)}
+        {pts.map((p, i) => (i % Math.ceil(pts.length / 6) === 0 ? <text key={`l${i}`} x={x(i)} y={H - 8} className="ax" textAnchor="middle">{String(p.contract).replace(/ 20(\d\d)$/, " '$1")}</text> : null))}
+      </svg>
+      <div className="iv-curve-key"><span><i className="now" />Today</span>{pts.some((p) => p.weekAgo != null) && <span><i className="wk" />A week ago</span>}</div>
+      <div className="iv-bubbles">
+        <span className="iv-bubble"><em>M1–M2</em><b>{pm(sp.m1m2 ?? s1, c.unit)}</b></span>
+        {sp.m1m6 != null && <span className="iv-bubble"><em>M1–M6</em><b>{pm(sp.m1m6, c.unit)}</b></span>}
+        {sp.m1m12 != null && <span className="iv-bubble"><em>M1–M12</em><b>{pm(sp.m1m12, c.unit)}</b></span>}
+        <span className="iv-bubble"><em>Front ({pts[0].contract})</em><b>{fmt(pts[0].price, c.unit)}</b></span>
+      </div>
+      <p className="iv-src-note"><a href={c.source?.url} target="_blank" rel="noopener noreferrer">{c.source?.name}</a>. Spreads are near minus far: above zero is backwardation.</p>
+    </Card>
+  )
+}
+
 // —— Overview ——
 
 function Kpi({ id, data, onOpen }) {
@@ -358,9 +552,9 @@ function Kpi({ id, data, onOpen }) {
   const spark = s.data.slice(s.freq === 'monthly' ? -13 : -30)
   return (
     <button type="button" className="au-card iv-kpi" onClick={onOpen}>
-      <span className="iv-kpi-top"><b>{meta.code}</b><em>{dfmt(q.last[0], s.freq)}</em></span>
+      <span className="iv-kpi-top"><b title={meta.name}>{meta.code}</b><em>{s.freq === 'monthly' ? '' : 'as of '}{dfmt(q.last[0], s.freq)}</em></span>
       <span className="iv-kpi-v">{fmt(q.last[1], s.unit)}<small>{unitLabel(s.unit)}</small></span>
-      <span className="iv-kpi-foot"><Chg v={q.chg} unit={s.unit} p={q.chgPct} /></span>
+      <span className="iv-kpi-foot"><Chg v={q.chg} unit={s.unit} p={q.chgPct} /><Stale s={s} /></span>
       <span className="iv-kpi-spark"><Spark data={spark} up={q.chg >= 0} w={120} h={28} /></span>
     </button>
   )
@@ -377,6 +571,9 @@ function Overview({ data, livePoly, go, interests, onEdit }) {
   const venues = [...new Set(odds.map((m) => m.venue))].join(' · ')
   const bal = data.balance
   const cards = L.cards
+  // the live strip already shows these; keep the KPI row for the rest
+  const inStrip = new Set(STRIP.filter((q) => data.live?.[q]?.price != null).map((q) => SERIES_OF[q]))
+  const kpis = L.kpis.filter((k) => !inStrip.has(k))
 
   return (
     <div className="iv-stack">
@@ -387,12 +584,15 @@ function Overview({ data, livePoly, go, interests, onEdit }) {
           <button type="button" className="iv-link" onClick={onEdit}><SlidersHorizontal size={14} /> Edit</button>
         </div>
       )}
-      <div className="iv-kpis" style={{ '--n': L.kpis.length }}>
-        {L.kpis.map((k) => <Kpi key={k} id={k} data={data} onOpen={() => go({ v: 'markets', s: k })} />)}
-      </div>
+      <LiveStrip data={data} go={go} />
+      {kpis.length > 0 && (
+        <div className="iv-kpis" style={{ '--n': Math.max(kpis.length, 4) }}>
+          {kpis.map((k) => <Kpi key={k} id={k} data={data} onOpen={() => go({ v: 'markets', s: k })} />)}
+        </div>
+      )}
 
       <div className="iv-row iv-row-21">
-        <Card title={byId[id].name} sub={s ? `${unitLabel(s.unit)} · ${s.freq}` : ''}
+        <Card title={<>{byId[id].name} <Stale s={s} /></>} sub={s ? `${unitLabel(s.unit)} · ${s.freq} · as of ${dfmt(s.data.at(-1)[0], s.freq)}` : ''}
           action={<Seg value={id} onChange={setId} items={L.chart.map((k) => [k, byId[k].code])} />}>
           {q && (
             <div className="iv-big">
@@ -401,7 +601,7 @@ function Overview({ data, livePoly, go, interests, onEdit }) {
             </div>
           )}
           {s && <TermChart lines={[{ key: id, name: byId[id].name, data: cut(s.data, 12, s.freq === 'monthly') }]} unit={s.unit} monthly={s.freq === 'monthly'} up={(q?.chg ?? 0) >= 0} height={300} />}
-          {s && <Insights s={s} id={id} compact />}
+          {s && <Insights s={s} id={id} live={data.implied} compact />}
           <button type="button" className="iv-link" onClick={() => go({ v: 'markets', s: id })}>Open in Markets <ArrowRight size={15} /></button>
         </Card>
 
@@ -413,9 +613,11 @@ function Overview({ data, livePoly, go, interests, onEdit }) {
         </Card>
       </div>
 
+      {data.futures && <CurveCard futures={data.futures} />}
+
       <div className={`iv-row iv-row-${Math.min(3, cards.length)}`}>
         {cards.includes('stocks') && bal && (
-          <Card title="US oil stocks" sub={`EIA · week to ${dfmt(bal.week)}`} action={<button type="button" className="iv-link" onClick={() => go({ v: 'balances' })}>Balances <ArrowRight size={15} /></button>}>
+          <Card title={<>US oil stocks <Stale s={bal} /></>} sub={`EIA · week to ${dfmt(bal.week)}`} action={<button type="button" className="iv-link" onClick={() => go({ v: 'balances' })}>Balances <ArrowRight size={15} /></button>}>
             <BalanceRows rows={bal.rows.filter((r) => r.group === 'Stocks').slice(0, 4)} />
           </Card>
         )}
@@ -449,7 +651,7 @@ function BalanceRows({ rows }) {
         <li key={r.label}>
           <span>{r.label}</span>
           <b>{fmt(r.cur, r.unit === 'MMbbl' ? 'x' : 'kb/d')} <small>{r.unit}</small></b>
-          <Chg v={r.chg} unit={r.unit === 'MMbbl' ? 'x' : 'kb/d'} />
+          <Chg v={r.chg} unit={r.unit === 'MMbbl' ? 'x' : 'kb/d'} neutral />
         </li>
       ))}
     </ul>
@@ -458,8 +660,8 @@ function BalanceRows({ rows }) {
 
 function GasStorage({ st }) {
   return (
-    <Card title="US gas storage" sub={`EIA · week to ${dfmt(st.week)}`}>
-      <div className="iv-big"><span className="iv-big-v">{fmt(st.stocks, 'kb/d')}</span><small className="iv-unit">Bcf</small><Chg v={st.net_change} unit="kb/d" vs="w/w" /></div>
+    <Card title={<>US gas storage <Stale s={st} /></>} sub={`EIA · week to ${dfmt(st.week)}`}>
+      <div className="iv-big"><span className="iv-big-v">{fmt(st.stocks, 'Bcf')}</span><small className="iv-unit">Bcf</small><Chg v={st.net_change} unit="Bcf" vs="w/w" neutral /></div>
       <div className="iv-bubbles">
         <span className="iv-bubble"><em>vs 5-yr avg</em><b className={sign(st.vs_five_year_pct)}>{pct(st.vs_five_year_pct, 1)}</b></span>
         <span className="iv-bubble"><em>vs year ago</em><b className={sign(st.vs_year_ago_pct)}>{pct(st.vs_year_ago_pct, 1)}</b></span>
@@ -504,9 +706,9 @@ function Markets({ data, sel, go }) {
               const qs = quote(data.series[r.id])
               return (
                 <button key={r.id} type="button" className={`iv-li${sel.id === r.id ? ' on' : ''}`} onClick={() => go({ s: r.id })}>
-                  <span className="iv-li-n"><b>{r.code}</b>{r.note && <em>{r.note}</em>}</span>
+                  <span className="iv-li-n"><b>{r.code}{r.tick && <small className="iv-tick">{r.tick}</small>}{data.series[r.id].stale && <i className="iv-stale-dot" title={data.series[r.id].staleReason || 'Stale'} />}</b>{r.note && <em>{r.note}</em>}</span>
                   <span className="iv-li-v">{qs ? fmt(qs.last[1], data.series[r.id].unit) : '—'}</span>
-                  <span className={`iv-li-c ${sign(qs?.chg)}`}>{qs ? pct(qs.chgPct) : ''}</span>
+                  <span className={`iv-li-c ${sign(qs?.chg)}`}>{qs ? (isNoPct(r.id) ? pm(qs.chg, data.series[r.id].unit) : pct(qs.chgPct)) : ''}</span>
                 </button>
               )
             })}
@@ -522,12 +724,18 @@ function Markets({ data, sel, go }) {
                 <div>
                   <span className="iv-tag">{sel.group}</span>
                   <h2 className="iv-qname">{sel.name}</h2>
-                  <p className="iv-qsub">{s.label} · {unitLabel(s.unit) || 'index'} · {s.freq}{s.stale && <span className="iv-stale">Stale</span>}</p>
+                  <p className="iv-qsub">{s.label} · {unitLabel(s.unit) || 'index'} · {s.freq}<Stale s={s} /></p>
                 </div>
                 <div className="iv-qlast">
                   <span className="iv-big-v">{fmt(q.last[1], s.unit)}</span>
                   <Chg v={q.chg} unit={s.unit} p={q.chgPct} vs={q.vs} />
-                  <em>{monthly ? 'Month of ' : ''}{dfmt(q.last[0], s.freq)}</em>
+                  <em>{monthly ? 'Month of ' : 'As of '}{dfmt(q.last[0], s.freq)}</em>
+                  {s.liveAt && <em className="iv-qlive" title={`Live price from ${s.source?.name}`}><i />Live · last trade {ago(s.liveAt)}</em>}
+                  {(() => {
+                    const lv = data.live?.[LIVE_TAG[sel.id]]
+                    if (!fresh(lv)) return null
+                    return <em className="iv-qlive" title={`${lv.name} (${lv.symbol}), last trade ${settleAt(lv.time)}`}><i />Live {lv.code} futures {fmt(lv.price, lv.unit)} · {ago(lv.time)}</em>
+                  })()}
                 </div>
               </div>
               <div className="iv-bubbles">
@@ -547,7 +755,7 @@ function Markets({ data, sel, go }) {
           )}
         </Card>
 
-        {q && <Insights s={s} id={sel.id} markets={data.predictions?.markets} onTech={() => go({ v: 'technicals', s: sel.id })} />}
+        {q && <Insights s={s} id={sel.id} live={data.implied} markets={data.predictions?.markets} onTech={() => go({ v: 'technicals', s: sel.id })} />}
 
         {q && (
           <div className="iv-row iv-row-2">
@@ -562,7 +770,9 @@ function Markets({ data, sel, go }) {
             <Card title="Source">
               <p className="iv-src"><a href={s.source.url} target="_blank" rel="noopener noreferrer">{s.source.name} <ArrowUpRight size={14} /></a></p>
               {s.derived && <p className="iv-src-note">{s.derived}</p>}
-              <p className="iv-src-note">Updated by the data job. The value is {s.freq === 'daily' ? 'an end-of-day price' : s.freq === 'weekly' ? 'a weekly reading' : 'a monthly average or reading'}.</p>
+              {s.note && <p className="iv-src-note">{s.note}.</p>}
+              <p className="iv-src-note">Last observation {dfmt(q.last[0], s.freq)}{s.updated ? `; checked ${ago(s.updated)}` : ''}. The value is {s.freq === 'daily' ? 'an end-of-day price' : s.freq === 'weekly' ? 'a weekly reading' : 'a monthly average or reading'}.{s.lag ? ` ${s.lag}.` : ''}</p>
+              {s.stale && <p className="iv-src-note iv-warn">{s.staleReason || 'Not updated by the last data run'}.</p>}
             </Card>
           </div>
         )}
@@ -572,9 +782,9 @@ function Markets({ data, sel, go }) {
 }
 
 // Three insights on the selected series, plus the market view when one is linked.
-function Insights({ s, id, markets, compact, onTech }) {
+function Insights({ s, id, markets, live, compact, onTech }) {
   const list = useMemo(() => insights(s, id), [s, id])
-  const mv = useMemo(() => marketView(id, markets), [id, markets])
+  const mv = useMemo(() => marketView(id, markets, live), [id, markets, live])
   if (!list.length) return null
   const body = (
     <div className={`iv-ins${compact ? ' compact' : ''}`}>
@@ -612,7 +822,7 @@ function Balances({ data }) {
     <div className="iv-stack">
       <div className="iv-row iv-row-3">
         {groups.map(([g, sub]) => (
-          <Card key={g} title={g === 'Stocks' ? 'US oil stocks' : g === 'Trade' ? 'US crude trade' : 'US supply'} sub={`${sub} · week to ${dfmt(b.week)}`}>
+          <Card key={g} title={<>{g === 'Stocks' ? 'US oil stocks' : g === 'Trade' ? 'US crude and product trade' : 'US supply'} <Stale s={b} /></>} sub={`${sub} · week to ${dfmt(b.week)}`}>
             <table className="iv-tbl">
               <thead><tr><th>Series</th><th>Latest</th><th>w/w</th><th>Year ago</th></tr></thead>
               <tbody>
@@ -622,7 +832,7 @@ function Balances({ data }) {
                     <tr key={r.label}>
                       <td>{r.label}<em>{r.unit}</em></td>
                       <td>{fmt(r.cur, u)}</td>
-                      <td><span className={`iv-pill ${sign(r.chg)}`}>{pm(r.chg, u)}</span></td>
+                      <td><span className="iv-pill fl">{pm(r.chg, u)}</span></td>
                       <td className="mut">{fmt(r.yearAgo, u)}</td>
                     </tr>
                   )
@@ -659,7 +869,7 @@ function Macro({ data, go }) {
         if (!q) return null
         const monthly = s.freq === 'monthly'
         return (
-          <Card key={id} title={title} sub={`${s.freq} · ${dfmt(q.last[0], s.freq)}`} className="iv-mini"
+          <Card key={id} title={<>{title} <Stale s={s} /></>} sub={`${s.freq} · as of ${dfmt(q.last[0], s.freq)}`} className="iv-mini"
             action={<button type="button" className="iv-icon-btn" onClick={() => go({ v: 'markets', s: id })} aria-label={`Open ${title} in Markets`}><ArrowUpRight size={16} /></button>}>
             <div className="iv-big"><span className="iv-big-v">{fmt(q.last[1], s.unit)}</span><small className="iv-unit">{unitLabel(s.unit)}</small><Chg v={q.chg} unit={s.unit} vs={q.vs} /></div>
             <TermChart lines={[{ key: id, name: title, data: cut(s.data, monthly ? 36 : 12, monthly) }]} unit={s.unit} monthly={monthly} up={(q.chg ?? 0) >= 0} height={150} />
@@ -681,7 +891,7 @@ function Odds({ data, livePoly }) {
         <div key={g}>
           <h2 className="iv-sec">{g}</h2>
           <div className="iv-grid">
-            {list.map((m) => <OddsCard key={m.id} m={m} live={livePoly.get(m.id)} />)}
+            {list.map((m) => <OddsCard key={m.id} m={m} live={livePoly.get(m.id)} asOf={data.predictions?.updated} />)}
           </div>
         </div>
       ))}
@@ -689,9 +899,9 @@ function Odds({ data, livePoly }) {
   )
 }
 
-function OddsCard({ m, live }) {
+function OddsCard({ m, live, asOf }) {
   const rows = live || m.rows
-  const closes = m.closes && new Date(m.closes).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  const closes = m.closes && new Date(m.closes).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' })
   return (
     <section className="au-card iv-card iv-odds">
       <header className="iv-odds-h">
@@ -722,6 +932,7 @@ function OddsCard({ m, live }) {
       <footer className="iv-odds-f">
         {closes && <span>Closes {closes}</span>}
         {m.volume ? <span>Volume ${Math.round(m.volume / 1000).toLocaleString()}k</span> : null}
+        {!live && asOf && <span>Odds {ago(asOf)}</span>}
       </footer>
     </section>
   )

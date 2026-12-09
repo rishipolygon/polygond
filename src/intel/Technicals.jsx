@@ -27,7 +27,7 @@ export default function Technicals({ data, list, sel, go, Card }) {
         <div className="ta-scr-h"><span>Series</span><span>Trend</span><span>Mom.</span><span>RSI</span><span>Score</span></div>
         {sorted.map((r) => (
           <button key={r.id} type="button" className={`ta-scr-r${sel.id === r.id ? ' on' : ''}`} onClick={() => go({ s: r.id })}>
-            <span className="ta-scr-n"><b>{meta[r.id]?.code}</b><em>{meta[r.id]?.group}</em></span>
+            <span className="ta-scr-n"><b title={meta[r.id]?.name}>{meta[r.id]?.code}</b><em>{meta[r.id]?.group}</em></span>
             <Arrow v={r.trend} />
             <Arrow v={r.mom} />
             <span className={`ta-rsi${r.rsi >= 70 ? ' hot' : r.rsi <= 30 ? ' cold' : ''}`}>{r.rsi?.toFixed(0)}</span>
@@ -83,7 +83,7 @@ function Summary({ a, sel }) {
         <div>
           <span className="iv-tag">Technical summary</span>
           <h2>{sel.name}</h2>
-          <p className="iv-qsub">{a.bulls} bullish · {a.strategies.length - a.bulls - a.bears} neutral · {a.bears} bearish, of {a.strategies.length} strategies</p>
+          <p className="iv-qsub">{a.bulls} long · {a.strategies.length - a.bulls - a.bears} flat · {a.bears} short, of {a.strategies.length} rules{a.anyEdge ? "" : " · no rule has a significant edge"}</p>
         </div>
         <Gauge score={a.score} verdict={a.verdict} tone={a.tone} />
       </div>
@@ -133,8 +133,9 @@ function Gauge({ score, verdict, tone }) {
 function Strategies({ a, unit, Card }) {
   const f = (v) => (a.level ? `${v >= 0 ? '+' : ''}${fmt(v, unit)}` : `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`)
   const span = a.strategies[0]?.bt.periods
+  const costTxt = a.level ? `${fmt(a.cost, unit)} per trade unit` : '5 bp per trade unit'
   return (
-    <Card title="Strategies" sub={`Today's signal and a backtest on this series, about ${Math.round(span / (a.p.yr || 252) * 10) / 10} years, no costs${a.level ? `, in ${unit}` : ''}`}>
+    <Card title="Strategies" sub={`Today's signal and a backtest on this series: all rules over the same ${Math.round(span / (a.p.yr || 252) * 10) / 10} years, cost ${costTxt}${a.level ? `, results in ${unit}` : ''}. t below 2 means the result could be luck.`}>
       <div className="ta-strats">
         {a.strategies.map((s) => (
           <details key={s.id} className={`ta-st ${s.signal > 0 ? 'up' : s.signal < 0 ? 'dn' : 'flat'}`}>
@@ -142,8 +143,8 @@ function Strategies({ a, unit, Card }) {
               <span className="ta-st-fam">{s.family}</span>
               <span className="ta-st-n">{s.name}</span>
               <span className={`ta-sig ${s.signal > 0 ? 'up' : s.signal < 0 ? 'dn' : 'flat'}`}>{s.signal > 0 ? '▲' : s.signal < 0 ? '▼' : '■'} {s.label}</span>
-              <span className="ta-st-bt" title="Strategy result vs buy and hold over the same period">
-                <b className={s.bt.ret >= 0 ? 'up' : 'dn'}>{f(s.bt.ret)}</b><em>vs hold {f(s.bt.hold)}</em>
+              <span className="ta-st-bt" title={`Strategy result vs buy and hold over the same period. Sharpe ${s.bt.sharpe.toFixed(2)}, t-stat ${s.bt.t.toFixed(2)}`}>
+                <b className={s.bt.ret >= 0 ? 'up' : 'dn'}>{f(s.bt.ret)}</b><em>vs hold {f(s.bt.hold)} · t {s.bt.t.toFixed(1)}{s.edge === 'none' ? ' · no edge' : s.edge === 'weak' ? ' · weak' : ''}</em>
               </span>
             </summary>
             <p className="ta-st-why">{s.why}</p>
@@ -152,6 +153,8 @@ function Strategies({ a, unit, Card }) {
               <span><em>Trades</em>{s.bt.trades}</span>
               <span><em>Winning trades</em>{s.bt.winRate == null ? '—' : `${Math.round(s.bt.winRate * 100)}%`}</span>
               <span><em>Worst drawdown</em>{f(s.bt.maxDD)}</span>
+              <span><em>Sharpe (annual)</em>{s.bt.sharpe.toFixed(2)}</span>
+              <span><em>t-statistic</em>{s.bt.t.toFixed(2)}</span>
               <span><em>Time in market</em>{Math.round(s.bt.exposure * 100)}%</span>
             </div>
           </details>

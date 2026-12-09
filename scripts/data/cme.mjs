@@ -68,7 +68,7 @@ export async function futures(since) {
     const curveAt = (d) => maps.map((mp) => mp.get(d))
     const last = dates.at(-1)
     // EIA stopped republishing NYMEX futures after 2024-04-05. Never ship old prices as current.
-    if (!last || Date.now() - Date.parse(last) > 21 * 864e5) throw new Error(`EIA futures stop at ${last}; no current data`)
+    if (!last || Date.now() - Date.parse(last) > 6 * 864e5) throw new Error(`EIA futures stop at ${last}; no current data`)
     const ago = (days) => { const t = Date.parse(last) - days * 864e5; return [...dates].reverse().find((d) => Date.parse(d) <= t) }
     const snaps = [['Latest', last], ['1 week ago', ago(7)], ['1 month ago', ago(30)], ['1 year ago', ago(365)]]
       .filter(([, d]) => d).map(([label, d]) => ({ label, date: d, prices: curveAt(d) }))
@@ -103,11 +103,16 @@ export const COT = [
 ]
 
 // Field names differ by report; find them by pattern.
-const pick = (row, re) => { const k = Object.keys(row).find((x) => re.test(x)); return k ? +row[k] : null }
+const pick = (row, re) => {
+  const k = Object.keys(row).find((x) => re.test(x))
+  const v = k == null || row[k] == null || String(row[k]).trim() === '' ? null : +row[k]
+  return Number.isFinite(v) ? v : null
+}
 
 export async function cot() {
-  const out = []
+  const out = [], errors = []
   for (const c of COT) {
+   try {
     const url = `https://publicreporting.cftc.gov/resource/${c.ds}.json?$where=${encodeURIComponent(`cftc_contract_market_code='${c.code}'`)}&$order=report_date_as_yyyy_mm_dd%20DESC&$limit=160`
     const rows = await get(url, 'json')
     if (!rows?.length) throw new Error(`cot ${c.id}: no rows`)
@@ -127,13 +132,20 @@ export async function cot() {
       long: last.long, short: last.short, net: last.net, oi: last.oi,
       netPctOi: round((last.net / last.oi) * 100, 1),
       chg: prev ? last.net - prev.net : null,
-      // where today's net sits in its 3-year range, 0 = most short, 100 = most long
-      pctile: hi > lo ? Math.round(((last.net - lo) / (hi - lo)) * 100) : 50,
+      // percentile rank of today's net among the last ~3 years of weeks
+      // (0 = most short of the period, 100 = most long)
+      pctile: Math.round((nets.filter((v) => v < last.net).length + 0.5 * (nets.filter((v) => v === last.net).length - 1)) / Math.max(1, nets.length - 1) * 100),
+      // where it sits between the period's low and high
+      rangePos: hi > lo ? Math.round(((last.net - lo) / (hi - lo)) * 100) : 50,
+      weeks: hist.length,
       lo, hi,
       hist: hist.map((r) => [r.date, r.net]),
     })
+   } catch (e) { errors.push(`${c.id}: ${e.message}`) }
   }
+  if (!out.length) throw new Error(errors.join('; '))
   return {
+    errors,
     source: { name: 'CFTC, Commitments of Traders', url: 'https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm' },
     markets: out,
   }
