@@ -68,7 +68,7 @@ const day = (t, off) => new Date((t + (off || 0)) * 1000).toISOString().slice(0,
 export const QUOTES = [
   { id: 'wti', symbol: 'CL=F', name: 'WTI crude oil futures (NYMEX)', code: 'WTI crude', tick: 'CL', unit: 'US$/bbl', d: 2, group: 'Energy' },
   { id: 'brent', symbol: 'BZ=F', name: 'Brent crude oil futures (NYMEX)', code: 'Brent crude', tick: 'BZ', unit: 'US$/bbl', d: 2, group: 'Energy' },
-  { id: 'ng', symbol: 'NG=F', name: 'Henry Hub natural gas futures (NYMEX)', code: 'Natural gas', tick: 'Henry Hub', unit: 'US$/MMBtu', d: 3, group: 'Energy' },
+  { id: 'ng', symbol: 'NG=F', name: 'Henry Hub natural gas futures (NYMEX)', code: 'Natural gas', tick: 'NG', unit: 'US$/MMBtu', d: 3, group: 'Energy' },
   { id: 'rb', symbol: 'RB=F', name: 'RBOB gasoline futures (NYMEX)', code: 'Gasoline', tick: 'RBOB', unit: 'US$/gal', d: 4, group: 'Energy' },
   { id: 'ho', symbol: 'HO=F', name: 'ULSD diesel futures (NYMEX)', code: 'Diesel', tick: 'ULSD', unit: 'US$/gal', d: 4, group: 'Energy' },
   { id: 'ttf', symbol: 'TTF=F', name: 'Dutch TTF natural gas futures (ICE Endex)', code: 'European gas', tick: 'TTF', unit: '€/MWh', d: 2, group: 'Energy' },
