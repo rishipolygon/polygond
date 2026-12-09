@@ -910,3 +910,8 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
 @media (max-width: 560px) { .iv-cmp-pick { grid-template-columns: 1fr; } }
 .iv-cmp .tc-tag rect, .iv-cmp .tc-tag.dn rect { fill: var(--cmp-a); }
 .iv-cmp .tc-lastline { stroke: var(--cmp-a); }
+/* Hyperliquid-driven live cards: a pulsing dot */
+.iv-hl { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--flare) !important; font-weight: 600; }
+.iv-hl i { width: 6px; height: 6px; border-radius: 50%; background: var(--flare); animation: iv-hl-pulse 1.6s ease-in-out infinite; }
+@keyframes iv-hl-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .iv-hl i { animation: none; } }
