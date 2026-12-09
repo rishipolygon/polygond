@@ -222,15 +222,20 @@
 .iv-list-card { position: sticky; top: 6rem; max-height: calc(100vh - 7rem); overflow: auto; gap: 0.4rem; padding: 1.1rem 0.8rem; }
 .iv-list-card .iv-card-h { padding: 0 0.5rem; }
 .iv-grp h3 { margin: 0.8rem 0.6rem 0.3rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.iv-li { display: grid; grid-template-columns: 1fr auto 4.4rem; align-items: center; gap: 0.5rem; width: 100%; padding: 0.55rem 0.7rem; border: 0; border-radius: 0.9rem; background: none; font: inherit; font-size: 0.86rem; color: var(--au-text-2); text-align: left; cursor: pointer; transition: background 0.15s ease; }
+.iv-li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 0.75rem; row-gap: 0.05rem; align-items: baseline; width: 100%; padding: 0.55rem 0.75rem; border: 0; border-radius: 0.9rem; background: none; font: inherit; font-size: 0.86rem; color: var(--au-text-2); text-align: left; cursor: pointer; transition: background 0.15s ease; }
 .iv-li:hover { background: var(--au-hover); }
 .iv-li.on { background: var(--au-solid); color: var(--au-solid-fg); box-shadow: var(--au-solid-shadow); }
 .iv-li.on .iv-li-n b, .iv-li.on .iv-li-v, .iv-li.on .iv-li-c, .iv-li.on em { color: inherit !important; }
-.iv-li-n { min-width: 0; }
-.iv-li-n b { display: block; font-weight: 600; color: var(--au-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.iv-li-n em { display: block; margin-top: 0.05rem; font-style: normal; font-size: 0.68rem; color: var(--muted); }
-.iv-li-v { font-weight: 500; color: var(--au-ink-2); }
-.iv-li-c { text-align: right; font-size: 0.78rem; font-weight: 600; }
+/* name on the left across both rows; price over change on the right, so names get the width */
+.iv-li-n { grid-row: 1 / 3; align-self: center; min-width: 0; }
+.iv-li-n b { display: block; font-weight: 600; color: var(--au-ink-2); line-height: 1.25; overflow-wrap: anywhere; }
+.iv-li-n em { display: block; margin-top: 0.1rem; font-style: normal; font-size: 0.68rem; color: var(--muted); }
+.iv-li-v { grid-column: 2; text-align: right; font-weight: 600; color: var(--au-ink-2); white-space: nowrap; }
+.iv-li-c { text-align: right; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+.iv-li > .iv-li-c { grid-column: 2; font-size: 0.74rem; }
+.iv-list-card .iv-card-h { flex-wrap: nowrap; }
+.iv-list-card .iv-card-h > div:first-child { flex: 1 1 auto; }
+.iv-list-card { scrollbar-width: thin; scrollbar-color: var(--au-border) transparent; }
 .iv-qhead { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
 .iv-tag { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; background: var(--au-soft); color: var(--flare); font-size: 0.72rem; font-weight: 700; }
 .iv-qname { margin-top: 0.5rem; font-size: 1.7rem; font-weight: 500; letter-spacing: -0.035em; color: var(--au-ink-2); }
@@ -1214,7 +1219,8 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
 .iv-card-h > .iv-card-acts, .iv-card-h > .iv-exp, .iv-card-h > .iv-seg, .iv-card-h > button { flex: none; }
 .iv-card-h > .iv-card-acts { flex: 0 1 auto; min-width: 0; max-width: 100%; flex-wrap: nowrap; }
 .iv-card-acts > .iv-seg { min-width: 0; flex: 0 1 auto; }
-.iv-card-acts > .iv-exp { flex: none; }
+.iv-card-acts > .iv-exp, .iv-card-acts > button { flex: none; }
+.iv-icon-btn { flex-shrink: 0; aspect-ratio: 1; }
 .pl-detail .iv-card-h { flex-wrap: nowrap; }
 .pl-detail .iv-card-h > div:first-child { flex: 1 1 auto; }
 @media (max-width: 640px) {

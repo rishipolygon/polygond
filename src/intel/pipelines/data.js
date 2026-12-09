@@ -169,7 +169,7 @@ export const PIPES = [
   {
     id: 'cochin', name: 'Cochin', short: 'Cochin', operator: 'Kinder Morgan (US), Pembina (Canada)', kind: 'dil', status: 'operating',
     carries: 'Condensate, flowing north', cap: 110, capacity: 'about 110,000 b/d', km: 'about 3,000 km',
-    path: ['chicago', [-91.0, 42.6], [-94.8, 44.7], [-99.0, 47.3], [-101.1, 49.0], [-105.5, 51.0], 'kerrobert', 'ftsask'], off: 2.4,
+    path: ['chicago', [-91.0, 42.6], [-94.8, 44.7], [-99.0, 47.3], [-101.1, 49.0], [-105.5, 51.0], 'kerrobert', 'ftsask'], off: 2.4, from: 'Kankakee, Illinois',
     desk: ['The other US diluent supply line into Alberta, from Kankakee, Illinois to Fort Saskatchewan.'],
   },
   {
@@ -272,9 +272,11 @@ export const fromHub = (p) => hubsOf(p)[0] || null
 export const toHub = (p) => hubsOf(p).at(-1) || null
 
 // Other lines that meet this one: they share a hub. Returns [{ pipe, at: [hubs] }].
+// Liquids lines (crude, diluent) connect with liquids, gas with gas: a shared city is not a hand-off.
+const fam = (k) => (k === 'gas' ? 'gas' : 'liquid')
 export function connections(p) {
   const mine = new Set(hubsOf(p).map((h) => h.id))
-  return PIPES.filter((q) => q !== p).map((q) => ({ pipe: q, at: hubsOf(q).filter((h) => mine.has(h.id)) })).filter((x) => x.at.length)
+  return PIPES.filter((q) => q !== p && fam(q.kind) === fam(p.kind)).map((q) => ({ pipe: q, at: hubsOf(q).filter((h) => mine.has(h.id)) })).filter((x) => x.at.length)
 }
 // the lines through a hub
 export const pipesAt = (hubId) => PIPES.filter((p) => p.path.includes(hubId))
