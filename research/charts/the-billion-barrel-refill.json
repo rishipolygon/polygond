@@ -1,0 +1,8 @@
+[
+ {"title":"The forecast refill is more than three times the size of the hole","subtitle":"Million barrels, from EIA's quarterly world supply and demand balance","source":"EIA December 2026 STEO balance as reported by Rigzone; Polygon calculation","note":"Each bar is the daily surplus or deficit times the days in the period. Drained: Q2 and Q3 2026. Rebuilt: Q4 2026 and Q1 2027.",
+  "spec":{"type":"hbar","data":[{"label":"Drained, Apr to Sep 2026","value":401,"display":"401"},{"label":"Rebuilt by end of Mar 2027","value":368,"display":"368"},{"label":"Surplus in all of 2025","value":613,"display":"613"},{"label":"Forecast surplus, 2027","value":1391,"display":"1,391"}],"highlight":3}},
+ {"title":"The surplus keeps growing after the hole is filled","subtitle":"World oil production minus demand, million barrels a day, EIA December forecast","source":"EIA December 2026 STEO balance as reported by Rigzone","note":"2025 is the full-year average. Q4 2026 onward are EIA estimates and forecasts.",
+  "spec":{"type":"bar","data":[{"label":"2025","value":1.68},{"label":"Q4 26","value":1.21},{"label":"Q1 27","value":2.85},{"label":"Q2 27","value":3.91},{"label":"Q3 27","value":3.83},{"label":"Q4 27","value":4.65}],"highlight":5,"decimals":2}},
+ {"title":"Brent has already fallen $28 from its October average","subtitle":"Brent spot price, monthly average, dollars a barrel, 2026","source":"EIA via FRED (series DCOILBRENTEU); Polygon monthly averages","note":"Averages of daily prices. November 2026 is the last full month.",
+  "spec":{"type":"line","data":{"x":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov"],"series":[{"name":"Brent","values":[66.6,70.9,103.1,117.3,107.1,85.4,83.8,91.1,114.2,123.9,95.7],"highlight":true}]}}}
+]

@@ -714,7 +714,25 @@ function PaperGigawatts() {
   )
 }
 
+// The billion barrel refill: one drained tank beside a row filled past the usual line.
+function BillionBarrelRefill() {
+  const tops = [292, 150, 138, 126, 114]
+  return (
+    <Frame>
+      <line x1="60" y1="170" x2="740" y2="170" stroke="currentColor" strokeWidth="2.4" strokeDasharray="9 8" />
+      <line x1="60" y1="350" x2="740" y2="350" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      {tops.map((y, i) => (
+        <g key={i}>
+          <rect x={100 + i * 128} y="100" width="88" height="250" fill="none" stroke="currentColor" strokeOpacity={i === 0 ? 0.45 : 1} strokeWidth="1.8" />
+          <rect x={100 + i * 128} y={y} width="88" height={350 - y} fill="currentColor" fillOpacity={i === 0 ? 0.2 : 0.88} />
+        </g>
+      ))}
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-billion-barrel-refill': BillionBarrelRefill,
   'the-paper-gigawatts': PaperGigawatts,
   'the-ready-megawatts': ReadyMegawatts,
   'the-token-economy': TokenEconomy,
