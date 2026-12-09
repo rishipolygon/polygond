@@ -82,8 +82,9 @@ export const HL_MS = 3_000
 export function useHyperliquid(live) {
   const [hl, setHl] = useState(null)
   const anchors = useRef(new Map()) // `${coin}@${time}` → { v, at }; a miss is retried after a minute
-  const liveRef = useRef(live)
-  useEffect(() => { liveRef.current = live }, [live])
+  const liveRef = useRef(live), tickRef = useRef(null)
+  // first data load: ask Hyperliquid at once instead of waiting for the next tick
+  useEffect(() => { const first = !liveRef.current && live; liveRef.current = live; if (first) tickRef.current?.() }, [live])
   useEffect(() => {
     let alive = true, busy = false, fails = 0, wait = 0
     async function tick() {
@@ -116,6 +117,7 @@ export function useHyperliquid(live) {
         busy = false
       }
     }
+    tickRef.current = tick
     tick()
     const id = setInterval(tick, HL_MS)
     return () => { alive = false; clearInterval(id) }
