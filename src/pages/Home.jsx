@@ -59,7 +59,7 @@ export default function Home() {
         {latest && (
           <div className="au-hero-stat" aria-hidden="true">
             <FileText size={15} />
-            <span>{posts.length} research notes · {explainers.length} explainers · 30+ live series</span>
+            <span>{posts.length} research notes · {explainers.length} explainers · 40+ live series</span>
           </div>
         )}
       </section>
@@ -139,11 +139,11 @@ export default function Home() {
             </Link>
             <Link to="/polygon-intel" className="au-card hm-way hm-way-live">
               <span className="au-icon"><Activity size={22} /></span>
-              <span className="hm-way-count">30+ series · live odds</span>
+              <span className="hm-way-count">40+ series · live prices</span>
               <h3>Polygon Intel</h3>
               <p>
-                A live terminal for prices, spreads, balances, rates and market odds, with three
-                insights on every series. Pick your topics and it builds your dashboard.
+                A live terminal for prices, forward curves, spreads, balances, rates and market odds, with
+                technicals and three insights on every series. Pick your topics and it builds your dashboard.
               </p>
               <span className="au-topic-foot">Open Polygon Intel <ArrowRight size={15} /></span>
             </Link>

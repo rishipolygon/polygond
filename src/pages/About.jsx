@@ -30,7 +30,7 @@ const FAQ = [
   },
   {
     q: 'What is Polygon Intel?',
-    a: 'Our live market terminal. It shows prices, spreads, balances, rates, FX and prediction-market odds on one screen, with three insights on every series and a dashboard built from the topics you pick. It is free during early access.',
+    a: 'Our live market terminal. It shows live prices, forward curves, spreads, balances, rates, FX and prediction-market odds on one screen, with technicals, a netback calculator, three insights on every series and a dashboard built from the topics you pick. It is free during early access.',
   },
   {
     q: 'Where do the numbers come from?',
@@ -54,7 +54,7 @@ export default function About() {
     { v: posts.length, l: 'Research notes' },
     { v: explainers.length, l: 'Explainers' },
     { v: PILLARS.length, l: 'Coverage areas' },
-    { v: '30+', l: 'Live series in Intel' },
+    { v: '40+', l: 'Live series in Intel' },
     first && { v: new Date(first.date).getUTCFullYear(), l: 'Publishing since' },
   ].filter(Boolean)
 
@@ -115,10 +115,10 @@ export default function About() {
               <h3>Polygon Intel</h3>
               <p>
                 A live terminal for crude, heavy oil, refining, gas, FX, rates and macro, with
-                Kalshi and Polymarket odds next to the prices. Three insights on every series, and a
+                Kalshi and Polymarket odds next to the prices. Forward curves, technicals, three insights on every series, and a
                 dashboard built from your topics.
               </p>
-              <span className="au-topic-foot">30+ series · open Polygon Intel <ArrowRight size={15} /></span>
+              <span className="au-topic-foot">40+ series · open Polygon Intel <ArrowRight size={15} /></span>
             </Link>
           </div>
         </div>
