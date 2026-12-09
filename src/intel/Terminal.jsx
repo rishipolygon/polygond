@@ -100,7 +100,7 @@ const NO_PCT = new Set([...LEVELS, 'vix'])
 const VIEW_SEARCH = [
   { v: 'balances', code: 'Balances', name: 'US oil stocks, Cushing, SPR, imports, exports, production, refinery runs, gas storage', group: 'View' },
   { v: 'odds', code: 'Odds', name: 'Prediction markets: Fed, CPI, recession, oil and gasoline odds', group: 'View' },
-  { v: 'cme', code: 'CME', name: 'WTI calendar-month average, forward months, strips, settlements, monthly contracts, netback and unit converter', group: 'View' },
+  { v: 'cme', code: 'CMA', name: 'WTI calendar-month average (CMA), forward months, strips, settlements, monthly contracts, netback and unit converter', group: 'View' },
   { v: 'technicals', code: 'Technicals', name: 'Signals, RSI, MACD, moving averages, backtests', group: 'View' },
   { v: 'macro', code: 'Macro', name: 'Rates, FX, sentiment, inflation expectations', group: 'View' },
   { v: 'overview', code: 'Live prices', name: 'Live futures, FX and yields; forward curves, backwardation, calendar spreads', group: 'View' },
@@ -111,7 +111,7 @@ const VIEWS = [
   ['overview', 'Overview'],
   ['markets', 'Markets'],
   ['technicals', 'Technicals'],
-  ['cme', 'CME'],
+  ['cme', 'CMA'],
   // Outlook is switched off for now (Outlook.jsx keeps the code)
   ['balances', 'Balances'],
   ['macro', 'Macro'],
