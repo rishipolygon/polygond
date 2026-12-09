@@ -76,9 +76,8 @@ export default function Cme({ data, Card, Seg }) {
           <Tile live={lc.hl} label={`Front · ${keyShort(view.book.front)}`} v={front?.live} u={u} sub={<>{pmv(front?.live - front?.settle, u)} vs settle {fmt(front?.settle, u)}</>} />
           <Tile label={`${keyShort(thisM.plan.near)} expires`} v={null} text={day(thisM.plan.expiry)} sub={`${thisM.plan.nNear} days on ${keyShort(thisM.plan.near)}, ${thisM.plan.nNext} on ${keyShort(thisM.plan.next)}`} />
         </div>
-        <Card title={<>WTI calendar-month average, {keyName(cur)} <LiveTag on={lc.hl} /></>} sub="Each day's price and the average so far. Days to the right of the line are projected at the live prices, and move with them.">
-          <LineChart unit={u} labels={thisM.rows.map((r) => day(r.d).replace(/^\w+, /, ''))} split={split > 0 ? split : null} splitLabel="projected" mark={split >= 0 ? split : null}
-            series={[{ name: 'Daily price', cls: 'a', values: thisM.rows.map((r) => r.v) }, { name: 'Average so far', cls: 'b', values: thisM.rows.map((r) => r.avg) }]} />
+        <Card title={<>WTI calendar-month average, {keyName(cur)} <LiveTag on={lc.hl} /></>} sub="Settled days are locked. Today is the live price. The days still to come are priced at the live curve, so the projected average moves with the market.">
+          <MonthChart m={thisM} lc={lc} front={front} today={now.ymd} u={u} />
           <Fold label="Day-by-day table">
             <DayTable rows={thisM.rows} cad={cad} u={u} />
           </Fold>
@@ -141,6 +140,91 @@ export default function Cme({ data, Card, Seg }) {
       </>}
 
       {tab === 'settle' && <Settlements data={data} Card={Card} Seg={Seg} book={view.book} />}
+    </div>
+  )
+}
+
+// The month in one chart: locked settles, today live (with the session's range and the prior settle),
+// the days still to come at live prices, and the average so far running into the projected average.
+function MonthChart({ m, lc, front, today, u }) {
+  const [hov, setHov] = useState(null)
+  const rows = m.rows, n = rows.length
+  const ti = rows.findIndex((r) => r.kind !== 'settled' && r.kind !== 'missing') // first open day: today, or the next session
+  const priced = rows.filter((r) => r.v != null)
+  if (priced.length < 2) return <p className="iv-empty">Not enough prices to draw.</p>
+  const t = ti >= 0 ? rows[ti] : null
+  const isToday = t?.d === today
+  // today's range and prior settle, when the live quote is the contract that prices today
+  const q = lc.frontLive, onFront = t && lc.anchor && lc.anchor.ym === t.key
+  const hi = isToday && onFront && q?.high != null ? Math.max(q.high, t.v) : null, lo = isToday && onFront && q?.low != null ? Math.min(q.low, t.v) : null
+  const prevSettle = t ? (t.key === front?.ym ? front.settle : lc.by.get(t.key)?.settle) ?? null : null
+  const roll = rows.findIndex((r) => r.key !== m.plan.near)
+  const W = 1100, H = 400, P = { l: 14, r: 150, t: 34, b: 40 }
+  const all = [...priced.flatMap((r) => [r.v, r.avg]), hi, lo, prevSettle, m.settledAvg, m.proj].filter((v) => v != null)
+  const mn = Math.min(...all), mx = Math.max(...all), pad = (mx - mn) * 0.12 || 1
+  const step = (W - P.l - P.r) / n
+  const x = (i) => P.l + step * (i + 0.5)
+  const y = (v) => P.t + (1 - (v - mn + pad) / (mx - mn + 2 * pad)) * (H - P.t - P.b)
+  const line = (f, from, to) => { let d = '', pen = false; for (let i = Math.max(0, from); i < Math.min(n, to); i++) { const v = f(rows[i]); if (v == null) { pen = false; continue } d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`; pen = true } return d }
+  const end = ti < 0 ? n : ti
+  const last = rows[n - 1]
+  // labels at the right edge, kept apart
+  const tags = [
+    { k: 'avg', cls: 'b', top: ti < 0 ? 'Month average' : 'Projected average', v: last.avg },
+    ...(ti >= 0 && last.v != null ? [{ k: 'px', cls: 'a', top: `${last.contract} live`, v: last.v }] : []),
+  ].map((g) => ({ ...g, y: y(g.v) })).sort((p, q2) => p.y - q2.y)
+  if (tags[1] && tags[1].y - tags[0].y < 34) { const mid = (tags[0].y + tags[1].y) / 2; tags[0].y = mid - 17; tags[1].y = mid + 17 }
+  const move = (e) => { const r = e.currentTarget.getBoundingClientRect(); const fx = ((e.clientX - r.left) / r.width) * W; setHov(Math.max(0, Math.min(n - 1, Math.floor((fx - P.l) / step)))) }
+  const dnum = (d) => +d.slice(8)
+  const h = hov != null ? rows[hov] : null
+  const KINDS = { settled: 'Settled, locked', 'live front': hov === ti && isToday ? 'Today, live' : 'Projected at the live price', 'next contract': 'Projected at the live price', missing: 'No close in the data' }
+  return (
+    <div className="cme-chart cme-month">
+      <div className="cme-legend">
+        <span><i className="a" /><b className="cme-k-dot" />Settled, locked</span>
+        <span><b className="cme-k-live" />{isToday ? 'Today, live' : 'Next session, live'}</span>
+        <span><i className="a dash" />Days to come, at live prices</span>
+        <span><i className="b" />Average so far</span>
+        <span><i className="b dash" />Projected average</span>
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Calendar-month average: settled days, today's live price and the projected days" onMouseMove={move} onMouseLeave={() => setHov(null)} onTouchStart={(e) => e.touches[0] && move({ currentTarget: e.currentTarget, clientX: e.touches[0].clientX })}>
+        {ti >= 0 && <rect x={P.l + step * (ti + 1)} y={P.t} width={Math.max(0, step * (n - ti - 1))} height={H - P.t - P.b} className="zone-proj" />}
+        {ti >= 0 && <rect x={P.l + step * ti} y={P.t} width={step} height={H - P.t - P.b} className="zone-today" />}
+        {[0, 1 / 3, 2 / 3, 1].map((f) => { const v = mn - pad + f * (mx - mn + 2 * pad); return <g key={f}><line x1={P.l} x2={W - P.r} y1={y(v)} y2={y(v)} className="grid" /><text x={P.l + 4} y={y(v) - 5} className="ax">{fmt(v, u)}</text></g> })}
+        {end > 0 && <text x={P.l + (step * end) / 2} y={P.t - 12} className="zone-l" textAnchor="middle">{end} settled</text>}
+        {ti >= 0 && <text x={x(ti)} y={P.t - 12} className="zone-l on" textAnchor="middle">{isToday ? 'Today' : 'Next'}</text>}
+        {ti >= 0 && n - ti - 1 > 1 && <text x={P.l + step * (ti + 1) + (step * (n - ti - 1)) / 2} y={P.t - 12} className="zone-l" textAnchor="middle">{n - ti - 1} to come, projected</text>}
+        {roll > 0 && roll > ti && <g><line x1={P.l + step * roll} x2={P.l + step * roll} y1={P.t} y2={H - P.b} className="split" /><text x={P.l + step * roll + 6} y={H - P.b - 8} className="ax">{keyShort(m.plan.next)} from here</text></g>}
+        {m.settledAvg != null && end > 1 && <g><line x1={P.l} x2={P.l + step * end} y1={y(m.settledAvg)} y2={y(m.settledAvg)} className="ref" /></g>}
+        {/* average: solid through the settled days, dashed into the projection */}
+        <path d={line((r) => r.avg, 0, end)} className="ln b" />
+        {ti >= 0 && <path d={line((r) => r.avg, Math.max(0, ti - 1), n)} className="ln b dash" />}
+        {/* daily price: solid settles, dashed from the last settle through today and the days to come */}
+        <path d={line((r) => r.v, 0, end)} className="ln a" />
+        {ti >= 0 && <path d={line((r) => r.v, Math.max(0, ti - 1), n)} className="ln a dash thin" />}
+        {rows.map((r, i) => (i < end && r.v != null ? <circle key={r.d} cx={x(i)} cy={y(r.v)} r="4.5" className="dot a" /> : null))}
+        {rows.map((r, i) => (i > ti && ti >= 0 && r.v != null ? <circle key={r.d} cx={x(i)} cy={y(r.v)} r="3" className="dot-o" /> : null))}
+        {hi != null && lo != null && <g className="rng"><line x1={x(ti)} x2={x(ti)} y1={y(hi)} y2={y(lo)} /><line x1={x(ti) - 7} x2={x(ti) + 7} y1={y(hi)} y2={y(hi)} /><line x1={x(ti) - 7} x2={x(ti) + 7} y1={y(lo)} y2={y(lo)} /></g>}
+        {isToday && prevSettle != null && <line x1={x(ti) - step * 0.4} x2={x(ti) + step * 0.4} y1={y(prevSettle)} y2={y(prevSettle)} className="prev" />}
+        {t?.v != null && <g className="cme-mark"><circle cx={x(ti)} cy={y(t.v)} r="11" className="halo" /><circle cx={x(ti)} cy={y(t.v)} r="6" className="dot live" /></g>}
+        {tags.map((g) => <g key={g.k}><line x1={x(n - 1) + 6} x2={W - P.r + 10} y1={y(g.v)} y2={g.y} className={`lead ${g.cls}`} /><text x={W - P.r + 14} y={g.y - 3} className="tag-t">{g.top}</text><text x={W - P.r + 14} y={g.y + 14} className={`tag-v ${g.cls}`}>{fmt(g.v, u)}</text></g>)}
+        {rows.map((r, i) => <text key={r.d} x={x(i)} y={H - 16} className={`ax${i === ti ? ' on' : ''}`} textAnchor="middle">{dnum(r.d)}</text>)}
+        {hov != null && <line x1={x(hov)} x2={x(hov)} y1={P.t} y2={H - P.b} className="cross" />}
+      </svg>
+      <div className="cme-month-key">
+        {t?.v != null && <span className="live"><em>{isToday ? 'Today, live' : 'Next session, live'} · {t.contract}</em><b>{fmt(t.v, u)}</b>{prevSettle != null && <small className={sg(Math.round((t.v - prevSettle) * 100))}>{pmv(t.v - prevSettle, u)} vs settle {fmt(prevSettle, u)}</small>}</span>}
+        {hi != null && lo != null && <span><em>Today's range</em><b>{fmt(lo, u)} – {fmt(hi, u)}</b></span>}
+        <span><em>Settled average, {m.nSettled} {m.nSettled === 1 ? 'day' : 'days'}</em><b>{fmt(m.settledAvg, u)}</b></span>
+        <span><em>Projected month average</em><b>{fmt(m.proj, u)}</b>{m.projSettle != null && <small className={sg(Math.round((m.proj - m.projSettle) * 100))}>{pmv(m.proj - m.projSettle, u)} vs settles</small>}</span>
+      </div>
+      {h && (
+        <div className="cme-tip" style={{ left: `${Math.min(74, Math.max(2, (x(hov) / W) * 100))}%` }}>
+          <b>{day(h.d)}</b>
+          <span>{KINDS[h.kind]}<em>{h.contract}</em></span>
+          <span><i className="a" />Price<em>{fmt(h.v, u)}</em></span>
+          <span><i className="b" />{h.kind === 'settled' ? 'Average so far' : 'Average, projected'}<em>{fmt(h.avg, u)}</em></span>
+        </div>
+      )}
     </div>
   )
 }
@@ -300,7 +384,7 @@ function Settlements({ data, Card, Seg, book }) {
       <div className="cme-setfoot">
         <p className="iv-src-note">{cme
           ? <>Official CME Group settlements for {day(tradeDate)}.</>
-          : <>NYMEX (CME Group) daily settlement prices, as carried in Yahoo Finance's contract data. A day is added once its session has closed (5 p.m. New York), when the settlement has replaced the last trade. Open, high, low and volume are that session's, where the month traded. Open interest is not in this feed.</>}</p>
+          : <>End-of-day NYMEX contract prices from Yahoo Finance, which track the official CME settlement and can differ from it by a cent or two. A day is added once its session has closed (5 p.m. New York). Open, high, low and volume are that session's, where the month traded. Open interest is not in this feed.</>}</p>
         <button type="button" className="iv-link" onClick={csv}><Download size={14} /> Download CSV</button>
       </div>
       {id === 'wti' && c?.points?.length > 0 && <Fold label="WTI contracts by quarter"><Quarters curve={c} front={book} /></Fold>}
