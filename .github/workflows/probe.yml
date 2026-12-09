@@ -1,0 +1,25 @@
+name: probe
+on: { push: { branches: ['claude/probe-**'] } }
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          H='content-type: application/json'
+          O='Origin: https://polygond.com'
+          echo "== HL allMids xyz (headers)"; curl -s -D - -o /tmp/xyz.json -X POST https://api.hyperliquid.xyz/info -H "$H" -H "$O" -d '{"type":"allMids","dex":"xyz"}' | grep -i -E "^HTTP|access-control"
+          python3 -c "import json;d=json.load(open('/tmp/xyz.json'));print(len(d));print({k:v for k,v in d.items()})" | head -c 3000; echo
+          echo "== HL perpDexs"; curl -s -X POST https://api.hyperliquid.xyz/info -H "$H" -d '{"type":"perpDexs"}' | python3 -c "import json,sys;d=json.load(sys.stdin);print([x and x.get('name') for x in d])"
+          for dex in flx km cash vntl hyna; do echo "== HL $dex"; curl -s -X POST https://api.hyperliquid.xyz/info -H "$H" -d "{\"type\":\"allMids\",\"dex\":\"$dex\"}" | head -c 1500; echo; done
+          echo "== HL metaAndAssetCtxs xyz (oracle/mark for CL)"; curl -s -X POST https://api.hyperliquid.xyz/info -H "$H" -d '{"type":"metaAndAssetCtxs","dex":"xyz"}' | python3 -c "
+          import json,sys
+          m,c=json.load(sys.stdin)
+          for u,x in zip(m['universe'],c):
+            print(u['name'], 'mark',x.get('markPx'),'oracle',x.get('oraclePx'),'vol24',x.get('dayNtlVlm'),'oi',x.get('openInterest'))
+          " | head -80
+          echo "== Pyth hermes no key"; curl -s -D - -o /tmp/p.json "https://hermes.pyth.network/v2/price_feeds?query=WTI&asset_type=commodities" -H "$O" | grep -i -E "^HTTP|access-control"; head -c 1500 /tmp/p.json; echo
+          echo "== Pyth hermes latest"; curl -s -o /tmp/p2.json -w "%{http_code}\n" "https://hermes.pyth.network/v2/updates/price/latest?ids[]=0xe62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43"; head -c 600 /tmp/p2.json; echo
+          echo "== Pyth benchmarks/insights"; curl -s -o /dev/null -w "%{http_code}\n" "https://benchmarks.pyth.network/v1/shims/tradingview/symbols?symbol=Commodities.USOILSPOT"
+          echo "== Kalshi WTI perp public"; curl -s -o /tmp/k.json -w "%{http_code}\n" "https://api.elections.kalshi.com/trade-api/v2/markets?series_ticker=KXWTIFUTURE&limit=5"; head -c 800 /tmp/k.json; echo
+          echo "== Coinbase intl GOLD-PERP"; curl -s -o /tmp/c.json -w "%{http_code}\n" "https://api.international.coinbase.com/api/v1/instruments/GOLD-PERP/quote"; head -c 500 /tmp/c.json; echo
+          echo "== Binance FX/gold?"; curl -s -D - -o /tmp/b.json "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=XAUUSDT" -H "$O" | grep -i -E "^HTTP|access-control"; head -c 300 /tmp/b.json; echo
