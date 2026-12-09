@@ -28,6 +28,8 @@ jobs:
         continue-on-error: true
       - run: npm run data
       - run: node scripts/data/check.mjs
+      - run: node scripts/data/hl_check.mjs
+        continue-on-error: true
       - uses: actions/upload-artifact@v4
         with:
           name: dashboard-json
