@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, LogOut, Search, SlidersHorizontal, UserRound, Volume2, VolumeX } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ChevronDown, LogOut, Search, SlidersHorizontal, UserRound, Volume2, VolumeX } from 'lucide-react'
 import { useAuth } from './auth.jsx'
 import Mark from '../components/Mark.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
@@ -302,10 +302,7 @@ export default function Terminal() {
           <p><b>Not investment advice.</b> Polygon Intel gives general market information only. It is not a recommendation to buy, sell or hold
             any security, commodity or contract. Insights and technical signals are statistics and rules applied to past data, not forecasts. Prediction-market odds are what traders
             on those platforms price, not our view. Talk to a registered adviser before you act.</p>
-          <p>Live futures, FX and yield quotes come from Yahoo Finance (futures delayed about 10 minutes), read every 15 minutes on weekdays.
-            WTI, Brent, natural gas, diesel, gold, the S&amp;P 500 and the euro then update every 3 seconds: the Yahoo price is moved by the change since then in the
-            matching Hyperliquid contract, which trades around the clock. That is an estimate of the futures price, not an exchange quote. Spot prices from FRED and EIA lag about a week; Alberta data are monthly
-            averages. Treasury, Bank of Canada and ECB rates are same-day official fixes. Polymarket odds refresh live. Each value shows its own date; stale values are marked.</p>
+          <Notes view={view} data={data} />
           <p className="iv-fine-links"><Link to="/disclaimer">Disclaimer</Link><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link></p>
         </div>
       </main>
@@ -322,6 +319,46 @@ export default function Terminal() {
           onSave={async (list) => { await saveInterests(list); setEditing(false); go({ v: 'overview' }) }} />
       )}
     </div>
+  )
+}
+
+// Sources and notes for the view on screen, folded at the foot of every tab
+const uniq = (list) => { const seen = new Set(); return list.filter((x) => x?.name && !seen.has(x.name) && seen.add(x.name)) }
+const NOTES = {
+  prices: ['Live futures, FX and yield quotes come from Yahoo Finance (futures delayed about 10 minutes), read every 15 minutes on weekdays.',
+    'WTI, Brent, natural gas, diesel, gold, the S&P 500 and the euro then update every 3 seconds: the Yahoo price is moved by the change since then in the matching Hyperliquid contract, which trades around the clock. That is an estimate of the futures price, not an exchange quote.',
+    'Spot prices from FRED and EIA lag about a week. Alberta data are monthly averages. Treasury, Bank of Canada and ECB rates are same-day official fixes.',
+    'Each value shows its own date; stale values are marked.'],
+  technicals: ['Signals are rules applied to past daily prices, with a backtest for each. A rule with a short history or a weak record counts for less in the score.',
+    'They describe the past. They are not forecasts.'],
+  cme: ['Contract prices: Yahoo Finance (NYMEX, about 10 minutes delayed), read every 15 minutes. The front WTI month moves every 3 seconds when the Hyperliquid feed is on.',
+    'Settled days use end-of-day closes, which can differ from the official CME settlement by a cent or two. Open interest is not in the free source.',
+    'Calendar-month average: each trading day prices on the prompt WTI contract, which rolls on the contract\'s last trading day. Forward months blend their two contracts by trading days.',
+    'Expiry dates follow CME rules and US exchange holidays; a one-off exchange closure is not included.',
+    'Conversions: 1 MMBtu = 1.055056 GJ · 1 MWh = 3.412142 MMBtu · 1 m³ = 6.2898 bbl. C$ values use live USD/CAD.'],
+  balances: ['The EIA publishes oil data on Wednesdays and gas storage on Thursdays. Stocks are in millions of barrels; flows in thousands of barrels a day.'],
+  odds: ['Odds are what traders on Kalshi and Polymarket price, not our view. Polymarket odds refresh live; Kalshi with each data run.'],
+}
+function Notes({ view, data }) {
+  if (!data) return null
+  const ser = (ids) => (ids ? ids.map((id) => data.series[id]) : Object.values(data.series)).filter((x) => x?.data?.length).map((x) => x.source)
+  const fut = Object.values(data.futures || {}).map((f) => f.source)
+  const src = uniq(
+    view === 'cme' ? [...fut, data.settlements?.source, ...ser(['cad_usd', 'wcs_wti', 'hh_ab'])]
+      : view === 'balances' ? [data.balance?.source, data.storage?.source]
+        : view === 'odds' ? (data.predictions?.markets || []).map((m) => ({ name: m.venue, url: m.venue === 'Kalshi' ? 'https://kalshi.com' : 'https://polymarket.com' }))
+          : view === 'macro' ? ser(MACRO.map(([id]) => id))
+            : [...ser(), ...fut])
+  const notes = [...(NOTES[view] || []), ...(view === 'cme' || view === 'balances' || view === 'odds' ? [] : NOTES.prices)]
+  return (
+    <details className="iv-notes">
+      <summary>Sources and notes <ChevronDown size={15} /></summary>
+      <div className="iv-notes-body">
+        {src.length > 0 && <><h3>Sources</h3><ul>{src.map((x) => <li key={x.name}><a href={x.url} target="_blank" rel="noopener noreferrer">{x.name} <ArrowUpRight size={12} /></a></li>)}</ul></>}
+        <h3>Notes</h3>
+        {notes.map((n) => <p key={n}>{n}</p>)}
+      </div>
+    </details>
   )
 }
 
