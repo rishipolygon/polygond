@@ -27,7 +27,7 @@ if (process.env.HTTPS_PROXY && !process.env.NODE_USE_ENV_PROXY) {
 
 import { predictions, implied } from './predictions.mjs'
 import { cot } from './cme.mjs'
-import { quotes, history, curve, iceBrent, yahooSrc, stooqQuotes, stooqHistory } from './yahoo.mjs'
+import { quotes, history, curve, yahooSrc, QUOTES } from './yahoo.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const outDir = join(root, 'public', 'data')
@@ -63,6 +63,19 @@ const fin = (v) => {
 const round = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d
 const isoDay = (d) => d.slice(0, 10)
 const yearsAgo = (n) => { const d = new Date(); d.setFullYear(d.getFullYear() - n); return d.toISOString().slice(0, 10) }
+
+// ——— Yahoo Finance via yfinance (scripts/data/yf_fetch.py writes .cache/yf.json
+// just before this job; it gets through where plain HTTP clients get 429) ———
+const yfPath = join(root, '.cache', 'yf.json')
+const YF = (() => {
+  try {
+    if (!existsSync(yfPath)) return null
+    const j = JSON.parse(readFileSync(yfPath, 'utf8'))
+    if (Date.now() - Date.parse(j.generated) > 2 * 36e5) return null // not from this run
+    console.log(`yfinance ${j.yfinance}: ${Object.keys(j.quotes || {}).length} quotes, ${Object.keys(j.history || {}).length} histories, ${Object.keys(j.curves || {}).length} curves`)
+    return j
+  } catch { return null }
+})()
 
 // ——— FRED (fredgraph.csv needs no key) ———
 async function fred(id, since = yearsAgo(3)) { // 3 years: enough for 200-day averages and strategy backtests
@@ -329,12 +342,8 @@ await add('us_gasoline', { label: 'US regular gasoline, retail', unit: 'US$/gal'
 // —— Futures, FX and yields from Yahoo Finance (scripts/data/yahoo.mjs) ——
 // Daily closes (front-month continuous contracts) for charts and technicals.
 const yh = {}
-// Yahoo first; Stooq when Yahoo refuses (it blocks many cloud IPs)
-const yhist = (sym) => (yh[sym] ||= history(sym).catch(async (e) => {
-  const d = await stooqHistory(sym, yearsAgo(3)).catch((e2) => { throw new Error(`${e.message}; ${e2.message}`) })
-  warnings.push(`${sym}: Yahoo failed (${e.message}); Stooq history used`)
-  return d
-}))
+// yfinance output first; the direct Yahoo call only as a fallback
+const yhist = (sym) => (yh[sym] ||= (YF?.history?.[sym]?.length ? Promise.resolve(YF.history[sym]) : history(sym)))
 const FUT = [-50, 400]
 await add('wti_f1', { label: 'WTI crude futures, front month (NYMEX CL)', unit: 'US$/bbl', freq: 'daily', range: FUT, source: yahooSrc('CL=F') }, () => yhist('CL=F'))
 await add('brent_f1', { label: 'Brent crude futures, front month (NYMEX BZ)', unit: 'US$/bbl', freq: 'daily', range: FUT, source: yahooSrc('BZ=F') }, () => yhist('BZ=F'))
@@ -351,39 +360,42 @@ await add('gold_f1', { label: 'Gold futures, front month (COMEX GC)', unit: 'US$
 await add('spx_f1', { label: 'S&P 500 E-mini futures, front month (CME ES)', unit: 'index', freq: 'daily', range: [500, 50000], source: yahooSrc('ES=F') }, () => yhist('ES=F'))
 
 // Live quotes (last, previous settle, day range, intraday path), refreshed every run
+const META = Object.fromEntries(QUOTES.map((q) => [q.id, q]))
 let live = null
-try {
-  const q = await quotes()
-  for (const e of q.errors) errors.push(`live ${e}`)
-  live = Object.keys(q.quotes).length ? q.quotes : null
-} catch (e) { errors.push(`live: ${e.message}`) }
-if (!live) {
+if (YF?.quotes && Object.keys(YF.quotes).length) {
+  live = Object.fromEntries(Object.entries(YF.quotes).map(([k, v]) => {
+    const m = META[k] || {}
+    return [k, { ...v, name: m.name, code: m.code, unit: m.unit, group: m.group, source: yahooSrc(v.symbol) }]
+  }))
+  for (const e of YF.errors || []) errors.push(`yfinance ${e}`)
+} else {
   try {
-    live = await stooqQuotes()
-    // previous settle from the daily history we already have
-    for (const v of Object.values(live)) {
-      const sid = { wti: 'wti_f1', brent: 'brent_f1', ng: 'ng_f1', rb: 'rb_f1', ho: 'ho_f1', dxy: 'dxy', gold: 'gold_f1', spx: 'spx_f1', cad: 'cad_usd', eur: 'eur_usd', us10y: 'ust_10y' }[v.id]
-      const h = series[sid]?.data
-      const day = v.time?.slice(0, 10)
-      const prevPt = h ? [...h].reverse().find(([d]) => d < day) : null
-      if (prevPt) { v.prev = prevPt[1]; v.chg = Math.round((v.price - prevPt[1]) * 1e4) / 1e4; v.chgPct = Math.round(((v.price - prevPt[1]) / Math.abs(prevPt[1])) * 1e4) / 100 }
-    }
-    warnings.push(`live: Yahoo failed; ${Object.keys(live).length} quotes from Stooq`)
-  } catch (e) { errors.push(`live stooq: ${e.message}`) }
+    const q = await quotes()
+    for (const e of q.errors) errors.push(`live ${e}`)
+    live = Object.keys(q.quotes).length ? q.quotes : null
+  } catch (e) { errors.push(`live: ${e.message}`) }
 }
 if (!live && previous.live && previous.live.wti?.symbol) live = Object.fromEntries(Object.entries(previous.live).map(([k, v]) => [k, { ...v, stale: true }]))
 
-// Forward curves: next 12 NYMEX contracts; ICE Brent strip on top when it loads
+// Forward curves: the next 12 NYMEX contracts
+const CURVE_META = {
+  wti: { name: 'WTI crude (NYMEX CL)', unit: 'US$/bbl', root: 'CL' },
+  brent: { name: 'Brent crude (NYMEX BZ, Brent last-day financial)', unit: 'US$/bbl', root: 'BZ' },
+  ng: { name: 'Henry Hub natural gas (NYMEX NG)', unit: 'US$/MMBtu', root: 'NG' },
+}
 let futures_ = null
-try {
-  const c = await curve(12)
-  for (const e of c.errors) errors.push(`curve ${e}`)
-  futures_ = Object.keys(c.curves).length ? c.curves : null
-} catch (e) { errors.push(`curve: ${e.message}`) }
-try {
-  const ice = await iceBrent()
-  futures_ = { ...(futures_ || {}), brent_ice: ice }
-} catch (e) { warnings.push(`ice brent: ${e.message}`) }
+if (YF?.curves && Object.keys(YF.curves).length) {
+  futures_ = Object.fromEntries(Object.entries(YF.curves).map(([k, c]) => [k, {
+    id: k, ...CURVE_META[k], ...c, asOf: c.points[0]?.date,
+    source: { name: 'Yahoo Finance, NYMEX contracts (delayed about 10 minutes)', url: `https://finance.yahoo.com/quote/${CURVE_META[k].root}=F/futures` },
+  }]))
+} else {
+  try {
+    const c = await curve(12)
+    for (const e of c.errors) errors.push(`curve ${e}`)
+    futures_ = Object.keys(c.curves).length ? c.curves : null
+  } catch (e) { errors.push(`curve: ${e.message}`) }
+}
 if (!futures_ && previous.futures) futures_ = Object.fromEntries(Object.entries(previous.futures).map(([k, v]) => [k, { ...v, stale: true }]))
 
 let positioning = previous.cot || null

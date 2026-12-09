@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install --quiet yfinance curl_cffi
-      - run: python scripts/data/yf_probe.py
+      - run: python scripts/data/yf_fetch.py
         continue-on-error: true
       - run: npm run data
       - run: node scripts/data/check.mjs

@@ -1,12 +1,10 @@
-// Live futures, FX and rates quotes from Yahoo Finance (chart API), plus the
-// ICE Brent futures strip from ICE's delayed-data page. Run server-side by the
-// data job (neither allows browser calls). Yahoo futures quotes are delayed
+// Live futures, FX and rates quotes from Yahoo Finance (chart API). The data
+// job prefers yf_fetch.py (yfinance); this direct client is the fallback. Yahoo futures quotes are delayed
 // about 10 minutes; FX and yields about real time.
 //
 //   quotes()   last price, previous settle, day range and an intraday path
 //   history()  daily closes, about 3 years, for charts and technicals
 //   curve()    the next 12 listed contracts for WTI, Brent and Henry Hub
-//   iceBrent() ICE Brent futures strip (best effort)
 
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
 const HOSTS = ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com']
@@ -167,71 +165,4 @@ export async function curve(n = 12) {
     }
   }
   return { curves: out, errors }
-}
-
-// —— ICE Brent futures strip (ICE delayed market data) ——
-// The page serves JSON for a product/hub; field names vary, so read them loosely.
-export async function iceBrent() {
-  const url = 'https://www.ice.com/marketdata/DelayedMarkets.shtml?getContractsAsJson=&productId=254&hubId=403'
-  const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json', Referer: 'https://www.ice.com/products/219/Brent-Crude-Futures/data' }, signal: AbortSignal.timeout(30000) })
-  if (!res.ok) throw new Error(`ice ${res.status}`)
-  const rows = await res.json()
-  if (!Array.isArray(rows) || !rows.length) throw new Error('ice: empty')
-  const pts = rows.map((r) => ({
-    contract: r.marketStrip || r.strip || r.contract || null,
-    price: num(r.lastPrice ?? r.last ?? r.settlementPrice),
-    chg: num(r.change),
-    time: r.lastTime || r.lastTradeTime || null,
-    volume: num(r.volume),
-  })).filter((r) => r.contract && r.price != null).slice(0, 12)
-  if (pts.length < 2) throw new Error('ice: no prices')
-  return {
-    id: 'brent_ice', name: 'Brent crude (ICE Futures Europe)', unit: 'US$/bbl', points: pts,
-    source: { name: 'ICE, delayed market data', url: 'https://www.ice.com/products/219/Brent-Crude-Futures/data' },
-  }
-}
-
-// —— Stooq: fallback when Yahoo refuses the data job (it blocks many cloud IPs) ——
-// Quote CSV: one row per symbol, with a header row. Futures are delayed.
-const STQ = { wti: 'cl.f', brent: 'cb.f', ng: 'ng.f', rb: 'rb.f', ho: 'ho.f', cad: 'usdcad', eur: 'eurusd', dxy: 'dx.f', us10y: '10usy.b', gold: 'gc.f', spx: 'es.f' }
-export const STOOQ_HIST = { 'CL=F': 'cl.f', 'BZ=F': 'cb.f', 'NG=F': 'ng.f', 'RB=F': 'rb.f', 'HO=F': 'ho.f', 'DX-Y.NYB': 'dx.f', 'GC=F': 'gc.f', 'ES=F': 'es.f' }
-async function stooqText(url) {
-  const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) })
-  if (!res.ok) throw new Error(`stooq ${res.status}`)
-  const t = await res.text()
-  if (/<html|captcha|apikey/i.test(t.slice(0, 400))) throw new Error('stooq: refused (HTML page)')
-  return t.trim().split(/\r?\n/).map((l) => l.split(','))
-}
-export async function stooqQuotes() {
-  const rows = await stooqText(`https://stooq.com/q/l/?s=${Object.values(STQ).join('+')}&f=sd2t2ohlc&h&e=csv`)
-  const h = rows[0].map((x) => x.toLowerCase())
-  const col = (r, n) => r[h.indexOf(n)]
-  const out = {}
-  for (const q of QUOTES) {
-    const sym = STQ[q.id]
-    const r = rows.find((x) => (col(x, 'symbol') || '').toLowerCase() === sym)
-    const price = r ? num(col(r, 'close')) : null
-    if (price == null) continue
-    const d = col(r, 'date'), t = col(r, 'time')
-    const k = 10 ** q.d, rd = (v) => (v == null ? null : Math.round(v * k) / k)
-    out[q.id] = {
-      id: q.id, symbol: q.symbol, name: q.name, code: q.code, unit: q.unit, group: q.group,
-      price: rd(price), prev: null, chg: null, chgPct: null,
-      high: rd(num(col(r, 'high'))), low: rd(num(col(r, 'low'))), open: rd(num(col(r, 'open'))),
-      // Stooq times are Central European
-      time: d && t ? new Date(`${d}T${t}+01:00`).toISOString() : null,
-      exchange: null, path: [], source: { name: 'Stooq (delayed)', url: `https://stooq.com/q/?s=${sym}` },
-    }
-  }
-  if (!Object.keys(out).length) throw new Error('stooq: no quotes')
-  return out
-}
-export async function stooqHistory(yahooSymbol, since) {
-  const sym = STOOQ_HIST[yahooSymbol]
-  if (!sym) throw new Error(`stooq: no map for ${yahooSymbol}`)
-  const rows = await stooqText(`https://stooq.com/q/d/l/?s=${sym}&i=d&d1=${since.replace(/-/g, '')}`)
-  const h = rows[0].map((x) => x.toLowerCase())
-  const di = h.indexOf('date'), ci = h.indexOf('close')
-  if (di < 0 || ci < 0) throw new Error('stooq: columns not found')
-  return rows.slice(1).map((r) => [r[di], num(r[ci])]).filter(([d, v]) => v != null && /^\d{4}-\d{2}-\d{2}$/.test(d))
 }

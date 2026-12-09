@@ -30,6 +30,14 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      # Live futures, FX and yields from Yahoo Finance (yfinance gets through
+      # where plain HTTP clients are refused)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet yfinance curl_cffi
+      - run: python scripts/data/yf_fetch.py
+        continue-on-error: true
       # Free public market data for /intel. If a source fails, the values the
       # live site serves now are kept, marked stale.
       - run: npm run data
