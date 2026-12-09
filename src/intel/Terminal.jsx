@@ -46,7 +46,7 @@ const INSTRUMENTS = [
     { id: 'crack_321', code: '3-2-1 crack spot', name: 'Refining margin, New York Harbor spot', note: 'EIA' },
   ] },
   { group: 'Natural gas', rows: [
-    { id: 'ng_f1', code: 'Natural gas', tick: 'Henry Hub', name: 'Henry Hub natural gas, front-month futures (NYMEX)' },
+    { id: 'ng_f1', code: 'Natural gas', tick: 'NG', name: 'Henry Hub natural gas, front-month futures (NYMEX)' },
     { id: 'ttf_f1', code: 'European gas', tick: 'TTF', name: 'Dutch TTF natural gas, front-month futures (ICE Endex)' },
     { id: 'ab_gas', code: 'Alberta gas', name: 'Alberta natural gas price', note: 'Monthly' },
     { id: 'henry_hub', code: 'Henry Hub spot', name: 'Henry Hub natural gas, spot', note: 'EIA' },
