@@ -21,7 +21,7 @@ export function parseMonth(s) {
 
 async function day(ua, product, ymd) {
   const url = `${BASE}/${product}/FUT?strategy=DEFAULT&tradeDate=${encodeURIComponent(mdy(ymd))}&pageSize=500`
-  const res = await fetch(url, { headers: { 'User-Agent': ua, Accept: 'application/json' }, signal: AbortSignal.timeout(20000) })
+  const res = await fetch(url, { headers: { 'User-Agent': ua, Accept: 'application/json' }, signal: AbortSignal.timeout(10000) })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   const j = await res.json()
   const rows = (j.settlements || []).map((r) => ({
