@@ -100,7 +100,7 @@ const NO_PCT = new Set([...LEVELS, 'vix'])
 const VIEW_SEARCH = [
   { v: 'balances', code: 'Balances', name: 'US oil stocks, Cushing, SPR, imports, exports, production, refinery runs, gas storage', group: 'View' },
   { v: 'odds', code: 'Odds', name: 'Prediction markets: Fed, CPI, recession, oil and gasoline odds', group: 'View' },
-  { v: 'cme', code: 'CMA', name: 'WTI calendar-month average (CMA), forward months, strips, settlements, monthly contracts, netback and unit converter', group: 'View' },
+  { v: 'cme', code: 'CMA', name: 'WTI calendar-month average (CMA), forward months, strips, settlements and monthly contracts', group: 'View' },
   { v: 'technicals', code: 'Technicals', name: 'Signals, RSI, MACD, moving averages, backtests', group: 'View' },
   { v: 'macro', code: 'Macro', name: 'Rates, FX, sentiment, inflation expectations', group: 'View' },
   { v: 'overview', code: 'Live prices', name: 'Live futures, FX and yields; forward curves, backwardation, calendar spreads', group: 'View' },
@@ -335,7 +335,7 @@ const NOTES = {
     'Settled days use end-of-day closes, which can differ from the official CME settlement by a cent or two. Open interest is not in the free source.',
     'Calendar-month average: each trading day prices on the prompt WTI contract, which rolls on the contract\'s last trading day. Forward months blend their two contracts by trading days.',
     'Expiry dates follow CME rules and US exchange holidays; a one-off exchange closure is not included.',
-    'Conversions: 1 MMBtu = 1.055056 GJ · 1 MWh = 3.412142 MMBtu · 1 m³ = 6.2898 bbl. C$ values use live USD/CAD.'],
+    'C$ values use live USD/CAD; one cubic metre is 6.2898 barrels.'],
   balances: ['The EIA publishes oil data on Wednesdays and gas storage on Thursdays. Stocks are in millions of barrels; flows in thousands of barrels a day.'],
   odds: ['Odds are what traders on Kalshi and Polymarket price, not our view. Polymarket odds refresh live; Kalshi with each data run.'],
 }
@@ -344,7 +344,7 @@ function Notes({ view, data }) {
   const ser = (ids) => (ids ? ids.map((id) => data.series[id]) : Object.values(data.series)).filter((x) => x?.data?.length).map((x) => x.source)
   const fut = Object.values(data.futures || {}).map((f) => f.source)
   const src = uniq(
-    view === 'cme' ? [...fut, data.settlements?.source, ...ser(['cad_usd', 'wcs_wti', 'hh_ab'])]
+    view === 'cme' ? [...fut, data.settlements?.source, ...ser(['cad_usd'])]
       : view === 'balances' ? [data.balance?.source, data.storage?.source]
         : view === 'odds' ? (data.predictions?.markets || []).map((m) => ({ name: m.venue, url: m.venue === 'Kalshi' ? 'https://kalshi.com' : 'https://polymarket.com' }))
           : view === 'macro' ? ser(MACRO.map(([id]) => id))

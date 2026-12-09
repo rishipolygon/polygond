@@ -1,17 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ChevronDown, Lock } from 'lucide-react'
 import { fmt } from './TermChart.jsx'
 import { rollDay } from './hl.js'
 import { wtiBook, monthDays, forwardMonths, strips, keyOf, keyName, keyShort, nyNow } from './cme.js'
 
 // CME view: WTI calendar-month averages (this month day by day, forward months, strips),
-// settlements and every monthly contract, and a netback and unit converter.
+// settlements and every monthly contract.
 // Prices: Yahoo Finance contract quotes (about 10 minutes delayed, read every 15 minutes);
 // the front WTI month follows the live front-month price (Hyperliquid every 3 seconds when on).
 
 const M3 = 6.2898 // barrels per cubic metre
-const GJ = 1.055056 // GJ per MMBtu
-const MWH = 3.412142 // MMBtu per MWh
 const PRODUCTS = [['wti', 'WTI'], ['brent', 'Brent'], ['ng', 'Natural gas']]
 const PRODUCTS_ROOT = { wti: 'CL', brent: 'BZ', ng: 'NG' }
 const sg = (v) => (v > 0 ? 'up' : v < 0 ? 'dn' : 'fl')
@@ -20,12 +18,6 @@ const pc = (v) => (v == null || !isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${v.t
 const day = (ymd) => new Date(ymd + 'T00:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
 const freshQ = (q) => q && !q.stale && q.price != null && q.time && Date.now() - Date.parse(q.time) < 4 * 864e5
 const ago = (iso) => { const m = Math.round((Date.now() - Date.parse(iso)) / 6e4); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago` }
-
-function useStored(key, init) {
-  const [v, setV] = useState(() => { try { const s = localStorage.getItem(key); return s == null ? init : s } catch { return init } })
-  useEffect(() => { try { localStorage.setItem(key, v) } catch { /* private mode */ } }, [key, v])
-  return [v, setV]
-}
 
 export default function Cme({ data, Card, Seg }) {
   const curve = data.futures?.wti
@@ -56,7 +48,7 @@ export default function Cme({ data, Card, Seg }) {
   const cadOf = (v) => (v == null || cad == null ? null : v * cad)
   const front = view.book.by.get(view.book.front)
 
-  const TABS = [['month', 'This month'], ['forward', 'Forward'], ['settle', 'Settlements'], ['netback', 'Netback']]
+  const TABS = [['month', 'This month'], ['forward', 'Forward'], ['settle', 'Settlements']]
   const split = thisM.rows.findIndex((r) => r.kind !== 'settled' && r.kind !== 'missing')
   const qStrips = view.strips.filter((x) => x.id.startsWith('Q')), yStrips = view.strips.filter((x) => !x.id.startsWith('Q'))
 
@@ -130,8 +122,6 @@ export default function Cme({ data, Card, Seg }) {
       </>}
 
       {tab === 'settle' && <Settlements data={data} Card={Card} Seg={Seg} book={view.book} />}
-
-      {tab === 'netback' && <div className="cme-narrow"><Netback data={data} cad={cad} months={months} front={front} /></div>}
     </div>
   )
 }
@@ -304,49 +294,5 @@ function Quarters({ curve, front }) {
         })}
       </div>
     </>
-  )
-}
-
-// Netback and unit converter. Inputs are kept in this browser.
-function Netback({ data, cad, months, front }) {
-  const wcs = data.series.wcs_wti?.data?.at(-1)
-  const [basis, setBasis] = useStored('pi-nb-basis', 'cur')
-  const [diff, setDiff] = useStored('pi-nb-diff', wcs ? wcs[1].toFixed(2) : '-12.00')
-  const [toll, setToll] = useStored('pi-nb-toll', '0.00')
-  const [gj, setGj] = useStored('pi-nb-gj', '2.00')
-  const opts = [['cur', 'This month avg'], ['next', 'Next month avg'], ['front', 'Front live']]
-  const wti = basis === 'front' ? front?.live : basis === 'next' ? months.find((x) => !x.current)?.live : months.find((x) => x.current)?.live ?? months[0]?.live
-  const nb = wti == null ? null : wti + (+diff || 0) - (+toll || 0)
-  const L = data.live || {}
-  const hh = freshQ(L.ng) ? L.ng.price : null
-  const ttf = freshQ(L.ttf) ? L.ttf.price : null, eur = freshQ(L.eur) ? L.eur.price : null
-  const ab = data.series.hh_ab?.data?.at(-1)
-  const gjUsd = cad ? ((+gj || 0) * GJ) / cad : null
-  const u = 'US$/bbl', g = 'US$/MMBtu'
-  return (
-    <section className="au-card iv-card cme-nb">
-      <header className="iv-card-h"><div><h2>Netback and converter</h2><p>WTI plus the differential, less tolls{wcs ? ` · differential starts at the latest monthly WCS–WTI, ${wcs[1].toFixed(2)}` : ''}</p></div></header>
-      <div className="cme-seg-row">{opts.map(([k, l]) => <button key={k} type="button" className={basis === k ? 'on' : ''} onClick={() => setBasis(k)}>{l}</button>)}</div>
-      <div className="cme-form">
-        <label><span>WTI</span><output>{fmt(wti, u)}</output></label>
-        <label><span>Differential, US$/bbl</span><input inputMode="decimal" value={diff} onChange={(e) => setDiff(e.target.value)} /></label>
-        <label><span>Tolls and costs, US$/bbl</span><input inputMode="decimal" value={toll} onChange={(e) => setToll(e.target.value)} /></label>
-      </div>
-      <div className="iv-bubbles">
-        <span className="iv-bubble"><em>Netback</em><b>{fmt(nb, u)}<small>US$/bbl</small></b></span>
-        <span className="iv-bubble"><em>In C$</em><b>{fmt(nb == null || cad == null ? null : nb * cad, u)}<small>C$/bbl</small></b></span>
-        <span className="iv-bubble"><em>Per m³</em><b>{fmt(nb == null || cad == null ? null : nb * cad * M3, u)}<small>C$/m³</small></b></span>
-      </div>
-      <div className="cme-form cme-gas">
-        <label><span>Gas, C$/GJ</span><input inputMode="decimal" value={gj} onChange={(e) => setGj(e.target.value)} /></label>
-        <label><span>= US$/MMBtu</span><output>{fmt(gjUsd, g)}</output></label>
-      </div>
-      <div className="iv-bubbles">
-        <span className="iv-bubble"><em>Henry Hub live in C$/GJ</em><b>{fmt(hh == null || cad == null ? null : (hh * cad) / GJ, u)}</b></span>
-        <span className="iv-bubble"><em>Henry Hub minus your gas</em><b>{fmt(hh == null || gjUsd == null ? null : hh - gjUsd, g)}<small>US$/MMBtu</small></b></span>
-        <span className="iv-bubble"><em>TTF in US$/MMBtu</em><b>{fmt(ttf == null || eur == null ? null : (ttf * eur) / MWH, g)}</b></span>
-        {ab && <span className="iv-bubble"><em>Henry Hub–Alberta, {new Date(ab[0] + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' })} avg</em><b>{fmt(ab[1], g)}</b></span>}
-      </div>
-    </section>
   )
 }
