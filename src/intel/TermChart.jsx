@@ -124,7 +124,7 @@ export default function TermChart({ lines, unit, monthly, height: tall = 380, up
           const base = height - PAD.b
           return <path d={`${path(d)}L${g.x(ts(d[d.length - 1][0])).toFixed(1)},${base}L${g.x(ts(d[0][0])).toFixed(1)},${base}Z`} fill={`url(#tcg${gid})`} className="tc-area" />
         })()}
-        {lines.map((l) => <path key={l.key} d={path(l.data)} className={l.ref ? 'tc-line tc-ref' : 'tc-line'} />)}
+        {lines.map((l) => <path key={l.key} d={path(l.data)} className={`tc-line${l.ref ? ' tc-ref' : ''}${l.cls ? ' ' + l.cls : ''}`} />)}
 
         {/* last value */}
         <line x1={PAD.l} x2={w - PAD.r} y1={g.y(last[1])} y2={g.y(last[1])} className={`tc-lastline ${up ? 'up' : 'dn'}`} />
@@ -137,7 +137,7 @@ export default function TermChart({ lines, unit, monthly, height: tall = 380, up
           <g className="tc-cross">
             <line x1={hx} x2={hx} y1={PAD.t} y2={height - PAD.b} />
             {hMain != null && <line x1={PAD.l} x2={w - PAD.r} y1={g.y(hMain)} y2={g.y(hMain)} />}
-            {hv.map(({ l, v }) => v != null && <circle key={l.key} cx={hx} cy={g.y(v)} r="3" className={l.ref ? 'ref' : ''} />)}
+            {hv.map(({ l, v }) => v != null && <circle key={l.key} cx={hx} cy={g.y(v)} r="3" className={l.ref ? 'ref' : l.cls || ''} />)}
             {hMain != null && (
               <g className="tc-htag">
                 <rect x={w - PAD.r + 2} y={g.y(hMain) - 10} width={PAD.r - 4} height="20" rx="10" />
@@ -153,12 +153,12 @@ export default function TermChart({ lines, unit, monthly, height: tall = 380, up
       </svg>
       {hover && hv.length > 1 && (
         <div className="tc-legend">
-          {hv.map(({ l, v }) => <span key={l.key}><i className={l.ref ? 'ref' : ''} />{l.name} <b>{fmt(v, unit)}</b></span>)}
+          {hv.map(({ l, v }) => <span key={l.key}><i className={l.ref ? 'ref' : l.cls || ''} />{l.name} <b>{fmt(v, unit)}</b></span>)}
         </div>
       )}
       {!hover && lines.length > 1 && (
         <div className="tc-legend">
-          {lines.map((l) => <span key={l.key}><i className={l.ref ? 'ref' : ''} />{l.name}</span>)}
+          {lines.map((l) => <span key={l.key}><i className={l.ref ? 'ref' : l.cls || ''} />{l.name}</span>)}
         </div>
       )}
     </div>

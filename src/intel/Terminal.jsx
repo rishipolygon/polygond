@@ -11,6 +11,7 @@ import { insights, marketView } from './insights.js'
 import Onboarding from './Onboarding.jsx'
 import ProfilePanel from './ProfilePanel.jsx'
 import ExportMenu from './ExportMenu.jsx'
+import Select from './Select.jsx'
 import { seriesExport } from './exports.js'
 import TermsGate from './TermsGate.jsx'
 import { LEGAL_VERSION } from '../lib/legal.js'
@@ -27,8 +28,8 @@ import { soundOn, setSound, playTick } from './sound.js'
 // code: the plain name shown on screen. tick: the exchange code, shown small.
 const INSTRUMENTS = [
   { group: 'Crude oil', rows: [
-    { id: 'wti_f1', code: 'WTI crude', tick: 'CL1', name: 'WTI crude oil, front-month futures (NYMEX)' },
-    { id: 'brent_f1', code: 'Brent crude', tick: 'BZ1', name: 'Brent crude oil, front-month futures (NYMEX)' },
+    { id: 'wti_f1', code: 'WTI crude', tick: 'CL', name: 'WTI crude oil, front-month futures (NYMEX)' },
+    { id: 'brent_f1', code: 'Brent crude', tick: 'BZ', name: 'Brent crude oil, front-month futures (NYMEX)' },
     { id: 'wcs', code: 'WCS Hardisty', name: 'Western Canadian Select at Hardisty', note: 'Monthly' },
     { id: 'wti', code: 'WTI spot', name: 'WTI crude, Cushing spot', note: 'EIA' },
     { id: 'brent', code: 'Brent spot', name: 'Brent crude, Europe spot', note: 'EIA' },
@@ -755,6 +756,8 @@ function Markets({ data, sel, go }) {
           )}
         </Card>
 
+        <Compare data={data} sel={sel} />
+
         {q && <Insights s={s} id={sel.id} live={data.implied} markets={data.predictions?.markets} onTech={() => go({ v: 'technicals', s: sel.id })} />}
 
         {q && (
@@ -778,6 +781,92 @@ function Markets({ data, sel, go }) {
         )}
       </div>
     </div>
+  )
+}
+
+// Compare two instruments on one chart. Same unit: prices on one axis, or the
+// spread between them. Different units: both indexed to 100 at the start of
+// the range, so there is never a second axis.
+const PAIR = { wti_f1: 'brent_f1', brent_f1: 'wti_f1', ng_f1: 'ttf_f1', ttf_f1: 'ng_f1', rb_f1: 'wti_f1', ho_f1: 'brent_f1', wti: 'brent', brent: 'wti', henry_hub: 'ng_f1', ust_2y: 'ust_10y', ust_10y: 'ust_2y', gold_f1: 'dxy', dxy: 'gold_f1', cad_usd: 'wti_f1', eur_usd: 'dxy' }
+const CMP_RANGES = [['1M', 1], ['3M', 3], ['6M', 6], ['1Y', 12], ['2Y', 24]]
+const cmpOk = (s) => s && s.freq === 'daily' && s.data?.length > 20
+function Compare({ data, sel }) {
+  const opts = useMemo(() => ALL.filter((r) => cmpOk(data.series[r.id])), [data])
+  const label = (id) => byId[id]?.code || id
+  const idOf = Object.fromEntries(opts.map((r) => [r.code, r.id]))
+  const defaults = useCallback(() => {
+    const a = cmpOk(data.series[sel.id]) ? sel.id : 'wti_f1'
+    const b = PAIR[a] && cmpOk(data.series[PAIR[a]]) ? PAIR[a] : a === 'wti_f1' ? 'brent_f1' : 'wti_f1'
+    return [a, b]
+  }, [data, sel.id])
+  const [[a, b], setPair] = useState(defaults)
+  const [range, setRange] = useState('1M')
+  const [mode, setMode] = useState('price')
+  const reset = () => { setPair(defaults()); setRange('1M'); setMode('price') }
+  useEffect(() => { setPair(defaults()) }, [defaults])
+
+  const sa = data.series[a], sb = data.series[b]
+  const same = sa && sb && sa.unit === sb.unit
+  const m = same ? mode : 'index'
+  const months = CMP_RANGES.find((r) => r[0] === range)[1]
+  const g = useMemo(() => {
+    if (!sa || !sb) return null
+    const from = back([sa.data.at(-1)[0], sb.data.at(-1)[0]].sort().pop(), months)
+    const mb = new Map(sb.data.map((p) => [p[0], p[1]]))
+    const rows = sa.data.filter(([d]) => d >= from && mb.has(d)).map(([d, v]) => [d, v, mb.get(d)])
+    if (rows.length < 3) return null
+    const ra = [], rb = []
+    for (let i = 1; i < rows.length; i++) {
+      const [, a0, b0] = rows[i - 1], [, a1, b1] = rows[i]
+      // levels that can be near zero (spreads, yields) correlate on changes, prices on % changes
+      ra.push(NO_PCT.has(a) || !a0 ? a1 - a0 : a1 / a0 - 1); rb.push(NO_PCT.has(b) || !b0 ? b1 - b0 : b1 / b0 - 1)
+    }
+    const mean = (x) => x.reduce((s, v) => s + v, 0) / x.length
+    const ma = mean(ra), mbm = mean(rb)
+    let sab = 0, saa = 0, sbb = 0
+    ra.forEach((v, i) => { sab += (v - ma) * (rb[i] - mbm); saa += (v - ma) ** 2; sbb += (rb[i] - mbm) ** 2 })
+    const corr = ra.length >= 10 && saa && sbb ? sab / Math.sqrt(saa * sbb) : null
+    const f = rows[0], l = rows.at(-1)
+    const perf = (v0, v1, id) => (NO_PCT.has(id) || !v0 ? null : (v1 / v0 - 1) * 100)
+    return { rows, corr, f, l, pa: perf(f[1], l[1], a), pb: perf(f[2], l[2], b) }
+  }, [sa, sb, a, b, months])
+
+  const na = label(a), nb = label(b)
+  let lines = [], unit = sa?.unit
+  if (g) {
+    if (m === 'spread') { lines = [{ key: 's', name: `${na} minus ${nb}`, data: g.rows.map(([d, x, y]) => [d, Math.round((x - y) * 1e4) / 1e4]) }] }
+    else if (m === 'index') { unit = 'index'; lines = [{ key: 'a', name: na, data: g.rows.map(([d, x]) => [d, (x / g.f[1]) * 100]) }, { key: 'b', name: nb, cls: 'tc-b', data: g.rows.map(([d, , y]) => [d, (y / g.f[2]) * 100]) }] }
+    else lines = [{ key: 'a', name: na, data: g.rows.map(([d, x]) => [d, x]) }, { key: 'b', name: nb, cls: 'tc-b', data: g.rows.map(([d, , y]) => [d, y]) }]
+  }
+  const spread = g && same ? g.l[1] - g.l[2] : null
+  const spread0 = g && same ? g.f[1] - g.f[2] : null
+  const modes = same ? [['price', 'Prices'], ['spread', 'Spread'], ['index', 'Indexed']] : [['index', 'Indexed to 100']]
+  const lastUp = lines.length && lines[0].data.at(-1)[1] >= lines[0].data[0][1]
+
+  return (
+    <Card title="Compare" sub={same ? `Two instruments, ${unitLabel(sa.unit) || 'index'}` : 'Different units: both start at 100'} className="iv-cmp"
+      action={<button type="button" className="iv-cmp-reset" onClick={reset}>Reset chart</button>}>
+      <div className="iv-cmp-pick">
+        <label><span><i className="iv-cmp-a" />First</span><Select value={label(a)} options={opts.map((r) => r.code)} onChange={(c) => setPair([idOf[c], b])} /></label>
+        <label><span><i className="iv-cmp-b" />Second</span><Select value={label(b)} options={opts.map((r) => r.code)} onChange={(c) => setPair([a, idOf[c]])} /></label>
+      </div>
+      {!g ? <p className="iv-empty">These two have too few dates in common in this range.</p> : (
+        <>
+          <div className="iv-bubbles">
+            {same && <span className="iv-bubble"><em>Spread now</em><b>{pm(spread, sa.unit)}</b></span>}
+            {same && <span className="iv-bubble"><em>Spread change, {range}</em><b className={sign(spread - spread0)}>{pm(spread - spread0, sa.unit)}</b></span>}
+            {g.pa != null && <span className="iv-bubble"><em>{na}, {range}</em><b className={sign(g.pa)}>{pct(g.pa, 1)}</b></span>}
+            {g.pb != null && <span className="iv-bubble"><em>{nb}, {range}</em><b className={sign(g.pb)}>{pct(g.pb, 1)}</b></span>}
+            <span className="iv-bubble" title="Correlation of daily changes over the range. +1 move together, 0 unrelated, −1 opposite."><em>Correlation, daily</em><b>{g.corr == null ? '—' : (Math.abs(g.corr) < 0.005 ? 0 : g.corr).toFixed(2)}</b></span>
+          </div>
+          <div className="iv-chart-bar">
+            <Seg value={range} onChange={setRange} items={CMP_RANGES.map(([r]) => [r, r])} />
+            {modes.length > 1 ? <Seg value={m} onChange={setMode} items={modes} /> : <span className="iv-cmp-note">Indexed to 100 on {dfmt(g.f[0], 'daily')}</span>}
+          </div>
+          <TermChart lines={lines} unit={unit} up={m === 'spread' ? spread >= 0 : lastUp} area={false} height={300} />
+        </>
+      )}
+    </Card>
   )
 }
 
