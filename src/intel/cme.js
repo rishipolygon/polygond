@@ -82,10 +82,25 @@ export function settled(ymd, now = nyNow()) {
 }
 
 // —— the WTI book: contracts by key with settle, live and daily closes ——
-export function wtiBook(curve, liveFront) {
+// st: CME Group settlements for WTI ({ tradeDate, rows, history }); official settles win over Yahoo's
+export function wtiBook(curve, liveFront, st) {
   if (!curve?.points?.length) return null
   const by = new Map()
   for (const c of [...(curve.expired || []), ...curve.points]) by.set(c.ym, { ...c, hist: c.hist ? new Map(c.hist) : null })
+  if (st?.rows?.length && !st.stale) {
+    for (const r of st.rows) {
+      const c = by.get(r.ym)
+      if (c) by.set(r.ym, { ...c, settle: r.settle, settleDate: st.tradeDate, oi: r.oi, cme: r })
+    }
+  }
+  for (const [d, rows] of Object.entries(st?.history || {})) {
+    for (const [ym, v] of rows) {
+      const c = by.get(ym) || { ym, contract: keyName(ym), hist: null }
+      if (!c.hist) c.hist = new Map()
+      c.hist.set(d, v); c.cmeHist = true
+      by.set(ym, c)
+    }
+  }
   // the front contract takes the live front-month price (Yahoo, moved by Hyperliquid every few seconds)
   const front = curve.points[0]
   if (front && liveFront?.price != null) by.set(front.ym, { ...by.get(front.ym), live: liveFront.price, liveAt: liveFront.time, liveHL: !!liveFront.hl })

@@ -27,6 +27,8 @@ if (process.env.HTTPS_PROXY && !process.env.NODE_USE_ENV_PROXY) {
 
 import { predictions, implied } from './predictions.mjs'
 import { cot } from './cme.mjs'
+import { cmeSettlements } from './cme_settle.mjs'
+import { tradingDays as monthTradingDays, nyNow } from '../../src/intel/cme.js'
 import { quotes, history, curve, yahooSrc, QUOTES } from './yahoo.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -447,6 +449,23 @@ if (YF?.curves && Object.keys(YF.curves).length) {
 }
 if (!futures_ && previous.futures) futures_ = Object.fromEntries(Object.entries(previous.futures).map(([k, v]) => [k, { ...v, stale: true }]))
 
+// CME Group official settlements: latest day for WTI, Brent and gas; WTI daily from the first of last month.
+// A failure here is a warning: the Yahoo prices still carry the view.
+let settlements = previous.settlements || null
+try {
+  const today = nyNow().ymd, y = +today.slice(0, 4), m = +today.slice(5, 7)
+  const py = m === 1 ? y - 1 : y, pm = m === 1 ? 12 : m - 1
+  const days = [...monthTradingDays(py, pm), ...monthTradingDays(y, m)].filter((d) => d <= today)
+  const st = await cmeSettlements({ ua: UA, tradingDays: days, previous: previous.settlements })
+  for (const e of st.errors) warnings.push(`cme settlements ${e}`)
+  delete st.errors
+  settlements = ['wti', 'brent', 'ng'].some((k) => st[k]) ? st : settlements && { ...settlements, stale: true }
+  if (st.wti) console.log(`cme settlements: wti ${st.wti.tradeDate}${st.wti.stale ? ' (stale)' : ''}, ${st.wti.rows.length} months, ${Object.keys(st.wti.history || {}).length} days of history`)
+} catch (e) {
+  warnings.push(`cme settlements: ${e.message}`)
+  if (settlements) settlements.stale = true
+}
+
 let positioning = previous.cot || null
 try {
   positioning = { ...(await cot()), stale: false }
@@ -496,7 +515,7 @@ try {
   if (markets) markets.stale = true
 }
 
-const out = { schema: 3, generated: new Date().toISOString(), series, live, implied: impl, storage, balance, futures: futures_, cot: positioning, predictions: markets, errors, warnings }
+const out = { schema: 3, generated: new Date().toISOString(), series, live, implied: impl, storage, balance, futures: futures_, settlements, cot: positioning, predictions: markets, errors, warnings }
 writeFileSync(outPath, JSON.stringify(out) + '\n')
 
 // one CSV per series, for download
