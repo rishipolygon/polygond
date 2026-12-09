@@ -11,7 +11,7 @@ try {
     const q = d.live?.[k], n = now[coin]
     if (!q || !n) { console.log(`  ${k.padEnd(6)} skipped (${!q ? 'no Yahoo quote' : 'Hyperliquid check failed'})`); continue }
     const anchor = await hlAt(coin, q.time)
-    const est = estimate(q, n, anchor)
+    const est = estimate(q, n, anchor, coin)
     console.log(`  ${k.padEnd(6)} Yahoo ${q.price} @ ${q.time} | HL ${coin} anchor ${anchor} now ${n.mid} (basis ${(n.mid - q.price).toFixed(3)}) | estimate ${est} (move ${est == null ? '—' : (est - q.price).toFixed(3)})`)
   }
 } catch (e) {

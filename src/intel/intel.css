@@ -915,3 +915,4 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
 .iv-hl i { width: 6px; height: 6px; border-radius: 50%; background: var(--flare); animation: iv-hl-pulse 1.6s ease-in-out infinite; }
 @keyframes iv-hl-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .iv-hl i { animation: none; } }
+.iv-bubble b small { font-size: 0.68rem; font-weight: 500; color: var(--muted); margin-left: 0.3rem; }

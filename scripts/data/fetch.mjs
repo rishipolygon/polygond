@@ -350,7 +350,7 @@ await add('brent_f1', { label: 'Brent crude futures, front month (NYMEX BZ)', un
 await add('ng_f1', { label: 'Henry Hub natural gas futures, front month (NYMEX NG)', unit: 'US$/MMBtu', freq: 'daily', range: [0, 60], source: yahooSrc('NG=F') }, () => yhist('NG=F'))
 await add('rb_f1', { label: 'RBOB gasoline futures, front month (NYMEX RB)', unit: 'US$/gal', freq: 'daily', range: [0, 10], source: yahooSrc('RB=F') }, () => yhist('RB=F'))
 await add('ho_f1', { label: 'ULSD futures, front month (NYMEX HO)', unit: 'US$/gal', freq: 'daily', range: [0, 10], source: yahooSrc('HO=F') }, () => yhist('HO=F'))
-await add('brent_wti_f', { label: 'Brent minus WTI, futures (front months)', unit: 'US$/bbl', freq: 'daily', range: [-30, 40], source: yahooSrc('BZ=F'), derived: 'NYMEX Brent (BZ) minus NYMEX WTI (CL), front months, same day' },
+await add('brent_wti_f', { label: 'Brent minus WTI, futures (front months, as listed)', unit: 'US$/bbl', freq: 'daily', range: [-30, 40], source: yahooSrc('BZ=F'), derived: 'NYMEX Brent (BZ) minus NYMEX WTI (CL), each at its front month on the same day. The two are different delivery months (Brent is one month later), so the figure is the quoted front-to-front spread, not a same-month spread. Both continuous series jump when a contract rolls.' },
   async () => zip(await yhist('BZ=F'), await yhist('CL=F'), (b, w) => b - w))
 await add('crack_321f', { label: '3-2-1 crack, NYMEX futures', unit: 'US$/bbl', freq: 'daily', range: [-30, 150], source: yahooSrc('RB=F'),
   derived: '(2 x RBOB + 1 x ULSD) x 42 / 3, minus WTI. NYMEX front months, same day' },

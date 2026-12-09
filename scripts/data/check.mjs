@@ -2,8 +2,9 @@
 // Prints freshness for every block and writes a summary to the Actions run page.
 // On scheduled runs it fails the build (so the last good site stays live) when:
 //   - the data job did not write a fresh file (it crashed), or
-//   - more than 30% of series are stale.
-// On pushes it only warns, so code changes can still ship.
+//   - more than 30% of series are stale, or
+//   - Yahoo gave fewer than 8 fresh live quotes (a total outage keeps the old quotes, marked stale).
+// Scheduled and manual runs fail. On pushes it only warns, so code changes can still ship.
 import { readFileSync, appendFileSync } from 'node:fs'
 
 const d = JSON.parse(readFileSync(new URL('../../public/data/dashboard.json', import.meta.url), 'utf8'))
@@ -24,6 +25,9 @@ else if (stale.length) warn(`${stale.length} stale: ${stale.map((s) => s.id).joi
 
 for (const v of Object.values(d.live || {})) line(`  live ${v.id.padEnd(6)} ${String(v.price).padEnd(10)} prev ${v.prev} ${v.time} ${v.symbol}${v.stale ? ' STALE' : ''}`)
 if (!d.live?.wti) warn('no live WTI quote')
+const freshLive = Object.values(d.live || {}).filter((v) => !v.stale && v.price != null)
+if (freshLive.length < 8) fatal.push(`only ${freshLive.length} fresh live quotes (need 8): Yahoo failed`)
+else if (d.live?.wti?.stale) warn('the live WTI quote is stale')
 for (const v of Object.values(d.implied || {})) line(`  implied ${v.id.padEnd(6)} ${v.price ?? '—'} (${v.lo ?? ''}-${v.hi ?? ''})${v.stale ? ' STALE' : ''}`)
 for (const [k, c] of Object.entries(d.futures || {})) line(`  curve ${k.padEnd(9)} ${c.points.map((p) => `${p.contract}:${p.price}`).join('  ')}`)
 line(`  storage week ${d.storage?.week}${d.storage?.stale ? ' STALE' : ''}; balance week ${d.balance?.week}${d.balance?.stale ? ' STALE' : ''}`)
@@ -35,5 +39,5 @@ for (const w of d.warnings || []) line(`  note: ${w}`)
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### Data check\n```\n' + out.join('\n') + '\n```\n' + (fatal.length ? `**Failed:** ${fatal.join('; ')}\n` : ''))
 if (fatal.length) {
   for (const f of fatal) console.log(`::error::${f}`)
-  if (process.env.GITHUB_EVENT_NAME === 'schedule') process.exit(1)
+  if (['schedule', 'workflow_dispatch'].includes(process.env.GITHUB_EVENT_NAME)) process.exit(1)
 }
