@@ -319,9 +319,11 @@
 @media (max-width: 980px) {
   .iv-row-21, .iv-row-mk, .iv-row-2 { grid-template-columns: minmax(0, 1fr); }
   .iv-list-card { position: static; max-height: none; }
+}
+/* six tabs fit one row down to here; below it they take a second row */
+@media (max-width: 860px) {
   .iv-nav { flex-wrap: wrap; border-radius: 1.6rem; }
-  .iv-tabs { order: 3; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; }
-  .iv-tabs { justify-content: center; }
+  .iv-tabs { order: 3; flex-basis: 100%; justify-content: center; }
   .iv-main { padding-top: 9.5rem; }
 }
 @media (max-width: 640px) {
@@ -846,11 +848,30 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
 .iv-card:has(.iv-exp-pop), .ol-top:has(.iv-exp-pop) { position: relative; z-index: 30; }
 
 
-/* Phones: eight tabs scroll sideways instead of squeezing */
+/* More: the views that are not on the bar */
+.iv-more { position: relative; display: flex; }
+.iv-more > button { display: inline-flex; align-items: center; gap: 0.25rem; }
+.iv-more > button svg { opacity: 0.6; transition: transform 0.2s ease; }
+.iv-more > button[aria-expanded='true'] svg { transform: rotate(180deg); }
+.iv-more-pop { position: absolute; top: calc(100% + 0.6rem); left: 50%; transform: translateX(-50%); z-index: 60; width: 15rem; padding: 0.4rem; border-radius: 1.2rem;
+  background: var(--au-card); border: 1px solid var(--au-border); box-shadow: var(--au-shadow-card); animation: lg-rise 0.18s ease both; }
+.iv-more.up .iv-more-pop { top: auto; bottom: calc(100% + 0.8rem); left: auto; right: -0.3rem; transform: none; }
+.iv-more-pop button { display: grid; gap: 0.1rem; width: 100%; padding: 0.55rem 0.7rem !important; border: 0; border-radius: 0.8rem !important; background: none !important; box-shadow: none !important; text-align: left; font-family: inherit; cursor: pointer; color: var(--au-ink-2) !important; }
+.iv-more-pop button:hover, .iv-more-pop button.on { background: var(--au-hover) !important; }
+.iv-more-pop b { font-size: 0.88rem; font-weight: 600; }
+.iv-more-pop small { font-size: 0.74rem; color: var(--muted); font-weight: 400; white-space: normal; }
+
+/* Phones: four views and More fit the bar without scrolling */
 @media (max-width: 640px) {
-  .iv-dock { overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
-  .iv-dock::-webkit-scrollbar { display: none; }
-  .iv-dock button { flex: 0 0 auto; padding: 0.65rem 0.85rem; font-size: 0.8rem; }
+  .iv-dock { overflow: visible; }
+  .iv-dock > button, .iv-dock .iv-more { flex: 1 1 0; min-width: 0; }
+  .iv-dock .iv-more > button { width: 100%; justify-content: center; padding: 0.65rem 0.2rem; border: 0; border-radius: 999px; background: none; font-family: inherit; font-size: 0.8rem; font-weight: 500; white-space: nowrap; color: var(--au-text-2); cursor: pointer; }
+  .iv-dock .iv-more > button.on { background: var(--au-solid); color: var(--au-solid-fg); box-shadow: var(--au-solid-shadow); }
+  .iv-dock > button { font-size: 0.8rem; }
+  /* off the Overview the greeting and exchange hours give way to the view itself */
+  .iv-head-sub { margin-bottom: 0.8rem; }
+  .iv-head-sub > div:first-child, .iv-head-sub .iv-mkts { display: none; }
+  .iv-head-sub .iv-head-r { justify-content: flex-start; flex-wrap: nowrap; }
 }
 
 /* —— freshness: header pill, stale marks, live (market-implied) prices —— */

@@ -127,6 +127,43 @@ const VIEWS = [
 ]
 // Short labels for the phone's bottom bar
 const DOCK = { overview: 'Home', technicals: 'Charts', balances: 'Supply', pipelines: 'Pipes' }
+// The bar shows the views a desk opens daily; the rest sit under More
+const MAIN = ['overview', 'markets', 'cme', 'pipelines', 'balances']
+const DOCK_MAIN = ['overview', 'markets', 'cme', 'pipelines']
+const BLURB = { technicals: 'Signals, trend and momentum', macro: 'Rates, FX, inflation, the economy', odds: 'Prediction-market odds', balances: 'Storage, stocks and trade' }
+const labelOf = (k) => VIEWS.find(([x]) => x === k)?.[1] || k
+
+// "More" button with a small menu of the other views. When one of them is open it takes its name.
+function MoreViews({ keys, view, go, short, up, className = '' }) {
+  const [open, setOpen] = useState(false)
+  const box = useRef(null)
+  useEffect(() => {
+    if (!open) return
+    const out = (e) => { if (!box.current?.contains(e.target)) setOpen(false) }
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('pointerdown', out); document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('pointerdown', out); document.removeEventListener('keydown', esc) }
+  }, [open])
+  useEffect(() => setOpen(false), [view])
+  const cur = keys.includes(view) ? view : null
+  const name = (k) => (short && DOCK[k]) || labelOf(k)
+  return (
+    <div className={`iv-more ${className}${up ? ' up' : ''}`} ref={box}>
+      <button type="button" className={cur ? 'on' : ''} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        {cur ? name(cur) : 'More'}<ChevronDown size={14} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="iv-more-pop" role="menu">
+          {keys.map((k) => (
+            <button key={k} type="button" role="menuitem" className={view === k ? 'on' : ''} onClick={() => { setOpen(false); go({ v: k }) }}>
+              <b>{labelOf(k)}</b>{BLURB[k] && <small>{BLURB[k]}</small>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
 const RANGES = [['1M', 1], ['3M', 3], ['6M', 6], ['1Y', 12], ['2Y', 24], ['Max', 0]]
 
 // —— helpers ——
@@ -254,11 +291,6 @@ export default function Terminal() {
   useSince(tick) // re-render each second so "x min ago" stays true
   const view = VIEWS.find(([k]) => k === params.get('v'))?.[0] || 'overview'
   const sel = byId[params.get('s')] || byId.wti
-  // phones: keep the active tab in view in the scrolling dock
-  useEffect(() => {
-    const dock = document.querySelector('.iv-dock'), on = dock?.querySelector('.on')
-    if (dock && on) dock.scrollTo({ left: on.offsetLeft - (dock.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' })
-  }, [view])
   const go = (next) => setParams({ ...Object.fromEntries(params), ...next }, { replace: false })
   // deep links from the Desk: /intel?v=overview#spreads scrolls to that card once the data is in
   const hasData = Boolean(data)
@@ -282,9 +314,10 @@ export default function Terminal() {
         <nav className="au-nav iv-nav" aria-label="Polygon Intel">
           <Link to="/polygon-intel" className="au-brand iv-brand"><Mark size={22} /><span>Polygon</span><b>Intel</b></Link>
           <div className="iv-tabs" role="tablist">
-            {VIEWS.map(([k, l]) => (
+            {VIEWS.filter(([k]) => MAIN.includes(k)).map(([k, l]) => (
               <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? 'on' : ''} onClick={() => go({ v: k })}>{l}</button>
             ))}
+            <MoreViews keys={VIEWS.map(([k]) => k).filter((k) => !MAIN.includes(k))} view={view} go={go} />
           </div>
           <div className="au-nav-end iv-nav-end">
             <SearchBox has={(id) => Boolean(data?.series?.[id]?.data?.length)} onPick={(id) => go({ v: 'markets', s: id })} onView={(v) => go({ v })} />
@@ -295,14 +328,15 @@ export default function Terminal() {
       </header>
 
       <nav className="iv-dock" aria-label="Views">
-        {VIEWS.map(([k, l]) => (
+        {VIEWS.filter(([k]) => DOCK_MAIN.includes(k)).map(([k, l]) => (
           <button key={k} type="button" aria-current={view === k ? 'page' : undefined} aria-label={l} className={view === k ? 'on' : ''} onClick={() => go({ v: k })}>{DOCK[k] || l}</button>
         ))}
+        <MoreViews keys={VIEWS.map(([k]) => k).filter((k) => !DOCK_MAIN.includes(k))} view={view} go={go} short up />
       </nav>
 
       <ExportScope>
       <main className="iv-main">
-        <div className="iv-head">
+        <div className={`iv-head${view === 'overview' ? '' : ' iv-head-sub'}`}>
           <div>
             <h1>{greeting()}{name ? `, ${name}` : ''}</h1>
             <Clock />
