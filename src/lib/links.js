@@ -5,12 +5,13 @@
 //   cme, cme:forward, cme:settle    the CMA view and its tabs
 //   overview:spreads, overview:curve  a card on the overview
 //   markets:<series id>             one series in Markets, e.g. markets:crack_321f
+//   pipelines, pipelines:<pipeline id>   the pipeline map, optionally with one line picked
 //   balances, macro, odds, technicals
 import { explainers, industryOf } from './learn.js'
 import { posts } from './posts.js'
 import { pillarOf } from './energy.js'
 
-const VIEW_LABEL = { overview: 'Overview', markets: 'Markets', technicals: 'Technicals', cme: 'CMA', balances: 'Balances', macro: 'Macro', odds: 'Odds' }
+const VIEW_LABEL = { overview: 'Overview', markets: 'Markets', technicals: 'Technicals', cme: 'CMA', pipelines: 'Pipelines', balances: 'Balances', macro: 'Macro', odds: 'Odds' }
 // names for the Markets series explainers point at (the terminal's own list is in intel/Terminal.jsx)
 const SERIES_LABEL = { wti_f1: 'WTI crude', wcs: 'WCS Hardisty', wcs_wti: 'WCS–WTI', hh_ab: 'Henry Hub–Alberta gas', ttf_hh: 'TTF–Henry Hub', crack_321f: '3-2-1 crack', brent_wti_f: 'Brent–WTI' }
 const SUB_LABEL = { 'cme:forward': 'forward months and strips', 'cme:settle': 'daily settlements', 'cme:month': 'this month', 'overview:spreads': 'live spreads', 'overview:curve': 'forward curves' }
@@ -28,6 +29,7 @@ export function intelHref(t) {
   if (x.v === 'markets' && x.sub) return `/intel?v=markets&s=${encodeURIComponent(x.sub)}`
   if (x.v === 'cme' && x.sub) return `/intel?v=cme&tab=${x.sub}`
   if (x.v === 'overview' && x.sub) return `/intel?v=overview#${x.sub}`
+  if (x.v === 'pipelines' && x.sub) return `/intel?v=pipelines&pl=${encodeURIComponent(x.sub)}`
   return `/intel?v=${x.v}`
 }
 export function intelLabel(t, seriesName) {
@@ -44,6 +46,7 @@ const SPREAD_DESK = [
   [/^(crack_321|rb_crack|ho_crack|ho_rb)/, 'crack-spreads'],
   [/^ttf_/, 'transatlantic-gas-spread'],
   [/^(wti|brent|ng)_(m1m|zz|hj|vf)/, 'calendar-spreads-and-strips'],
+  [/^(wcs_wti|hh_ab)$/, 'western-canada-egress'],
 ]
 export function deskForSpread(id) {
   const hit = SPREAD_DESK.find(([re]) => re.test(id))

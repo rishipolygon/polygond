@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, ChevronDown, LogOut, Search, SlidersHorizontal, UserRound, Volume2, VolumeX } from 'lucide-react'
 import { useAuth } from './auth.jsx'
@@ -22,6 +22,8 @@ import { LEGAL_VERSION } from '../lib/legal.js'
 import { marketStatus } from './markets.js'
 import Technicals from './Technicals.jsx'
 import Cme from './Cme.jsx'
+// the pipeline map carries its own base map (about 90 KB): load it when the view opens
+const Pipelines = lazy(() => import('./Pipelines.jsx'))
 import { liveCurves, liveSpreads } from './spreads.js'
 import { deskFor, deskForSpread } from '../lib/links.js'
 import { BookOpen } from 'lucide-react'
@@ -117,13 +119,14 @@ const VIEWS = [
   ['markets', 'Markets'],
   ['technicals', 'Technicals'],
   ['cme', 'CMA'],
+  ['pipelines', 'Pipelines'],
   // Outlook is switched off for now (Outlook.jsx keeps the code)
   ['balances', 'Balances'],
   ['macro', 'Macro'],
   ['odds', 'Odds'],
 ]
 // Short labels for the phone's bottom bar
-const DOCK = { overview: 'Home', technicals: 'Charts', balances: 'Supply' }
+const DOCK = { overview: 'Home', technicals: 'Charts', balances: 'Supply', pipelines: 'Pipes' }
 const RANGES = [['1M', 1], ['3M', 3], ['6M', 6], ['1Y', 12], ['2Y', 24], ['Max', 0]]
 
 // —— helpers ——
@@ -323,6 +326,7 @@ export default function Terminal() {
           return <Technicals data={data} list={list} sel={list.some((x) => x.id === sel.id) ? sel : byId.wti} go={go} Card={Card} />
         })()}
         {data && view === 'cme' && <Cme data={data} Card={Card} Seg={Seg} />}
+        {data && view === 'pipelines' && <Suspense fallback={<p className="iv-empty">Loading the map…</p>}><Pipelines data={data} Card={Card} go={go} /></Suspense>}
         {data && view === 'balances' && <Balances data={data} />}
         {data && view === 'macro' && <Macro data={data} go={go} />}
         {data && view === 'odds' && <Odds data={data} livePoly={livePoly} />}
@@ -369,6 +373,8 @@ const NOTES = {
     'Calendar-month average: each trading day prices on the prompt WTI contract, which rolls on the contract\'s last trading day. Forward months blend their two contracts by trading days.',
     'Expiry dates follow CME rules and US exchange holidays; a one-off exchange closure is not included.',
     'C$ values use live USD/CAD; one cubic metre is 6.2898 barrels.'],
+  pipelines: ['Routes are simplified to the hubs and main bends; they are not survey routes. Capacities are approximate nameplate figures from operator and Canada Energy Regulator material, not current throughput or apportionment.',
+    'Base map: Natural Earth (public domain).'],
   balances: ['The EIA publishes oil data on Wednesdays and gas storage on Thursdays. Stocks are in millions of barrels; flows in thousands of barrels a day.'],
   odds: ['Odds are what traders on Kalshi and Polymarket price, not our view. Polymarket odds refresh live; Kalshi with each data run.'],
 }
@@ -382,8 +388,9 @@ function Notes({ view, data }) {
       : view === 'balances' ? [data.balance?.source, data.storage?.source]
         : view === 'odds' ? (data.predictions?.markets || []).map((m) => ({ name: m.venue, url: m.venue === 'Kalshi' ? 'https://kalshi.com' : 'https://polymarket.com' }))
           : view === 'macro' ? ser(MACRO.map(([id]) => id))
+            : view === 'pipelines' ? [{ name: 'Canada Energy Regulator: pipelines it regulates', url: 'https://www.cer-rec.gc.ca/en/data-analysis/facilities-we-regulate/' }, { name: 'Natural Earth (base map)', url: 'https://www.naturalearthdata.com' }]
             : [...ser(), ...fut])
-  const notes = [...(NOTES[view] || []), ...(view === 'cme' || view === 'balances' || view === 'odds' ? [] : NOTES.prices)]
+  const notes = [...(NOTES[view] || []), ...(['cme', 'balances', 'odds', 'pipelines'].includes(view) ? [] : NOTES.prices)]
   return (
     <details className="iv-notes">
       <summary>Sources and notes <ChevronDown size={15} /></summary>

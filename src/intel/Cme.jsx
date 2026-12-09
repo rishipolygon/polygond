@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { BookOpen, ChevronDown, Download, Lock } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { deskFor } from '../lib/links.js'
@@ -153,8 +153,17 @@ export default function Cme({ data, Card, Seg }) {
 
 // The month in one chart: locked settles, today live (with the session's range and the prior settle),
 // the days still to come at live prices, and the average so far running into the projected average.
+// On a phone a 1100-wide chart shrinks its text to a few pixels: draw it narrower instead
+function useNarrow() {
+  const q = '(max-width: 640px)'
+  const [n, setN] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches)
+  useEffect(() => { const mq = window.matchMedia(q); const f = () => setN(mq.matches); mq.addEventListener('change', f); return () => mq.removeEventListener('change', f) }, [])
+  return n
+}
+
 function MonthChart({ m, lc, front, today, u }) {
   const [hov, setHov] = useState(null)
+  const narrow = useNarrow()
   const rows = m.rows, n = rows.length
   const ti = rows.findIndex((r) => r.kind !== 'settled' && r.kind !== 'missing') // first open day: today, or the next session
   const priced = rows.filter((r) => r.v != null)
@@ -166,7 +175,7 @@ function MonthChart({ m, lc, front, today, u }) {
   const hi = isToday && onFront && q?.high != null ? Math.max(q.high, t.v) : null, lo = isToday && onFront && q?.low != null ? Math.min(q.low, t.v) : null
   const prevSettle = t ? (t.key === front?.ym ? front.settle : lc.by.get(t.key)?.settle) ?? null : null
   const roll = rows.findIndex((r) => r.key !== m.plan.near)
-  const W = 1100, H = 400, P = { l: 14, r: 150, t: 34, b: 40 }
+  const W = narrow ? 600 : 1100, H = narrow ? 380 : 400, P = { l: 14, r: narrow ? 120 : 150, t: 34, b: 40 }
   const all = [...priced.flatMap((r) => [r.v, r.avg]), hi, lo, prevSettle, m.settledAvg, m.proj].filter((v) => v != null)
   const mn = Math.min(...all), mx = Math.max(...all), pad = (mx - mn) * 0.12 || 1
   const step = (W - P.l - P.r) / n
@@ -215,7 +224,7 @@ function MonthChart({ m, lc, front, today, u }) {
         {isToday && prevSettle != null && <line x1={x(ti) - step * 0.4} x2={x(ti) + step * 0.4} y1={y(prevSettle)} y2={y(prevSettle)} className="prev" />}
         {t?.v != null && <g className="cme-mark"><circle cx={x(ti)} cy={y(t.v)} r="11" className="halo" /><circle cx={x(ti)} cy={y(t.v)} r="6" className="dot live" /></g>}
         {tags.map((g) => <g key={g.k}><line x1={x(n - 1) + 6} x2={W - P.r + 10} y1={y(g.v)} y2={g.y} className={`lead ${g.cls}`} /><text x={W - P.r + 14} y={g.y - 3} className="tag-t">{g.top}</text><text x={W - P.r + 14} y={g.y + 14} className={`tag-v ${g.cls}`}>{fmt(g.v, u)}</text></g>)}
-        {rows.map((r, i) => <text key={r.d} x={x(i)} y={H - 16} className={`ax${i === ti ? ' on' : ''}`} textAnchor="middle">{dnum(r.d)}</text>)}
+        {rows.map((r, i) => (narrow && i % 2 && i !== ti) ? null : <text key={r.d} x={x(i)} y={H - 16} className={`ax${i === ti ? ' on' : ''}`} textAnchor="middle">{dnum(r.d)}</text>)}
         {hov != null && <line x1={x(hov)} x2={x(hov)} y1={P.t} y2={H - P.b} className="cross" />}
       </svg>
       <div className="cme-month-key">
@@ -245,7 +254,8 @@ function Fold({ label, children }) {
 // mark: index of the live point (a pulsing dot on the first series).
 function LineChart({ labels, series, unit, split, splitLabel, mark, h = 300 }) {
   const [hov, setHov] = useState(null)
-  const W = 1100, P = { l: 12, r: 64, t: 16, b: 30 }
+  const narrow = useNarrow()
+  const W = narrow ? 560 : 1100, P = { l: 12, r: 64, t: 16, b: 30 }
   const vals = series.flatMap((x) => x.values).filter((v) => v != null)
   if (vals.length < 2) return <p className="iv-empty">Not enough prices to draw.</p>
   const lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.15 || 1
@@ -253,7 +263,7 @@ function LineChart({ labels, series, unit, split, splitLabel, mark, h = 300 }) {
   const x = (i) => P.l + (n > 1 ? i / (n - 1) : 0.5) * (W - P.l - P.r)
   const y = (v) => P.t + (1 - (v - lo + pad) / (hi - lo + 2 * pad)) * (h - P.t - P.b)
   const path = (vs, from = 0, to = n) => { let d = '', pen = false; for (let i = from; i < to; i++) { if (vs[i] == null) { pen = false; continue } d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(vs[i]).toFixed(1)}`; pen = true } return d }
-  const step = Math.max(1, Math.ceil(n / 8))
+  const step = Math.max(1, Math.ceil(n / (narrow ? 4 : 8)))
   const move = (e) => { const r = e.currentTarget.getBoundingClientRect(); const fx = ((e.clientX - r.left) / r.width) * W; setHov(Math.max(0, Math.min(n - 1, Math.round(((fx - P.l) / (W - P.l - P.r)) * (n - 1))))) }
   return (
     <div className="cme-chart">
