@@ -358,14 +358,22 @@ await add('crack_321f', { label: '3-2-1 crack, NYMEX futures', unit: 'US$/bbl', 
 await add('dxy', { label: 'US dollar index (ICE DXY)', unit: 'index', freq: 'daily', range: [50, 200], source: yahooSrc('DX-Y.NYB') }, () => yhist('DX-Y.NYB'))
 await add('gold_f1', { label: 'Gold futures, front month (COMEX GC)', unit: 'US$/oz', freq: 'daily', range: [100, 20000], source: yahooSrc('GC=F') }, () => yhist('GC=F'))
 await add('spx_f1', { label: 'S&P 500 E-mini futures, front month (CME ES)', unit: 'index', freq: 'daily', range: [500, 50000], source: yahooSrc('ES=F') }, () => yhist('ES=F'))
+await add('ttf_f1', { label: 'Dutch TTF natural gas futures, front month (ICE Endex)', unit: '€/MWh', freq: 'daily', range: [0, 500], source: yahooSrc('TTF=F') }, () => yhist('TTF=F'))
+await add('vix', { label: 'Cboe volatility index (VIX)', unit: 'index', freq: 'daily', range: [5, 150], source: yahooSrc('^VIX') }, () => yhist('^VIX'))
+// Canadian energy stocks (TSX, C$). Prices are not adjusted for dividends.
+for (const [id, sym, name] of [['eq_xeg', 'XEG.TO', 'iShares S&P/TSX Capped Energy ETF'], ['eq_cnq', 'CNQ.TO', 'Canadian Natural Resources'], ['eq_su', 'SU.TO', 'Suncor Energy'],
+  ['eq_cve', 'CVE.TO', 'Cenovus Energy'], ['eq_imo', 'IMO.TO', 'Imperial Oil'], ['eq_enb', 'ENB.TO', 'Enbridge'], ['eq_trp', 'TRP.TO', 'TC Energy']]) {
+  await add(id, { label: `${name} (TSX)`, unit: 'C$', freq: 'daily', range: [0.5, 5000], source: yahooSrc(sym) }, () => yhist(sym))
+}
 
 // Live quotes (last, previous settle, day range, intraday path), refreshed every run
 const META = Object.fromEntries(QUOTES.map((q) => [q.id, q]))
+// only symbols we name in QUOTES ship
 let live = null
 if (YF?.quotes && Object.keys(YF.quotes).length) {
   live = Object.fromEntries(Object.entries(YF.quotes).map(([k, v]) => {
     const m = META[k] || {}
-    return [k, { ...v, name: m.name, code: m.code, unit: m.unit, group: m.group, source: yahooSrc(v.symbol) }]
+    return [k, { ...v, name: m.name, code: m.code, tick: m.tick, unit: m.unit, group: m.group, source: yahooSrc(v.symbol) }]
   }))
   for (const e of YF.errors || []) errors.push(`yfinance ${e}`)
 } else {

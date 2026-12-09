@@ -409,7 +409,7 @@ const signTone = (v) => (v == null ? null : v > 0 ? 'up' : v < 0 ? 'dn' : null)
 export function seriesExport({ s, meta, stats, q }) {
   const u = s.unit
   return {
-    slug: meta.id, title: meta.name, sub: `${meta.code} · ${u} · ${s.freq}`, source: s.source, asOf: q?.last?.[0], monthly: s.freq === 'monthly', stale: s.stale,
+    slug: meta.id, title: meta.name, sub: `${meta.tick ? `${meta.tick} · ` : ''}${u} · ${s.freq}`, source: s.source, asOf: q?.last?.[0], monthly: s.freq === 'monthly', stale: s.stale,
     stats: [
       ['Last', `${fmt(q.last[1], u)} ${u}`],
       ['Change', `${q.chg >= 0 ? '+' : ''}${fmt(q.chg, u)}${q.chgPct != null ? ` (${q.chgPct >= 0 ? '+' : ''}${q.chgPct.toFixed(1)}%)` : ''}`, signTone(q.chg)],

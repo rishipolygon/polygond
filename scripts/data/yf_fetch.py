@@ -20,12 +20,15 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 OUT = os.path.join(ROOT, ".cache", "yf.json")
 
 QUOTES = [
-    # id, symbol, decimals
-    ("wti", "CL=F", 2), ("brent", "BZ=F", 2), ("ng", "NG=F", 3), ("rb", "RB=F", 4), ("ho", "HO=F", 4),
-    ("cad", "CAD=X", 4), ("eur", "EURUSD=X", 4), ("dxy", "DX-Y.NYB", 2), ("us10y", "^TNX", 3), ("us3m", "^IRX", 3),
-    ("gold", "GC=F", 1), ("spx", "ES=F", 2),
+    # id, symbol, decimals (names and units live in yahoo.mjs QUOTES)
+    ("wti", "CL=F", 2), ("brent", "BZ=F", 2), ("ng", "NG=F", 3), ("rb", "RB=F", 4), ("ho", "HO=F", 4), ("ttf", "TTF=F", 2),
+    ("cad", "CAD=X", 4), ("eur", "EURUSD=X", 4), ("dxy", "DX-Y.NYB", 2),
+    ("us10y", "^TNX", 3), ("us5y", "^FVX", 3), ("us30y", "^TYX", 3), ("us3m", "^IRX", 3),
+    ("gold", "GC=F", 1), ("spx", "ES=F", 2), ("vix", "^VIX", 2),
+    ("xeg", "XEG.TO", 2), ("cnq", "CNQ.TO", 2), ("su", "SU.TO", 2), ("cve", "CVE.TO", 2), ("imo", "IMO.TO", 2), ("enb", "ENB.TO", 2), ("trp", "TRP.TO", 2),
 ]
-HISTORY = ["CL=F", "BZ=F", "NG=F", "RB=F", "HO=F", "DX-Y.NYB", "GC=F", "ES=F"]
+HISTORY = ["CL=F", "BZ=F", "NG=F", "RB=F", "HO=F", "TTF=F", "DX-Y.NYB", "GC=F", "ES=F", "^VIX",
+           "XEG.TO", "CNQ.TO", "SU.TO", "CVE.TO", "IMO.TO", "ENB.TO", "TRP.TO"]
 CURVES = [("wti", "CL", 2), ("brent", "BZ", 2), ("ng", "NG", 3)]
 MCODE = "FGHJKMNQUVXZ"
 MNAME = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
