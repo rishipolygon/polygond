@@ -13,6 +13,25 @@ const localInterests = () => { try { return JSON.parse(localStorage.getItem(INTE
 
 // Holds the signed-in user. In local development, when Supabase is not set up
 // yet, a "preview" session lets you see the terminal without an account.
+// Profile and topic changes made while the sign-in session had lapsed: kept on
+// this device and written to the account at the next sign-in.
+const PENDING_KEY = 'pi-pending-meta'
+const pending = () => { try { return JSON.parse(localStorage.getItem(PENDING_KEY) || 'null') } catch { return null } }
+
+// Write user metadata to the account. If the session has lapsed ("Auth session
+// missing"), refresh it once; failing that, keep the change locally and sync later.
+async function writeMeta(meta) {
+  let { data: { session } } = await supabase.auth.getSession()
+  if (!session) ({ data: { session } } = await supabase.auth.refreshSession().catch(() => ({ data: { session: null } })))
+  if (session) {
+    const { data, error } = await supabase.auth.updateUser({ data: meta })
+    if (!error) return { user: data.user, synced: true }
+    if (!/session/i.test(error.message || '')) throw error
+  }
+  localStorage.setItem(PENDING_KEY, JSON.stringify({ ...(pending() || {}), ...meta }))
+  return { user: null, synced: false }
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [ready, setReady] = useState(!supabase)
@@ -29,7 +48,15 @@ export function AuthProvider({ children }) {
       setUser(data.session?.user ?? null)
       setReady(true)
     })
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => setUser(session?.user ?? null))
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+      setUser(session?.user ?? null)
+      // push changes saved while signed out (after the auth callback, not inside it)
+      const p = pending()
+      if (session && p) setTimeout(async () => {
+        const { data, error } = await supabase.auth.updateUser({ data: p })
+        if (!error) { localStorage.removeItem(PENDING_KEY); setUser(data.user) }
+      }, 0)
+    })
     return () => sub.subscription.unsubscribe()
   }, [])
 
@@ -41,13 +68,11 @@ export function AuthProvider({ children }) {
     interests,
     async saveInterests(list) {
       localStorage.setItem(INTERESTS_KEY, JSON.stringify(list))
+      const local = () => setUser((u) => (u ? { ...u, user_metadata: { ...(u.user_metadata || {}), interests: list } } : u))
       if (supabase && user && !user.preview) {
-        const { data, error } = await supabase.auth.updateUser({ data: { interests: list } })
-        if (error) throw error
-        setUser(data.user)
-      } else {
-        setUser((u) => (u ? { ...u, user_metadata: { ...(u.user_metadata || {}), interests: list } } : u))
-      }
+        const r = await writeMeta({ interests: list })
+        if (r.synced) setUser(r.user); else local()
+      } else local()
     },
     ready,
     configured: Boolean(supabase),
@@ -70,17 +95,15 @@ export function AuthProvider({ children }) {
       if (error) throw error
     },
     async updateProfile(meta) {
+      const local = () => setUser((u) => (u ? { ...u, user_metadata: { ...(u.user_metadata || {}), ...meta } } : u))
       if (supabase && user && !user.preview) {
-        const { data, error } = await supabase.auth.updateUser({ data: meta })
-        if (error) throw error
-        setUser(data.user)
-      } else {
-        setUser((u) => (u ? { ...u, user_metadata: { ...(u.user_metadata || {}), ...meta } } : u))
-      }
+        const r = await writeMeta(meta)
+        if (r.synced) setUser(r.user); else local()
+      } else local()
     },
     async updatePassword(password) {
       const { error } = await supabase.auth.updateUser({ password })
-      if (error) throw error
+      if (error) throw new Error(/session missing/i.test(error.message) ? 'Your reset link has expired. Ask for a new one from the sign-in page.' : error.message)
     },
     async signOut() {
       if (supabase) await supabase.auth.signOut()
