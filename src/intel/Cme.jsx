@@ -97,7 +97,7 @@ export default function Cme({ data, Card, Seg }) {
       </div>
 
       <Card title="Forward months" sub="Each month blends its two prompt contracts by the trading days each one covers, on the NYMEX holiday calendar">
-        <div className="cme-scroll">
+        <div className="cme-scroll cme-days">
           <table className="iv-tbl cme-fwd">
             <thead><tr><th>Month</th><th>Prices off</th><th>Settle</th><th>Live</th><th>Δ</th><th>C$/bbl</th><th>C$/m³</th></tr></thead>
             <tbody>
@@ -189,7 +189,7 @@ function Settlements({ data, Card, Seg }) {
     <Card title={<>Settlements{st?.stale && <span className="iv-stale">not updated</span>}</>}
       sub={cme ? `${st.name} · CME settlement for ${day(st.tradeDate)} · live is Yahoo, about 10 minutes delayed` : `${c?.name || ''} · CME settlements did not load; Yahoo prior closes shown`}
       action={<Seg value={id} onChange={setK} items={keys} />}>
-      <div className="cme-scroll">
+      <div className="cme-scroll cme-days">
         <table className="iv-tbl cme-set">
           <thead><tr><th>Month</th><th>Settle</th><th>Change</th><th>Open</th><th>High</th><th>Low</th><th>Volume</th><th>Open int.</th><th>Live</th><th>Δ vs settle</th><th>Expires</th></tr></thead>
           <tbody>

@@ -449,10 +449,11 @@ if (YF?.curves && Object.keys(YF.curves).length) {
 }
 if (!futures_ && previous.futures) futures_ = Object.fromEntries(Object.entries(previous.futures).map(([k, v]) => [k, { ...v, stale: true }]))
 
-// CME Group official settlements: latest day for WTI, Brent and gas; WTI daily from the first of last month.
+// CME Group official settlements (switched off, see below): latest day for WTI, Brent and gas; WTI daily from the first of last month.
 // A failure here is a warning: the Yahoo prices still carry the view.
 let settlements = previous.settlements || null
-try {
+// Off unless CME_SETTLEMENTS=1: cmegroup.com holds automated requests open until they time out
+if (process.env.CME_SETTLEMENTS === '1') try {
   const today = nyNow().ymd, y = +today.slice(0, 4), m = +today.slice(5, 7)
   const py = m === 1 ? y - 1 : y, pm = m === 1 ? 12 : m - 1
   const days = [...monthTradingDays(py, pm), ...monthTradingDays(y, m)].filter((d) => d <= today)
