@@ -24,56 +24,68 @@ import { soundOn, setSound, playTick } from './sound.js'
 // pill nav, rounded cards with soft shadows, Plus Jakarta throughout.
 // Views (?v=): overview, markets, technicals, outlook, balances, macro, odds.
 
+// code: the plain name shown on screen. tick: the exchange code, shown small.
 const INSTRUMENTS = [
-  { group: 'Crude', rows: [
-    { id: 'wti_f1', code: 'CL1', name: 'WTI crude futures, front month' },
-    { id: 'brent_f1', code: 'BZ1', name: 'Brent crude futures, front month' },
-    { id: 'wti', code: 'WTI spot', name: 'WTI Cushing spot', note: 'EIA' },
-    { id: 'brent', code: 'Brent spot', name: 'Brent Europe spot', note: 'EIA' },
-    { id: 'wcs', code: 'WCS', name: 'WCS Hardisty', note: 'Monthly' },
+  { group: 'Crude oil', rows: [
+    { id: 'wti_f1', code: 'WTI crude', tick: 'CL1', name: 'WTI crude oil, front-month futures (NYMEX)' },
+    { id: 'brent_f1', code: 'Brent crude', tick: 'BZ1', name: 'Brent crude oil, front-month futures (NYMEX)' },
+    { id: 'wcs', code: 'WCS Hardisty', name: 'Western Canadian Select at Hardisty', note: 'Monthly' },
+    { id: 'wti', code: 'WTI spot', name: 'WTI crude, Cushing spot', note: 'EIA' },
+    { id: 'brent', code: 'Brent spot', name: 'Brent crude, Europe spot', note: 'EIA' },
   ] },
-  { group: 'Products', rows: [
-    { id: 'rb_f1', code: 'RB1', name: 'RBOB gasoline futures, front month' },
-    { id: 'ho_f1', code: 'HO1', name: 'ULSD futures, front month' },
-    { id: 'us_gasoline', code: 'US gasoline', name: 'US retail gasoline', note: 'Weekly' },
+  { group: 'Refined products', rows: [
+    { id: 'rb_f1', code: 'Gasoline', tick: 'RBOB', name: 'RBOB gasoline, front-month futures (NYMEX)' },
+    { id: 'ho_f1', code: 'Diesel', tick: 'ULSD', name: 'Ultra-low sulphur diesel (heating oil), front-month futures (NYMEX)' },
+    { id: 'us_gasoline', code: 'US pump price', name: 'US regular gasoline, retail', note: 'Weekly' },
   ] },
   { group: 'Spreads', rows: [
-    { id: 'brent_wti_f', code: 'BZ–CL', name: 'Brent–WTI, futures' },
-    { id: 'crack_321f', code: '3-2-1', name: '3-2-1 crack, NYMEX futures' },
-    { id: 'wcs_wti', code: 'WCS–WTI', name: 'WCS differential', note: 'Monthly' },
-    { id: 'brent_wti', code: 'Brent–WTI spot', name: 'Brent–WTI, spot' },
-    { id: 'crack_321', code: '3-2-1 spot', name: '3-2-1 crack, NYH spot' },
+    { id: 'wcs_wti', code: 'WCS–WTI', name: 'WCS heavy differential to WTI', note: 'Monthly' },
+    { id: 'brent_wti_f', code: 'Brent–WTI', name: 'Brent minus WTI, futures' },
+    { id: 'crack_321f', code: '3-2-1 crack', name: 'Refining margin: 2 gasoline + 1 diesel vs 3 crude, futures' },
+    { id: 'brent_wti', code: 'Brent–WTI spot', name: 'Brent minus WTI, spot', note: 'EIA' },
+    { id: 'crack_321', code: '3-2-1 crack spot', name: 'Refining margin, New York Harbor spot', note: 'EIA' },
   ] },
   { group: 'Natural gas', rows: [
-    { id: 'ng_f1', code: 'NG1', name: 'Henry Hub futures, front month' },
-    { id: 'henry_hub', code: 'HH spot', name: 'Henry Hub spot', note: 'EIA' },
-    { id: 'ab_gas', code: 'AB gas', name: 'Alberta gas', note: 'Monthly' },
+    { id: 'ng_f1', code: 'Natural gas', tick: 'Henry Hub', name: 'Henry Hub natural gas, front-month futures (NYMEX)' },
+    { id: 'ttf_f1', code: 'European gas', tick: 'TTF', name: 'Dutch TTF natural gas, front-month futures (ICE Endex)' },
+    { id: 'ab_gas', code: 'Alberta gas', name: 'Alberta natural gas price', note: 'Monthly' },
+    { id: 'henry_hub', code: 'Henry Hub spot', name: 'Henry Hub natural gas, spot', note: 'EIA' },
   ] },
-  { group: 'FX', rows: [
-    { id: 'cad_usd', code: 'USD/CAD', name: 'US dollar / Canadian dollar' },
-    { id: 'eur_usd', code: 'EUR/USD', name: 'Euro / US dollar' },
-    { id: 'dxy', code: 'DXY', name: 'US dollar index (ICE)' },
-    { id: 'usd_broad', code: 'USD broad', name: 'Broad US dollar index (Fed)' },
+  { group: 'Canadian energy stocks', rows: [
+    { id: 'eq_xeg', code: 'TSX energy', tick: 'XEG', name: 'iShares S&P/TSX Capped Energy Index ETF' },
+    { id: 'eq_cnq', code: 'Canadian Natural', tick: 'CNQ', name: 'Canadian Natural Resources (TSX)' },
+    { id: 'eq_su', code: 'Suncor', tick: 'SU', name: 'Suncor Energy (TSX)' },
+    { id: 'eq_cve', code: 'Cenovus', tick: 'CVE', name: 'Cenovus Energy (TSX)' },
+    { id: 'eq_imo', code: 'Imperial Oil', tick: 'IMO', name: 'Imperial Oil (TSX)' },
+    { id: 'eq_enb', code: 'Enbridge', tick: 'ENB', name: 'Enbridge (TSX)' },
+    { id: 'eq_trp', code: 'TC Energy', tick: 'TRP', name: 'TC Energy (TSX)' },
   ] },
-  { group: 'Rates', rows: [
-    { id: 'fed_funds', code: 'Fed funds', name: 'Effective fed funds' },
-    { id: 'ust_2y', code: 'UST 2Y', name: 'US 2-year yield' },
-    { id: 'ust_10y', code: 'UST 10Y', name: 'US 10-year yield' },
-    { id: 'curve_2s10s', code: '2s10s', name: 'US 10Y minus 2Y' },
-    { id: 'can_10y', code: 'Canada 10Y', name: 'Canada 10-year yield', note: 'Monthly' },
+  { group: 'Currencies', rows: [
+    { id: 'cad_usd', code: 'US dollar in C$', tick: 'USD/CAD', name: 'Canadian dollars per US dollar (Bank of Canada)' },
+    { id: 'eur_usd', code: 'Euro in US$', tick: 'EUR/USD', name: 'US dollars per euro (ECB)' },
+    { id: 'dxy', code: 'US dollar index', tick: 'DXY', name: 'US dollar index against six currencies (ICE)' },
+    { id: 'usd_broad', code: 'Broad US dollar', name: 'Broad trade-weighted US dollar (Fed)' },
   ] },
-  { group: 'Cross-asset', rows: [
-    { id: 'gold_f1', code: 'GC1', name: 'Gold futures, front month' },
-    { id: 'spx_f1', code: 'ES1', name: 'S&P 500 E-mini futures' },
+  { group: 'Interest rates', rows: [
+    { id: 'fed_funds', code: 'Fed funds rate', name: 'Effective federal funds rate' },
+    { id: 'ust_2y', code: 'US 2-year yield', name: 'US Treasury 2-year yield' },
+    { id: 'ust_10y', code: 'US 10-year yield', name: 'US Treasury 10-year yield' },
+    { id: 'curve_2s10s', code: 'Yield curve', tick: '2s10s', name: 'US 10-year minus 2-year yield' },
+    { id: 'can_10y', code: 'Canada 10-year yield', name: 'Government of Canada 10-year yield', note: 'Monthly' },
+  ] },
+  { group: 'Markets', rows: [
+    { id: 'spx_f1', code: 'S&P 500', tick: 'ES', name: 'S&P 500 E-mini futures (CME)' },
+    { id: 'vix', code: 'Volatility index', tick: 'VIX', name: 'Cboe VIX, expected S&P 500 volatility' },
+    { id: 'gold_f1', code: 'Gold', tick: 'GC', name: 'Gold, front-month futures (COMEX)' },
   ] },
   { group: 'Sentiment', rows: [
-    { id: 'umcsent', code: 'UMich', name: 'Consumer sentiment', note: 'Monthly' },
-    { id: 'mich_infl', code: 'Infl. exp.', name: '1-year inflation expectations', note: 'Monthly' },
+    { id: 'umcsent', code: 'Consumer sentiment', name: 'University of Michigan consumer sentiment', note: 'Monthly' },
+    { id: 'mich_infl', code: 'Inflation expectations', name: 'UMich 1-year inflation expectations', note: 'Monthly' },
   ] },
 ]
 const ALL = INSTRUMENTS.flatMap((g) => g.rows.map((r) => ({ ...r, group: g.group })))
 // Spreads and rates: a % change of a number near zero means nothing; show the change itself
-const NO_PCT = new Set(['wcs_wti', 'brent_wti', 'crack_321', 'brent_wti_f', 'crack_321f', 'curve_2s10s', 'fed_funds', 'ust_2y', 'ust_10y', 'can_10y', 'mich_infl'])
+const NO_PCT = new Set(['vix', 'wcs_wti', 'brent_wti', 'crack_321', 'brent_wti_f', 'crack_321f', 'curve_2s10s', 'fed_funds', 'ust_2y', 'ust_10y', 'can_10y', 'mich_infl'])
 // Search also finds views and topics
 const VIEW_SEARCH = [
   { v: 'balances', code: 'Balances', name: 'US oil stocks, Cushing, SPR, imports, exports, production, refinery runs, gas storage', group: 'View' },
@@ -329,7 +341,7 @@ function SearchBox({ onPick, onView, has }) {
     const t = q.trim().toLowerCase()
     const pool = [...ALL.filter((x) => has(x.id)), ...VIEW_SEARCH.map((x) => ({ ...x, id: `view:${x.v}` }))]
     const words = t.split(/\s+/).filter(Boolean)
-    return (t ? pool.filter((x) => words.every((w) => `${x.code} ${x.name} ${x.group}`.toLowerCase().includes(w))) : pool.filter((x) => !x.v)).slice(0, 8)
+    return (t ? pool.filter((x) => words.every((w) => `${x.code} ${x.tick || ''} ${x.name} ${x.group}`.toLowerCase().includes(w))) : pool.filter((x) => !x.v)).slice(0, 8)
   }, [q, has])
   useEffect(() => {
     const k = (e) => { if (e.key === '/' && e.target.tagName !== 'INPUT') { e.preventDefault(); ref.current?.focus() } }
@@ -344,7 +356,7 @@ function SearchBox({ onPick, onView, has }) {
         onKeyDown={(e) => { if (e.key === 'Enter' && list[0]) pick(list[0].id); if (e.key === 'Escape') ref.current?.blur() }} />
       {open && (
         <ul className="iv-pop" role="listbox">
-          {list.map((x) => <li key={x.id} onMouseDown={() => pick(x.id)}><b>{x.code}</b><span>{x.name}</span><em>{x.group}</em></li>)}
+          {list.map((x) => <li key={x.id} onMouseDown={() => pick(x.id)}><b>{x.code}</b><span>{x.name}</span><em>{x.tick || x.group}</em></li>)}
           {!list.length && <li className="none">No match</li>}
         </ul>
       )}
@@ -406,7 +418,7 @@ function Account({ user, onSignOut, onEdit, onProfile }) {
 // —— Live prices (Yahoo Finance quotes, refreshed by the data job) ——
 // Series that come from the same Yahoo contract take the live price as their
 // latest point, so charts, insights and technicals are current too.
-const MERGE = { wti_f1: 'wti', brent_f1: 'brent', ng_f1: 'ng', rb_f1: 'rb', ho_f1: 'ho', dxy: 'dxy', gold_f1: 'gold', spx_f1: 'spx' }
+const MERGE = { wti_f1: 'wti', brent_f1: 'brent', ng_f1: 'ng', rb_f1: 'rb', ho_f1: 'ho', dxy: 'dxy', gold_f1: 'gold', spx_f1: 'spx', ttf_f1: 'ttf', vix: 'vix', eq_xeg: 'xeg', eq_cnq: 'cnq', eq_su: 'su', eq_cve: 'cve', eq_imo: 'imo', eq_enb: 'enb', eq_trp: 'trp' }
 // Other series show the live quote beside their own (different source) value
 const LIVE_TAG = { wti: 'wti', brent: 'brent', henry_hub: 'ng', cad_usd: 'cad', eur_usd: 'eur', ust_10y: 'us10y', us_gasoline: 'rb' }
 const nyDay = (iso) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/New_York' })
@@ -434,7 +446,7 @@ function withLive(raw) {
 
 const settleAt = (iso) => new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' })
 const STRIP = ['wti', 'brent', 'ng', 'rb', 'ho', 'cad', 'us10y', 'dxy']
-const SERIES_OF = { wti: 'wti_f1', brent: 'brent_f1', ng: 'ng_f1', rb: 'rb_f1', ho: 'ho_f1', cad: 'cad_usd', us10y: 'ust_10y', dxy: 'dxy', eur: 'eur_usd', gold: 'gold_f1', spx: 'spx_f1' }
+const SERIES_OF = { wti: 'wti_f1', brent: 'brent_f1', ng: 'ng_f1', rb: 'rb_f1', ho: 'ho_f1', cad: 'cad_usd', us10y: 'ust_10y', dxy: 'dxy', eur: 'eur_usd', gold: 'gold_f1', spx: 'spx_f1', ttf: 'ttf_f1', vix: 'vix', xeg: 'eq_xeg' }
 
 function LiveStrip({ data, go }) {
   const live = data.live || {}
@@ -452,6 +464,7 @@ function LiveStrip({ data, go }) {
             <button key={q.id} type="button" className={`au-card iv-livecard${old ? ' old' : ''}`} onClick={() => go({ v: 'markets', s: SERIES_OF[q.id] })}
               title={`${q.name} (${q.symbol}${q.exchange ? `, ${q.exchange}` : ''}). Last trade ${q.time ? settleAt(q.time) : '—'}. Change against the previous settlement ${q.prev ?? '—'}.`}>
               <span className="iv-kpi-top"><b>{q.code}</b><em>{q.time ? ago(q.time) : ''}</em></span>
+              {q.tick && <span className="iv-tick-line">{q.tick}</span>}
               <span className="iv-kpi-v">{fmt(q.price, q.unit)}<small>{unit}</small></span>
               <span className="iv-live-meta">
                 <Chg v={q.chg} unit={q.unit} p={q.unit === '%' ? null : q.chgPct} />
@@ -499,7 +512,7 @@ function CurveCard({ futures }) {
   if (!id) return null
   const c = futures[id]
   const pts = c.points
-  const NAME = { wti: 'WTI', brent: 'Brent', brent_ice: 'ICE Brent', ng: 'Henry Hub' }
+  const NAME = { wti: 'WTI crude', brent: 'Brent crude', brent_ice: 'ICE Brent', ng: 'Natural gas' }
   const W = 1100, H = 250, P = { l: 30, r: 70, t: 14, b: 30 }
   const vals = pts.flatMap((p) => [p.price, p.weekAgo]).filter((v) => v != null)
   const lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.12 || 1
@@ -539,7 +552,7 @@ function Kpi({ id, data, onOpen }) {
   const spark = s.data.slice(s.freq === 'monthly' ? -13 : -30)
   return (
     <button type="button" className="au-card iv-kpi" onClick={onOpen}>
-      <span className="iv-kpi-top"><b>{meta.code}</b><em>{s.freq === 'monthly' ? '' : 'as of '}{dfmt(q.last[0], s.freq)}</em></span>
+      <span className="iv-kpi-top"><b title={meta.name}>{meta.code}</b><em>{s.freq === 'monthly' ? '' : 'as of '}{dfmt(q.last[0], s.freq)}</em></span>
       <span className="iv-kpi-v">{fmt(q.last[1], s.unit)}<small>{unitLabel(s.unit)}</small></span>
       <span className="iv-kpi-foot"><Chg v={q.chg} unit={s.unit} p={q.chgPct} /><Stale s={s} /></span>
       <span className="iv-kpi-spark"><Spark data={spark} up={q.chg >= 0} w={120} h={28} /></span>
@@ -693,7 +706,7 @@ function Markets({ data, sel, go }) {
               const qs = quote(data.series[r.id])
               return (
                 <button key={r.id} type="button" className={`iv-li${sel.id === r.id ? ' on' : ''}`} onClick={() => go({ s: r.id })}>
-                  <span className="iv-li-n"><b>{r.code}{data.series[r.id].stale && <i className="iv-stale-dot" title={data.series[r.id].staleReason || 'Stale'} />}</b>{r.note && <em>{r.note}</em>}</span>
+                  <span className="iv-li-n"><b>{r.code}{r.tick && <small className="iv-tick">{r.tick}</small>}{data.series[r.id].stale && <i className="iv-stale-dot" title={data.series[r.id].staleReason || 'Stale'} />}</b>{r.note && <em>{r.note}</em>}</span>
                   <span className="iv-li-v">{qs ? fmt(qs.last[1], data.series[r.id].unit) : '—'}</span>
                   <span className={`iv-li-c ${sign(qs?.chg)}`}>{qs ? (isNoPct(r.id) ? pm(qs.chg, data.series[r.id].unit) : pct(qs.chgPct)) : ''}</span>
                 </button>
@@ -721,7 +734,7 @@ function Markets({ data, sel, go }) {
                   {(() => {
                     const lv = data.live?.[LIVE_TAG[sel.id]]
                     if (!fresh(lv)) return null
-                    return <em className="iv-qlive" title={`${lv.name} (${lv.symbol}), last trade ${settleAt(lv.time)}`}><i />Live {lv.code} {fmt(lv.price, lv.unit)} · {ago(lv.time)}</em>
+                    return <em className="iv-qlive" title={`${lv.name} (${lv.symbol}), last trade ${settleAt(lv.time)}`}><i />Live {lv.code} futures {fmt(lv.price, lv.unit)} · {ago(lv.time)}</em>
                   })()}
                 </div>
               </div>

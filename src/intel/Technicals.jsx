@@ -27,7 +27,7 @@ export default function Technicals({ data, list, sel, go, Card }) {
         <div className="ta-scr-h"><span>Series</span><span>Trend</span><span>Mom.</span><span>RSI</span><span>Score</span></div>
         {sorted.map((r) => (
           <button key={r.id} type="button" className={`ta-scr-r${sel.id === r.id ? ' on' : ''}`} onClick={() => go({ s: r.id })}>
-            <span className="ta-scr-n"><b>{meta[r.id]?.code}</b><em>{meta[r.id]?.group}</em></span>
+            <span className="ta-scr-n"><b title={meta[r.id]?.name}>{meta[r.id]?.code}</b><em>{meta[r.id]?.group}</em></span>
             <Arrow v={r.trend} />
             <Arrow v={r.mom} />
             <span className={`ta-rsi${r.rsi >= 70 ? ' hot' : r.rsi <= 30 ? ' cold' : ''}`}>{r.rsi?.toFixed(0)}</span>

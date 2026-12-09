@@ -66,18 +66,29 @@ const day = (t, off) => new Date((t + (off || 0)) * 1000).toISOString().slice(0,
 
 // What we quote. unit is the display unit; d the decimals.
 export const QUOTES = [
-  { id: 'wti', symbol: 'CL=F', name: 'WTI crude futures', code: 'CL1', unit: 'US$/bbl', d: 2, group: 'Energy' },
-  { id: 'brent', symbol: 'BZ=F', name: 'Brent crude futures', code: 'BZ1', unit: 'US$/bbl', d: 2, group: 'Energy' },
-  { id: 'ng', symbol: 'NG=F', name: 'Henry Hub natural gas futures', code: 'NG1', unit: 'US$/MMBtu', d: 3, group: 'Energy' },
-  { id: 'rb', symbol: 'RB=F', name: 'RBOB gasoline futures', code: 'RB1', unit: 'US$/gal', d: 4, group: 'Energy' },
-  { id: 'ho', symbol: 'HO=F', name: 'ULSD (heating oil) futures', code: 'HO1', unit: 'US$/gal', d: 4, group: 'Energy' },
-  { id: 'cad', symbol: 'CAD=X', name: 'USD/CAD', code: 'USD/CAD', unit: 'C$ per US$', d: 4, group: 'FX' },
-  { id: 'eur', symbol: 'EURUSD=X', name: 'EUR/USD', code: 'EUR/USD', unit: 'US$ per €', d: 4, group: 'FX' },
-  { id: 'dxy', symbol: 'DX-Y.NYB', name: 'US dollar index (ICE DXY)', code: 'DXY', unit: 'index', d: 2, group: 'FX' },
-  { id: 'us10y', symbol: '^TNX', name: 'US 10-year yield', code: 'UST 10Y', unit: '%', d: 3, group: 'Rates' },
-  { id: 'us3m', symbol: '^IRX', name: 'US 13-week bill yield', code: 'UST 3M', unit: '%', d: 3, group: 'Rates' },
-  { id: 'gold', symbol: 'GC=F', name: 'Gold futures', code: 'GC1', unit: 'US$/oz', d: 1, group: 'Cross-asset' },
-  { id: 'spx', symbol: 'ES=F', name: 'S&P 500 E-mini futures', code: 'ES1', unit: 'index', d: 2, group: 'Cross-asset' },
+  { id: 'wti', symbol: 'CL=F', name: 'WTI crude oil futures (NYMEX)', code: 'WTI crude', tick: 'CL', unit: 'US$/bbl', d: 2, group: 'Energy' },
+  { id: 'brent', symbol: 'BZ=F', name: 'Brent crude oil futures (NYMEX)', code: 'Brent crude', tick: 'BZ', unit: 'US$/bbl', d: 2, group: 'Energy' },
+  { id: 'ng', symbol: 'NG=F', name: 'Henry Hub natural gas futures (NYMEX)', code: 'Natural gas', tick: 'Henry Hub', unit: 'US$/MMBtu', d: 3, group: 'Energy' },
+  { id: 'rb', symbol: 'RB=F', name: 'RBOB gasoline futures (NYMEX)', code: 'Gasoline', tick: 'RBOB', unit: 'US$/gal', d: 4, group: 'Energy' },
+  { id: 'ho', symbol: 'HO=F', name: 'ULSD diesel futures (NYMEX)', code: 'Diesel', tick: 'ULSD', unit: 'US$/gal', d: 4, group: 'Energy' },
+  { id: 'ttf', symbol: 'TTF=F', name: 'Dutch TTF natural gas futures (ICE Endex)', code: 'European gas', tick: 'TTF', unit: '€/MWh', d: 2, group: 'Energy' },
+  { id: 'cad', symbol: 'CAD=X', name: 'Canadian dollars per US dollar', code: 'US dollar in C$', tick: 'USD/CAD', unit: 'C$ per US$', d: 4, group: 'FX' },
+  { id: 'eur', symbol: 'EURUSD=X', name: 'US dollars per euro', code: 'Euro in US$', tick: 'EUR/USD', unit: 'US$ per €', d: 4, group: 'FX' },
+  { id: 'dxy', symbol: 'DX-Y.NYB', name: 'US dollar index (ICE)', code: 'US dollar index', tick: 'DXY', unit: 'index', d: 2, group: 'FX' },
+  { id: 'us10y', symbol: '^TNX', name: 'US Treasury 10-year yield', code: 'US 10-year yield', unit: '%', d: 3, group: 'Rates' },
+  { id: 'us5y', symbol: '^FVX', name: 'US Treasury 5-year yield', code: 'US 5-year yield', unit: '%', d: 3, group: 'Rates' },
+  { id: 'us30y', symbol: '^TYX', name: 'US Treasury 30-year yield', code: 'US 30-year yield', unit: '%', d: 3, group: 'Rates' },
+  { id: 'us3m', symbol: '^IRX', name: 'US Treasury 13-week bill yield', code: 'US 3-month bill', unit: '%', d: 3, group: 'Rates' },
+  { id: 'gold', symbol: 'GC=F', name: 'Gold futures (COMEX)', code: 'Gold', tick: 'GC', unit: 'US$/oz', d: 1, group: 'Markets' },
+  { id: 'spx', symbol: 'ES=F', name: 'S&P 500 E-mini futures (CME)', code: 'S&P 500', tick: 'ES', unit: 'index', d: 2, group: 'Markets' },
+  { id: 'vix', symbol: '^VIX', name: 'Cboe volatility index', code: 'Volatility index', tick: 'VIX', unit: 'index', d: 2, group: 'Markets' },
+  { id: 'xeg', symbol: 'XEG.TO', name: 'iShares S&P/TSX Capped Energy ETF', code: 'TSX energy', tick: 'XEG', unit: 'C$', d: 2, group: 'Stocks' },
+  { id: 'cnq', symbol: 'CNQ.TO', name: 'Canadian Natural Resources', code: 'Canadian Natural', tick: 'CNQ', unit: 'C$', d: 2, group: 'Stocks' },
+  { id: 'su', symbol: 'SU.TO', name: 'Suncor Energy', code: 'Suncor', tick: 'SU', unit: 'C$', d: 2, group: 'Stocks' },
+  { id: 'cve', symbol: 'CVE.TO', name: 'Cenovus Energy', code: 'Cenovus', tick: 'CVE', unit: 'C$', d: 2, group: 'Stocks' },
+  { id: 'imo', symbol: 'IMO.TO', name: 'Imperial Oil', code: 'Imperial Oil', tick: 'IMO', unit: 'C$', d: 2, group: 'Stocks' },
+  { id: 'enb', symbol: 'ENB.TO', name: 'Enbridge', code: 'Enbridge', tick: 'ENB', unit: 'C$', d: 2, group: 'Stocks' },
+  { id: 'trp', symbol: 'TRP.TO', name: 'TC Energy', code: 'TC Energy', tick: 'TRP', unit: 'C$', d: 2, group: 'Stocks' },
 ]
 const src = (s) => ({ name: 'Yahoo Finance (exchange data, futures delayed about 10 minutes)', url: `https://finance.yahoo.com/quote/${encodeURIComponent(s)}` })
 
@@ -90,7 +101,7 @@ function fromChart(q, r) {
   const path = ts.map((t, i) => [iso(t), num(cl[i])]).filter(([, v]) => v != null)
   const k = 10 ** q.d, rd = (v) => (v == null ? null : Math.round(v * k) / k)
   return {
-    id: q.id, symbol: q.symbol, name: q.name, code: q.code, unit: q.unit, group: q.group,
+    id: q.id, symbol: q.symbol, name: q.name, code: q.code, tick: q.tick, unit: q.unit, group: q.group,
     price: rd(price), prev: rd(prev), chg: prev != null ? rd(price - prev) : null,
     chgPct: prev ? Math.round(((price - prev) / Math.abs(prev)) * 10000) / 100 : null,
     high: rd(num(m.regularMarketDayHigh)), low: rd(num(m.regularMarketDayLow)),
