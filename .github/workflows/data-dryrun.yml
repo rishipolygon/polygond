@@ -1,0 +1,28 @@
+name: Data dry run
+
+# Runs the data job and its check on work branches, so new sources can be
+# tested against the real network before a merge. Never deploys.
+on:
+  push:
+    branches: ['claude/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run data
+      - run: node scripts/data/check.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-json
+          path: public/data/dashboard.json
