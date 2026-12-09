@@ -5,7 +5,8 @@ import { useAuth } from './auth.jsx'
 import Mark from '../components/Mark.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
 import TermChart, { Spark, fmt } from './TermChart.jsx'
-import { useLiveData, useSince } from './live.js'
+import { useLiveData, useSince, useHyperliquid } from './live.js'
+import { applyHL } from './hl.js'
 import { layoutFor } from './interests.js'
 import { insights, marketView } from './insights.js'
 import Onboarding from './Onboarding.jsx'
@@ -217,7 +218,8 @@ export default function Terminal() {
   }, [arrive])
   const [params, setParams] = useSearchParams()
   const { data: raw, failed, tick, livePoly } = useLiveData()
-  const data = useMemo(() => withLive(raw), [raw])
+  const hl = useHyperliquid(raw?.live)
+  const data = useMemo(() => withLive(applyHL(raw, hl)), [raw, hl])
   useSince(tick) // re-render each second so "x min ago" stays true
   const view = VIEWS.find(([k]) => k === params.get('v'))?.[0] || 'overview'
   const sel = byId[params.get('s')] || byId.wti
@@ -288,8 +290,9 @@ export default function Terminal() {
           <p><b>Not investment advice.</b> Polygon Intel gives general market information only. It is not a recommendation to buy, sell or hold
             any security, commodity or contract. Insights and technical signals are statistics and rules applied to past data, not forecasts. Prediction-market odds are what traders
             on those platforms price, not our view. Talk to a registered adviser before you act.</p>
-          <p>Live futures, FX and yield quotes come from Yahoo Finance (futures delayed about 10 minutes) and ICE delayed data, read every
-            15 minutes on weekdays; the page shows the time of each last trade. Spot prices from FRED and EIA lag about a week; Alberta data are monthly
+          <p>Live futures, FX and yield quotes come from Yahoo Finance (futures delayed about 10 minutes), read every 15 minutes on weekdays.
+            WTI, Brent, natural gas, diesel, gold, the S&amp;P 500 and the euro then update every 3 seconds: the Yahoo price is moved by the change since then in the
+            matching Hyperliquid contract, which trades around the clock. That is an estimate of the futures price, not an exchange quote. Spot prices from FRED and EIA lag about a week; Alberta data are monthly
             averages. Treasury, Bank of Canada and ECB rates are same-day official fixes. Polymarket odds refresh live. Each value shows its own date; stale values are marked.</p>
           <p className="iv-fine-links"><Link to="/disclaimer">Disclaimer</Link><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link></p>
         </div>
@@ -428,16 +431,16 @@ const fresh = (q) => q && !q.stale && q.price != null && q.time && Date.now() - 
 function withLive(raw) {
   if (!raw?.live) return raw
   const series = { ...raw.series }
-  const put = (id, price, time) => {
+  const put = (id, price, time, hl = null) => {
     const s = series[id]
     if (!s?.data?.length) return
     const d = s.data.slice(), last = d.at(-1)[0], day = nyDay(time)
     if (day <= last) d[d.length - 1] = [last, price]
     else d.push([day, price])
-    series[id] = { ...s, data: d, liveAt: time, asOf: d.at(-1)[0], stale: false, livePrev: prevSettle ?? null }
+    series[id] = { ...s, data: d, liveAt: time, liveHL: hl, asOf: d.at(-1)[0], stale: false, livePrev: prevSettle ?? null }
   }
   let prevSettle = null
-  for (const [id, q] of Object.entries(MERGE)) if (fresh(raw.live[q])) { prevSettle = raw.live[q].prev; put(id, raw.live[q].price, raw.live[q].time) }
+  for (const [id, q] of Object.entries(MERGE)) if (fresh(raw.live[q])) { prevSettle = raw.live[q].prev; put(id, raw.live[q].price, raw.live[q].time, raw.live[q].hl) }
   prevSettle = null
   const L = raw.live, r2 = (v) => Math.round(v * 100) / 100
   if (fresh(L.brent) && fresh(L.wti)) put('brent_wti_f', r2(L.brent.price - L.wti.price), L.wti.time)
@@ -454,17 +457,20 @@ function LiveStrip({ data, go }) {
   const list = STRIP.map((k) => live[k]).filter((q) => q?.price != null)
   if (!list.length) return <ImpliedStrip implied={data.implied} series={data.series} />
   const newest = list.map((q) => q.time).filter(Boolean).sort().at(-1)
+  const anyHL = list.some((q) => q.hl)
   return (
     <section className="iv-livestrip" aria-label="Live prices">
-      <header><b><i />Live prices</b><span>Futures delayed about 10 minutes · FX and yields near real time · {newest ? `last trade ${ago(newest)}` : ''} · Yahoo Finance</span></header>
+      <header><b><i />Live prices</b><span>{anyHL ? 'Oil, gas and diesel update every 3 seconds (Yahoo price moved by Hyperliquid) · others Yahoo, about 10–20 minutes' : 'Futures delayed about 10 minutes · FX and yields near real time'} · {newest ? `updated ${ago(newest)}` : ''}</span></header>
       <div className="iv-livegrid iv-livegrid-8">
         {list.map((q) => {
           const old = !fresh(q) || Date.now() - Date.parse(q.time) > 36e5 * 3
           const unit = q.unit === 'index' ? '' : q.unit
           return (
             <button key={q.id} type="button" className={`au-card iv-livecard${old ? ' old' : ''}`} onClick={() => go({ v: 'markets', s: SERIES_OF[q.id] })}
-              title={`${q.name} (${q.symbol}${q.exchange ? `, ${q.exchange}` : ''}). Last trade ${q.time ? settleAt(q.time) : '—'}. Change against the previous settlement ${q.prev ?? '—'}.`}>
-              <span className="iv-kpi-top"><b>{q.code}</b><em>{q.time ? ago(q.time) : ''}</em></span>
+              title={q.hl
+                ? `${q.name}. Estimate: Yahoo ${q.hl.base} at ${settleAt(q.hl.baseTime)}, moved by Hyperliquid ${q.hl.coin} (${q.hl.anchor} → ${q.hl.mid}). Change against the previous settlement ${q.prev ?? '—'}.`
+                : `${q.name} (${q.symbol}${q.exchange ? `, ${q.exchange}` : ''}). Last trade ${q.time ? settleAt(q.time) : '—'}. Change against the previous settlement ${q.prev ?? '—'}.`}>
+              <span className="iv-kpi-top"><b>{q.code}</b>{q.hl ? <em className="iv-hl"><i />Live</em> : <em>{q.time ? ago(q.time) : ''}</em>}</span>
               {q.tick && <span className="iv-tick-line">{q.tick}</span>}
               <span className="iv-kpi-v">{fmt(q.price, q.unit)}<small>{unit}</small></span>
               <span className="iv-live-meta">
@@ -731,7 +737,9 @@ function Markets({ data, sel, go }) {
                   <span className="iv-big-v">{fmt(q.last[1], s.unit)}</span>
                   <Chg v={q.chg} unit={s.unit} p={q.chgPct} vs={q.vs} />
                   <em>{monthly ? 'Month of ' : 'As of '}{dfmt(q.last[0], s.freq)}</em>
-                  {s.liveAt && <em className="iv-qlive" title={`Live price from ${s.source?.name}`}><i />Live · last trade {ago(s.liveAt)}</em>}
+                  {s.liveAt && (s.liveHL
+                    ? <em className="iv-qlive" title={`Yahoo ${s.liveHL.base} at ${settleAt(s.liveHL.baseTime)}, moved by Hyperliquid ${s.liveHL.coin} since then`}><i />Live · every 3 s · Yahoo + Hyperliquid move</em>
+                    : <em className="iv-qlive" title={`Live price from ${s.source?.name}`}><i />Live · last trade {ago(s.liveAt)}</em>)}
                   {(() => {
                     const lv = data.live?.[LIVE_TAG[sel.id]]
                     if (!fresh(lv)) return null
