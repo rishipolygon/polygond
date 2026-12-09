@@ -25,7 +25,7 @@ const P = {
 export const periodsFor = (freq) => P[freq] || P.daily
 
 // Spreads, yields and other series that can be zero or negative.
-export const LEVELS = new Set(['wcs_wti', 'brent_wti', 'brent_wti_f', 'crack_321', 'crack_321f', 'curve_2s10s', 'wti_m1m4', 'ng_m1m4', 'fed_funds', 'ust_2y', 'ust_10y', 'can_10y', 'mich_infl'])
+export const LEVELS = new Set(['wcs_wti', 'hh_ab', 'ttf_hh', 'brent_wti', 'brent_wti_f', 'crack_321', 'crack_321f', 'curve_2s10s', 'wti_m1m4', 'ng_m1m4', 'fed_funds', 'ust_2y', 'ust_10y', 'can_10y', 'mich_infl'])
 export const isLevel = (id, vals) => LEVELS.has(id) || vals.some((v) => v <= 0)
 
 // —— indicator series (arrays aligned with the closes; null until warm) ——

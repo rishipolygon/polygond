@@ -30,7 +30,7 @@ QUOTES = [
 HISTORY = ["CL=F", "BZ=F", "NG=F", "RB=F", "HO=F", "TTF=F", "DX-Y.NYB", "GC=F", "ES=F", "^VIX",
            "XEG.TO", "CNQ.TO", "SU.TO", "CVE.TO", "IMO.TO", "ENB.TO", "TRP.TO"]
 # product, root, decimals, months of curve. WTI goes out about three years for strips and monthly averages.
-CURVES = [("wti", "CL", 2, 37), ("brent", "BZ", 2, 12), ("ng", "NG", 3, 12)]
+CURVES = [("wti", "CL", 2, 38), ("brent", "BZ", 2, 12), ("ng", "NG", 3, 12)]
 MCODE = "FGHJKMNQUVXZ"
 MNAME = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 

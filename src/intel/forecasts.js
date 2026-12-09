@@ -1,4 +1,4 @@
-// Price forecasts for crude and natural gas. CMAs give a return for
+// Price forecasts for crude and natural gas. Capital-market return assumptions give a return for
 // "commodities" as a group, not a price path for WTI, so these come from the
 // agencies that publish one. Annual averages. Edit when a new edition comes out.
 //
