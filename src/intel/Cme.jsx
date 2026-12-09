@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
-import { ChevronDown, Download, Lock } from 'lucide-react'
+import { BookOpen, ChevronDown, Download, Lock } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { deskFor } from '../lib/links.js'
 import { fmt } from './TermChart.jsx'
 import { wtiBook, bookAt, monthDays, forwardMonths, strips, settleTable, contractCode, keyOf, keyName, keyShort, nyNow } from './cme.js'
 
@@ -30,7 +32,11 @@ export default function Cme({ data, Card, Seg }) {
   const now = nyNow()
   const [y, m] = [+now.ymd.slice(0, 4), +now.ymd.slice(5, 7)]
   const cur = keyOf(y, m)
-  const [tab, setTab] = useState('month')
+  const [params, setParams] = useSearchParams()
+  const tab = ['month', 'forward', 'settle'].includes(params.get('tab')) ? params.get('tab') : 'month'
+  const setTab = (t) => setParams({ ...Object.fromEntries(params), tab: t }, { replace: true })
+  // the explainers for this tab, the most specific (latest written) first
+  const learn = deskFor({ view: 'cme', tab }).filter((e) => e.intel === `cme:${tab}` || (tab === 'month' && e.intel === 'cme')).sort((a, b) => b.order - a.order).slice(0, 2)
 
   const view = useMemo(() => {
     if (!curve?.points?.length || !curve.points[0].hist || !lc) return null
@@ -66,7 +72,7 @@ export default function Cme({ data, Card, Seg }) {
     <div className="iv-stack cme">
       <div className="cme-bar">
         <Seg value={tab} onChange={setTab} items={TABS} />
-        <span><LiveTag on={lc.hl} /> USD/CAD {cad?.toFixed(4) ?? '—'} · {feed}</span>
+        <span>{learn.map((e) => <Link key={e.slug} className="cme-learn" to={`/desk/${e.slug}`}><BookOpen size={13} /> {e.title}</Link>)}<LiveTag on={lc.hl} /> USD/CAD {cad?.toFixed(4) ?? '—'} · {feed}</span>
       </div>
 
       {tab === 'month' && <>

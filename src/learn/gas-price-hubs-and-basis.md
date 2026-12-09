@@ -5,6 +5,7 @@ order: 3
 track: core
 summary: Why natural gas has many prices instead of one, what Henry Hub and AECO are, and how basis connects them.
 resources: cme-henry-hub, eia-ngwu, eia-storage
+intel: markets:hh_ab
 ---
 
 Oil is easy to ship by tanker, so prices around the world move closely together. Natural gas mostly moves by pipeline, and pipelines have limits. The result is many regional gas prices, each set by local supply, demand and pipeline space.

@@ -1063,3 +1063,12 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
 .cme-month-key small { font-size: 0.72rem; font-variant-numeric: tabular-nums; }
 .cme-month-key small.fl { color: var(--muted); }
 
+/* links to the Desk */
+.iv-desk { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin: 0.6rem 0 0; font-size: 0.78rem; color: var(--muted); }
+.iv-desk svg { color: var(--flare); }
+.iv-desk a, .cme-learn, .iv-notes-body li a { color: var(--au-ink-2); font-weight: 600; text-decoration: underline; text-decoration-color: var(--au-border); text-underline-offset: 3px; }
+.iv-desk a:hover, .cme-learn:hover { text-decoration-color: currentColor; }
+.iv-spread-acts { display: flex; gap: 1rem; flex-wrap: wrap; }
+.cme-learn { display: inline-flex; align-items: center; gap: 0.3rem; margin-right: 0.9rem; text-decoration: none; }
+.cme-learn svg { color: var(--flare); }
+

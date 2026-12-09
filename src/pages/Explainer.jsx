@@ -3,8 +3,8 @@ import { marked } from 'marked'
 import { ArrowUpRight } from 'lucide-react'
 import { explainers, industryOf } from '../lib/learn.js'
 import { resourceById } from '../lib/resources.js'
-import { posts } from '../lib/posts.js'
-import { pillarOf } from '../lib/energy.js'
+import { intelHref, intelLabel } from '../lib/links.js'
+import { researchFor } from '../lib/links.js'
 import NoteCard from '../components/NoteCard.jsx'
 import IntelPromo from '../components/IntelPromo.jsx'
 
@@ -20,7 +20,7 @@ export default function Explainer() {
   const idx = siblings.indexOf(e)
   const next = siblings[idx + 1] || siblings[0]
   const sources = e.resources.map(resourceById).filter(Boolean)
-  const related = posts.filter((p) => pillarOf(p) === ind?.pillar).slice(0, 3)
+  const related = researchFor(e)
 
   return (
     <section className="page page-narrow dk-article">
@@ -30,6 +30,7 @@ export default function Explainer() {
         <span className="dk-chip">THE DESK · {ind?.label.toUpperCase()} · {e.minutes} MIN READ</span>
         <h1>{e.title}</h1>
         <p className="lr-dek">{e.summary}</p>
+        {e.intel && <Link to={intelHref(e.intel)} className="dk-live"><i />Live in Polygon Intel: {intelLabel(e.intel)} <ArrowUpRight size={14} aria-hidden="true" /></Link>}
       </header>
 
       <article className="article" dangerouslySetInnerHTML={{ __html: marked.parse(e.body) }} />
@@ -50,7 +51,9 @@ export default function Explainer() {
         </aside>
       )}
 
-      <IntelPromo variant="nudge" />
+      {e.intel
+        ? <IntelPromo variant="nudge" to={intelHref(e.intel)} title={`See it live: ${intelLabel(e.intel)} in Polygon Intel`} text="The numbers in this explainer, on live prices. Free during early access." />
+        : <IntelPromo variant="nudge" />}
 
       {next && next !== e && (
         <nav className="post-nav">

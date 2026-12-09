@@ -5,6 +5,7 @@ order: 8
 track: start
 summary: Why interest rates weigh so heavily on capital-intensive energy projects, how discount rates work, and why utilities trade like bonds.
 resources: fred, ferc, eia-tie
+intel: macro
 ---
 
 A wind farm, a transmission line or a gas plant is mostly an up-front cost followed by decades of income. That shape makes these projects unusually sensitive to interest rates, often more sensitive than to the price of the fuel or power they sell.

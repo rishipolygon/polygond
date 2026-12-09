@@ -5,6 +5,7 @@ order: 12
 track: core
 summary: Why oil, gas and power producers and buyers lock in prices, how swaps and collars work, and the upside they give up in return.
 resources: cme-henry-hub, edgar, eia-steo
+intel: cme:forward
 ---
 
 An oil or gas producer has almost no control over the price it receives. Hedging lets it fix or limit that price in advance, trading some upside for more predictable cash flow. It is one of the main reasons two companies can report very different results in the same price environment.

@@ -5,6 +5,7 @@ order: 18
 track: deeper
 summary: What Henry Hub, TTF and JKM measure, how LNG cargoes connect them, and why gas still costs very different amounts in different regions.
 resources: cme-henry-hub, eia-ngwu, iea-wei
+intel: markets:ttf_hh
 ---
 
 Oil has broadly one world price. Gas does not. North America, Europe and Asia each have their own benchmark, and the gaps between them can be large. Liquefied natural gas (LNG) is the thread that ties them together.

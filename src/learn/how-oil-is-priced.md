@@ -5,6 +5,7 @@ order: 2
 track: start
 summary: Brent, WTI and Western Canadian Select, why crudes trade at different prices, and what a differential tells you.
 resources: eia-wpsr, opec-momr, cer
+intel: markets:wti_f1
 ---
 
 "The oil price" in the news is really one of a few benchmark prices. Each physical barrel is priced relative to a benchmark, adjusted for its quality and location.

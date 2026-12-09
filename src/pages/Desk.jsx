@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import Subscribe from '../components/Subscribe.jsx'
 import { INDUSTRIES, TRACKS, explainers, industryOf } from '../lib/learn.js'
 import { RESOURCES } from '../lib/resources.js'
+import { intelHref, intelLabel } from '../lib/links.js'
 
 // The Desk: explainers on how each industry works, filterable
 // by industry. Each industry runs from basics (Start here) to current issues
@@ -76,7 +77,7 @@ export default function Desk() {
                             <span className="ab-step">{String(list.indexOf(e) + 1).padStart(2, '0')} · {e.minutes} min read</span>
                             <h3>{e.title}</h3>
                             <p>{e.summary}</p>
-                            <span className="au-topic-foot">Read <ArrowRight size={15} /></span>
+                            <span className="au-topic-foot">Read <ArrowRight size={15} />{e.intel && <em className="dk-live-chip"><i />Live in Intel</em>}</span>
                           </Link>
                         ))}
                       </div>
@@ -93,6 +94,44 @@ export default function Desk() {
           })}
         </div>
       </section>
+
+      {(() => {
+        const live = explainers.filter((e) => e.intel && (industry === 'all' || e.industry === industry))
+        if (!live.length) return null
+        return (
+          <section className="au-sec" id="intel">
+            <div className="au-wrap">
+              <div className="au-sec-head">
+                <span className="au-eyebrow">Read the terminal</span>
+                <h2 className="ab-title dk-sub">Learn the numbers on Polygon Intel</h2>
+                <p className="ab-lead">Each explainer covers a figure you see in Polygon Intel: what it is, how it is worked out and what moves it. Read it here, then open it live.</p>
+              </div>
+              {[['cme', 'Calendar-month averages and settlements'], ['spreads', 'Spreads and curves'], ['markets', 'Prices and differentials'], ['rest', 'Supply, rates, odds and signals']].map(([k, label]) => {
+                const grp = live.filter((e) => { const v = e.intel.split(':')[0]; return k === 'cme' ? v === 'cme' : k === 'spreads' ? v === 'overview' : k === 'markets' ? v === 'markets' : !['cme', 'overview', 'markets'].includes(v) })
+                if (!grp.length) return null
+                return (
+                  <div key={k} className="lr-track">
+                    <div className="lr-track-head"><h3 className="lr-track-label">{label}</h3></div>
+                    <div className="lr-grid dk-intel-grid">
+                      {grp.map((e) => (
+                        <div key={e.slug} className="au-card lr-card dk-intel-card">
+                          <span className="ab-step">{industryOf(e.industry)?.label} · {e.minutes} min read</span>
+                          <h3><Link to={`/desk/${e.slug}`}>{e.title}</Link></h3>
+                          <p>{e.summary}</p>
+                          <span className="dk-intel-acts">
+                            <Link to={`/desk/${e.slug}`} className="au-pill au-pill-light au-pill-sm">Read <ArrowRight size={14} /></Link>
+                            <Link to={intelHref(e.intel)} className="dk-live"><i />{intelLabel(e.intel)}</Link>
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+        )
+      })()}
 
       <Subscribe />
 

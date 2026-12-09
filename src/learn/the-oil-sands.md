@@ -5,6 +5,7 @@ order: 14
 track: core
 summary: What bitumen is, how it is mined or produced with steam, why it needs diluent or upgrading, and why oil sands projects run for decades.
 resources: aer, cer, statcan-energy
+intel: markets:wcs
 ---
 
 Alberta's oil sands hold a very large oil resource, and they work very differently from a conventional or shale well. Their cost structure, product and lifespan explain much about Canadian oil and the companies that produce it.

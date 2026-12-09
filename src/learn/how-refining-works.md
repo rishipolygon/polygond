@@ -5,6 +5,7 @@ order: 11
 track: core
 summary: How a refinery splits and reshapes crude oil into fuels, what a product slate is, and how the crack spread measures refining margins.
 resources: eia-explained, eia-wpsr, eia-tie
+intel: markets:crack_321f
 ---
 
 Nobody burns crude oil directly. A refinery turns it into gasoline, diesel, jet fuel and dozens of other products. Refining margins move on their own cycle, separate from crude prices, so understanding the machinery explains why refiners can do well when oil producers do not.

@@ -7,6 +7,7 @@ import { noteChip } from '../components/NoteCard.jsx'
 import { charts, CHART_TOKEN } from '../components/charts/index.js'
 import { photoFor } from '../lib/photos.js'
 import IntelPromo from '../components/IntelPromo.jsx'
+import { deskForPost, intelHref } from '../lib/links.js'
 import SubscribeNudge from '../components/SubscribeNudge.jsx'
 
 marked.setOptions({ gfm: true })
@@ -74,6 +75,24 @@ export default function Post() {
       </article>
 
       <Share slug={post.slug} title={post.title} />
+
+      {(() => {
+        const desk = deskForPost(post)
+        if (!desk.length) return null
+        return (
+          <aside className="dk-ondesk">
+            <h2>Background on the Desk</h2>
+            <div className="dk-ondesk-grid">
+              {desk.map((e) => (
+                <div key={e.slug} className="au-card dk-ondesk-card">
+                  <Link to={`/desk/${e.slug}`}><span className="ab-step">THE DESK · {e.minutes} MIN READ</span><b>{e.title}</b><span>{e.summary}</span></Link>
+                  {e.intel && <Link to={intelHref(e.intel)} className="dk-live sm"><i />See it live</Link>}
+                </div>
+              ))}
+            </div>
+          </aside>
+        )
+      })()}
 
       <IntelPromo variant="nudge" />
 

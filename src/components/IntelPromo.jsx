@@ -13,16 +13,17 @@ const POINTS = [
   { icon: SlidersHorizontal, t: 'Your topics', d: 'A dashboard built from what you follow.' },
 ]
 
-export default function IntelPromo({ variant = 'band' }) {
+// to / title / text: point the nudge at one view of the terminal (an explainer's live view)
+export default function IntelPromo({ variant = 'band', to = '/polygon-intel', title, text }) {
   if (variant === 'nudge') {
     return (
       <aside className="au-card ip-nudge">
         <span className="au-icon"><Activity size={20} /></span>
         <div>
-          <b>See the live numbers in Polygon Intel</b>
-          <p>Prices, balances and market odds on one screen. Free during early access.</p>
+          <b>{title || 'See the live numbers in Polygon Intel'}</b>
+          <p>{text || 'Prices, balances and market odds on one screen. Free during early access.'}</p>
         </div>
-        <Link data-sound="open" to="/polygon-intel" className="au-pill au-pill-dark au-pill-sm">Open Polygon Intel <ArrowRight size={15} /></Link>
+        <Link data-sound="open" to={to} className="au-pill au-pill-dark au-pill-sm">Open Polygon Intel <ArrowRight size={15} /></Link>
       </aside>
     )
   }

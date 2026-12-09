@@ -5,6 +5,7 @@ order: 15
 track: core
 summary: Why gas is stored in summer and drawn in winter, the main types of storage, and how storage levels act as a price signal.
 resources: eia-storage, eia-ngwu, cme-henry-hub
+intel: balances
 ---
 
 Gas demand swings with the weather, peaking when homes need heat in winter. Production cannot ramp up and down that fast, so storage fills the gap. Watching storage is one of the most direct ways to read the gas market.

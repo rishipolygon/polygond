@@ -5,6 +5,7 @@ order: 16
 track: core
 summary: What commercial oil stocks, Cushing and strategic reserves are, and what a weekly build or draw does and does not tell you about the market.
 resources: eia-wpsr, eia-steo, opec-momr
+intel: balances
 ---
 
 Inventories are where supply and demand meet. If the world produces more oil than it uses, stocks build; if it uses more than it produces, stocks draw down. Inventory data is one of the few direct, frequent views of that balance.

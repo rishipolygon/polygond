@@ -21,6 +21,8 @@ import { marketStatus } from './markets.js'
 import Technicals from './Technicals.jsx'
 import Cme from './Cme.jsx'
 import { liveCurves, liveSpreads } from './spreads.js'
+import { deskFor, deskForSpread } from '../lib/links.js'
+import { BookOpen } from 'lucide-react'
 import { displayName, initials, profileOf, profileDone } from './profile.js'
 import { ARRIVE_KEY } from './Login.jsx'
 import { soundOn, setSound, playTick } from './sound.js'
@@ -187,9 +189,9 @@ function Chg({ v, unit, p, vs, neutral }) {
   )
 }
 
-function Card({ title, sub, action, children, className = '' }) {
+function Card({ title, sub, action, children, className = '', id }) {
   return (
-    <section className={`au-card iv-card ${className}`}>
+    <section id={id} className={`au-card iv-card ${className}`}>
       {(title || action) && (
         <header className="iv-card-h">
           <div>
@@ -241,6 +243,14 @@ export default function Terminal() {
     if (dock && on) dock.scrollTo({ left: on.offsetLeft - (dock.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' })
   }, [view])
   const go = (next) => setParams({ ...Object.fromEntries(params), ...next }, { replace: false })
+  // deep links from the Desk: /intel?v=overview#spreads scrolls to that card once the data is in
+  const hasData = Boolean(data)
+  useEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (!hasData || !id) return
+    const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150)
+    return () => clearTimeout(t)
+  }, [hasData, view])
 
   const genMin = data ? (Date.now() - Date.parse(data.generated)) / 6e4 : null
   const name = displayName(user)
@@ -344,6 +354,7 @@ const NOTES = {
 }
 function Notes({ view, data }) {
   if (!data) return null
+  const desk = deskFor({ view, tab: new URLSearchParams(window.location.search).get('tab') || 'month' }).slice(0, 6)
   const ser = (ids) => (ids ? ids.map((id) => data.series[id]) : Object.values(data.series)).filter((x) => x?.data?.length).map((x) => x.source)
   const fut = Object.values(data.futures || {}).map((f) => f.source)
   const src = uniq(
@@ -360,6 +371,7 @@ function Notes({ view, data }) {
         {src.length > 0 && <><h3>Sources</h3><ul>{src.map((x) => <li key={x.name}><a href={x.url} target="_blank" rel="noopener noreferrer">{x.name} <ArrowUpRight size={12} /></a></li>)}</ul></>}
         <h3>Notes</h3>
         {notes.map((n) => <p key={n}>{n}</p>)}
+        {desk.length > 0 && <><h3>Learn on the Desk</h3><ul>{desk.map((e) => <li key={e.slug}><Link to={`/desk/${e.slug}`}>{e.title}</Link></li>)}</ul></>}
       </div>
     </details>
   )
@@ -591,7 +603,7 @@ function CurveCard({ futures, curves, spreads }) {
   // the front spread decides the label; M1 against the last contract flips with the season for gas
   const shape = s1 == null ? null : s1 > 0 ? 'backwardation' : s1 < 0 ? 'upward sloping' : 'flat'
   return (
-    <Card title={<>Forward curve <Stale s={c} />{lc?.hl && <em className="iv-hl iv-hl-t"><i />Live</em>}</>} sub={`${c.name || NAME[id]} · ${pts.length} contracts ${shape ? ` · front spread: ${shape}` : ''}${lc ? ` · ${lc.hl ? 'every month moves with the live front' : lc.time ? `prices ${ago(lc.time)}` : ''}` : c.asOf ? ` · ${String(c.asOf).length === 10 ? `settles to ${dfmt(c.asOf)}` : ago(c.asOf)}` : ''}`}
+    <Card id="curve" title={<>Forward curve <Stale s={c} />{lc?.hl && <em className="iv-hl iv-hl-t"><i />Live</em>}</>} sub={`${c.name || NAME[id]} · ${pts.length} contracts ${shape ? ` · front spread: ${shape}` : ''}${lc ? ` · ${lc.hl ? 'every month moves with the live front' : lc.time ? `prices ${ago(lc.time)}` : ''}` : c.asOf ? ` · ${String(c.asOf).length === 10 ? `settles to ${dfmt(c.asOf)}` : ago(c.asOf)}` : ''}`}
       action={<Seg value={id} onChange={setK} items={keys.map((x2) => [x2, NAME[x2]])} />}>
       <svg viewBox={`0 0 ${W} ${H}`} className="iv-curve" role="img" aria-label={`${NAME[id]} forward curve`}>
         {[0, 0.5, 1].map((f) => { const v = lo - pad + f * (hi - lo + 2 * pad); return <g key={f}><line x1={P.l} x2={W - P.r} y1={y(v)} y2={y(v)} className="grid" /><text x={W - P.r + 6} y={y(v) + 4} className="ax">{fmt(v, c.unit)}</text></g> })}
@@ -617,7 +629,20 @@ function CurveCard({ futures, curves, spreads }) {
         <span className="iv-bubble"><em>Front ({pts[0].contract})</em><b>{fmt(pts[0].now, c.unit)}</b></span>
       </div>
       <p className="iv-src-note"><a href={c.source?.url} target="_blank" rel="noopener noreferrer">{c.source?.name}</a>. Spreads are near minus far, from the live prices: above zero is backwardation. The small figure is the change from the same spread at the prior settlements.</p>
+      <DeskLinks list={deskFor({ view: 'overview' }).filter((e) => /curve|calendar/i.test(e.title))} />
     </Card>
+  )
+}
+
+// Links to the Desk explainers behind a view, a series or a spread
+function DeskLinks({ list, label = 'Learn on the Desk' }) {
+  const xs = (list || []).filter(Boolean)
+  if (!xs.length) return null
+  return (
+    <p className="iv-desk">
+      <BookOpen size={14} aria-hidden="true" /><span>{label}:</span>
+      {xs.map((e, i) => <span key={e.slug}>{i > 0 && ' · '}<Link to={`/desk/${e.slug}`}>{e.title}</Link></span>)}
+    </p>
   )
 }
 
@@ -629,7 +654,7 @@ function SpreadsCard({ spreads, go }) {
   const groups = ['Crude', 'Products', 'Gas'].map((g) => [g, spreads.filter((x) => x.group === g)]).filter(([, l]) => l.length)
   const anyHl = spreads.some((x) => x.hl)
   return (
-    <Card title={<>Live spreads{anyHl && <em className="iv-hl iv-hl-t"><i />Live</em>}</>} sub="Worked out here from the live prices on this page, leg by leg. The change is against the same formula at the prior settlements.">
+    <Card id="spreads" title={<>Live spreads{anyHl && <em className="iv-hl iv-hl-t"><i />Live</em>}</>} sub="Worked out here from the live prices on this page, leg by leg. The change is against the same formula at the prior settlements.">
       <div className="iv-spreads">
         {groups.map(([g, list]) => (
           <div key={g} className="iv-spread-g">
@@ -648,7 +673,10 @@ function SpreadsCard({ spreads, go }) {
                       {x.legs.map((l) => <li key={l.code}><span>{l.code}</span><b>{fmt(l.price, l.unit || x.unit)}</b><em>{l.basis ? BASIS[l.basis] : l.hl ? 'live, 3 seconds' : l.time ? `Yahoo, ${ago(l.time)}` : ''}</em></li>)}
                     </ul>
                     {x.settle != null && <p className="mut">At the prior settlements: {x.level ? fmt(x.settle, x.unit) : pm(x.settle, x.unit)}</p>}
-                    {x.series && <button type="button" className="iv-link" onClick={() => go({ v: 'markets', s: x.series })}>History <ArrowRight size={14} /></button>}
+                    <span className="iv-spread-acts">
+                      {x.series && <button type="button" className="iv-link" onClick={() => go({ v: 'markets', s: x.series })}>History <ArrowRight size={14} /></button>}
+                      {deskForSpread(x.id) && <Link className="iv-link" to={`/desk/${deskForSpread(x.id).slug}`}><BookOpen size={14} /> How it works</Link>}
+                    </span>
                   </div>
                 )}
               </div>
@@ -657,6 +685,7 @@ function SpreadsCard({ spreads, go }) {
         ))}
       </div>
       <p className="iv-src-note">WTI, Brent and Henry Hub front months move every 3 seconds while Globex is open; gasoline, diesel, TTF and the euro are Yahoo quotes (futures about 10 to 20 minutes behind). A month that has not traded today is its prior settle moved with the front month. Tap a spread for its formula and legs.</p>
+      <DeskLinks list={['crack_321', 'brent_wti', 'ttf_hh', 'wti_m1m2'].map(deskForSpread)} />
     </Card>
   )
 }
@@ -844,6 +873,7 @@ function Markets({ data, sel, go }) {
                   <span className="iv-tag">{sel.group}</span>
                   <h2 className="iv-qname">{sel.name}</h2>
                   <p className="iv-qsub">{s.label} · {unitLabel(s.unit) || 'index'} · {s.freq}<Stale s={s} /></p>
+                  <DeskLinks list={deskFor({ view: 'markets', series: sel.id }).slice(0, 2)} />
                 </div>
                 <div className="iv-qlast">
                   <span className="iv-big-v">{fmt(q.last[1], s.unit)}</span>

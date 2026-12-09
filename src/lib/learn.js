@@ -10,6 +10,8 @@ import { Cpu, Zap, Flame, Landmark } from 'lucide-react'
 // track: start              (start = basics, core = how it works, deeper = go deeper)
 // summary: One sentence for the card and the share preview.
 // resources: pjm-rpm, aeso   (ids from lib/resources.js)
+// intel: cme:forward          (optional: the Polygon Intel view that shows it live; see lib/links.js)
+// research: the-storage-hole (optional: research notes to show first under it)
 // ---
 //
 // The filename becomes the URL slug: energy-vs-capacity.md -> /desk/energy-vs-capacity
@@ -69,6 +71,8 @@ export const explainers = Object.entries(files)
       track: ['start', 'core', 'deeper'].includes(meta.track) ? meta.track : 'start',
       summary: meta.summary || '',
       resources: meta.resources ? meta.resources.split(',').map((r) => r.trim()).filter(Boolean) : [],
+      intel: meta.intel || null,
+      research: meta.research ? meta.research.split(',').map((r) => r.trim()).filter(Boolean) : [],
       minutes: Math.max(1, Math.round(body.split(/\s+/).length / WORDS_PER_MINUTE)),
       body,
     }

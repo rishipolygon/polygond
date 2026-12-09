@@ -5,6 +5,7 @@ order: 5
 track: core
 summary: How to read the shape of a futures curve and what it says about supply, storage and the market's expectations.
 resources: cme-henry-hub, eia-wpsr, eia-storage
+intel: overview:curve
 ---
 
 Commodities like oil and gas trade for delivery months and years ahead. Plot those prices by delivery date and you get the futures curve. Its shape says a lot about the market right now.

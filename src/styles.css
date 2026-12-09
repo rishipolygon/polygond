@@ -2020,3 +2020,27 @@ main > .dk-notes { padding-top: clamp(3rem, 6vw, 5rem); }
   .dk-numbers-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dk-bento { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Desk <-> Polygon Intel <-> research links */
+.dk-live { display: inline-flex; align-items: center; gap: 0.45rem; margin-top: 0.9rem; padding: 0.4rem 0.85rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; color: var(--au-ink-2, inherit); background: rgba(22, 163, 74, 0.1); text-decoration: none; }
+.dk-live:hover { background: rgba(22, 163, 74, 0.18); }
+.dk-live i, .dk-live-chip i { width: 7px; height: 7px; border-radius: 50%; background: #16a34a; flex: none; animation: dk-pulse 1.8s ease-in-out infinite; }
+.dk-live.sm { margin-top: 0.5rem; padding: 0.25rem 0.65rem; font-size: 0.75rem; }
+.dk-live-chip { display: inline-flex; align-items: center; gap: 0.35rem; margin-left: auto; font-style: normal; font-size: 0.72rem; font-weight: 600; color: #15803d; }
+@keyframes dk-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .dk-live i, .dk-live-chip i { animation: none; } }
+.dk-sub { font-size: clamp(1.6rem, 3vw, 2.3rem); }
+.dk-intel-card { display: flex; flex-direction: column; }
+.dk-intel-card h3 a { color: inherit; text-decoration: none; }
+.dk-intel-card p { flex: 1; }
+.dk-intel-acts { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; }
+.dk-intel-acts .dk-live { margin-top: 0; }
+.dk-ondesk { margin: 2.5rem 0 1.5rem; }
+.dk-ondesk h2 { font-size: 1.15rem; margin-bottom: 0.9rem; }
+.dk-ondesk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem; }
+.dk-ondesk-card { padding: 1rem 1.1rem; display: flex; flex-direction: column; }
+.dk-ondesk-card > a:first-child { display: grid; gap: 0.35rem; color: inherit; text-decoration: none; flex: 1; }
+.dk-ondesk-card b { font-size: 1rem; }
+.dk-ondesk-card a span:last-child { font-size: 0.85rem; opacity: 0.75; }
+.dk-ondesk-card .dk-live { align-self: flex-start; }
+

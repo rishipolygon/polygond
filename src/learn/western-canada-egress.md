@@ -5,6 +5,7 @@ order: 17
 track: deeper
 summary: Why takeaway capacity shapes prices in Western Canada, the main export routes for oil and gas, and what west coast LNG changes.
 resources: cer, aer, statcan-energy
+intel: markets:wcs_wti
 ---
 
 Western Canada produces far more oil and gas than it uses, and the basin is landlocked. Almost everything must leave by pipeline or rail. "Egress" means the capacity to get it out, and it is the single biggest factor behind Canadian price discounts.
