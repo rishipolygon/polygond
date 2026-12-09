@@ -22,7 +22,7 @@ export default function ExportMenu({ make, formats = ['xlsx', 'pdf', 'png', 'csv
   const sheet = open && typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
   useEffect(() => {
     if (!open) return
-    const out = (e) => { if (!box.current?.contains(e.target) && !pop.current?.contains(e.target)) setOpen(false) }
+    const out = (e) => { if (!box.current?.contains(e.target) && !pop.current?.contains(e.target) && !e.target.closest?.('.iv-exp-back')) setOpen(false) }
     const esc = (e) => { if (e.key === 'Escape') setOpen(false) }
     document.addEventListener('pointerdown', out); document.addEventListener('keydown', esc)
     return () => { document.removeEventListener('pointerdown', out); document.removeEventListener('keydown', esc) }
@@ -61,7 +61,7 @@ export default function ExportMenu({ make, formats = ['xlsx', 'pdf', 'png', 'csv
         <Download size={compact ? 15 : 14} />{!compact && ` ${label}`}
       </button>
       {open && !sheet && menu}
-      {sheet && createPortal(<><div className="iv-exp-back" aria-hidden="true" />{menu}</>, document.querySelector('.ix-theme') || document.body)}
+      {sheet && createPortal(<><div className="iv-exp-back" aria-hidden="true" onClick={() => setOpen(false)} />{menu}</>, document.querySelector('.ix-theme') || document.body)}
     </div>
   )
 }

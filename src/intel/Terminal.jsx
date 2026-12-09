@@ -292,7 +292,12 @@ export default function Terminal() {
   useSince(tick) // re-render each second so "x min ago" stays true
   const view = VIEWS.find(([k]) => k === params.get('v'))?.[0] || 'overview'
   const sel = byId[params.get('s')] || byId.wti
-  const go = (next) => setParams({ ...Object.fromEntries(params), ...next }, { replace: false })
+  // a new view drops the other view's own settings (a selected pipeline, a CMA tab), so links stay clean
+  const go = (next) => {
+    const cur = Object.fromEntries(params)
+    if (next.v && next.v !== cur.v) { delete cur.pl; delete cur.hub; delete cur.tab }
+    setParams({ ...cur, ...next }, { replace: false })
+  }
   // Rows that scroll sideways (tab pickers, wide tables) fade at the edge that has more,
   // and a picker starts scrolled to its selected option.
   useEffect(() => {

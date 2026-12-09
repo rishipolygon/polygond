@@ -168,7 +168,8 @@ function MonthChart({ m, lc, front, today, u }) {
   const hi = isToday && onFront && q?.high != null ? Math.max(q.high, t.v) : null, lo = isToday && onFront && q?.low != null ? Math.min(q.low, t.v) : null
   const prevSettle = t ? (t.key === front?.ym ? front.settle : lc.by.get(t.key)?.settle) ?? null : null
   const roll = rows.findIndex((r) => r.key !== m.plan.near)
-  const W = narrow ? 600 : 1100, H = narrow ? 380 : 400, P = { l: 14, r: narrow ? 120 : 150, t: 34, b: 40 }
+  const tiny = narrow && window.innerWidth < 360
+  const W = narrow ? (tiny ? 500 : 600) : 1100, H = narrow ? (tiny ? 360 : 380) : 400, P = { l: 14, r: narrow ? 120 : 150, t: 34, b: 40 }
   const all = [...priced.flatMap((r) => [r.v, r.avg]), hi, lo, prevSettle, m.settledAvg, m.proj].filter((v) => v != null)
   const mn = Math.min(...all), mx = Math.max(...all), pad = (mx - mn) * 0.12 || 1
   const step = (W - P.l - P.r) / n
@@ -182,7 +183,8 @@ function MonthChart({ m, lc, front, today, u }) {
     { k: 'avg', cls: 'b', top: ti < 0 ? (narrow ? 'Month avg' : 'Month average') : (narrow ? 'Proj. avg' : 'Projected average'), v: last.avg },
     ...(ti >= 0 && last.v != null ? [{ k: 'px', cls: 'a', top: `${last.contract} live`, v: last.v }] : []),
   ].map((g) => ({ ...g, y: y(g.v) })).sort((p, q2) => p.y - q2.y)
-  if (tags[1] && tags[1].y - tags[0].y < 34) { const mid = (tags[0].y + tags[1].y) / 2; tags[0].y = mid - 17; tags[1].y = mid + 17 }
+  const gap = narrow ? 48 : 34
+  if (tags[1] && tags[1].y - tags[0].y < gap) { const mid = (tags[0].y + tags[1].y) / 2; tags[0].y = mid - gap / 2; tags[1].y = mid + gap / 2 }
   const move = (e) => { const r = e.currentTarget.getBoundingClientRect(); const fx = ((e.clientX - r.left) / r.width) * W; setHov(Math.max(0, Math.min(n - 1, Math.floor((fx - P.l) / step)))) }
   const dnum = (d) => +d.slice(8)
   const h = hov != null ? rows[hov] : null
@@ -267,7 +269,7 @@ function LineChart({ labels, series, unit, split, splitLabel, mark, h = 300 }) {
         {series.map((sr) => (split != null
           ? <g key={sr.name}><path d={path(sr.values, 0, split)} className={`ln ${sr.cls}`} /><path d={path(sr.values, Math.max(0, split - 1), n)} className={`ln ${sr.cls} dash`} /></g>
           : <path key={sr.name} d={path(sr.values)} className={`ln ${sr.cls}${sr.dash ? ' dash' : ''}`} />))}
-        {labels.map((l, i) => (i % step === 0 ? <text key={i} x={x(i)} y={h - 8} className="ax" textAnchor={i === 0 ? 'start' : 'middle'}>{narrow ? String(l).replace(':00 ', ' ') : l}</text> : null))}
+        {labels.map((l, i) => (i % step === 0 ? <text key={i} x={x(i)} y={h - 8} className="ax" textAnchor={i === 0 ? 'start' : i + step >= n ? 'end' : 'middle'}>{narrow ? String(l).replace(':00 ', ' ') : l}</text> : null))}
         {mark != null && series[0].values[mark] != null && <g className="cme-mark"><circle cx={x(mark)} cy={y(series[0].values[mark])} r="9" className="halo" /><circle cx={x(mark)} cy={y(series[0].values[mark])} r="4.5" className={`dot ${series[0].cls}`} /></g>}
         {hov != null && <g><line x1={x(hov)} x2={x(hov)} y1={P.t} y2={h - P.b} className="cross" />{series.map((sr) => (sr.values[hov] == null ? null : <circle key={sr.name} cx={x(hov)} cy={y(sr.values[hov])} r="5" className={`dot ${sr.cls}`} />))}</g>}
       </svg>

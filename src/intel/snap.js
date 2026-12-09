@@ -26,6 +26,8 @@ function pinSvgStyles(node) {
 }
 
 // node: a DOM element. Returns a canvas at 2x.
+const cw0 = (shot, S) => shot.width / S
+
 export async function snapCanvas(node, { source } = {}) {
   const { toCanvas, getFontEmbedCSS } = await import('html-to-image')
   await fontsReady()
@@ -34,17 +36,20 @@ export async function snapCanvas(node, { source } = {}) {
   if (fontCss == null) { try { fontCss = await getFontEmbedCSS(node) } catch { fontCss = '' } }
   // SVG charts are styled by class; the capture drops those styles, so pin them inline for the moment of capture
   const restore = pinSvgStyles(node)
+  // iOS Safari draws nothing on a canvas over 16.7 million pixels: long views drop below 2x to stay under it
+  const r0 = node.getBoundingClientRect(), nw = Math.max(r0.width, node.scrollWidth), nh = Math.max(r0.height, node.scrollHeight)
+  const S = Math.max(1, Math.min(2, Math.sqrt(16e6 / ((nw + 80) * (nh + 160)))))
   let shot
   try {
     shot = await toCanvas(node, {
-      pixelRatio: 2, backgroundColor: bg, filter: keep, fontEmbedCSS: fontCss || undefined,
+      pixelRatio: S, backgroundColor: bg, filter: keep, fontEmbedCSS: fontCss || undefined,
       style: { margin: '0', transform: 'none', animation: 'none' },
     })
   } finally { restore() }
 
-  const S = 2, pad = 40, head = 76, foot = 52
+  const pad = cw0(shot, S) < 500 ? 20 : 40, head = 76, foot = 52
   const cw = shot.width / S, ch = shot.height / S
-  const W = Math.max(760, Math.ceil(cw + pad * 2)), H = Math.ceil(head + 24 + ch + foot)
+  const W = Math.max(cw < 500 ? 0 : 760, Math.ceil(cw + pad * 2)), H = Math.ceil(head + 24 + ch + foot)
   const { c, ctx } = canvas(W, H, S)
   const muted = dark ? '#9aaba1' : BRAND.muted
 
@@ -52,11 +57,11 @@ export async function snapCanvas(node, { source } = {}) {
   ctx.fillStyle = dark ? '#050806' : '#f4f7f5'; ctx.fillRect(0, 0, W, H)
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, head)
   ctx.fillStyle = BRAND.green; ctx.fillRect(0, 0, W, 6)
-  drawWordmark(ctx, pad, 24, 32)
+  drawWordmark(ctx, pad, W < 600 ? 27 : 24, W < 600 ? 24 : 32)
   ctx.textAlign = 'right'; ctx.textBaseline = 'middle'
-  ctx.font = `500 14px ${BRAND.font}`; ctx.fillStyle = BRAND.muted
+  ctx.font = `500 ${W < 600 ? 11 : 14}px ${BRAND.font}`; ctx.fillStyle = BRAND.muted
   const when = new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' })
-  ctx.fillText(`${BRAND.site}  ·  ${when}`, W - pad, 41)
+  ctx.fillText(W < 600 ? when : `${BRAND.site}  ·  ${when}`, W - pad, 41)
 
   // the capture, centred, on a soft shadow
   const x = Math.round((W - cw) / 2), y = head + 24
@@ -67,7 +72,7 @@ export async function snapCanvas(node, { source } = {}) {
   ctx.drawImage(shot, x, y, cw, ch)
 
   // footer
-  ctx.font = `500 13px ${BRAND.font}`; ctx.fillStyle = muted
+  ctx.font = `500 ${W < 600 ? 10.5 : 13}px ${BRAND.font}`; ctx.fillStyle = muted
   ctx.textAlign = 'left'; ctx.fillText(source ? `Source: ${source}` : 'Polygon Intel', pad, H - foot / 2)
   ctx.textAlign = 'right'; ctx.fillText('Not investment advice', W - pad, H - foot / 2)
   return c
