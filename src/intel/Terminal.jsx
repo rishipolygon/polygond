@@ -457,10 +457,11 @@ function LiveStrip({ data, go }) {
   const list = STRIP.map((k) => live[k]).filter((q) => q?.price != null)
   if (!list.length) return <ImpliedStrip implied={data.implied} series={data.series} />
   const newest = list.map((q) => q.time).filter(Boolean).sort().at(-1)
-  const anyHL = list.some((q) => q.hl)
+  const hlNames = list.filter((q) => q.hl).map((q) => q.code)
+  const anyHL = hlNames.length > 0
   return (
     <section className="iv-livestrip" aria-label="Live prices">
-      <header><b><i />Live prices</b><span>{anyHL ? 'Oil, gas and diesel update every 3 seconds (Yahoo price moved by Hyperliquid) · others Yahoo, about 10–20 minutes' : 'Futures delayed about 10 minutes · FX and yields near real time'} · {newest ? `updated ${ago(newest)}` : ''}</span></header>
+      <header><b><i />Live prices</b><span>{anyHL ? `${hlNames.join(', ')}: every 3 seconds (Yahoo price moved by Hyperliquid) · others Yahoo, about 10–20 minutes` : 'Futures delayed about 10 minutes · FX and yields near real time'} · {newest ? `updated ${ago(newest)}` : ''}</span></header>
       <div className="iv-livegrid iv-livegrid-8">
         {list.map((q) => {
           const old = !fresh(q) || Date.now() - Date.parse(q.time) > 36e5 * 3
