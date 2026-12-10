@@ -1468,7 +1468,7 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
 .iv-news-src { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.6rem; }
 .iv-news-src button { padding: 0.25rem 0.65rem; border: 0; border-radius: 999px; background: var(--au-hover); color: var(--au-ink-2); font: inherit; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
 .iv-news-src button.on { background: var(--au-solid); color: var(--au-solid-fg); }
-.iv-news-list { list-style: none; margin: 0; padding: 0; flex: 1 1 0; min-height: 22rem; max-height: 40rem; overflow-y: auto; }
+.iv-news-list { list-style: none; margin: 0; padding: 0; flex: 1 1 auto; min-height: 12rem; max-height: 40rem; overflow-y: auto; }
 .iv-news-list li + li { border-top: 1px solid var(--au-border); }
 .iv-news-list a { display: block; padding: 0.7rem 0.15rem; color: inherit; text-decoration: none; }
 .iv-news-list a:hover b { text-decoration: underline; }
@@ -1565,6 +1565,6 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
   .lb-grip { display: none; }
   .iv-editbar { padding: 0.7rem 0.85rem; font-size: 0.84rem; }
   .lb-tray button, .iv-news-src button { padding: 0.5rem 0.85rem; }
-  .iv-news-list { min-height: 0; max-height: 26rem; }
+  .iv-news-list { flex: none; min-height: 0; max-height: 26rem; }
   .iv-news-list a { padding: 0.8rem 0.1rem; }
 }
