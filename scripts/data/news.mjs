@@ -7,18 +7,8 @@ const FEEDS = [
   ['Rigzone', 'https://www.rigzone.com/news/rss/rigzone_latest.aspx'],
   ['OilPrice.com', 'https://oilprice.com/rss/main'],
   ['EIA Today in Energy', 'https://www.eia.gov/rss/todayinenergy.xml'],
-  ['Oil & Gas Journal', 'https://www.ogj.com/rss'],
   ['Natural Gas Intelligence', 'https://naturalgasintel.com/feed/'],
-  ['Financial Post Energy', 'https://financialpost.com/category/commodities/energy/feed'],
-  ['Hart Energy', 'https://www.hartenergy.com/rss'],
-  ['CBC Calgary', 'https://www.cbc.ca/webfeed/rss/rss-canada-calgary'],
-  ['Canada Energy Regulator', 'https://www.cer-rec.gc.ca/en/about/news-room/news-releases/rss.xml'],
-  ['EIA Press', 'https://www.eia.gov/rss/press_rss.xml'],
   ['Offshore Engineer', 'https://www.oedigital.com/rss'],
-  ['Energy Voice', 'https://www.energyvoice.com/feed/'],
-  ['Natural Gas World', 'https://www.naturalgasworld.com/rss'],
-  ['DOB Energy', 'https://www.dobenergy.com/rss'],
-  ['S&P Global Commodity Insights', 'https://www.spglobal.com/commodityinsights/en/rss-feed/oil'],
 ]
 const PER_FEED = 10, TOTAL = 60, MAX_AGE_DAYS = 5
 
