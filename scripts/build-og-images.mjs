@@ -397,7 +397,12 @@ function artGasLandlords() {
   return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${wells}<line x1="736" x2="1000" y1="360" y2="360" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/><rect x="1000" y="260" width="120" height="160" fill="${INK}" fill-opacity="0.9"/>`
 }
 
+function artFullCost() {
+  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><path d="M730 420 L755 230 L780 420 M740 350 H770 M747 290 H763" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/><rect x="820" y="320" width="80" height="100" fill="${INK}" fill-opacity="0.9"/><line x1="805" x2="915" y1="320" y2="320" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/><rect x="930" y="260" width="80" height="160" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="7 7"/><rect x="1040" y="290" width="80" height="130" fill="${INK}" fill-opacity="0.55"/>`
+}
+
 const ART = {
+  'the-full-cost': artFullCost,
   'the-gas-landlords': artGasLandlords,
   'the-billion-barrel-refill': artBillionBarrelRefill,
   'the-paper-gigawatts': artPaperGigawatts,

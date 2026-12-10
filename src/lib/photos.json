@@ -61,5 +61,14 @@
     "alt": "An oil pumpjack in the Permian Basin of West Texas",
     "focus": "50% 50%",
     "ratio": 1.5
+  },
+  "the-full-cost": {
+    "source": "File:Anchor pylon of high-voltage overhead power line 750 kV.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Anchor_pylon_of_high-voltage_overhead_power_line_750_kV.jpg",
+    "author": "Novoklimov",
+    "license": "CC0",
+    "alt": "An anchor pylon carrying a high-voltage overhead power line",
+    "focus": "50% 50%",
+    "ratio": 1.333
   }
 }

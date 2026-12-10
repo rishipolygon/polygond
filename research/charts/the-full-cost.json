@@ -1,0 +1,46 @@
+[
+ {
+  "title": "Other customers paid 62% of the grid costs data centres created in 2025",
+  "subtitle": "Billions of US dollars of 2025 grid infrastructure costs linked to data centre growth, four US grids",
+  "source": "Cornell University, Nature Energy study, November 9, 2026",
+  "note": "Total of $8.25 billion. Data centres paid 38%, or $3.12 billion.",
+  "spec": {
+   "type": "hbar",
+   "data": [
+    { "label": "Paid by data centres", "value": 3.12, "display": "$3.12B" },
+    { "label": "Paid by other customers", "value": 5.13, "display": "$5.13B" }
+   ],
+   "highlight": 1
+  }
+ },
+ {
+  "title": "Transmission spending rose about 17-fold in five years",
+  "subtitle": "Transmission investment tracked in the Cornell study, billions of US dollars",
+  "source": "Cornell University, Nature Energy study, November 9, 2026",
+  "note": "The study attributes much of the rise to data centre growth.",
+  "spec": {
+   "type": "hbar",
+   "data": [
+    { "label": "2020", "value": 2, "display": "$2B" },
+    { "label": "2025", "value": 34, "display": "$34B" }
+   ],
+   "highlight": 1
+  }
+ },
+ {
+  "title": "Doubling the grid price adds only about a tenth to a 1 GW campus's costs",
+  "subtitle": "Estimated increase from full use of the law's data centre cost rules, percent",
+  "source": "Rhodium Group, November 2, 2026",
+  "note": "Rhodium modelled the bill as introduced on September 30, 2026. Total cost is annualized capital and operating cost for a 1 GW data centre, using Epoch AI's cost model.",
+  "spec": {
+   "type": "hbar",
+   "data": [
+    { "label": "Grid power price, low", "value": 88, "display": "88%" },
+    { "label": "Grid power price, high", "value": 102, "display": "102%" },
+    { "label": "Total cost, low", "value": 10, "display": "10%" },
+    { "label": "Total cost, high", "value": 11, "display": "11%" }
+   ],
+   "highlight": 3
+  }
+ }
+]

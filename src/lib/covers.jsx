@@ -749,7 +749,23 @@ function GasLandlords() {
   )
 }
 
+// The full cost: a pylon feeding one capped solid block, an outlined interruptible block, and a solid block of its own power.
+function FullCost() {
+  return (
+    <Frame>
+      <line x1="60" y1="360" x2="740" y2="360" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <path d="M150 360 L190 110 L230 360 M165 270 H215 M175 190 H205" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.8" />
+      <line x1="190" y1="120" x2="600" y2="120" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.6" />
+      <rect x="300" y="240" width="110" height="120" fill="currentColor" fillOpacity="0.9" />
+      <line x1="280" y1="240" x2="430" y2="240" stroke="currentColor" strokeWidth="2.4" strokeDasharray="9 8" />
+      <rect x="450" y="170" width="110" height="190" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.8" strokeDasharray="7 7" />
+      <rect x="600" y="200" width="110" height="160" fill="currentColor" fillOpacity="0.55" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-full-cost': FullCost,
   'the-gas-landlords': GasLandlords,
   'the-billion-barrel-refill': BillionBarrelRefill,
   'the-paper-gigawatts': PaperGigawatts,
