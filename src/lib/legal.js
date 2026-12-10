@@ -39,7 +39,7 @@ export const DOCS = {
         'You may download data series for your own work. Credit the original source when you share it.',
       ]],
       ['Free access and changes', [
-        'Polygon Intel is free during early access. We may add paid plans later. We will tell you before any charge applies to you, and you can choose not to continue.',
+        'Polygon Intel is free to use.',
         'We may change, pause or stop any part of the Service at any time.',
       ]],
       ['Ending your account', [

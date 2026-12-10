@@ -3,7 +3,7 @@ import '@fontsource/ibm-plex-mono/500.css'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { bindUiSounds, soundOn, setSound, playPress } from '../intel/sound.js'
-import { Activity, ArrowRight, CalendarRange, GitCompareArrows, Sparkles, Bell, Building2, Check, Clock, Database, Fuel, Globe, Landmark, LineChart, Mail, Newspaper, Percent, RefreshCw, Briefcase, SlidersHorizontal, Smartphone, Volume2, VolumeX, Users, Sigma } from 'lucide-react'
+import { Activity, ArrowRight, CalendarRange, GitCompareArrows, Sparkles, Check, Clock, Database, Fuel, Globe, Landmark, LineChart, Percent, RefreshCw, Briefcase, SlidersHorizontal, Smartphone, Volume2, VolumeX, Users, Sigma } from 'lucide-react'
 import EnergyField from '../components/EnergyField.jsx'
 
 // Product page for Polygon Intel. Same layout and components as the research
@@ -46,22 +46,6 @@ const USERS = [
   { icon: Sigma, t: 'Analysts', h: 'Data you can model', d: 'Clean, sourced history behind every number, with the balances next to the prices.', why: 'Each EIA week and data release, the new numbers are here first.' },
   { icon: Users, t: 'Trade teams', h: 'The whole market at a glance', d: 'Prices, spreads, rates and market odds side by side, refreshed through the day.', why: 'Every morning: what moved overnight and where the odds shifted.' },
   { icon: Briefcase, t: 'Executives', h: 'The big picture in a minute', d: 'What moved, by how much, and what the market expects next. Only the topics you pick.', why: 'Once a week: the few numbers that matter, in one minute.' },
-]
-
-const ENT_MAIL = 'contact@polygond.com'
-const ENT = [
-  ['Your logo, colours and domain'],
-  ['Built with your team, around your markets and your book'],
-  ['Views ready for client decks and industry events'],
-  ['Your own data next to ours'],
-  ['Slack inside the portal: alerts and discussion in one place', true],
-  ['Team seats, roles and shared watchlists', true],
-]
-
-const NEXT = [
-  { icon: Bell, t: 'Price alerts', d: 'Set a level on any series and get an email when it crosses.' },
-  { icon: Mail, t: 'Morning summary', d: 'Your topics in five numbers and one line each, in your inbox before the open.' },
-  { icon: Newspaper, t: 'Energy news', d: 'The headlines that move your topics, next to the prices.' },
 ]
 
 // Sound on/off for visitors who have no account menu yet.
@@ -108,8 +92,8 @@ export default function IntelLanding() {
             </span>
           </h1>
           <p className="au-rise au-d2">
-            Prices, forward curves, rates, FX, balances and prediction-market odds in one live terminal.
-            Built for the people who make the call.
+            A market intelligence platform for energy professionals. Prices, forward curves, balances,
+            rates, FX and prediction-market odds in one live terminal.
           </p>
           <div className="au-cta au-rise au-d3">
             <Link data-sound="open" to="/intel/login?mode=signup" className="au-pill au-pill-dark">Create a free account</Link>
@@ -142,7 +126,7 @@ export default function IntelLanding() {
           <div className="au-sec-head">
             <span className="au-eyebrow">What is inside</span>
             <h2>Everything in Phase 1</h2>
-            <p className="ab-sub">Live now for every account, free during early access.</p>
+            <p className="ab-sub">Live now for every account. Free to use.</p>
           </div>
           <div className="ix-feat">
             {FEATURES.map(({ icon: Icon, t, d, c }) => (
@@ -183,58 +167,24 @@ export default function IntelLanding() {
         <div className="au-wrap">
           <div className="au-sec-head">
             <span className="au-eyebrow">Roadmap</span>
-            <h2>Phase 1 is live. More is on the way.</h2>
-            <p className="ab-sub">Polygon Intel starts with energy and macro. New contracts, securities and features follow in phases.</p>
+            <h2>Phase 1 is live</h2>
+            <p className="ab-sub">Polygon Intel starts with energy and macro.</p>
           </div>
           <div className="ix-three">
             {PHASES.map((p) => (
-              <div key={p.n} className={`au-card hm-area ix-phase${p.live ? ' ix-phase-live' : ''}`}>
+              <div key={p.n} className={`au-card hm-area ix-phase${p.live ? ' ix-phase-live' : ' ix-phase-soon'}`}>
                 <div className="ix-phase-top">
                   <span className="ix-phase-n">{p.n}</span>
                   <span className={`ix-status${p.live ? ' on' : ''}`}>{p.live ? <i /> : <Clock size={12} />}{p.status}</span>
                 </div>
-                <h3>{p.t}</h3>
-                <p>{p.d}</p>
-                <ul className="ix-list">{p.v.map((x) => <li key={x}>{p.live ? <Check size={14} /> : <span className="ix-dot" />}{x}</li>)}</ul>
+                <div className="ix-phase-body" aria-hidden={p.live ? undefined : true}>
+                  <h3>{p.t}</h3>
+                  <p>{p.d}</p>
+                  <ul className="ix-list">{p.v.map((x) => <li key={x}>{p.live ? <Check size={14} /> : <span className="ix-dot" />}{x}</li>)}</ul>
+                </div>
+                {!p.live && <span className="ix-phase-veil"><Clock size={14} />Coming soon</span>}
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Coming next */}
-      <section className="au-sec au-sec-alt">
-        <div className="au-wrap">
-          <div className="au-sec-head">
-            <span className="au-eyebrow">Coming next</span>
-            <h2>Next in the terminal</h2>
-          </div>
-          <div className="ix-three">
-            {NEXT.map(({ icon: Icon, t, d }) => (
-              <div key={t} className="au-card hm-area ix-next">
-                <span className="au-icon"><Icon size={22} /></span>
-                <h3>{t}</h3>
-                <p>{d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Enterprise */}
-      <section className="au-sec">
-        <div className="au-wrap">
-          <div className="au-card ix-ent">
-            <div className="ix-ent-l">
-              <span className="au-icon"><Building2 size={22} /></span>
-              <span className="au-eyebrow">Enterprise</span>
-              <h2>A portal that is yours</h2>
-              <p>We work with your team, learn what you need and build a portal around your markets. Use it on your desk, in client presentations and at industry events.</p>
-              <a className="au-pill au-pill-dark" href={`mailto:${ENT_MAIL}?subject=${encodeURIComponent('Polygon Intel for our team')}`}>Talk to us <ArrowRight size={16} /></a>
-            </div>
-            <ul className="ix-list ix-ent-list">
-              {ENT.map(([x, soon]) => <li key={x}>{soon ? <span className="ix-dot" /> : <Check size={14} />}{x}{soon && <em>Coming soon</em>}</li>)}
-            </ul>
           </div>
         </div>
       </section>
@@ -246,7 +196,7 @@ export default function IntelLanding() {
             <div>
               <span className="au-eyebrow">Get started</span>
               <h2>Open the terminal</h2>
-              <p>Free during early access. Sign up with your work email.</p>
+              <p>Free to use. Sign up with your work email.</p>
             </div>
             <div className="ab-start-cta">
               <Link data-sound="open" to="/intel/login?mode=signup" className="au-pill au-pill-dark">Create a free account <ArrowRight size={17} /></Link>
