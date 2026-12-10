@@ -1,0 +1,101 @@
+{
+ "id": "apportionment",
+ "kind": "lesson",
+ "title": "Pipeline apportionment",
+ "summary": "What happens when shippers ask for more space than a pipeline has.",
+ "topic": "Pipelines",
+ "minutes": 2,
+ "cards": [
+  {
+   "kind": "cover",
+   "kicker": "Lesson · Pipelines",
+   "title": "Pipeline apportionment",
+   "body": "What happens when shippers ask for more space than a pipeline has."
+  },
+  {
+   "kind": "text",
+   "kicker": "The idea",
+   "title": "Demand for space can beat supply",
+   "body": "Each month shippers nominate the volumes they want to move. When nominations exceed capacity, the pipeline cuts everyone back."
+  },
+  {
+   "kind": "flow",
+   "kicker": "The monthly cycle",
+   "title": "From nomination to cut",
+   "steps": [
+    {
+     "label": "Shippers nominate",
+     "sub": "volumes for next month"
+    },
+    {
+     "label": "Operator adds them up",
+     "sub": "against available capacity"
+    },
+    {
+     "label": "Over capacity",
+     "sub": "every nomination is cut by the same share"
+    },
+    {
+     "label": "Cut barrels",
+     "sub": "find rail, storage or a lower price"
+    }
+   ]
+  },
+  {
+   "kind": "formula",
+   "kicker": "The measure",
+   "title": "Apportionment, percent",
+   "lines": [
+    "1 − capacity ÷ nominations"
+   ],
+   "body": "Nominations of 3.3 million barrels a day against 3.0 of capacity gives about 9 percent."
+  },
+  {
+   "kind": "bars",
+   "kicker": "Example",
+   "title": "A 9 percent cut",
+   "unit": "million b/d",
+   "rows": [
+    {
+     "label": "Nominated",
+     "value": 3.3
+    },
+    {
+     "label": "Capacity",
+     "value": 3.0
+    },
+    {
+     "label": "Left behind",
+     "value": 0.3
+    }
+   ]
+  },
+  {
+   "kind": "text",
+   "kicker": "Why it matters",
+   "title": "It shows up in the differential",
+   "points": [
+    "Stranded barrels must discount to clear.",
+    "Rail costs more than pipe, so the gap to WTI widens.",
+    "Rising apportionment is an early sign of tight egress."
+   ]
+  },
+  {
+   "kind": "quiz",
+   "q": "Capacity is 2.0 and nominations are 2.5 million barrels a day. What is apportionment?",
+   "options": [
+    "20 percent",
+    "25 percent",
+    "50 percent"
+   ],
+   "answer": 0,
+   "why": "1 minus 2.0 divided by 2.5 is 0.20, or 20 percent."
+  },
+  {
+   "kind": "end",
+   "title": "That is the idea.",
+   "body": "Numbers in this lesson are examples, not market prices.",
+   "next": "crack-spread"
+  }
+ ]
+}

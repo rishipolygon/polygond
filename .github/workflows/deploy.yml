@@ -70,12 +70,19 @@ jobs:
           rm -rf /tmp/arch
           if git clone --quiet --depth 1 --branch intel-archive "$url" /tmp/arch 2>/dev/null; then
             last=$(git -C /tmp/arch log -1 --format=%ct)
-            if [ $(( $(date +%s) - last )) -lt 72000 ]; then echo "archived within the last 20 hours"; exit 0; fi
+            age=$(( $(date +%s) - last )); hour=$(date -u +%-H)
+            # once a day, plus a fresh copy before the morning brief (12:00 UTC) and the
+            # Friday week in review (21:00 UTC), which read brief_input.json from this branch
+            if [ ! -f /tmp/arch/brief_input.json ]; then echo "first brief input"
+            elif [ "$age" -ge 72000 ]; then echo "daily archive"
+            elif { [ "$hour" = 12 ] || [ "$hour" = 21 ]; } && [ "$age" -ge 3000 ]; then echo "fresh copy for the brief"
+            else echo "archived recently"; exit 0; fi
           else
             mkdir /tmp/arch && git -C /tmp/arch init --quiet && git -C /tmp/arch checkout --quiet --orphan intel-archive && git -C /tmp/arch remote add origin "$url"
             echo "Daily price history for Polygon Intel. Written by the deploy workflow; do not edit." > /tmp/arch/README.md
           fi
           cp public/data/*_history.json /tmp/arch/
+          cp public/data/brief_input.json /tmp/arch/ 2>/dev/null || true
           cd /tmp/arch && git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --quiet -m "Price history $(date -u +%F)" || exit 0
           git push --quiet origin HEAD:intel-archive

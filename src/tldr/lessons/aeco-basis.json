@@ -1,0 +1,97 @@
+{
+ "id": "aeco-basis",
+ "kind": "lesson",
+ "title": "AECO and the gas basis",
+ "summary": "Why Alberta gas trades at a different price from Henry Hub, and what moves the gap.",
+ "topic": "Natural gas",
+ "minutes": 2,
+ "cards": [
+  {
+   "kind": "cover",
+   "kicker": "Lesson · Natural gas",
+   "title": "AECO and the gas basis",
+   "body": "Why Alberta gas trades at a different price from Henry Hub, and what moves the gap."
+  },
+  {
+   "kind": "text",
+   "kicker": "The idea",
+   "title": "Gas has a price at every hub",
+   "body": "Henry Hub in Louisiana is the benchmark. AECO is the Alberta hub. The gap between a hub and the benchmark is its basis."
+  },
+  {
+   "kind": "formula",
+   "kicker": "The measure",
+   "title": "Basis",
+   "lines": [
+    "AECO − Henry Hub"
+   ],
+   "body": "Compare them in the same units and currency first. AECO trades in Canadian dollars a gigajoule; Henry Hub in US dollars per MMBtu."
+  },
+  {
+   "kind": "bars",
+   "kicker": "Unit check",
+   "title": "One MMBtu is a bit more than one GJ",
+   "unit": "GJ",
+   "rows": [
+    {
+     "label": "1 MMBtu",
+     "value": 1.055
+    },
+    {
+     "label": "1 GJ",
+     "value": 1
+    }
+   ]
+  },
+  {
+   "kind": "flow",
+   "kicker": "The route out",
+   "title": "Alberta gas has a long trip",
+   "steps": [
+    {
+     "label": "Montney and Deep Basin",
+     "sub": "where the gas is produced"
+    },
+    {
+     "label": "NGTL system",
+     "sub": "gathers it into AECO"
+    },
+    {
+     "label": "Export lines",
+     "sub": "east, south and to the west coast"
+    },
+    {
+     "label": "End markets",
+     "sub": "where it meets other supply"
+    }
+   ]
+  },
+  {
+   "kind": "text",
+   "kicker": "What moves it",
+   "title": "Local supply against the way out",
+   "points": [
+    "Supply above export capacity weakens AECO.",
+    "Pipeline maintenance traps gas and widens the basis.",
+    "New demand, like LNG exports, pulls it tighter."
+   ]
+  },
+  {
+   "kind": "quiz",
+   "q": "Henry Hub is 3.50 and AECO is 2.30, both in US dollars per MMBtu. What is the basis?",
+   "options": [
+    "+1.20",
+    "−1.20",
+    "5.80"
+   ],
+   "answer": 1,
+   "why": "AECO minus Henry Hub: 2.30 minus 3.50 is minus 1.20."
+  },
+  {
+   "kind": "end",
+   "title": "That is the idea.",
+   "body": "Numbers in this lesson are examples, not market prices.",
+   "next": "curve-shape"
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+ "id": "cma",
+ "kind": "lesson",
+ "title": "The calendar-month average",
+ "summary": "How physical crude is priced off a month of daily settlements, and why the roll matters.",
+ "topic": "Pricing",
+ "minutes": 2,
+ "cards": [
+  {
+   "kind": "cover",
+   "kicker": "Lesson · Pricing",
+   "title": "The calendar-month average",
+   "body": "How physical crude is priced off a month of daily settlements, and why the roll matters."
+  },
+  {
+   "kind": "text",
+   "kicker": "The idea",
+   "title": "Physical barrels price on an average",
+   "body": "Most North American crude deals price at the average of WTI settlements over the delivery month, not at one day's price."
+  },
+  {
+   "kind": "flow",
+   "kicker": "How a month prices",
+   "title": "Every trading day counts once",
+   "steps": [
+    {
+     "label": "Each trading day",
+     "sub": "takes that day's settle"
+    },
+    {
+     "label": "On the prompt contract",
+     "sub": "until it expires"
+    },
+    {
+     "label": "Then the next contract",
+     "sub": "for the rest of the month"
+    },
+    {
+     "label": "Average all days",
+     "sub": "that is the CMA"
+    }
+   ]
+  },
+  {
+   "kind": "bars",
+   "kicker": "Example month",
+   "title": "Two contracts share the month",
+   "body": "The front contract expires part way through. The days before and after price on different contracts.",
+   "unit": "trading days",
+   "rows": [
+    {
+     "label": "On the near contract",
+     "value": 14
+    },
+    {
+     "label": "On the next contract",
+     "value": 8
+    }
+   ]
+  },
+  {
+   "kind": "formula",
+   "kicker": "The blend",
+   "title": "A forward month's average",
+   "lines": [
+    "(near × days near",
+    "+ next × days next)",
+    "÷ total days"
+   ],
+   "body": "With 14 days at 80.00 and 8 days at 79.00, the month averages 79.64."
+  },
+  {
+   "kind": "text",
+   "kicker": "Why it matters",
+   "title": "Your price is partly locked",
+   "points": [
+    "Settled days cannot change.",
+    "Only the days left move with the market.",
+    "Late in the month a big move barely shifts the average."
+   ]
+  },
+  {
+   "kind": "quiz",
+   "q": "Ten of twenty days have settled, averaging 80. The other ten are priced at 78. What is the projected average?",
+   "options": [
+    "78.00",
+    "79.00",
+    "80.00"
+   ],
+   "answer": 1,
+   "why": "Half the days at 80 and half at 78 average 79.00."
+  },
+  {
+   "kind": "end",
+   "title": "That is the idea.",
+   "body": "Numbers in this lesson are examples, not market prices.",
+   "next": "wcs-differential"
+  }
+ ]
+}

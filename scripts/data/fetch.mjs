@@ -532,6 +532,16 @@ try {
   if (markets) markets.stale = true
 }
 
+// weekly open, high, low, close from daily bars: the last finished week and the week so far
+const weekBars = {}
+function weeksOf(rows) {
+  const mon = (iso) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10) }
+  const m = new Map()
+  for (const [d, o, h, l, c] of rows.slice(-15)) { const k = mon(d), w = m.get(k); if (!w) m.set(k, { weekOf: k, open: o, high: h, low: l, close: c, days: 1, lastDay: d }); else { w.high = Math.max(w.high, h); w.low = Math.min(w.low, l); w.close = c; w.days++; w.lastDay = d } }
+  const ws = [...m.values()]
+  return { thisWeek: ws.at(-1) || null, lastWeek: ws.at(-2) || null }
+}
+
 // —— Price history for the CMA History tab: daily bars for the front month and each of the nearest
 // contracts, for WTI, Brent and Henry Hub. The job keeps no state, so each run merges the new bars
 // with two earlier copies: the file the live site serves now, and the copy on the intel-archive
@@ -554,6 +564,7 @@ try {
       front: mergeRows(...olds.map((o) => o.front), fresh?.[id]?.front), contracts: [...by.values()].sort((a, b) => a.ym - b.ym) }
     if (!hist.front.length && !hist.contracts.length) continue
     writeFileSync(join(outDir, f), JSON.stringify(hist) + '\n')
+    weekBars[id] = weeksOf(hist.front)
     console.log(`${id} history: ${hist.front.length} front-month days from ${hist.front[0]?.[0]}, ${hist.contracts.length} contracts, ${olds.length} earlier ${olds.length === 1 ? 'copy' : 'copies'} merged`)
     if (!fresh?.[id]?.front?.length) warnings.push(`${id} history: no new bars this run`)
   }
@@ -567,6 +578,32 @@ try {
   headlines = n.news
   console.log(`news: ${headlines?.items?.length || 0} headlines from ${headlines?.sources?.join(', ') || 'no source'}${headlines?.stale ? ' (stale)' : ''}`)
 } catch (e) { warnings.push(`news: ${e.message}`) }
+
+// —— What the Energy TLDR routine reads: a compact copy of the numbers a brief may quote.
+// A brief may only use figures that appear in this file (scripts/tldr/check.mjs enforces it).
+try {
+  const back = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10) }
+  const snap = (x) => {
+    const d = x?.data; if (!d?.length) return null
+    const [asOf, last] = d.at(-1), prev = d.at(-2)?.[1] ?? null, wk = d.filter(([t]) => t <= back(asOf, 7)).at(-1)?.[1] ?? null, mo = d.filter(([t]) => t <= back(asOf, 30)).at(-1)?.[1] ?? null
+    const r4 = (v) => (v == null ? null : round(v, 4))
+    return { label: x.label, unit: x.unit, freq: x.freq, asOf, last, prev, change: prev == null ? null : r4(last - prev), weekAgo: wk, changeWeek: wk == null ? null : r4(last - wk), monthAgo: mo, changeMonth: mo == null ? null : r4(last - mo), stale: !!x.stale }
+  }
+  const input = {
+    generated: new Date().toISOString(),
+    readme: 'Figures a brief may quote. Daily series: last is the latest close; live quotes are about 10 minutes delayed.',
+    live: Object.fromEntries(Object.entries(live || {}).filter(([, v]) => v?.price != null).map(([k, v]) => [k, { name: v.name, unit: v.unit, price: v.price, prevSettle: v.prev, change: v.chg, changePct: v.chgPct, dayHigh: v.high, dayLow: v.low, time: v.time, stale: !!v.stale }])),
+    series: Object.fromEntries(Object.entries(series).map(([k, v]) => [k, snap(v)]).filter(([, v]) => v)),
+    curves: Object.fromEntries(Object.entries(futures_ || {}).map(([k, c]) => [k, { name: c.name, unit: c.unit, structure: c.structure === 'backwardation' ? 'backwardation' : c.structure === 'flat' ? 'flat' : 'upward sloping', spreads: c.spreads,
+      months: (c.points || []).slice(0, 13).map((p) => ({ contract: p.contract, settle: p.price, date: p.date, prevSettle: p.prevClose, weekAgo: p.weekAgo })) }])),
+    weeks: weekBars,
+    storage, balance,
+    odds: (markets?.markets || []).map((m) => ({ title: m.title, venue: m.venue, closes: m.closes, implied: m.median ?? null, rows: (m.rows || []).slice(0, 4).map((x) => ({ label: x.label, probabilityPct: Math.round(x.p * 1000) / 10 })) })),
+    news: (headlines?.items || []).slice(0, 25),
+  }
+  writeFileSync(join(outDir, 'brief_input.json'), JSON.stringify(input, null, 1) + '\n')
+  console.log(`brief input: ${Object.keys(input.series).length} series, ${Object.keys(input.live).length} live quotes, ${input.news.length} headlines`)
+} catch (e) { warnings.push(`brief input: ${e.message}`) }
 
 const out = { schema: 3, generated: new Date().toISOString(), series, live, implied: impl, storage, balance, futures: futures_, settlements, cot: positioning, predictions: markets, news: headlines, errors, warnings }
 writeFileSync(outPath, JSON.stringify(out) + '\n')

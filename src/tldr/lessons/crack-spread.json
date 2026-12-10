@@ -1,0 +1,100 @@
+{
+ "id": "crack-spread",
+ "kind": "lesson",
+ "title": "The 3-2-1 crack spread",
+ "summary": "A quick measure of what a refinery earns turning crude into gasoline and diesel.",
+ "topic": "Refining",
+ "minutes": 2,
+ "cards": [
+  {
+   "kind": "cover",
+   "kicker": "Lesson · Refining",
+   "title": "The 3-2-1 crack spread",
+   "body": "A quick measure of what a refinery earns turning crude into gasoline and diesel."
+  },
+  {
+   "kind": "text",
+   "kicker": "The idea",
+   "title": "Refiners buy crude and sell products",
+   "body": "The crack spread is the gap between what the products sell for and what the crude cost. It is a rough refining margin."
+  },
+  {
+   "kind": "flow",
+   "kicker": "The recipe",
+   "title": "Three barrels in, three out",
+   "steps": [
+    {
+     "label": "3 barrels of crude",
+     "sub": "go into the refinery"
+    },
+    {
+     "label": "2 barrels of gasoline",
+     "sub": "come out"
+    },
+    {
+     "label": "1 barrel of diesel",
+     "sub": "comes out"
+    }
+   ]
+  },
+  {
+   "kind": "formula",
+   "kicker": "The measure",
+   "title": "3-2-1 crack, per barrel",
+   "lines": [
+    "(2 × gasoline + 1 × diesel)",
+    "× 42 ÷ 3",
+    "− crude"
+   ],
+   "body": "Products trade in dollars a gallon. Times 42 turns a gallon price into a barrel price."
+  },
+  {
+   "kind": "bars",
+   "kicker": "Example",
+   "title": "Working one through",
+   "body": "Gasoline 2.50 and diesel 3.40 a gallon, crude at 82.",
+   "unit": "US$/bbl",
+   "rows": [
+    {
+     "label": "Product value",
+     "value": 117.6
+    },
+    {
+     "label": "Crude cost",
+     "value": 82
+    },
+    {
+     "label": "Crack spread",
+     "value": 35.6
+    }
+   ]
+  },
+  {
+   "kind": "text",
+   "kicker": "Why it matters",
+   "title": "Margins steer crude demand",
+   "points": [
+    "Wide cracks push refiners to run harder and buy more crude.",
+    "Thin cracks lead to run cuts.",
+    "Diesel and gasoline cracks can move in opposite directions."
+   ]
+  },
+  {
+   "kind": "quiz",
+   "q": "Products are worth 110 a barrel and crude costs 85. What is the crack?",
+   "options": [
+    "25",
+    "85",
+    "195"
+   ],
+   "answer": 0,
+   "why": "Product value minus crude cost: 110 minus 85 is 25."
+  },
+  {
+   "kind": "end",
+   "title": "That is the idea.",
+   "body": "Numbers in this lesson are examples, not market prices.",
+   "next": "aeco-basis"
+  }
+ ]
+}

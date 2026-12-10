@@ -16,7 +16,7 @@
     "ig": "node scripts/ig/render.mjs",
     "ig:publish": "node scripts/ig/publish.mjs",
     "ig:approve": "node scripts/ig/approve.mjs",
-    "check": "node scripts/check-html.mjs && node scripts/autopilot/check.mjs",
+    "check": "node scripts/check-html.mjs && node scripts/autopilot/check.mjs && node scripts/tldr/check.mjs",
     "chart": "node scripts/charts/svg.mjs",
     "photos": "node scripts/photos/fetch.mjs",
     "photo:search": "node scripts/photos/search.mjs",

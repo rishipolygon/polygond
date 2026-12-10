@@ -2,6 +2,7 @@ import { Fragment, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useS
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, LayoutGrid, LogOut, Pin, RotateCcw, Search, SlidersHorizontal, UserRound, Volume2, VolumeX } from 'lucide-react'
 import CA_ENERGY from './caEnergy.json'
+import Tldr, { TldrCard } from './Tldr.jsx'
 import { Block, Board, LayoutProvider, useLayout } from './layout.jsx'
 import { useAuth } from './auth.jsx'
 import Mark from '../components/Mark.jsx'
@@ -101,6 +102,7 @@ const ALL = INSTRUMENTS.flatMap((g) => g.rows.map((r) => ({ ...r, group: g.group
 const NO_PCT = new Set([...LEVELS, 'vix'])
 // Search also finds views and topics
 const VIEW_SEARCH = [
+  { v: 'tldr', code: 'Energy TLDR', name: 'Morning brief, week in review and two-minute lessons on crude, gas, pipelines and refining', group: 'View' },
   { v: 'fundamentals', code: 'Fundamentals', name: 'Balances and pipelines: US oil stocks, Cushing, SPR, imports, exports, production, refinery runs, gas storage, Canadian pipeline map, egress', group: 'View' },
   { v: 'odds', code: 'Odds', name: 'Prediction markets: Fed, CPI, recession, oil and gasoline odds', group: 'View' },
   { v: 'cme', code: 'CMA', name: 'WTI calendar-month average (CMA), forward months, strips, settlements and monthly contracts', group: 'View' },
@@ -117,18 +119,19 @@ const VIEWS = [
   // balances and the pipeline map are one view: the physical side of the market
   ['fundamentals', 'Fundamentals'],
   ['cme', 'CMA'],
+  ['tldr', 'Energy TLDR'],
   // Outlook is switched off for now (Outlook.jsx keeps the code)
   ['macro', 'Macro'],
   ['odds', 'Odds'],
 ]
 // Short labels for the phone's bottom bar
-const DOCK = { overview: 'Home', technicals: 'Charts', fundamentals: 'Supply' }
+const DOCK = { overview: 'Home', technicals: 'Charts', fundamentals: 'Supply', tldr: 'TLDR' }
 // old links still open the merged view
 const ALIAS = { balances: 'fundamentals', pipelines: 'fundamentals' }
 // The bar shows the views a desk opens daily; the rest sit under More
 const MAIN = ['overview', 'markets', 'technicals']
 const DOCK_MAIN = ['overview', 'markets', 'technicals']
-const BLURB = { fundamentals: 'Stocks, trade, storage and pipelines', cme: 'Monthly average, forwards, settlements', macro: 'Rates, FX, inflation, the economy', odds: 'Prediction-market odds' }
+const BLURB = { tldr: 'Morning briefs and two-minute lessons', fundamentals: 'Stocks, trade, storage and pipelines', cme: 'Monthly average, forwards, settlements', macro: 'Rates, FX, inflation, the economy', odds: 'Prediction-market odds' }
 const labelOf = (k) => VIEWS.find(([x]) => x === k)?.[1] || k
 
 // "More" button with a small menu of the other views. When one of them is open it takes its name.
@@ -300,8 +303,10 @@ function TerminalIn() {
   // a new view drops the other view's own settings (a selected pipeline, a CMA tab), so links stay clean
   const go = (next) => {
     const cur = Object.fromEntries(params)
-    if (next.v && (ALIAS[next.v] || next.v) !== (ALIAS[cur.v] || cur.v)) { delete cur.pl; delete cur.hub; delete cur.tab }
-    setParams({ ...cur, ...next }, { replace: false })
+    if (next.v && (ALIAS[next.v] || next.v) !== (ALIAS[cur.v] || cur.v)) { delete cur.pl; delete cur.hub; delete cur.tab; delete cur.d }
+    const out = { ...cur, ...next }
+    for (const k of Object.keys(out)) if (out[k] == null) delete out[k]
+    setParams(out, { replace: false })
   }
   // Rows that scroll sideways (tab pickers, wide tables) fade at the edge that has more,
   // and a picker starts scrolled to its selected option.
@@ -425,6 +430,7 @@ function TerminalIn() {
         })()}
         {data && view === 'cme' && <Cme data={data} Card={Card} Seg={Seg} />}
         {data && view === 'fundamentals' && <Fundamentals data={data} go={go} />}
+        {data && view === 'tldr' && <Tldr Card={Card} go={go} open={params.get('d')} />}
         {data && view === 'macro' && <Macro data={data} go={go} />}
         {data && view === 'odds' && <Odds data={data} livePoly={livePoly} />}
         </div>
@@ -473,6 +479,8 @@ const NOTES = {
   pipelines: ['Routes are simplified to the hubs and main bends; they are not survey routes. Capacities are approximate nameplate figures from operator and Canada Energy Regulator material, not current throughput or apportionment.',
     'Base map: Natural Earth (public domain).'],
   balances: ['The EIA publishes oil data on Wednesdays and gas storage on Thursdays. Stocks are in millions of barrels; flows in thousands of barrels a day.'],
+  tldr: ['Briefs are written by an AI model from the data on this terminal and the headlines in the news card. Every figure is checked against that data before it is published. They are general market information, not advice.',
+    'Lessons use example numbers, not market prices.'],
   odds: ['Odds are what traders on Kalshi and Polymarket price, not our view. Polymarket odds refresh live; Kalshi with each data run.'],
 }
 function Notes({ view, data }) {
@@ -483,10 +491,11 @@ function Notes({ view, data }) {
   const src = uniq(
     view === 'cme' ? [...fut, data.settlements?.source, ...ser(['cad_usd'])]
       : view === 'fundamentals' ? [data.balance?.source, data.storage?.source, { name: 'Canada Energy Regulator: pipelines it regulates', url: 'https://www.cer-rec.gc.ca/en/data-analysis/facilities-we-regulate/' }, { name: 'Natural Earth (base map)', url: 'https://www.naturalearthdata.com/' }]
+        : view === 'tldr' ? []
         : view === 'odds' ? (data.predictions?.markets || []).map((m) => ({ name: m.venue, url: m.venue === 'Kalshi' ? 'https://kalshi.com' : 'https://polymarket.com' }))
           : view === 'macro' ? ser(MACRO.map(([id]) => id))
             : [...ser(), ...fut])
-  const notes = view === 'fundamentals' ? [...NOTES.balances, ...NOTES.pipelines] : [...(NOTES[view] || []), ...(['cme', 'odds'].includes(view) ? [] : NOTES.prices)]
+  const notes = view === 'fundamentals' ? [...NOTES.balances, ...NOTES.pipelines] : [...(NOTES[view] || []), ...(['cme', 'odds', 'tldr'].includes(view) ? [] : NOTES.prices)]
   return (
     <details className="iv-notes">
       <summary>Sources and notes <ChevronDown size={15} /></summary>
@@ -887,6 +896,7 @@ function Overview({ data, livePoly, go, interests, onEdit }) {
             <button type="button" className="iv-link" onClick={() => go({ v: 'markets', s: id })}>Open in Markets <ArrowRight size={15} /></button>
           </Card>
         </Block>
+        <Block id="tldr" title="Energy TLDR" span={12}><TldrCard Card={Card} go={go} /></Block>
         {data.news?.items?.length > 0 && <Block id="news" title="Energy news" span={4}><NewsCard news={data.news} /></Block>}
         <Block id="spreads" title="Spreads" span={12}><SpreadsCard spreads={data.spreads} go={go} /></Block>
         {data.futures && <Block id="curve" title="Forward curve" span={12}><CurveCard futures={data.futures} curves={data.curves} spreads={data.spreads} /></Block>}

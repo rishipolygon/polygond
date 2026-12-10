@@ -1,0 +1,116 @@
+{
+ "id": "curve-shape",
+ "kind": "lesson",
+ "title": "Backwardation and the upward sloping curve",
+ "summary": "What the shape of the forward curve says about how tight the market is today.",
+ "topic": "Curves",
+ "minutes": 2,
+ "cards": [
+  {
+   "kind": "cover",
+   "kicker": "Lesson · Curves",
+   "title": "Backwardation and the upward sloping curve",
+   "body": "What the shape of the forward curve says about how tight the market is today."
+  },
+  {
+   "kind": "text",
+   "kicker": "The idea",
+   "title": "A curve is many prices, not one",
+   "body": "Each delivery month trades at its own price. Line them up and you get the forward curve."
+  },
+  {
+   "kind": "curve",
+   "kicker": "Backwardation",
+   "title": "Near months cost more",
+   "body": "Buyers pay up for barrels now. It usually means supply is tight today.",
+   "unit": "US$/bbl",
+   "points": [
+    {
+     "label": "M1",
+     "value": 82
+    },
+    {
+     "label": "M3",
+     "value": 80.4
+    },
+    {
+     "label": "M6",
+     "value": 78.5
+    },
+    {
+     "label": "M9",
+     "value": 77
+    },
+    {
+     "label": "M12",
+     "value": 75.8
+    }
+   ]
+  },
+  {
+   "kind": "curve",
+   "kicker": "Upward sloping",
+   "title": "Later months cost more",
+   "body": "There is plenty of oil today. The premium further out pays someone to store it.",
+   "unit": "US$/bbl",
+   "points": [
+    {
+     "label": "M1",
+     "value": 70
+    },
+    {
+     "label": "M3",
+     "value": 71.2
+    },
+    {
+     "label": "M6",
+     "value": 72.6
+    },
+    {
+     "label": "M9",
+     "value": 73.5
+    },
+    {
+     "label": "M12",
+     "value": 74.1
+    }
+   ]
+  },
+  {
+   "kind": "formula",
+   "kicker": "The measure",
+   "title": "The prompt spread",
+   "lines": [
+    "M1 minus M2"
+   ],
+   "body": "Above zero is backwardation. Below zero the curve slopes upward. Traders watch this one number first."
+  },
+  {
+   "kind": "text",
+   "kicker": "Why it matters",
+   "title": "Shape drives storage and hedging",
+   "points": [
+    "Backwardation pulls barrels out of tanks.",
+    "An upward slope pays you to fill them.",
+    "A producer hedging forward sells below spot in backwardation."
+   ]
+  },
+  {
+   "kind": "quiz",
+   "q": "M1 is 80.00 and M2 is 79.20. What is the shape?",
+   "options": [
+    "Backwardation",
+    "Upward sloping",
+    "Flat"
+   ],
+   "answer": 0,
+   "why": "M1 minus M2 is +0.80. The near month is dearer, so the curve is backwardated."
+  },
+  {
+   "kind": "end",
+   "title": "That is the idea.",
+   "body": "Numbers in this lesson are examples, not market prices.",
+   "next": "cma"
+  }
+ ]
+}

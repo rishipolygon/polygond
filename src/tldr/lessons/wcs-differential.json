@@ -1,0 +1,95 @@
+{
+ "id": "wcs-differential",
+ "kind": "lesson",
+ "title": "The WCS differential",
+ "summary": "Why Canadian heavy crude trades below WTI, and what makes the gap move.",
+ "topic": "Canadian crude",
+ "minutes": 2,
+ "cards": [
+  {
+   "kind": "cover",
+   "kicker": "Lesson · Canadian crude",
+   "title": "The WCS differential",
+   "body": "Why Canadian heavy crude trades below WTI, and what makes the gap move."
+  },
+  {
+   "kind": "text",
+   "kicker": "The idea",
+   "title": "WCS is priced as WTI minus a gap",
+   "body": "Western Canadian Select is heavy and sour, and it is far from its buyers. Both cost money, so it trades at a discount to WTI."
+  },
+  {
+   "kind": "bars",
+   "kicker": "What is in the gap",
+   "title": "Two costs stack up",
+   "body": "An example split of a 13 dollar discount.",
+   "unit": "US$/bbl",
+   "rows": [
+    {
+     "label": "Quality: heavy and sour",
+     "value": 6
+    },
+    {
+     "label": "Transport to the US Gulf Coast",
+     "value": 7
+    }
+   ]
+  },
+  {
+   "kind": "flow",
+   "kicker": "Where it is set",
+   "title": "From the oil sands to the refinery",
+   "steps": [
+    {
+     "label": "Hardisty, Alberta",
+     "sub": "where WCS is priced"
+    },
+    {
+     "label": "Export pipelines",
+     "sub": "Mainline, Trans Mountain, Keystone"
+    },
+    {
+     "label": "US Midwest and Gulf Coast",
+     "sub": "refineries built for heavy crude"
+    }
+   ]
+  },
+  {
+   "kind": "text",
+   "kicker": "What widens it",
+   "title": "Too many barrels, too little pipe",
+   "points": [
+    "Pipelines full, so barrels move by rail or sit in tanks.",
+    "Refinery outages cut heavy demand.",
+    "Production growth runs ahead of new export capacity."
+   ]
+  },
+  {
+   "kind": "text",
+   "kicker": "What narrows it",
+   "title": "Room on the pipes",
+   "points": [
+    "New export capacity, like the Trans Mountain expansion.",
+    "Less heavy crude from other suppliers.",
+    "Strong demand from Gulf Coast cokers."
+   ]
+  },
+  {
+   "kind": "quiz",
+   "q": "WTI is 80 and the WCS differential is minus 12. What is WCS at Hardisty?",
+   "options": [
+    "92",
+    "80",
+    "68"
+   ],
+   "answer": 2,
+   "why": "WCS is WTI plus the differential: 80 minus 12 is 68."
+  },
+  {
+   "kind": "end",
+   "title": "That is the idea.",
+   "body": "Numbers in this lesson are examples, not market prices.",
+   "next": "apportionment"
+  }
+ ]
+}
