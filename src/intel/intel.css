@@ -1531,3 +1531,13 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
 .ch-fill { stroke: none; fill: var(--muted); opacity: 0.12; }
 .ch-fill.b { fill: var(--iv-dn); } .ch-fill.u { fill: var(--iv-up); }
 .cme-strip .iv-pill.ch-wide { grid-row: auto; grid-column: 1 / -1; justify-self: start; white-space: nowrap; }
+.ch-prod { align-items: center; margin-bottom: 0; }
+.ch-prod > span { font-size: 0.8rem; color: var(--muted); }
+.ch-real { fill: var(--au-ink-2); opacity: 0.28; } .ch-real.cur { opacity: 0.14; } .ch-real:hover { opacity: 0.45; }
+.ch-now { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; }
+.ch-k-real { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 3px; margin: 0 0.3rem 0 0.2rem; vertical-align: -1px; background: var(--au-ink-2); opacity: 0.3; }
+.ch-yr { fill: none; stroke-linejoin: round; stroke-linecap: round; stroke: var(--muted); stroke-width: 1.5; }
+.ch-yr.cur { stroke: var(--flare); stroke-width: 3; }
+.ch-yr.p1 { opacity: 0.85; } .ch-yr.p2 { opacity: 0.55; stroke-dasharray: 6 4; } .ch-yr.p3 { opacity: 0.4; stroke-dasharray: 2 4; }
+.ch-yr-t { font-size: 13px; font-weight: 600; fill: var(--muted); } .ch-yr-t.cur { fill: var(--au-ink); font-weight: 700; }
+.ch-yr-dot { fill: var(--au-card, #fff); stroke: var(--flare); stroke-width: 2.5; }

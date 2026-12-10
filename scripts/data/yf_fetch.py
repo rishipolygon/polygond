@@ -72,7 +72,8 @@ def daily(h):
 
 
 # daily open, high, low, close and volume: [date, o, h, l, c, volume]
-OHLC, OHLC_CURVES, OHLC_MONTHS = {}, ("wti",), 14
+OHLC, OHLC_CURVES, OHLC_MONTHS = {}, ("wti", "brent", "ng"), 14
+OHLC_FRONT = {"CL=F": ("wti", 2), "BZ=F": ("brent", 2), "NG=F": ("ng", 3)}
 def bars(h, d):
     out = {}
     for idx, b in h.iterrows():
@@ -343,13 +344,13 @@ def main():
         except Exception as e:
             out["errors"].append(f"quote {sym}: {type(e).__name__}: {e}")
         time.sleep(0.15)
-    front_bars = []
+    front_bars = {}
     for sym in HISTORY:
         try:
             hh = yf.Ticker(sym).history(period="3y", interval="1d", auto_adjust=False)
             out["history"][sym] = daily(hh)
-            if sym == "CL=F":
-                front_bars = bars(hh, 2)
+            if sym in OHLC_FRONT:
+                front_bars[OHLC_FRONT[sym][0]] = bars(hh, OHLC_FRONT[sym][1])
         except Exception as e:
             out["errors"].append(f"history {sym}: {type(e).__name__}: {e}")
         time.sleep(0.15)
@@ -362,9 +363,10 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
         json.dump(out, f)
-    with open(os.path.join(os.path.dirname(OUT), "yf_wti_history.json"), "w") as f:
-        json.dump({"generated": out["generated"], "front": front_bars, "contracts": OHLC.get("wti", [])}, f)
-    print(f"wti history: {len(front_bars)} front-month bars, {len(OHLC.get('wti', []))} contracts, {sum(len(c['rows']) for c in OHLC.get('wti', []))} contract bars")
+    with open(os.path.join(os.path.dirname(OUT), "yf_history.json"), "w") as f:
+        json.dump({"generated": out["generated"], "products": {k: {"front": front_bars.get(k, []), "contracts": OHLC.get(k, [])} for k in OHLC_CURVES}}, f)
+    for k in OHLC_CURVES:
+        print(f"{k} history: {len(front_bars.get(k, []))} front-month bars, {len(OHLC.get(k, []))} contracts, {sum(len(c['rows']) for c in OHLC.get(k, []))} contract bars")
     print(f"yf.json: {len(out['quotes'])} quotes, {len(out['history'])} histories, {len(out['curves'])} curves, {len(out['errors'])} errors")
     for e in out["errors"]:
         print("  " + e)

@@ -25,6 +25,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # write access is for the price-history archive step only (branch intel-archive)
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -53,6 +56,29 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      # Keep the price history (the CMA History tab) on its own branch, once a day, so it
+      # does not depend on the copy the live site serves. This is the only step that writes
+      # to the repository, and it never touches main.
+      - name: Archive the price history
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls public/data/*_history.json >/dev/null 2>&1 || exit 0
+          url="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          rm -rf /tmp/arch
+          if git clone --quiet --depth 1 --branch intel-archive "$url" /tmp/arch 2>/dev/null; then
+            last=$(git -C /tmp/arch log -1 --format=%ct)
+            if [ $(( $(date +%s) - last )) -lt 72000 ]; then echo "archived within the last 20 hours"; exit 0; fi
+          else
+            mkdir /tmp/arch && git -C /tmp/arch init --quiet && git -C /tmp/arch checkout --quiet --orphan intel-archive && git -C /tmp/arch remote add origin "$url"
+            echo "Daily price history for Polygon Intel. Written by the deploy workflow; do not edit." > /tmp/arch/README.md
+          fi
+          cp public/data/*_history.json /tmp/arch/
+          cd /tmp/arch && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --quiet -m "Price history $(date -u +%F)" || exit 0
+          git push --quiet origin HEAD:intel-archive
 
   deploy:
     needs: build

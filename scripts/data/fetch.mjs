@@ -532,29 +532,32 @@ try {
   if (markets) markets.stale = true
 }
 
-// —— WTI price history for the CMA History tab: daily bars for the front month and each of the
-// nearest contracts. The job keeps no state, so the file the live site serves now is read back
-// and merged: a contract that has expired stays in the file, and the history grows every run.
+// —— Price history for the CMA History tab: daily bars for the front month and each of the nearest
+// contracts, for WTI, Brent and Henry Hub. The job keeps no state, so each run merges the new bars
+// with two earlier copies: the file the live site serves now, and the copy on the intel-archive
+// branch (written once a day by the deploy workflow). A contract that has expired stays in the
+// file, and the history grows every run.
 try {
-  const hp = join(root, '.cache', 'yf_wti_history.json')
+  const hp = join(root, '.cache', 'yf_history.json')
   const cur = existsSync(hp) ? JSON.parse(readFileSync(hp, 'utf8')) : null
-  let old = null
-  try {
-    const res = await fetch('https://polygond.com/data/wti_history.json', { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) })
-    if (res.ok) old = await res.json()
-  } catch { /* first run, or the site is unreachable */ }
-  const fresh = cur && Date.now() - Date.parse(cur.generated) < 2 * 36e5 ? cur : null
-  const mergeRows = (a = [], b = []) => [...new Map([...a, ...b].filter((r) => Array.isArray(r) && r[4] > 0).map((r) => [r[0], r])).values()].sort((x, y) => x[0].localeCompare(y[0]))
-  const by = new Map((old?.contracts || []).map((c) => [c.ym, c]))
-  for (const c of fresh?.contracts || []) by.set(c.ym, { ...c, rows: mergeRows(by.get(c.ym)?.rows, c.rows) })
-  const hist = { schema: 1, generated: new Date().toISOString(), unit: 'US$/bbl', source: yahooSrc('CL=F'),
-    front: mergeRows(old?.front, fresh?.front), contracts: [...by.values()].sort((a, b) => a.ym - b.ym) }
-  if (hist.front.length || hist.contracts.length) {
-    writeFileSync(join(outDir, 'wti_history.json'), JSON.stringify(hist) + '\n')
-    console.log(`wti history: ${hist.front.length} front-month days from ${hist.front[0]?.[0]}, ${hist.contracts.length} contracts (${old ? 'merged with the live file' : 'no earlier file'})`)
+  const fresh = cur && Date.now() - Date.parse(cur.generated) < 2 * 36e5 ? cur.products : null
+  const read = async (url) => { try { const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) }); return res.ok ? await res.json() : null } catch { return null } }
+  const mergeRows = (...lists) => [...new Map(lists.flatMap((l) => l || []).filter((r) => Array.isArray(r) && r[4] > 0).map((r) => [r[0], r])).values()].sort((x, y) => x[0].localeCompare(y[0]))
+  const META = { wti: ['WTI crude', 'US$/bbl', 'CL=F'], brent: ['Brent crude', 'US$/bbl', 'BZ=F'], ng: ['Henry Hub natural gas', 'US$/MMBtu', 'NG=F'] }
+  for (const [id, [name, unit, sym]] of Object.entries(META)) {
+    const f = `${id}_history.json`
+    const olds = [await read(`https://polygond.com/data/${f}`), await read(`https://raw.githubusercontent.com/rishipolygon/polygond/intel-archive/${f}`)].filter((x) => x?.front)
+    const by = new Map()
+    for (const o of olds) for (const c of o.contracts || []) by.set(c.ym, { ...c, rows: mergeRows(by.get(c.ym)?.rows, c.rows) })
+    for (const c of fresh?.[id]?.contracts || []) by.set(c.ym, { ...c, rows: mergeRows(by.get(c.ym)?.rows, c.rows) })
+    const hist = { schema: 1, id, name, unit, generated: new Date().toISOString(), source: yahooSrc(sym),
+      front: mergeRows(...olds.map((o) => o.front), fresh?.[id]?.front), contracts: [...by.values()].sort((a, b) => a.ym - b.ym) }
+    if (!hist.front.length && !hist.contracts.length) continue
+    writeFileSync(join(outDir, f), JSON.stringify(hist) + '\n')
+    console.log(`${id} history: ${hist.front.length} front-month days from ${hist.front[0]?.[0]}, ${hist.contracts.length} contracts, ${olds.length} earlier ${olds.length === 1 ? 'copy' : 'copies'} merged`)
+    if (!fresh?.[id]?.front?.length) warnings.push(`${id} history: no new bars this run`)
   }
-  if (!fresh) warnings.push('wti history: no new bars this run')
-} catch (e) { warnings.push(`wti history: ${e.message}`) }
+} catch (e) { warnings.push(`price history: ${e.message}`) }
 
 // Headlines: optional. A failed feed is a warning, never an error.
 let headlines = previous.news || null
