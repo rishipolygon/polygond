@@ -1509,3 +1509,25 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
 .cme-curve-a { stroke: none; fill: var(--muted); opacity: 0.07; }
 .cme-curve-a.b { fill: var(--iv-dn); } .cme-curve-a.u { fill: var(--iv-up); }
 .cme-shape-h { margin: 0.6rem 0 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+/* —— CMA History tab —— */
+.ch-ctl { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.6rem 0.9rem; margin-bottom: 0.9rem; }
+.ch-ctl label { display: grid; gap: 0.25rem; font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+.ch-ctl input[type="date"] { padding: 0.45rem 0.7rem; border: 1px solid var(--au-border); border-radius: 0.8rem; background: var(--au-hover); color: var(--au-ink); font: inherit; font-size: 0.88rem; font-weight: 600; color-scheme: light dark; }
+.ch-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.ch-chips button { padding: 0.4rem 0.75rem; border: 0; border-radius: 999px; background: var(--au-hover); color: var(--au-ink-2); font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+.ch-chips button.on { background: var(--au-solid); color: var(--au-solid-fg); }
+.ch-chips button:disabled { opacity: 0.4; cursor: default; }
+.ch-dot-b { fill: var(--au-card, #fff); stroke: var(--muted); stroke-width: 1.5; }
+.ch-level { stroke: var(--au-ink-2); stroke-width: 1.2; stroke-dasharray: 6 5; opacity: 0.7; }
+.ch-level-t { font-size: 12.5px; font-weight: 600; fill: var(--au-ink-2); font-variant-numeric: tabular-nums; }
+.ch-candle line { stroke-width: 1.6; } .ch-candle .ch-hit { fill: transparent; stroke: none; }
+.ch-candle.up line { stroke: var(--iv-up); } .ch-candle.up rect:not(.ch-hit) { fill: var(--iv-up); }
+.ch-candle.dn line { stroke: var(--iv-dn); } .ch-candle.dn rect:not(.ch-hit) { fill: var(--iv-dn); }
+.ch-candle.cur rect:not(.ch-hit) { fill-opacity: 0.45; }
+.ch-candle:hover .ch-hit { fill: var(--au-hover); }
+.ch-zero { stroke: var(--muted); stroke-width: 1.2; }
+.ch-seg { stroke-width: 2.4; stroke-linecap: round; stroke: var(--muted); }
+.ch-seg.b { stroke: var(--iv-dn); } .ch-seg.u { stroke: var(--iv-up); }
+.ch-fill { stroke: none; fill: var(--muted); opacity: 0.12; }
+.ch-fill.b { fill: var(--iv-dn); } .ch-fill.u { fill: var(--iv-up); }
+.cme-strip .iv-pill.ch-wide { grid-row: auto; grid-column: 1 / -1; justify-self: start; white-space: nowrap; }

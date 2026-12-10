@@ -532,6 +532,30 @@ try {
   if (markets) markets.stale = true
 }
 
+// —— WTI price history for the CMA History tab: daily bars for the front month and each of the
+// nearest contracts. The job keeps no state, so the file the live site serves now is read back
+// and merged: a contract that has expired stays in the file, and the history grows every run.
+try {
+  const hp = join(root, '.cache', 'yf_wti_history.json')
+  const cur = existsSync(hp) ? JSON.parse(readFileSync(hp, 'utf8')) : null
+  let old = null
+  try {
+    const res = await fetch('https://polygond.com/data/wti_history.json', { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) })
+    if (res.ok) old = await res.json()
+  } catch { /* first run, or the site is unreachable */ }
+  const fresh = cur && Date.now() - Date.parse(cur.generated) < 2 * 36e5 ? cur : null
+  const mergeRows = (a = [], b = []) => [...new Map([...a, ...b].filter((r) => Array.isArray(r) && r[4] > 0).map((r) => [r[0], r])).values()].sort((x, y) => x[0].localeCompare(y[0]))
+  const by = new Map((old?.contracts || []).map((c) => [c.ym, c]))
+  for (const c of fresh?.contracts || []) by.set(c.ym, { ...c, rows: mergeRows(by.get(c.ym)?.rows, c.rows) })
+  const hist = { schema: 1, generated: new Date().toISOString(), unit: 'US$/bbl', source: yahooSrc('CL=F'),
+    front: mergeRows(old?.front, fresh?.front), contracts: [...by.values()].sort((a, b) => a.ym - b.ym) }
+  if (hist.front.length || hist.contracts.length) {
+    writeFileSync(join(outDir, 'wti_history.json'), JSON.stringify(hist) + '\n')
+    console.log(`wti history: ${hist.front.length} front-month days from ${hist.front[0]?.[0]}, ${hist.contracts.length} contracts (${old ? 'merged with the live file' : 'no earlier file'})`)
+  }
+  if (!fresh) warnings.push('wti history: no new bars this run')
+} catch (e) { warnings.push(`wti history: ${e.message}`) }
+
 // Headlines: optional. A failed feed is a warning, never an error.
 let headlines = previous.news || null
 try {

@@ -1,4 +1,5 @@
 import { Block, Board } from './layout.jsx'
+import CurveHistory from './CurveHistory.jsx'
 import { useMemo, useState } from 'react'
 import useNarrow from './useNarrow.js'
 import { BookOpen, ChevronDown, Download, Lock } from 'lucide-react'
@@ -36,7 +37,7 @@ export default function Cme({ data, Card, Seg }) {
   const [y, m] = [+now.ymd.slice(0, 4), +now.ymd.slice(5, 7)]
   const cur = keyOf(y, m)
   const [params, setParams] = useSearchParams()
-  const tab = ['month', 'forward', 'settle'].includes(params.get('tab')) ? params.get('tab') : 'month'
+  const tab = ['month', 'forward', 'settle', 'history'].includes(params.get('tab')) ? params.get('tab') : 'month'
   const setTab = (t) => setParams({ ...Object.fromEntries(params), tab: t }, { replace: true })
   // the explainers for this tab, the most specific (latest written) first
   const learn = deskFor({ view: 'cme', tab }).filter((e) => e.intel === `cme:${tab}` || (tab === 'month' && e.intel === 'cme')).sort((a, b) => b.order - a.order).slice(0, 2)
@@ -64,7 +65,7 @@ export default function Cme({ data, Card, Seg }) {
   const cadOf = (v) => (v == null || cad == null ? null : v * cad)
   const front = view.book.by.get(view.book.front)
 
-  const TABS = [['month', 'This month'], ['forward', 'Forward'], ['settle', 'Settlements']]
+  const TABS = [['month', 'This month'], ['forward', 'Forward'], ['settle', 'Settlements'], ['history', 'History']]
   const split = thisM.rows.findIndex((r) => r.kind !== 'settled' && r.kind !== 'missing')
   const qStrips = view.strips.filter((x) => x.id.startsWith('Q')), yStrips = view.strips.filter((x) => !x.id.startsWith('Q'))
   const lastKey = months.at(-1)?.key
@@ -163,6 +164,7 @@ export default function Cme({ data, Card, Seg }) {
         </Block>
       </Board>}
 
+      {tab === 'history' && <CurveHistory Card={Card} Seg={Seg} />}
       {tab === 'settle' && <Settlements data={data} Card={Card} Seg={Seg} book={view.book} />}
     </div>
   )

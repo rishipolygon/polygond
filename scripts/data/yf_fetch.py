@@ -71,6 +71,19 @@ def daily(h):
     return sorted(out.items())
 
 
+# daily open, high, low, close and volume: [date, o, h, l, c, volume]
+OHLC, OHLC_CURVES, OHLC_MONTHS = {}, ("wti",), 14
+def bars(h, d):
+    out = {}
+    for idx, b in h.iterrows():
+        c = num(b["Close"])
+        if c is None:
+            continue
+        o, hi, lo = num(b["Open"]), num(b["High"]), num(b["Low"])
+        out[idx.date().isoformat()] = [idx.date().isoformat(), rd(o if o else c, d), rd(max(hi or c, c), d), rd(min(lo or c, c), d), rd(c, d), int(num(b["Volume"]) or 0)]
+    return [out[k] for k in sorted(out)]
+
+
 def quote(qid, sym, d):
     t = yf.Ticker(sym)
     intra = t.history(period="2d", interval="5m", prepost=False)
@@ -228,12 +241,14 @@ def curve(cid, root, d, n_months, prev=None):
             pts.extend(x for x in prev.get("points") or [] if x.get("ym", 0) > last)
             break
         h = None
+        # the nearest WTI months keep two years of daily bars for the History tab
+        deep = cid in OHLC_CURVES and k <= OHLC_MONTHS
         # a listed month that comes back empty is Yahoo throttling: wait and ask once more
         # (only where every month is listed; further out, empty usually means not listed)
         for attempt in range(2 if pts and len(pts) < 24 else 1):
             try:
                 t = yf.Ticker(sym)
-                h = t.history(period="3mo", interval="1d", auto_adjust=False)
+                h = t.history(period="2y" if deep else "3mo", interval="1d", auto_adjust=False)
             except Exception:
                 h = None
             if h is not None and not h.empty:
@@ -264,6 +279,11 @@ def curve(cid, root, d, n_months, prev=None):
         # prompt (calendar-month averages); the last twelve days for every other month (settlement table)
         row["hist"] = [[dd, rd(v, d)] for dd, v in closes[-70 if k <= 3 else -12:]]
         row["fetched"] = now.isoformat().replace("+00:00", "Z")
+        if deep:
+            try:
+                OHLC.setdefault(cid, []).append({"ym": row["ym"], "contract": row["contract"], "expiry": row["expiry"], "rows": bars(h, d)})
+            except Exception:
+                pass
         if exp and exp < today:
             expired.append(row)
             time.sleep(0.15)
@@ -323,9 +343,13 @@ def main():
         except Exception as e:
             out["errors"].append(f"quote {sym}: {type(e).__name__}: {e}")
         time.sleep(0.15)
+    front_bars = []
     for sym in HISTORY:
         try:
-            out["history"][sym] = daily(yf.Ticker(sym).history(period="3y", interval="1d", auto_adjust=False))
+            hh = yf.Ticker(sym).history(period="3y", interval="1d", auto_adjust=False)
+            out["history"][sym] = daily(hh)
+            if sym == "CL=F":
+                front_bars = bars(hh, 2)
         except Exception as e:
             out["errors"].append(f"history {sym}: {type(e).__name__}: {e}")
         time.sleep(0.15)
@@ -338,6 +362,9 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
         json.dump(out, f)
+    with open(os.path.join(os.path.dirname(OUT), "yf_wti_history.json"), "w") as f:
+        json.dump({"generated": out["generated"], "front": front_bars, "contracts": OHLC.get("wti", [])}, f)
+    print(f"wti history: {len(front_bars)} front-month bars, {len(OHLC.get('wti', []))} contracts, {sum(len(c['rows']) for c in OHLC.get('wti', []))} contract bars")
     print(f"yf.json: {len(out['quotes'])} quotes, {len(out['history'])} histories, {len(out['curves'])} curves, {len(out['errors'])} errors")
     for e in out["errors"]:
         print("  " + e)
