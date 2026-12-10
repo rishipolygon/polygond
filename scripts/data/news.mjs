@@ -3,12 +3,9 @@
 // or refuses the request is skipped; news never blocks a deploy.
 const FEEDS = [
   ['BOE Report', 'https://boereport.com/feed/'],
-  ['EnergyNow', 'https://energynow.ca/feed/'],
   ['Pipeline Online', 'https://pipelineonline.ca/feed/'],
-  ['Canadian Energy Centre', 'https://www.canadianenergycentre.ca/feed/'],
   ['Rigzone', 'https://www.rigzone.com/news/rss/rigzone_latest.aspx'],
   ['OilPrice.com', 'https://oilprice.com/rss/main'],
-  ['World Oil', 'https://www.worldoil.com/rss?feed=news'],
   ['EIA Today in Energy', 'https://www.eia.gov/rss/todayinenergy.xml'],
 ]
 const PER_FEED = 12, TOTAL = 40, MAX_AGE_DAYS = 5
