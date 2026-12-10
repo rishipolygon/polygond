@@ -3,6 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, LayoutGrid, LogOut, Pin, RotateCcw, Search, SlidersHorizontal, UserRound, Volume2, VolumeX } from 'lucide-react'
 import CA_ENERGY from './caEnergy.json'
 import Tldr, { TldrCard } from './Tldr.jsx'
+
+// Energy TLDR is switched off for now. Set to true to bring back the view, its menu entry and the Overview card.
+const TLDR_ON = false
 import { Block, Board, LayoutProvider, useLayout } from './layout.jsx'
 import { useAuth } from './auth.jsx'
 import Mark from '../components/Mark.jsx'
@@ -102,7 +105,7 @@ const ALL = INSTRUMENTS.flatMap((g) => g.rows.map((r) => ({ ...r, group: g.group
 const NO_PCT = new Set([...LEVELS, 'vix'])
 // Search also finds views and topics
 const VIEW_SEARCH = [
-  { v: 'tldr', code: 'Energy TLDR', name: 'Morning brief, week in review and two-minute lessons on crude, gas, pipelines and refining', group: 'View' },
+  ...(TLDR_ON ? [{ v: 'tldr', code: 'Energy TLDR', name: 'Morning brief, week in review and two-minute lessons on crude, gas, pipelines and refining', group: 'View' }] : []),
   { v: 'fundamentals', code: 'Fundamentals', name: 'Balances and pipelines: US oil stocks, Cushing, SPR, imports, exports, production, refinery runs, gas storage, Canadian pipeline map, egress', group: 'View' },
   { v: 'odds', code: 'Odds', name: 'Prediction markets: Fed, CPI, recession, oil and gasoline odds', group: 'View' },
   { v: 'cme', code: 'CMA', name: 'WTI calendar-month average (CMA), forward months, strips, settlements and monthly contracts', group: 'View' },
@@ -119,7 +122,7 @@ const VIEWS = [
   // balances and the pipeline map are one view: the physical side of the market
   ['fundamentals', 'Fundamentals'],
   ['cme', 'CMA'],
-  ['tldr', 'Energy TLDR'],
+  ...(TLDR_ON ? [['tldr', 'Energy TLDR']] : []),
   // Outlook is switched off for now (Outlook.jsx keeps the code)
   ['macro', 'Macro'],
   ['odds', 'Odds'],
@@ -896,7 +899,7 @@ function Overview({ data, livePoly, go, interests, onEdit }) {
             <button type="button" className="iv-link" onClick={() => go({ v: 'markets', s: id })}>Open in Markets <ArrowRight size={15} /></button>
           </Card>
         </Block>
-        <Block id="tldr" title="Energy TLDR" span={12}><TldrCard Card={Card} go={go} /></Block>
+        {TLDR_ON && <Block id="tldr" title="Energy TLDR" span={12}><TldrCard Card={Card} go={go} /></Block>}
         {data.news?.items?.length > 0 && <Block id="news" title="Energy news" span={4}><NewsCard news={data.news} /></Block>}
         <Block id="spreads" title="Spreads" span={12}><SpreadsCard spreads={data.spreads} go={go} /></Block>
         {data.futures && <Block id="curve" title="Forward curve" span={12}><CurveCard futures={data.futures} curves={data.curves} spreads={data.spreads} /></Block>}

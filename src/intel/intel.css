@@ -1661,3 +1661,10 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
 .iv-news-ref.busy svg { animation: iv-spin 0.9s linear; }
 @keyframes iv-spin { to { transform: rotate(-360deg); } }
 .iv-row-mk .iv-news .iv-news-list { max-height: 26rem; }
+
+/* Signals card head: the sort switch sits on its own row, so it never covers the title */
+.iv-list-card .iv-card-h:has(.ta-sort) { flex-wrap: wrap; row-gap: 0.6rem; }
+.iv-list-card .iv-card-h:has(.ta-sort) > div:first-child { flex-basis: 100%; }
+.iv-list-card .iv-card-h:has(.ta-sort) .iv-card-acts { width: 100%; justify-content: space-between; }
+.iv-list-card .ta-sort { overflow: visible; }
+.ta-li .iv-li-n em { white-space: nowrap; flex-wrap: nowrap; }
