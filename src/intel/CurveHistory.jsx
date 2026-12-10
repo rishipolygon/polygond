@@ -63,6 +63,18 @@ export default function CurveHistory({ Card, Seg }) {
 }
 
 // —— The curve on one date against another ——
+// A date picker that looks the same on every phone: the page draws the date as text, and the
+// browser's own date input lies invisible on top, so a tap still opens the native calendar.
+function DateField({ value, min, max, onChange }) {
+  return (
+    <span className="ch-date">
+      <b>{dnice(value, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</b>
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+      <input type="date" value={value} min={min} max={max} onChange={onChange} onClick={(e) => { try { e.currentTarget.showPicker?.() } catch { /* not allowed here: the native control still works */ } }} />
+    </span>
+  )
+}
+
 function curveOn(h, iso) {
   return h.contracts.filter((c) => !c.expiry || c.expiry >= iso).map((c) => { const b = barOn(c.rows, iso); return b ? { ym: c.ym, v: b[4], d: b[0] } : null }).filter(Boolean)
 }
@@ -84,8 +96,8 @@ function CurveOnDate({ h, u, Card }) {
     <Card noExport title={<>{h.name} curve on {dnice(a)}{head != null && <>: {word(head).toLowerCase()}</>}</>}
       sub="Pick any date in the stored history and a second date to compare. Each point is that contract's close on the date. Red legs fall to the next month (backwardation); green legs rise (upward sloping).">
       <div className="ch-ctl">
-        <label><span>Date</span><input type="date" value={a} min={first} max={last} onChange={(e) => pick(setA, e.target.value)} /></label>
-        <label><span>Compare with</span><input type="date" value={b} min={first} max={last} onChange={(e) => pick(setB, e.target.value)} /></label>
+        <label><span>Date</span><DateField value={a} min={first} max={last} onChange={(e) => pick(setA, e.target.value)} /></label>
+        <label><span>Compare with</span><DateField value={b} min={first} max={last} onChange={(e) => pick(setB, e.target.value)} /></label>
         <div className="ch-chips">
           {[['1 day', -1], ['1 week', -7], ['1 month', -30], ['3 months', -91], ['1 year', -365]].map(([l, n]) => {
             const t = shift(a, n) < first ? null : (n === -1 ? (barOn(h.front, shift(a, -1))?.[0] || shift(a, -1)) : shift(a, n))
@@ -110,7 +122,7 @@ function CurveOnDate({ h, u, Card }) {
             {A.map((x, i) => (
               <g key={x.ym}>
                 <circle className={`cme-curve-d ${shape((A[i - 1] || x).v - (A[i - 1] ? x : A[i + 1]).v)}`} cx={X(x.ym)} cy={Y(x.v)} r="5"><title>{`${keyName(x.ym)} on ${dnice(x.d)}: ${fmt(x.v, u)}${mapB.has(x.ym) ? ` (${pmv(x.v - mapB.get(x.ym))} since ${dnice(b)})` : ''}`}</title></circle>
-                {(i === 0 || i === A.length - 1) && <text className="cme-curve-v" x={X(x.ym)} y={Y(x.v) - 12} textAnchor="middle">{fmt(x.v, u)}</text>}
+                {(i === 0 || i === A.length - 1) && <text className="cme-curve-v" x={X(x.ym)} y={Y(x.v) - 12} textAnchor={i === 0 ? 'start' : 'end'}>{fmt(x.v, u)}</text>}
               </g>
             ))}
             {yms.map((ym, i) => i % every === 0 && <text key={ym} className="cme-curve-t" x={X(ym)} y={H - 12} textAnchor="middle">{keyShort(ym)}</text>)}
@@ -267,7 +279,7 @@ function CmaHistory({ h, u, Card }) {
   return (
     <Card noExport title="WTI calendar-month averages: realised and priced ahead" sub="Bars are what each month averaged (the front month's daily closes). The solid line is what the curve prices for the months ahead at the latest close; the dashed line is what it priced on the date you pick.">
       <div className="ch-ctl">
-        <label><span>Priced on</span><input type="date" value={b} min={first} max={last} onChange={(e) => { const v = e.target.value; if (v && v >= first && v <= last) setB(v) }} /></label>
+        <label><span>Priced on</span><DateField value={b} min={first} max={last} onChange={(e) => { const v = e.target.value; if (v && v >= first && v <= last) setB(v) }} /></label>
         <div className="ch-chips">{[['1 week', -7], ['1 month', -30], ['3 months', -91], ['6 months', -182]].map(([l, n]) => <button key={l} type="button" className={shift(last, n) === b ? 'on' : ''} onClick={() => setB(shift(last, n))}>{l} ago</button>)}</div>
       </div>
       <div className="cme-strips">

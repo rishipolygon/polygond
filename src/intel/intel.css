@@ -1668,3 +1668,15 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
 .iv-list-card .iv-card-h:has(.ta-sort) .iv-card-acts { width: 100%; justify-content: space-between; }
 .iv-list-card .ta-sort { overflow: visible; }
 .ta-li .iv-li-n em { white-space: nowrap; flex-wrap: nowrap; }
+
+/* CMA History date pickers: drawn by the page, native input invisible on top */
+.ch-date { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; min-height: 2.6rem; padding: 0 0.85rem; border: 1px solid var(--au-border); border-radius: 0.8rem; background: var(--au-hover); color: var(--au-ink); cursor: pointer; }
+.ch-date b { font-size: 0.9rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ch-date svg { flex: none; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; }
+.ch-date:focus-within { outline: 2px solid var(--flare); outline-offset: 2px; }
+.ch-ctl .ch-date input[type="date"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; font-size: 16px; -webkit-appearance: none; appearance: none; }
+.ch-ctl .ch-date input[type="date"]::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+@media (max-width: 640px) {
+  .ch-ctl label { flex: 1 1 100%; }
+  .ch-date { min-height: 2.9rem; }
+}
