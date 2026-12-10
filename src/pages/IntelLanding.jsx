@@ -3,7 +3,7 @@ import '@fontsource/ibm-plex-mono/500.css'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { bindUiSounds, soundOn, setSound, playPress } from '../intel/sound.js'
-import { Activity, ArrowRight, CalendarRange, GitCompareArrows, Sparkles, Check, Clock, Database, Fuel, Globe, Landmark, LineChart, Percent, RefreshCw, Briefcase, SlidersHorizontal, Smartphone, Volume2, VolumeX, Users, Sigma } from 'lucide-react'
+import { Activity, ArrowRight, CalendarRange, GitCompareArrows, Sparkles, Check, Clock, Database, Download, Route, Fuel, Globe, Landmark, LineChart, Percent, RefreshCw, Briefcase, SlidersHorizontal, Smartphone, Volume2, VolumeX, Users, Sigma } from 'lucide-react'
 import EnergyField from '../components/EnergyField.jsx'
 
 // Product page for Polygon Intel. Same layout and components as the research
@@ -15,12 +15,14 @@ const FEATURES = [
   { icon: RefreshCw, t: 'Live prices every 3 seconds', d: 'WTI, Brent, natural gas, gold, the S&P 500 and the euro move every 3 seconds. Other futures follow with a short delay. Prediction-market odds move live.' },
   { icon: Fuel, t: 'Prices and spreads', d: 'Crude, products and gas, with the spreads that matter.', c: ['WTI', 'Brent', 'WCS–WTI', 'WCS in C$', 'Brent–WTI', '3-2-1 crack', 'Henry Hub', 'TTF', 'Alberta gas', 'Canadian energy stocks'] },
   { icon: CalendarRange, t: 'CMA and the forward curve', d: 'The WTI calendar-month average, day by day, with the contract roll done for you. Forward months, quarterly and calendar strips, and settlements for WTI, Brent and gas.', c: ['This month', 'Forward months', 'Quarter strips', 'Calendar strips', 'Settlements'] },
+  { icon: Route, t: 'Canadian pipeline map', d: 'The lines that take Western Canadian oil and gas to market, with their capacity, crude takeaway and the WCS differential beside them.', c: ['Mainline', 'Trans Mountain', 'Keystone', 'Express-Platte'] },
   { icon: Activity, t: 'Technicals', d: 'Signals, RSI, MACD and moving averages on every daily series. Each rule shows how it did in the past.' },
   { icon: GitCompareArrows, t: 'Compare any two', d: 'Put two series on one chart: prices, the spread between them, or both indexed to 100, with their correlation.' },
   { icon: Percent, t: 'Market odds', d: 'What traders on Kalshi and Polymarket expect, with the change since the last close.', c: ['Fed', 'CPI', 'Recession', 'WTI', 'Gasoline', 'Natural gas', 'OPEC'] },
   { icon: Database, t: 'Balances', d: 'Weekly EIA numbers: this week, last week and a year ago.', c: ['Crude stocks', 'Cushing', 'SPR', 'Imports', 'Exports', 'Production', 'Refinery runs', 'Gas storage'] },
   { icon: Landmark, t: 'Macro', d: 'The FX, rates and sentiment around the commodity markets.', c: ['USD/CAD', 'EUR/USD', 'Dollar index', 'Fed funds', '2Y', '10Y', '2s10s', 'Canada 10Y', 'Sentiment'] },
   { icon: Sparkles, t: 'Three insights on every series', d: 'Where it sits in its 1-year range, which way the trend runs, and its typical 1-month range, next to what prediction markets expect.' },
+  { icon: Download, t: 'Download any card', d: 'Every chart and table downloads as a spreadsheet or a picture, with the source on it.' },
   { icon: Smartphone, t: 'Any screen', d: 'Desktop, tablet and phone, in light or dark mode. On a phone, the views sit in a tab bar at your thumb.' },
 ]
 
@@ -28,7 +30,7 @@ const PHASES = [
   {
     n: 'Phase 1', status: 'Live now', live: true, t: 'Energy and macro',
     d: 'The prices, spreads and balances behind energy markets, with the macro around them.',
-    v: ['Prices and spreads for crude, products and gas', 'Live prices every 3 seconds', 'CMA, forward curves and strips', 'Technicals and compare charts', 'FX, rates and consumer sentiment', 'EIA stocks, imports and exports', 'Kalshi and Polymarket odds', 'Three insights on every series', 'A dashboard built from your topics', 'Desktop, tablet and phone'],
+    v: ['Prices and spreads for crude, products and gas', 'Live prices every 3 seconds', 'CMA, forward curves and strips', 'Canadian pipeline map', 'Technicals and compare charts', 'FX, rates and consumer sentiment', 'EIA stocks, imports and exports', 'Kalshi and Polymarket odds', 'Three insights on every series', 'Downloads on every card', 'A dashboard built from your topics', 'Desktop, tablet and phone'],
   },
   {
     n: 'Phase 2', status: 'Coming soon', t: 'More markets, more context',
@@ -114,8 +116,8 @@ export default function IntelLanding() {
             <h2>One screen for the markets you follow</h2>
           </div>
           <figure className="au-card ix-shot">
-            <img className="ix-shot-light" src="/intel/terminal-v4-light.jpg" width="1600" height="933" loading="lazy" alt="The Polygon Intel terminal in light mode." />
-            <img className="ix-shot-dark" src="/intel/terminal-v4-dark.jpg" width="1600" height="933" loading="lazy" alt="The Polygon Intel terminal in dark mode." />
+            <img className="ix-shot-light" src="/intel/terminal-v5-light.jpg" width="1600" height="933" loading="lazy" alt="The Polygon Intel terminal in light mode." />
+            <img className="ix-shot-dark" src="/intel/terminal-v5-dark.jpg" width="1600" height="933" loading="lazy" alt="The Polygon Intel terminal in dark mode." />
           </figure>
         </div>
       </section>

@@ -49,8 +49,8 @@ export default function IntelPromo({ variant = 'band', to = '/polygon-intel', ti
             </div>
           </div>
           <Link to="/polygon-intel" className="ip-shot" aria-label="See Polygon Intel">
-            <img className="ix-shot-light" src="/intel/terminal-v4-light.jpg" width="1600" height="933" loading="lazy" alt="The Polygon Intel terminal in light mode." />
-            <img className="ix-shot-dark" src="/intel/terminal-v4-dark.jpg" width="1600" height="933" loading="lazy" alt="The Polygon Intel terminal in dark mode." />
+            <img className="ix-shot-light" src="/intel/terminal-v5-light.jpg" width="1600" height="933" loading="lazy" alt="The Polygon Intel terminal in light mode." />
+            <img className="ix-shot-dark" src="/intel/terminal-v5-dark.jpg" width="1600" height="933" loading="lazy" alt="The Polygon Intel terminal in dark mode." />
           </Link>
         </div>
       </div>
