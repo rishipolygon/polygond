@@ -20,7 +20,7 @@ export default function IntelPromo({ variant = 'band' }) {
         <span className="au-icon"><Activity size={20} /></span>
         <div>
           <b>See the live numbers in Polygon Intel</b>
-          <p>Prices, balances and market odds on one screen. Free during early access.</p>
+          <p>Prices, balances and market odds on one screen. Free to use.</p>
         </div>
         <Link data-sound="open" to="/polygon-intel" className="au-pill au-pill-dark au-pill-sm">Open Polygon Intel <ArrowRight size={15} /></Link>
       </aside>

@@ -92,7 +92,7 @@ export default function Login() {
 
   const titles = {
     signin: ['Welcome back', 'Sign in to open your terminal.'],
-    signup: ['Create your account', 'Free during early access.'],
+    signup: ['Create your account', 'Free to use.'],
     link: ['Sign in with a link', 'We email you a one-time link.'],
     reset: ['Reset your password', 'We email you a reset link.'],
     newpass: ['Choose a new password', 'Use at least 8 characters.'],
