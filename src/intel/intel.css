@@ -1478,7 +1478,7 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
 .pl-fold { border-top: 0; margin-top: 0; }
 .pl-fold summary { padding-top: 0.2rem; }
 /* —— CMA curve shape: month-on-month spreads around a zero line —— */
-.cme-shape { --b: var(--flare); --u: #3b6fd4; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; margin-top: 0.4rem; }
+.cme-shape { --b: var(--iv-dn); --u: var(--iv-up); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; margin-top: 0.4rem; }
 .cme-shape-c { display: grid; grid-template-rows: 7rem 7rem auto; min-width: 0; }
 .cme-shape-up, .cme-shape-dn { display: flex; flex-direction: column; align-items: center; min-height: 0; }
 .cme-shape-up { justify-content: flex-end; border-bottom: 1px solid var(--muted); }
@@ -1489,10 +1489,23 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
 .cme-shape-c > span { padding-top: 0.35rem; text-align: center; font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; }
 .cme-shape-c:hover i { filter: brightness(1.12); }
 .cme-shape-k { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 3px; margin: 0 0.3rem 0 0.2rem; vertical-align: -1px; }
-.cme-shape-k.b { background: var(--flare); } .cme-shape-k.u { background: #3b6fd4; margin-left: 1rem; }
-.iv-pill.cme-shape-b { background: color-mix(in srgb, var(--flare) 16%, transparent); color: var(--au-ink); }
-.iv-pill.cme-shape-u { background: color-mix(in srgb, #3b6fd4 18%, transparent); color: var(--au-ink); }
+.cme-shape-k.b { background: var(--iv-dn); } .cme-shape-k.u { background: var(--iv-up); margin-left: 1rem; } .cme-shape-k.s { height: 0; width: 1.1rem; border-radius: 0; border-top: 2px dashed var(--muted); margin-left: 1rem; vertical-align: 3px; }
+.iv-pill.cme-shape-b { background: color-mix(in srgb, var(--iv-dn) 16%, transparent); color: var(--au-ink); }
+.iv-pill.cme-shape-u { background: color-mix(in srgb, var(--iv-up) 16%, transparent); color: var(--au-ink); }
 @media (max-width: 700px) { .cme-shape small { display: none; } .cme-shape-c:nth-child(even) > span { visibility: hidden; } }
 .cme-shape.no-dn .cme-shape-c { grid-template-rows: 9rem 0.6rem auto; }
 .cme-shape.no-up .cme-shape-c { grid-template-rows: 0.6rem 9rem auto; }
 .cme-strip .iv-pill[class*="cme-shape-"] { grid-row: auto; grid-column: 1 / -1; justify-self: start; white-space: nowrap; }
+.cme-curve { display: block; width: 100%; height: auto; margin: 0.2rem 0 0.4rem; overflow: visible; }
+.cme-curve-g { stroke: var(--au-border); stroke-width: 1; }
+.cme-curve-t { font-size: 13px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.cme-curve-v { font-size: 14px; font-weight: 700; fill: var(--au-ink); font-variant-numeric: tabular-nums; }
+.cme-curve-n { font-size: 15px; font-weight: 600; fill: var(--au-ink-2); }
+.cme-curve-s { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.cme-curve-l { stroke-width: 3; stroke-linecap: round; stroke: var(--muted); }
+.cme-curve-l.b { stroke: var(--iv-dn); } .cme-curve-l.u { stroke: var(--iv-up); }
+.cme-curve-d { fill: var(--au-card, #fff); stroke: var(--muted); stroke-width: 2.5; }
+.cme-curve-d.b { stroke: var(--iv-dn); } .cme-curve-d.u { stroke: var(--iv-up); }
+.cme-curve-a { stroke: none; fill: var(--muted); opacity: 0.07; }
+.cme-curve-a.b { fill: var(--iv-dn); } .cme-curve-a.u { fill: var(--iv-up); }
+.cme-shape-h { margin: 0.6rem 0 0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }

@@ -275,6 +275,8 @@ function CurveShape({ months, u, Card, live }) {
           <div key={k} className="cme-strip"><em>{k}</em><b>{pmv(v, u)}</b><span className={`iv-pill sm cme-shape-${v > 0.005 ? 'b' : v < -0.005 ? 'u' : 'f'}`}>{word(v)}</span></div>
         ))}
       </div>
+      <ShapeCurve ms={ms} u={u} />
+      <h4 className="cme-shape-h">Month-on-month spread</h4>
       <div className={`cme-shape${bars.some((b) => b.v < 0) ? '' : ' no-dn'}${bars.some((b) => b.v > 0) ? '' : ' no-up'}`} role="img" aria-label={`Month-on-month spreads of the WTI calendar-month average. ${word(total)}: ${keyShort(ms[0].key)} is ${fmt(Math.abs(total), u)} ${total >= 0 ? 'above' : 'below'} ${keyShort(ms.at(-1).key)}.`}>
         {bars.map((b) => (
           <div key={b.id} className="cme-shape-c" title={`${b.id}: ${pmv(b.v, u)} (${word(b.v)}); at the prior settlements ${pmv(b.s, u)}`}>
@@ -284,8 +286,35 @@ function CurveShape({ months, u, Card, live }) {
           </div>
         ))}
       </div>
-      <p className="cme-hnote"><i className="cme-shape-k b" /> Backwardation: near month above the next <i className="cme-shape-k u" /> Upward sloping: near month below the next</p>
+      <p className="cme-hnote"><i className="cme-shape-k b" /> Red, backwardation: the near month is above the next <i className="cme-shape-k u" /> Green, upward sloping: the near month is below the next <i className="cme-shape-k s" /> Dashed: the curve at the prior settlements</p>
     </Card>
+  )
+}
+
+// The curve itself: each leg red where it falls to the next month (backwardation), green where it rises.
+function ShapeCurve({ ms, u }) {
+  const W = 1200, H = 300, L = 30, R = 70, T = 34, B = 40
+  const all = ms.flatMap((x) => [x.live, x.settle]).filter((v) => v != null)
+  const lo0 = Math.min(...all), hi0 = Math.max(...all), pad = Math.max(0.2, (hi0 - lo0) * 0.12), lo = lo0 - pad, hi = hi0 + pad
+  const X = (i) => L + (i * (W - L - R)) / (ms.length - 1), Y = (v) => T + ((hi - v) / (hi - lo)) * (H - T - B)
+  const ticks = [0, 1, 2, 3].map((k) => lo0 + ((hi0 - lo0) * k) / 3)
+  const cls = (a, b) => (a - b > 0.005 ? 'b' : a - b < -0.005 ? 'u' : 'f')
+  const total = ms[0].live - ms.at(-1).live
+  return (
+    <svg className="cme-curve" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Forward calendar-month averages, ${keyShort(ms[0].key)} ${fmt(ms[0].live, u)} to ${keyShort(ms.at(-1).key)} ${fmt(ms.at(-1).live, u)}`}>
+      {ticks.map((v) => <g key={v}><line className="cme-curve-g" x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} /><text className="cme-curve-t" x={W - R + 10} y={Y(v) + 4}>{fmt(v, u)}</text></g>)}
+      <path className={`cme-curve-a ${cls(ms[0].live, ms.at(-1).live)}`} d={`M${X(0)},${H - B} ${ms.map((x, i) => `L${X(i)},${Y(x.live)}`).join(' ')} L${X(ms.length - 1)},${H - B} Z`} />
+      <path className="cme-curve-s" d={ms.map((x, i) => `${i ? 'L' : 'M'}${X(i)},${Y(x.settle)}`).join(' ')} />
+      {ms.slice(0, -1).map((x, i) => <line key={x.key} className={`cme-curve-l ${cls(x.live, ms[i + 1].live)}`} x1={X(i)} y1={Y(x.live)} x2={X(i + 1)} y2={Y(ms[i + 1].live)} />)}
+      {ms.map((x, i) => (
+        <g key={x.key}>
+          <circle className={`cme-curve-d ${cls(ms[Math.max(0, i - 1)].live, ms[Math.min(ms.length - 1, Math.max(1, i))].live)}`} cx={X(i)} cy={Y(x.live)} r="5"><title>{`${keyName(x.key)}: ${fmt(x.live, u)} (prior settle ${fmt(x.settle, u)})`}</title></circle>
+          {(i === 0 || i === ms.length - 1 || i === 6) && <text className="cme-curve-v" x={X(i)} y={Y(x.live) - 12} textAnchor="middle">{fmt(x.live, u)}</text>}
+          {i % 2 === 0 && <text className="cme-curve-t" x={X(i)} y={H - 12} textAnchor="middle">{keyShort(x.key)}</text>}
+        </g>
+      ))}
+      <text className="cme-curve-n" x={L} y={16}>{total > 0.005 ? `Backwardated: ${keyShort(ms[0].key)} is ${fmt(total, u)} above ${keyShort(ms.at(-1).key)}` : total < -0.005 ? `Upward sloping: ${keyShort(ms[0].key)} is ${fmt(-total, u)} below ${keyShort(ms.at(-1).key)}` : 'Flat curve'}</text>
+    </svg>
   )
 }
 
