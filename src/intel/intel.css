@@ -1647,3 +1647,17 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
   .tl-card h2 { font-size: 1.9rem; }
 }
 .tl-card h2, .tl-card h3 { color: var(--au-ink); }
+
+/* Signals list in the Markets list style */
+.ta-li .iv-li-n em { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem; }
+.ta-li .iv-li-n em .ta-arrow { font-size: 0.62rem; }
+.ta-li .iv-li-n em .ta-rsi { font-style: normal; font-weight: 600; }
+.ta-li-v { font-size: 0.8rem; }
+.ta-li-v.up { color: var(--iv-up); } .ta-li-v.dn { color: var(--iv-dn); }
+.ta-li .iv-li-c .ta-score { display: inline-block; width: 4.2rem; }
+/* News: refresh button, and the card when it sits full width under a chart */
+.iv-news-ref { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.7rem; border: 1px solid var(--au-border); border-radius: 999px; background: none; color: var(--au-ink-2); font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+.iv-news-ref:hover { background: var(--au-hover); }
+.iv-news-ref.busy svg { animation: iv-spin 0.9s linear; }
+@keyframes iv-spin { to { transform: rotate(-360deg); } }
+.iv-row-mk .iv-news .iv-news-list { max-height: 26rem; }

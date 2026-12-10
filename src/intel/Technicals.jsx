@@ -17,28 +17,36 @@ const SCALE = { daily: 1, weekly: 1 / 5, monthly: 1 / 21 }
 // one card's part of the technicals workbook
 const only = (spec, sheet) => ({ ...spec, title: `${spec.title.split(':')[0]}: ${sheet.toLowerCase()}`, slug: `${spec.slug}-${sheet.toLowerCase()}`, chart: null, sheets: spec.sheets.filter((x) => x.name === sheet) })
 
-export default function Technicals({ data, list, sel, go, Card }) {
+export default function Technicals({ data, list, sel, go, Card, groups, news }) {
   const ids = list.map((x) => x.id)
   const rows = useMemo(() => screen(data.series, ids), [data.series, ids.join()]) // eslint-disable-line react-hooks/exhaustive-deps
   const a = useMemo(() => analyse(data.series[sel.id], sel.id), [data.series, sel.id])
   const meta = Object.fromEntries(list.map((x) => [x.id, x]))
-  const [sort, setSort] = useState('score')
-  const sorted = [...rows].sort((p, q) => (sort === 'score' ? q.a.score - p.a.score : sort === 'rsi' ? q.rsi - p.rsi : 0))
+  // Laid out like the Markets list: grouped by sector, or one flat list ranked by score or RSI
+  const [sort, setSort] = useState('group')
+  const ranked = [...rows].sort((p, q) => (sort === 'score' ? q.a.score - p.a.score : sort === 'rsi' ? q.rsi - p.rsi : 0))
+  const sorted = ranked
+  const sections = sort === 'group'
+    ? (groups || []).map((g) => [g, rows.filter((r) => meta[r.id]?.group === g)]).filter(([, l]) => l.length)
+    : [[null, ranked]]
+  const row = (r) => (
+    <button key={r.id} type="button" className={`iv-li ta-li${sel.id === r.id ? ' on' : ''}`} onClick={() => go({ s: r.id })}>
+      <span className="iv-li-n"><b title={meta[r.id]?.name}>{meta[r.id]?.code}{meta[r.id]?.tick && <small className="iv-tick">{meta[r.id].tick}</small>}</b><em>Trend <Arrow v={r.trend} /> · Momentum <Arrow v={r.mom} /> · RSI <i className={`ta-rsi${r.rsi >= 70 ? ' hot' : r.rsi <= 30 ? ' cold' : ''}`}>{r.rsi?.toFixed(0)}</i></em></span>
+      <span className={`iv-li-v ta-li-v ${r.a.tone}`}>{r.a.verdict}</span>
+      <span className="iv-li-c"><Score a={r.a} small /></span>
+    </button>
+  )
 
   return (
     <div className="iv-row iv-row-mk">
-      <Card title="Signals" sub="Every series, by technical score" className="iv-list-card ta-scr"
+      <Card title="Signals" sub="Select to analyse" className="iv-list-card ta-scr"
         exp={() => screenerSpec(sorted.map((r) => [meta[r.id]?.code || r.id, meta[r.id]?.group || '', r.a.verdict, r.a.score, r.trend, r.mom, r.rsi]))}
-        action={<div className="iv-seg ta-sort" role="group">{[['score', 'Score'], ['rsi', 'RSI'], ['list', 'List']].map(([k, l]) => <button key={k} type="button" className={sort === k ? 'on' : ''} onClick={() => setSort(k)}>{l}</button>)}</div>}>
-        <div className="ta-scr-h"><span>Series</span><span>Trend</span><span>Mom.</span><span>RSI</span><span>Score</span></div>
-        {sorted.map((r) => (
-          <button key={r.id} type="button" className={`ta-scr-r${sel.id === r.id ? ' on' : ''}`} onClick={() => go({ s: r.id })}>
-            <span className="ta-scr-n"><b title={meta[r.id]?.name}>{meta[r.id]?.code}</b><em>{meta[r.id]?.group}</em></span>
-            <Arrow v={r.trend} />
-            <Arrow v={r.mom} />
-            <span className={`ta-rsi${r.rsi >= 70 ? ' hot' : r.rsi <= 30 ? ' cold' : ''}`}>{r.rsi?.toFixed(0)}</span>
-            <Score a={r.a} small />
-          </button>
+        action={<div className="iv-seg ta-sort" role="group">{[['group', 'Group'], ['score', 'Score'], ['rsi', 'RSI']].map(([k, l]) => <button key={k} type="button" className={sort === k ? 'on' : ''} onClick={() => setSort(k)}>{l}</button>)}</div>}>
+        {sections.map(([g, l]) => (
+          <div key={g || 'all'} className="iv-grp">
+            {g && <h3>{g}</h3>}
+            {l.map(row)}
+          </div>
         ))}
       </Card>
 
@@ -64,6 +72,7 @@ export default function Technicals({ data, list, sel, go, Card }) {
               </div>
             </Card>
             </Block>
+            {news && <Block id="news" title="Energy news" span={12}>{news}</Block>}
           </Board>
       )}
     </div>

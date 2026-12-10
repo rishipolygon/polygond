@@ -426,7 +426,7 @@ function TerminalIn() {
         {data && view === 'technicals' && (() => {
           // trading signals only make sense on daily, traded prices: not policy rates or monthly averages
           const list = ALL.filter((x) => { const s = data.series[x.id]; return s?.data?.length && s.freq === 'daily' && !s.policy })
-          return <Technicals data={data} list={list} sel={list.some((x) => x.id === sel.id) ? sel : byId.wti} go={go} Card={Card} />
+          return <Technicals data={data} list={list} sel={list.some((x) => x.id === sel.id) ? sel : byId.wti} go={go} Card={Card} groups={INSTRUMENTS.map((g) => g.group)} news={data.news?.items?.length > 0 ? <NewsCard news={data.news} about={list.some((x) => x.id === sel.id) ? sel : byId.wti} /> : null} />
         })()}
         {data && view === 'cme' && <Cme data={data} Card={Card} Seg={Seg} />}
         {data && view === 'fundamentals' && <Fundamentals data={data} go={go} />}
@@ -911,7 +911,7 @@ function Overview({ data, livePoly, go, interests, onEdit }) {
         {data.series.umcsent && <Block id="sentiment" title="Consumer sentiment" span={6}><SentimentCard data={data} go={go} /></Block>}
         {bal && (
           <Block id="stocks" title="US oil stocks" span={6}>
-            <Card title={<>US oil stocks <Stale s={bal} /></>} sub={`EIA · week to ${dfmt(bal.week)}`} exp={() => balanceSpec(bal, ['Stocks'])} action={<button type="button" className="iv-link" onClick={() => go({ v: 'fundamentals' })}>Fundamentals <ArrowRight size={15} /></button>}>
+            <Card title={<>US oil stocks <Stale s={bal} /></>} sub={`EIA weekly · week to ${dfmt(bal.week)} · next report Wed 10:30 am ET`} exp={() => balanceSpec(bal, ['Stocks'])} action={<button type="button" className="iv-link" onClick={() => go({ v: 'fundamentals' })}>Fundamentals <ArrowRight size={15} /></button>}>
               <BalanceRows rows={bal.rows.filter((r) => r.group === 'Stocks').slice(0, 4)} />
             </Card>
           </Block>
@@ -965,18 +965,37 @@ function PinCatalog({ data }) {
 }
 
 const NEWS_AGO = (iso) => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 6e4)); return m < 60 ? `${m}m` : m < 1440 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)}d` }
-function NewsCard({ news }) {
+// Headlines come from the data job, so new ones arrive when it runs (about every 15 minutes
+// in market hours). The page rechecks the file every 10 seconds; Refresh checks at once.
+// `about` narrows the list to headlines that mention the selected instrument, when any do.
+const NEWS_KEYS = [
+  [/^(wti|brent|wcs|syn|msw|cdn|dubai|crude|oil)/, /\b(crude|oil|opec|barrel|wti|brent|wcs|refiner|pipeline|sands)\b/i],
+  [/^(ng|hh|aeco|gas|dawn|station|ttf|jkm|lng)/, /\b(gas|lng|aeco|henry hub|storage|montney)\b/i],
+  [/^(rbob|ho|gasoline|diesel|crack|ulsd)/, /\b(gasoline|diesel|refin|crack|fuel|distillate)\b/i],
+]
+function NewsCard({ news, about }) {
   const [src, setSrc] = useState('all')
+  const [busy, setBusy] = useState(false)
+  const [, setBeat] = useState(0)
+  useEffect(() => { const i = setInterval(() => setBeat((n) => n + 1), 30000); return () => clearInterval(i) }, [])
+  const refresh = () => { setBusy(true); window.dispatchEvent(new Event('pi-refresh')); setTimeout(() => setBusy(false), 900) }
   const sources = [...new Set(news.items.map((n) => n.source))]
-  const list = news.items.filter((n) => src === 'all' || n.source === src)
+  const name = about ? (about.code || about.name || '').split(/[ ,(]/)[0] : ''
+  const rx = about && (NEWS_KEYS.find(([k]) => k.test(about.id))?.[1])
+  const nameRx = name.length > 2 ? new RegExp(`\\b${name.replace(/[^\w]/g, '')}`, 'i') : null
+  const own = about ? news.items.filter((n) => (nameRx && nameRx.test(n.title)) || (rx && rx.test(n.title))) : []
+  const [mine, setMine] = useState(true)
+  const base = about && mine && own.length >= 3 ? own : news.items
+  const list = base.filter((n) => src === 'all' || n.source === src)
   return (
-    <Card title="Energy news" sub={`Headlines from ${sources.length} ${sources.length === 1 ? 'source' : 'sources'} · links open the publisher`} className="iv-news" noExport>
-      {sources.length > 1 && (
-        <div className="iv-news-src">
-          {[['all', 'All'], ...sources.map((x) => [x, x])].map(([k, l]) => <button key={k} type="button" className={src === k ? 'on' : ''} aria-pressed={src === k} onClick={() => setSrc(k)}>{l}</button>)}
-        </div>
-      )}
+    <Card title="Energy news" sub={`${sources.length} ${sources.length === 1 ? 'source' : 'sources'} · updated ${NEWS_AGO(news.updated)} ago · links open the publisher`} className="iv-news" noExport
+      action={<button type="button" className={`iv-news-ref${busy ? ' busy' : ''}`} onClick={refresh} title="Check for new headlines now"><RotateCcw size={14} /> Refresh</button>}>
+      <div className="iv-news-src">
+        {about && own.length >= 3 && <button type="button" className={mine ? 'on' : ''} aria-pressed={mine} onClick={() => setMine(!mine)}>Related to {about.code}</button>}
+        {sources.length > 1 && [['all', 'All'], ...sources.map((x) => [x, x])].map(([k, l]) => <button key={k} type="button" className={src === k ? 'on' : ''} aria-pressed={src === k} onClick={() => setSrc(k)}>{l}</button>)}
+      </div>
       <ul className="iv-news-list">
+        {list.length === 0 && <li className="iv-empty">No headlines from this source right now.</li>}
         {list.map((n) => (
           <li key={n.url}>
             <a href={n.url} target="_blank" rel="noopener noreferrer">
@@ -1022,7 +1041,7 @@ function BalanceRows({ rows }) {
 
 function GasStorage({ st }) {
   return (
-    <Card title={<>US gas storage <Stale s={st} /></>} sub={`EIA · week to ${dfmt(st.week)}`} exp={() => storageSpec(st)}>
+    <Card title={<>US gas storage <Stale s={st} /></>} sub={`EIA weekly · week to ${dfmt(st.week)} · next report Thu 10:30 am ET`} exp={() => storageSpec(st)}>
       <div className="iv-big"><span className="iv-big-v">{fmt(st.stocks, 'Bcf')}</span><small className="iv-unit">Bcf</small><Chg v={st.net_change} unit="Bcf" vs="w/w" neutral /></div>
       <div className="iv-bubbles">
         <span className="iv-bubble"><em>vs 5-yr avg</em><b className={sign(st.vs_five_year_pct)}>{pct(st.vs_five_year_pct, 1)}</b></span>
@@ -1128,6 +1147,8 @@ function Markets({ data, sel, go }) {
 
         <Block id="compare" title="Compare" span={12}><Compare data={data} sel={sel} /></Block>
 
+        {data.news?.items?.length > 0 && <Block id="news" title="Energy news" span={12}><NewsCard news={data.news} about={sel} /></Block>}
+
         {q && <Block id="insights" title="Insights" span={12}><Insights s={s} id={sel.id} live={data.implied} markets={data.predictions?.markets} onTech={() => go({ v: 'technicals', s: sel.id })} /></Block>}
 
         {q && (
@@ -1182,11 +1203,16 @@ function Compare({ data, sel }) {
     // yield curves read long minus short, as the 2s10s does
     return TENOR[a] && TENOR[b] && TENOR[a] < TENOR[b] ? [b, a] : [a, b]
   }, [data, sel.id])
-  const [[a, b], setPair] = useState(defaults)
+  const [[a, b], setPairRaw] = useState(defaults)
   const [range, setRange] = useState('1M')
   const [mode, setMode] = useState('price')
-  const reset = () => { setPair(defaults()); setRange('1M'); setMode('price') }
-  useEffect(() => { setPair(defaults()) }, [defaults])
+  // The pair follows the instrument picked in the list until the user chooses their own.
+  // It must not depend on the data object, which is replaced on every live tick.
+  const picked = useRef(false)
+  const setPair = (v) => { picked.current = true; setPairRaw(v) }
+  const reset = () => { picked.current = false; setPairRaw(defaults()); setRange('1M'); setMode('price') }
+  const defRef = useRef(defaults); defRef.current = defaults
+  useEffect(() => { if (!picked.current) setPairRaw(defRef.current()) }, [sel.id])
 
   const sa = data.series[a], sb = data.series[b]
   const same = sa && sb && sa.unit === sb.unit && sa.unit !== 'index'
@@ -1298,7 +1324,7 @@ function Insights({ s, id, markets, live, compact, onTech }) {
 function BalanceCard({ b, g }) {
   const sub = { Stocks: 'Inventories, end of week', Trade: 'Imports and exports, weekly average', Supply: 'Production and refinery runs' }[g]
   return (
-    <Card title={<>{FUND[g.toLowerCase()]} <Stale s={b} /></>} sub={`${sub} · week to ${dfmt(b.week)}`} exp={() => balanceSpec(b, [g])}>
+    <Card title={<>{FUND[g.toLowerCase()]} <Stale s={b} /></>} sub={`${sub} · week to ${dfmt(b.week)} · EIA weekly, next report Wed 10:30 am ET`} exp={() => balanceSpec(b, [g])}>
       <table className="iv-tbl">
         <thead><tr><th>Series</th><th>Latest</th><th>w/w</th><th>Year ago</th></tr></thead>
         <tbody>

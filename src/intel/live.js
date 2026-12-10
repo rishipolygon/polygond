@@ -63,7 +63,8 @@ export function useLiveData() {
     const id = setInterval(load, REFRESH_MS)
     const vis = () => !document.hidden && load()
     document.addEventListener('visibilitychange', vis)
-    return () => { alive = false; clearInterval(id); document.removeEventListener('visibilitychange', vis) }
+    window.addEventListener('pi-refresh', load) // a Refresh button asks for a check right now
+    return () => { alive = false; clearInterval(id); document.removeEventListener('visibilitychange', vis); window.removeEventListener('pi-refresh', load) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
