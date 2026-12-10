@@ -25,10 +25,14 @@ QUOTES = [
     ("cad", "CAD=X", 4), ("eur", "EURUSD=X", 4), ("dxy", "DX-Y.NYB", 2),
     ("us10y", "^TNX", 3), ("us5y", "^FVX", 3), ("us30y", "^TYX", 3), ("us3m", "^IRX", 3),
     ("gold", "GC=F", 1), ("spx", "ES=F", 2), ("vix", "^VIX", 2),
-    ("xeg", "XEG.TO", 2), ("cnq", "CNQ.TO", 2), ("su", "SU.TO", 2), ("cve", "CVE.TO", 2), ("imo", "IMO.TO", 2), ("enb", "ENB.TO", 2), ("trp", "TRP.TO", 2),
 ]
-HISTORY = ["CL=F", "BZ=F", "NG=F", "RB=F", "HO=F", "TTF=F", "DX-Y.NYB", "GC=F", "ES=F", "^VIX",
-           "XEG.TO", "CNQ.TO", "SU.TO", "CVE.TO", "IMO.TO", "ENB.TO", "TRP.TO"]
+HISTORY = ["CL=F", "BZ=F", "NG=F", "RB=F", "HO=F", "TTF=F", "DX-Y.NYB", "GC=F", "ES=F", "^VIX"]
+# Canadian energy stocks (TSX): one list, shared with the site. They come last, so a
+# Yahoo slowdown costs stocks before it costs the futures.
+with open(os.path.join(ROOT, "src", "intel", "caEnergy.json")) as _f:
+    for _r in json.load(_f):
+        QUOTES.append((_r["id"], _r["symbol"], 2))
+        HISTORY.append(_r["symbol"])
 # product, root, decimals, months of curve. WTI runs as far as Yahoo lists the contracts (about nine
 # years) for strips and calendar-month averages; the scan stops at the first run of unlisted months.
 CURVES = [("wti", "CL", 2, 132), ("brent", "BZ", 2, 14), ("ng", "NG", 3, 18)]

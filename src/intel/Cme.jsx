@@ -1,3 +1,4 @@
+import { Block, Board } from './layout.jsx'
 import { useMemo, useState } from 'react'
 import useNarrow from './useNarrow.js'
 import { BookOpen, ChevronDown, Download, Lock } from 'lucide-react'
@@ -77,13 +78,16 @@ export default function Cme({ data, Card, Seg }) {
         <span>{learn.map((e) => <Link key={e.slug} className="cme-learn" to={`/desk/${e.slug}`}><BookOpen size={13} /> {e.title}</Link>)}<LiveTag on={lc.hl} /> USD/CAD {cad?.toFixed(4) ?? '—'} · {feed}</span>
       </div>
 
-      {tab === 'month' && <>
+      {tab === 'month' && <Board view="cme-month">
+        <Block id="tiles" title="Key numbers" span={12}>
         <div className="iv-livegrid iv-livegrid-4">
           <Tile live={lc.hl} label={`${keyName(cur)} average, projected`} v={thisM.proj} u={u} sub={<>C$ {fmt(cadOf(thisM.proj), u)} · {pmv(thisM.proj - thisM.projSettle, u)} vs settle</>} />
           <Tile label="Settled so far" v={thisM.settledAvg} u={u} sub={`${thisM.nSettled} of ${thisM.rows.length} trading days, locked`} />
           <Tile live={lc.hl} label={`Front · ${keyShort(view.book.front)}`} v={front?.live} u={u} sub={<>{pmv(front?.live - front?.settle, u)} vs settle {fmt(front?.settle, u)}</>} />
           <Tile label={`${keyShort(thisM.plan.near)} expires`} v={null} text={day(thisM.plan.expiry)} sub={`${thisM.plan.nNear} days on ${keyShort(thisM.plan.near)}, ${thisM.plan.nNext} on ${keyShort(thisM.plan.next)}`} />
         </div>
+        </Block>
+        <Block id="month" title="This month" span={12}>
         <Card exp={() => cmaMonthSpec({ cur, thisM, prevM, cad, u })} title={<>WTI calendar-month average, {keyName(cur)} <LiveTag on={lc.hl} /></>} sub="Settled days are locked. Today is the live price. The days still to come are priced at the live curve, so the projected average moves with the market.">
           <MonthChart m={thisM} lc={lc} front={front} today={now.ymd} u={u} />
           <Fold label="Day-by-day table">
@@ -93,16 +97,20 @@ export default function Cme({ data, Card, Seg }) {
             <DayTable rows={prevM.rows.filter((r) => r.kind === 'settled')} cad={cad} u={u} compact />
           </Fold>
         </Card>
+        </Block>
         {view.path.length > 2 && (
+          <Block id="path" title="Average today" span={12}>
           <Card title={<>{keyName(cur)} average today <LiveTag on={lc.hl} /></>} exp={() => cmaPathSpec({ cur, path: view.path, projSettle: thisM.projSettle, slope: view.slope, u })}
             sub={`Where the month's projected average has been since midnight New York time, as the front month traded. A US$1.00 move in the front month moves it US$${view.slope.toFixed(2)} now (${thisM.rows.length - thisM.nSettled} of ${thisM.rows.length} days still open).`}>
             <LineChart unit={u} h={240} labels={view.path.map(([t]) => ET.format(new Date(t)))} mark={view.path.length - 1}
               series={[{ name: 'Projected average', cls: 'a', values: view.path.map(([, v]) => v) }, { name: 'At the prior settlements', cls: 'b', dash: true, values: view.path.map(() => thisM.projSettle) }]} />
           </Card>
+          </Block>
         )}
-      </>}
+      </Board>}
 
-      {tab === 'forward' && <>
+      {tab === 'forward' && <Board view="cme-forward">
+        <Block id="forward" title="Forward averages" span={12}>
         <Card exp={() => cmaForwardSpec({ months, cad, u })} title={<>Forward calendar-month averages <LiveTag on={lc.hl} /></>} sub={`${months.length} months, to ${lastKey != null ? keyName(lastKey) : '—'} · each month blends its two prompt contracts by trading days, at live prices`}>
           <LineChart unit={u} labels={months.map((x) => keyShort(x.key))}
             series={[{ name: 'Live', cls: 'a', values: months.map((x) => x.live) }, { name: 'Prior settle', cls: 'b', dash: true, values: months.map((x) => x.settle) }]} />
@@ -129,6 +137,8 @@ export default function Cme({ data, Card, Seg }) {
           </Fold>
           <p className="iv-src-note">Traded: both contracts traded today. Settle + front: a contract with no trade today is its prior settle moved by its own sensitivity to the front month (the slope of its daily settle changes on the front month's, about three months).{firstInterp ? ` From ${keyName(firstInterp.key)} only some months are listed in the data; the months between them are a straight line between the listed contracts.` : ''}</p>
         </Card>
+        </Block>
+        <Block id="strips" title="Strip averages" span={12}>
         <Card exp={() => cmaStripsSpec({ strips: [...yStrips, ...qStrips], cad, u })} title={<>Strip averages <LiveTag on={lc.hl} /></>} sub="The one price a strip locks in for a block of months · live against the prior settlements">
           <div className="cme-strips">
             {[...yStrips, ...qStrips].map((x) => {
@@ -145,7 +155,8 @@ export default function Cme({ data, Card, Seg }) {
           </div>
           <StripBars rows={qStrips.slice(0, 8)} u={u} />
         </Card>
-      </>}
+        </Block>
+      </Board>}
 
       {tab === 'settle' && <Settlements data={data} Card={Card} Seg={Seg} book={view.book} />}
     </div>

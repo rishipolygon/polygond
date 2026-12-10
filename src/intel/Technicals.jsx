@@ -1,3 +1,4 @@
+import { Block, Board } from './layout.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import ExportMenu from './ExportMenu.jsx'
 import { screenerSpec } from './cardExports.js'
@@ -41,14 +42,18 @@ export default function Technicals({ data, list, sel, go, Card }) {
         ))}
       </Card>
 
-      <div className="iv-stack">
-        {!a ? <Card><p className="iv-empty">Not enough history for technical analysis of {sel.name}.</p></Card> : (
-          <>
-            <Summary a={a} sel={sel} />
+      {!a ? <div className="iv-stack"><Card><p className="iv-empty">Not enough history for technical analysis of {sel.name}.</p></Card></div> : (
+          <Board view="technicals">
+            <Block id="summary" title="Summary" span={12}><Summary a={a} sel={sel} /></Block>
+            <Block id="chart" title="Chart" span={12}>
             <Card noExport className="iv-chart-card ta-chart-card" title={`${sel.name}: price, averages and bands`} action={<ExportMenu what={`${sel.name} technical analysis`} formats={['xlsx', 'pdf', 'png', 'snap', 'csv']} hints={{ snap: 'PNG of this card, as shown' }} make={() => ({ ...technicalsExport({ a, sel, s: data.series[sel.id] }), node: () => document.querySelector('.ta-chart-card') })} />} sub={`${a.freq} closes · ${a.p.fast}/${a.p.mid}/${a.p.slow}-${a.p.unit} averages · Bollinger ${a.p.bb}, 2σ`}>
               <TAChart a={a} unit={data.series[sel.id].unit} />
             </Card>
+            </Block>
+            <Block id="strategies" title="Strategies" span={12}>
             <Strategies a={a} unit={data.series[sel.id].unit} Card={Card} exp={() => only(technicalsExport({ a, sel, s: data.series[sel.id] }), 'Strategies')} />
+            </Block>
+            <Block id="indicators" title="Indicators" span={12}>
             <Card title="Indicators" sub={`Latest readings · ${a.date}`} exp={() => only(technicalsExport({ a, sel, s: data.series[sel.id] }), 'Indicators')}>
               <div className="ta-ind">
                 {a.indicators.map((x) => (
@@ -58,9 +63,9 @@ export default function Technicals({ data, list, sel, go, Card }) {
                 ))}
               </div>
             </Card>
-          </>
-        )}
-      </div>
+            </Block>
+          </Board>
+      )}
     </div>
   )
 }

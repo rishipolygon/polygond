@@ -11,7 +11,7 @@ import { explainers, industryOf } from './learn.js'
 import { posts } from './posts.js'
 import { pillarOf } from './energy.js'
 
-const VIEW_LABEL = { overview: 'Overview', markets: 'Markets', technicals: 'Technicals', cme: 'CMA', pipelines: 'Pipelines', balances: 'Balances', macro: 'Macro', odds: 'Odds' }
+const VIEW_LABEL = { overview: 'Overview', markets: 'Markets', technicals: 'Technicals', cme: 'CMA', pipelines: 'Fundamentals', balances: 'Fundamentals', macro: 'Macro', odds: 'Odds' }
 // names for the Markets series explainers point at (the terminal's own list is in intel/Terminal.jsx)
 const SERIES_LABEL = { wti_f1: 'WTI crude', wcs: 'WCS Hardisty', wcs_wti: 'WCS–WTI', hh_ab: 'Henry Hub–Alberta gas', ttf_hh: 'TTF–Henry Hub', crack_321f: '3-2-1 crack', brent_wti_f: 'Brent–WTI' }
 const SUB_LABEL = { 'cme:forward': 'forward months and strips', 'cme:settle': 'daily settlements', 'cme:month': 'this month', 'overview:spreads': 'live spreads', 'overview:curve': 'forward curves' }

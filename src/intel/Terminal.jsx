@@ -1,6 +1,8 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, ChevronDown, LogOut, Search, SlidersHorizontal, UserRound, Volume2, VolumeX } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, LayoutGrid, LogOut, Pin, RotateCcw, Search, SlidersHorizontal, UserRound, Volume2, VolumeX } from 'lucide-react'
+import CA_ENERGY from './caEnergy.json'
+import { Block, Board, LayoutProvider, useLayout } from './layout.jsx'
 import { useAuth } from './auth.jsx'
 import Mark from '../components/Mark.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
@@ -37,6 +39,7 @@ import { soundOn, setSound, playTick } from './sound.js'
 // Views (?v=): overview, markets, technicals, cme, outlook, balances, macro, odds.
 
 // code: the plain name shown on screen. tick: the exchange code, shown small.
+const CA_SECTORS = [...new Set(CA_ENERGY.map((r) => r.sector))]
 const INSTRUMENTS = [
   { group: 'Crude oil', rows: [
     { id: 'wti_f1', code: 'WTI crude', tick: 'CL', name: 'WTI crude oil, front-month futures (NYMEX)' },
@@ -68,15 +71,7 @@ const INSTRUMENTS = [
     { id: 'ttf_usd', code: 'TTF in US$', name: 'Dutch TTF gas, front month, in US$/MMBtu' },
     { id: 'henry_hub', code: 'Henry Hub spot', name: 'Henry Hub natural gas, spot', note: 'EIA' },
   ] },
-  { group: 'Canadian energy stocks', rows: [
-    { id: 'eq_xeg', code: 'TSX energy', tick: 'XEG', name: 'iShares S&P/TSX Capped Energy Index ETF' },
-    { id: 'eq_cnq', code: 'Canadian Natural', tick: 'CNQ', name: 'Canadian Natural Resources (TSX)' },
-    { id: 'eq_su', code: 'Suncor', tick: 'SU', name: 'Suncor Energy (TSX)' },
-    { id: 'eq_cve', code: 'Cenovus', tick: 'CVE', name: 'Cenovus Energy (TSX)' },
-    { id: 'eq_imo', code: 'Imperial Oil', tick: 'IMO', name: 'Imperial Oil (TSX)' },
-    { id: 'eq_enb', code: 'Enbridge', tick: 'ENB', name: 'Enbridge (TSX)' },
-    { id: 'eq_trp', code: 'TC Energy', tick: 'TRP', name: 'TC Energy (TSX)' },
-  ] },
+  ...CA_SECTORS.map((sec) => ({ group: sec === 'Index' ? 'Canadian energy stocks' : `Canadian stocks: ${sec.toLowerCase()}`, rows: CA_ENERGY.filter((r) => r.sector === sec).map((r) => ({ id: `eq_${r.id}`, code: r.code, tick: r.tick, name: sec === 'Index' ? r.name : `${r.name} (TSX)` })) })),
   { group: 'Currencies', rows: [
     { id: 'cad_usd', code: 'US dollar in C$', tick: 'USD/CAD', name: 'Canadian dollars per US dollar (Bank of Canada)' },
     { id: 'eur_usd', code: 'Euro in US$', tick: 'EUR/USD', name: 'US dollars per euro (ECB)' },
@@ -106,7 +101,7 @@ const ALL = INSTRUMENTS.flatMap((g) => g.rows.map((r) => ({ ...r, group: g.group
 const NO_PCT = new Set([...LEVELS, 'vix'])
 // Search also finds views and topics
 const VIEW_SEARCH = [
-  { v: 'balances', code: 'Balances', name: 'US oil stocks, Cushing, SPR, imports, exports, production, refinery runs, gas storage', group: 'View' },
+  { v: 'fundamentals', code: 'Fundamentals', name: 'Balances and pipelines: US oil stocks, Cushing, SPR, imports, exports, production, refinery runs, gas storage, Canadian pipeline map, egress', group: 'View' },
   { v: 'odds', code: 'Odds', name: 'Prediction markets: Fed, CPI, recession, oil and gasoline odds', group: 'View' },
   { v: 'cme', code: 'CMA', name: 'WTI calendar-month average (CMA), forward months, strips, settlements and monthly contracts', group: 'View' },
   { v: 'technicals', code: 'Technicals', name: 'Signals, RSI, MACD, moving averages, backtests', group: 'View' },
@@ -119,19 +114,21 @@ const VIEWS = [
   ['overview', 'Overview'],
   ['markets', 'Markets'],
   ['technicals', 'Technicals'],
+  // balances and the pipeline map are one view: the physical side of the market
+  ['fundamentals', 'Fundamentals'],
   ['cme', 'CMA'],
-  ['pipelines', 'Pipelines'],
   // Outlook is switched off for now (Outlook.jsx keeps the code)
-  ['balances', 'Balances'],
   ['macro', 'Macro'],
   ['odds', 'Odds'],
 ]
 // Short labels for the phone's bottom bar
-const DOCK = { overview: 'Home', technicals: 'Charts', balances: 'Supply', pipelines: 'Pipes' }
+const DOCK = { overview: 'Home', technicals: 'Charts', fundamentals: 'Supply' }
+// old links still open the merged view
+const ALIAS = { balances: 'fundamentals', pipelines: 'fundamentals' }
 // The bar shows the views a desk opens daily; the rest sit under More
-const MAIN = ['overview', 'markets', 'cme', 'pipelines', 'balances']
-const DOCK_MAIN = ['overview', 'markets', 'cme', 'pipelines']
-const BLURB = { technicals: 'Signals, trend and momentum', macro: 'Rates, FX, inflation, the economy', odds: 'Prediction-market odds', balances: 'Storage, stocks and trade' }
+const MAIN = ['overview', 'markets', 'technicals']
+const DOCK_MAIN = ['overview', 'markets', 'technicals']
+const BLURB = { fundamentals: 'Stocks, trade, storage and pipelines', cme: 'Monthly average, forwards, settlements', macro: 'Rates, FX, inflation, the economy', odds: 'Prediction-market odds' }
 const labelOf = (k) => VIEWS.find(([x]) => x === k)?.[1] || k
 
 // "More" button with a small menu of the other views. When one of them is open it takes its name.
@@ -271,7 +268,13 @@ function Seg({ value, onChange, items }) {
 
 // —— main ——
 export default function Terminal() {
+  const { user, updateProfile } = useAuth()
+  return <LayoutProvider user={user} updateProfile={updateProfile}><TerminalIn /></LayoutProvider>
+}
+
+function TerminalIn() {
   const { user, signOut, interests, saveInterests, updateProfile } = useAuth()
+  const L = useLayout()
   const [profOpen, setProfOpen] = useState(false)
   const needTerms = Boolean(user) && !user.preview && user.user_metadata?.terms_version !== LEGAL_VERSION
   const needProfile = !needTerms && Boolean(user) && !profileDone(user)
@@ -290,12 +293,13 @@ export default function Terminal() {
   const hl = useHyperliquid(raw?.live)
   const data = useMemo(() => withLive(applyHL(raw, hl)), [raw, hl])
   useSince(tick) // re-render each second so "x min ago" stays true
-  const view = VIEWS.find(([k]) => k === params.get('v'))?.[0] || 'overview'
+  const pv = params.get('v')
+  const view = VIEWS.find(([k]) => k === (ALIAS[pv] || pv))?.[0] || 'overview'
   const sel = byId[params.get('s')] || byId.wti
   // a new view drops the other view's own settings (a selected pipeline, a CMA tab), so links stay clean
   const go = (next) => {
     const cur = Object.fromEntries(params)
-    if (next.v && next.v !== cur.v) { delete cur.pl; delete cur.hub; delete cur.tab }
+    if (next.v && (ALIAS[next.v] || next.v) !== (ALIAS[cur.v] || cur.v)) { delete cur.pl; delete cur.hub; delete cur.tab }
     setParams({ ...cur, ...next }, { replace: false })
   }
   // Rows that scroll sideways (tab pickers, wide tables) fade at the edge that has more,
@@ -395,6 +399,7 @@ export default function Terminal() {
           </div>
           <div className="iv-head-r">
             <MarketPills />
+            {data && <button type="button" className={`iv-custom${L.edit ? ' on' : ''}`} aria-pressed={L.edit} onClick={() => L.setEdit(!L.edit)}>{L.edit ? <><Check size={14} /> Done</> : <><LayoutGrid size={14} /> Customize</>}</button>}
             {data && <ViewExport key={view} label={VIEWS.find(([k]) => k === view)?.[1] || 'Intel'} box={viewBox} />}
             <span className={`iv-live${failed ? ' off' : genMin > 90 ? ' old' : ''}`}
               title={failed ? 'The data could not load.' : data ? `The data job last ran ${AT.format(new Date(data.generated))}. It runs every 15 minutes on weekdays and hourly overnight. Each value shows its own date.` : ''}>
@@ -403,6 +408,12 @@ export default function Terminal() {
           </div>
         </div>
 
+        {data && L.edit && (
+          <div className="iv-editbar">
+            <p><b>Customize {labelOf(view)}.</b> Drag a card to move it, or use the arrows. Change its width, hide it, or pin it to the Overview. Your layout is saved.</p>
+            <button type="button" className="iv-link" onClick={() => L.reset(view)}><RotateCcw size={14} /> Reset this view</button>
+          </div>
+        )}
         <div ref={viewBox} className="iv-viewbox">
         {data && view === 'overview' && <Overview data={data} livePoly={livePoly} go={go} interests={interests} onEdit={() => setEditing(true)} />}
         {data && view === 'markets' && <Markets data={data} sel={sel} go={go} />}
@@ -412,8 +423,7 @@ export default function Terminal() {
           return <Technicals data={data} list={list} sel={list.some((x) => x.id === sel.id) ? sel : byId.wti} go={go} Card={Card} />
         })()}
         {data && view === 'cme' && <Cme data={data} Card={Card} Seg={Seg} />}
-        {data && view === 'pipelines' && <Suspense fallback={<p className="iv-empty">Loading the map…</p>}><Pipelines data={data} Card={Card} go={go} /></Suspense>}
-        {data && view === 'balances' && <Balances data={data} />}
+        {data && view === 'fundamentals' && <Fundamentals data={data} go={go} />}
         {data && view === 'macro' && <Macro data={data} go={go} />}
         {data && view === 'odds' && <Odds data={data} livePoly={livePoly} />}
         </div>
@@ -466,17 +476,16 @@ const NOTES = {
 }
 function Notes({ view, data }) {
   if (!data) return null
-  const desk = deskFor({ view, tab: new URLSearchParams(window.location.search).get('tab') || 'month' }).slice(0, 6)
+  const desk = (view === 'fundamentals' ? [...new Set([...deskFor({ view: 'pipelines' }), ...deskFor({ view: 'balances' })])] : deskFor({ view, tab: new URLSearchParams(window.location.search).get('tab') || 'month' })).slice(0, 6)
   const ser = (ids) => (ids ? ids.map((id) => data.series[id]) : Object.values(data.series)).filter((x) => x?.data?.length).map((x) => x.source)
   const fut = Object.values(data.futures || {}).map((f) => f.source)
   const src = uniq(
     view === 'cme' ? [...fut, data.settlements?.source, ...ser(['cad_usd'])]
-      : view === 'balances' ? [data.balance?.source, data.storage?.source]
+      : view === 'fundamentals' ? [data.balance?.source, data.storage?.source, { name: 'Canada Energy Regulator: pipelines it regulates', url: 'https://www.cer-rec.gc.ca/en/data-analysis/facilities-we-regulate/' }, { name: 'Natural Earth (base map)', url: 'https://www.naturalearthdata.com/' }]
         : view === 'odds' ? (data.predictions?.markets || []).map((m) => ({ name: m.venue, url: m.venue === 'Kalshi' ? 'https://kalshi.com' : 'https://polymarket.com' }))
           : view === 'macro' ? ser(MACRO.map(([id]) => id))
-            : view === 'pipelines' ? [{ name: 'Canada Energy Regulator: pipelines it regulates', url: 'https://www.cer-rec.gc.ca/en/data-analysis/facilities-we-regulate/' }, { name: 'Natural Earth (base map)', url: 'https://www.naturalearthdata.com' }]
             : [...ser(), ...fut])
-  const notes = [...(NOTES[view] || []), ...(['cme', 'balances', 'odds', 'pipelines'].includes(view) ? [] : NOTES.prices)]
+  const notes = view === 'fundamentals' ? [...NOTES.balances, ...NOTES.pipelines] : [...(NOTES[view] || []), ...(['cme', 'odds'].includes(view) ? [] : NOTES.prices)]
   return (
     <details className="iv-notes">
       <summary>Sources and notes <ChevronDown size={15} /></summary>
@@ -599,7 +608,7 @@ function Account({ user, onSignOut, onEdit, onProfile }) {
 // —— Live prices (Yahoo Finance quotes, refreshed by the data job) ——
 // Series that come from the same Yahoo contract take the live price as their
 // latest point, so charts, insights and technicals are current too.
-const MERGE = { wti_f1: 'wti', brent_f1: 'brent', ng_f1: 'ng', rb_f1: 'rb', ho_f1: 'ho', dxy: 'dxy', gold_f1: 'gold', spx_f1: 'spx', ttf_f1: 'ttf', vix: 'vix', eq_xeg: 'xeg', eq_cnq: 'cnq', eq_su: 'su', eq_cve: 'cve', eq_imo: 'imo', eq_enb: 'enb', eq_trp: 'trp' }
+const MERGE = { wti_f1: 'wti', brent_f1: 'brent', ng_f1: 'ng', rb_f1: 'rb', ho_f1: 'ho', dxy: 'dxy', gold_f1: 'gold', spx_f1: 'spx', ttf_f1: 'ttf', vix: 'vix', ...Object.fromEntries(CA_ENERGY.map((r) => [`eq_${r.id}`, r.id])) }
 // Other series show the live quote beside their own (different source) value
 const LIVE_TAG = { wti: 'wti', brent: 'brent', henry_hub: 'ng', cad_usd: 'cad', eur_usd: 'eur', ust_10y: 'us10y', us_gasoline: 'rb' }
 const fresh = (q) => q && !q.stale && q.price != null && q.time && Date.now() - Date.parse(q.time) < 4 * 864e5
@@ -843,11 +852,12 @@ function Overview({ data, livePoly, go, interests, onEdit }) {
   const odds = L.odds.map((mid) => preds.find((m) => m.id === mid)).filter(Boolean)
   const venues = [...new Set(odds.map((m) => m.venue))].join(' · ')
   const bal = data.balance
-  const cards = L.cards
   // the live strip already shows these; keep the KPI row for the rest
   const inStrip = new Set(STRIP.filter((q) => data.live?.[q]?.price != null).map((q) => SERIES_OF[q]))
   const kpis = L.kpis.filter((k) => !inStrip.has(k))
+  const LB = useLayout()
 
+  const pins = LB.layout.pins.map((key) => [key, pinCard(key, { data, go, livePoly })]).filter(([, c]) => c)
   return (
     <div className="iv-stack">
       {L.topics.length > 0 && (
@@ -857,46 +867,115 @@ function Overview({ data, livePoly, go, interests, onEdit }) {
           <button type="button" className="iv-link" onClick={onEdit}><SlidersHorizontal size={14} /> Edit</button>
         </div>
       )}
-      <LiveStrip data={data} go={go} />
-      {kpis.length > 0 && <KpiRow kpis={kpis} data={data} go={go} />}
-
-      <div className="iv-row iv-row-21">
-        <Card title={<>{byId[id].name} <Stale s={s} /></>} sub={s ? `${unitLabel(s.unit)} · ${s.freq} · as of ${dfmt(s.data.at(-1)[0], s.freq)}` : ''}
-          exp={s ? () => seriesSpec(s, byId[id].name) : undefined}
-          action={<Seg value={id} onChange={setId} items={L.chart.map((k) => [k, byId[k].code])} />}>
-          {q && (
-            <div className="iv-big">
-              <span className="iv-big-v">{fmt(q.last[1], s.unit)}</span>
-              <Chg v={q.chg} unit={s.unit} p={q.chgPct} vs={q.vs} />
-            </div>
-          )}
-          {s && <TermChart lines={[{ key: id, name: byId[id].name, data: cut(s.data, 12, s.freq === 'monthly') }]} unit={s.unit} monthly={s.freq === 'monthly'} up={(q?.chg ?? 0) >= 0} height={300} />}
-          {s && <Insights s={s} id={id} live={data.implied} compact />}
-          <button type="button" className="iv-link" onClick={() => go({ v: 'markets', s: id })}>Open in Markets <ArrowRight size={15} /></button>
-        </Card>
-
-        <Card title="Market odds" sub={venues ? `${venues} · implied odds` : 'Implied odds'} exp={odds.length ? () => oddsSpec(odds, (mid) => livePoly.get(mid)) : undefined} action={<button type="button" className="iv-link" onClick={() => go({ v: 'odds' })}>All odds <ArrowRight size={15} /></button>}>
-          <div className="iv-odds-mini">
-            {odds.map((m) => <OddsMini key={m.id} m={m} live={livePoly.get(m.id)} />)}
-            {!odds.length && <p className="iv-empty">No market data yet.</p>}
-          </div>
-        </Card>
-      </div>
-
-      <SpreadsCard spreads={data.spreads} go={go} />
-
-      {data.futures && <CurveCard futures={data.futures} curves={data.curves} spreads={data.spreads} />}
-
-      <div className={`iv-row iv-row-${Math.min(3, cards.length)}`}>
-        {cards.includes('stocks') && bal && (
-          <Card title={<>US oil stocks <Stale s={bal} /></>} sub={`EIA · week to ${dfmt(bal.week)}`} exp={() => balanceSpec(bal, ['Stocks'])} action={<button type="button" className="iv-link" onClick={() => go({ v: 'balances' })}>Balances <ArrowRight size={15} /></button>}>
-            <BalanceRows rows={bal.rows.filter((r) => r.group === 'Stocks').slice(0, 4)} />
+      {LB.edit && <PinCatalog data={data} />}
+      <Board view="overview">
+        <Block id="strip" title="Live prices" span={12}><LiveStrip data={data} go={go} /></Block>
+        {kpis.length > 0 && <Block id="kpis" title="Key numbers" span={12}><KpiRow kpis={kpis} data={data} go={go} /></Block>}
+        <Block id="chart" title="Main chart" span={8}>
+          <Card title={<>{byId[id].name} <Stale s={s} /></>} sub={s ? `${unitLabel(s.unit)} · ${s.freq} · as of ${dfmt(s.data.at(-1)[0], s.freq)}` : ''}
+            exp={s ? () => seriesSpec(s, byId[id].name) : undefined}
+            action={<Seg value={id} onChange={setId} items={L.chart.map((k) => [k, byId[k].code])} />}>
+            {q && (
+              <div className="iv-big">
+                <span className="iv-big-v">{fmt(q.last[1], s.unit)}</span>
+                <Chg v={q.chg} unit={s.unit} p={q.chgPct} vs={q.vs} />
+              </div>
+            )}
+            {s && <TermChart lines={[{ key: id, name: byId[id].name, data: cut(s.data, 12, s.freq === 'monthly') }]} unit={s.unit} monthly={s.freq === 'monthly'} up={(q?.chg ?? 0) >= 0} height={300} />}
+            {s && <Insights s={s} id={id} live={data.implied} compact />}
+            <button type="button" className="iv-link" onClick={() => go({ v: 'markets', s: id })}>Open in Markets <ArrowRight size={15} /></button>
           </Card>
+        </Block>
+        {data.news?.items?.length > 0 && <Block id="news" title="Energy news" span={4}><NewsCard news={data.news} /></Block>}
+        <Block id="spreads" title="Spreads" span={12}><SpreadsCard spreads={data.spreads} go={go} /></Block>
+        {data.futures && <Block id="curve" title="Forward curve" span={12}><CurveCard futures={data.futures} curves={data.curves} spreads={data.spreads} /></Block>}
+        <Block id="odds" title="Market odds" span={6}>
+          <Card title="Market odds" sub={venues ? `${venues} · implied odds` : 'Implied odds'} exp={odds.length ? () => oddsSpec(odds, (mid) => livePoly.get(mid)) : undefined} action={<button type="button" className="iv-link" onClick={() => go({ v: 'odds' })}>All odds <ArrowRight size={15} /></button>}>
+            <div className="iv-odds-mini">
+              {odds.map((m) => <OddsMini key={m.id} m={m} live={livePoly.get(m.id)} />)}
+              {!odds.length && <p className="iv-empty">No market data yet.</p>}
+            </div>
+          </Card>
+        </Block>
+        {data.series.umcsent && <Block id="sentiment" title="Consumer sentiment" span={6}><SentimentCard data={data} go={go} /></Block>}
+        {bal && (
+          <Block id="stocks" title="US oil stocks" span={6}>
+            <Card title={<>US oil stocks <Stale s={bal} /></>} sub={`EIA · week to ${dfmt(bal.week)}`} exp={() => balanceSpec(bal, ['Stocks'])} action={<button type="button" className="iv-link" onClick={() => go({ v: 'fundamentals' })}>Fundamentals <ArrowRight size={15} /></button>}>
+              <BalanceRows rows={bal.rows.filter((r) => r.group === 'Stocks').slice(0, 4)} />
+            </Card>
+          </Block>
         )}
-        {cards.includes('storage') && data.storage && <GasStorage st={data.storage} />}
-        {cards.includes('sentiment') && <SentimentCard data={data} go={go} />}
-      </div>
+        {data.storage && <Block id="storage" title="US gas storage" span={6}><GasStorage st={data.storage} /></Block>}
+        {pins.map(([key, c]) => <Block key={key} id={`pin:${key}`} title={c.title} span={c.span}>{c.node}</Block>)}
+      </Board>
     </div>
+  )
+}
+
+// —— Cards from other views that can be pinned to the Overview ——
+const FUND = { stocks: 'US oil stocks', trade: 'US crude and product trade', supply: 'US supply' }
+function pinCard(key, { data, go, livePoly }) {
+  const [kind, id] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)]
+  if (kind === 'series') {
+    const meta = byId[id]
+    return data.series[id]?.data?.length ? { title: meta?.name || id, span: 4, node: <MiniSeries data={data} id={id} title={meta?.name || id} go={go} /> } : null
+  }
+  if (kind === 'fund') {
+    if (id === 'pipelines') return { title: 'Canadian pipeline map', span: 12, node: <Suspense fallback={<p className="iv-empty">Loading the map…</p>}><Pipelines data={data} Card={Card} go={go} /></Suspense> }
+    if (id === 'storage') return data.storage ? { title: 'US gas storage', span: 4, node: <GasStorage st={data.storage} /> } : null
+    return data.balance && FUND[id] ? { title: FUND[id], span: 6, node: <BalanceCard b={data.balance} g={id[0].toUpperCase() + id.slice(1)} /> } : null
+  }
+  if (kind === 'odds') {
+    const m = (data.predictions?.markets || []).find((x) => x.id === id)
+    return m ? { title: m.title, span: 4, node: <OddsCard m={m} live={livePoly.get(m.id)} asOf={data.predictions?.updated} /> } : null
+  }
+  return null
+}
+
+function PinCatalog({ data }) {
+  const LB = useLayout()
+  const groups = [
+    ['Fundamentals', [['fund:trade', FUND.trade], ['fund:supply', FUND.supply], ['fund:pipelines', 'Canadian pipeline map']]],
+    ['Macro', MACRO.filter(([id]) => id !== 'umcsent' && data.series[id]).map(([id, t]) => [`series:${id}`, t])],
+    ['Odds', (data.predictions?.markets || []).map((m) => [`odds:${m.id}`, m.title])],
+  ]
+  return (
+    <div className="lb-tray iv-catalog">
+      <span>Add cards from other tabs</span>
+      <em>Any price can be added too: open it in Markets, press Customize and pin its chart.</em>
+      {groups.filter(([, l]) => l.length).map(([g, list]) => (
+        <Fragment key={g}>
+          <h4>{g}</h4>
+          {list.map(([key, t]) => <button key={key} type="button" className={LB.pinned(key) ? 'on' : ''} aria-pressed={LB.pinned(key)} onClick={() => LB.togglePin(key)}>{LB.pinned(key) ? <Check size={14} /> : <Pin size={14} />} {t}</button>)}
+        </Fragment>
+      ))}
+    </div>
+  )
+}
+
+const NEWS_AGO = (iso) => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 6e4)); return m < 60 ? `${m}m` : m < 1440 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)}d` }
+function NewsCard({ news }) {
+  const [src, setSrc] = useState('all')
+  const sources = [...new Set(news.items.map((n) => n.source))]
+  const list = news.items.filter((n) => src === 'all' || n.source === src)
+  return (
+    <Card title="Energy news" sub={`Headlines from ${sources.length} ${sources.length === 1 ? 'source' : 'sources'} · links open the publisher`} className="iv-news" noExport>
+      {sources.length > 1 && (
+        <div className="iv-news-src">
+          {[['all', 'All'], ...sources.map((x) => [x, x])].map(([k, l]) => <button key={k} type="button" className={src === k ? 'on' : ''} aria-pressed={src === k} onClick={() => setSrc(k)}>{l}</button>)}
+        </div>
+      )}
+      <ul className="iv-news-list">
+        {list.map((n) => (
+          <li key={n.url}>
+            <a href={n.url} target="_blank" rel="noopener noreferrer">
+              <b>{n.title}</b>
+              <span><em>{n.source}</em>{n.time && <time dateTime={n.time}>{NEWS_AGO(n.time)} ago</time>}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Card>
   )
 }
 
@@ -991,7 +1070,8 @@ function Markets({ data, sel, go }) {
         ))}
       </Card>
 
-      <div className="iv-stack">
+      <Board view="markets">
+        <Block id="chart" title="Chart" span={12} pin={q ? `series:${sel.id}` : undefined}>
         <Card className="iv-chart-card">
           {!q ? <p className="iv-empty">No data for {sel.name} at the last update.</p> : (
             <>
@@ -1033,13 +1113,14 @@ function Markets({ data, sel, go }) {
             </>
           )}
         </Card>
+        </Block>
 
-        <Compare data={data} sel={sel} />
+        <Block id="compare" title="Compare" span={12}><Compare data={data} sel={sel} /></Block>
 
-        {q && <Insights s={s} id={sel.id} live={data.implied} markets={data.predictions?.markets} onTech={() => go({ v: 'technicals', s: sel.id })} />}
+        {q && <Block id="insights" title="Insights" span={12}><Insights s={s} id={sel.id} live={data.implied} markets={data.predictions?.markets} onTech={() => go({ v: 'technicals', s: sel.id })} /></Block>}
 
         {q && (
-          <div className="iv-row iv-row-2">
+          <Block id="recent" title="Recent values" span={6}>
             <Card title="Recent values" exp={() => seriesSpec(s, sel.name)}>
               <ul className="iv-hist">
                 {s.data.slice(-8).reverse().map((p, i, arr) => {
@@ -1048,6 +1129,10 @@ function Markets({ data, sel, go }) {
                 })}
               </ul>
             </Card>
+          </Block>
+        )}
+        {q && (
+          <Block id="source" title="Source" span={6}>
             <Card title="Source">
               <p className="iv-src"><a href={s.source.url} target="_blank" rel="noopener noreferrer">{s.source.name} <ArrowUpRight size={14} /></a></p>
               {s.derived && <p className="iv-src-note">{s.derived}</p>}
@@ -1055,9 +1140,9 @@ function Markets({ data, sel, go }) {
               <p className="iv-src-note">Last observation {dfmt(q.last[0], s.freq)}{s.updated ? `; checked ${ago(s.updated)}` : ''}. The value is {s.freq === 'daily' ? 'an end-of-day price' : s.freq === 'weekly' ? 'a weekly reading' : 'a monthly average or reading'}.{s.lag ? ` ${s.lag}.` : ''}</p>
               {s.stale && <p className="iv-src-note iv-warn">{s.staleReason || 'Not updated by the last data run'}.</p>}
             </Card>
-          </div>
+          </Block>
         )}
-      </div>
+      </Board>
     </div>
   )
 }
@@ -1199,43 +1284,52 @@ function Insights({ s, id, markets, live, compact, onTech }) {
 }
 
 // —— Balances ——
-function Balances({ data }) {
-  const b = data.balance
-  if (!b) return <p className="iv-empty">The EIA weekly report did not load.</p>
-  const groups = [['Stocks', 'Inventories, end of week'], ['Trade', 'Imports and exports, weekly average'], ['Supply', 'Production and refinery runs']]
+function BalanceCard({ b, g }) {
+  const sub = { Stocks: 'Inventories, end of week', Trade: 'Imports and exports, weekly average', Supply: 'Production and refinery runs' }[g]
   return (
-    <div className="iv-stack">
-      <div className="iv-row iv-row-3">
-        {groups.map(([g, sub]) => (
-          <Card key={g} title={<>{g === 'Stocks' ? 'US oil stocks' : g === 'Trade' ? 'US crude and product trade' : 'US supply'} <Stale s={b} /></>} sub={`${sub} · week to ${dfmt(b.week)}`} exp={() => balanceSpec(b, [g])}>
-            <table className="iv-tbl">
-              <thead><tr><th>Series</th><th>Latest</th><th>w/w</th><th>Year ago</th></tr></thead>
-              <tbody>
-                {b.rows.filter((r) => r.group === g).map((r) => {
-                  const u = r.unit === 'MMbbl' ? 'x' : 'kb/d'
-                  return (
-                    <tr key={r.label}>
-                      <td>{r.label}<em>{r.unit}</em></td>
-                      <td>{fmt(r.cur, u)}</td>
-                      <td><span className="iv-pill fl">{pm(r.chg, u)}</span></td>
-                      <td className="mut">{fmt(r.yearAgo, u)}</td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+    <Card title={<>{FUND[g.toLowerCase()]} <Stale s={b} /></>} sub={`${sub} · week to ${dfmt(b.week)}`} exp={() => balanceSpec(b, [g])}>
+      <table className="iv-tbl">
+        <thead><tr><th>Series</th><th>Latest</th><th>w/w</th><th>Year ago</th></tr></thead>
+        <tbody>
+          {b.rows.filter((r) => r.group === g).map((r) => {
+            const u = r.unit === 'MMbbl' ? 'x' : 'kb/d'
+            return (
+              <tr key={r.label}>
+                <td>{r.label}<em>{r.unit}</em></td>
+                <td>{fmt(r.cur, u)}</td>
+                <td><span className="iv-pill fl">{pm(r.chg, u)}</span></td>
+                <td className="mut">{fmt(r.yearAgo, u)}</td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </Card>
+  )
+}
+
+// Balances and the pipeline map in one view: stocks, trade, supply, storage, egress.
+function Fundamentals({ data, go }) {
+  const b = data.balance
+  return (
+    <Board view="fundamentals">
+      <Block id="pipelines" title="Canadian pipeline map" span={12} pin="fund:pipelines">
+        <Suspense fallback={<p className="iv-empty">Loading the map…</p>}><Pipelines data={data} Card={Card} go={go} /></Suspense>
+      </Block>
+      {b && <Block id="stocks" title={FUND.stocks} span={4}><BalanceCard b={b} g="Stocks" /></Block>}
+      {b && <Block id="trade" title={FUND.trade} span={4} pin="fund:trade"><BalanceCard b={b} g="Trade" /></Block>}
+      {b && <Block id="supply" title={FUND.supply} span={4} pin="fund:supply"><BalanceCard b={b} g="Supply" /></Block>}
+      {data.storage && <Block id="storage" title="US gas storage" span={4}><GasStorage st={data.storage} /></Block>}
+      {b && (
+        <Block id="source" title="Source" span={8}>
+          <Card title="Source" sub="Weekly" noExport>
+            <p className="iv-src"><a href={b.source.url} target="_blank" rel="noopener noreferrer">{b.source.name} <ArrowUpRight size={14} /></a></p>
+            {data.storage && <p className="iv-src"><a href={data.storage.source.url} target="_blank" rel="noopener noreferrer">{data.storage.source.name} <ArrowUpRight size={14} /></a></p>}
+            <p className="iv-src-note">The EIA publishes oil data on Wednesdays and gas storage on Thursdays. Stocks in millions of barrels; flows in thousands of barrels a day.</p>
           </Card>
-        ))}
-      </div>
-      <div className="iv-row iv-row-3">
-        {data.storage && <GasStorage st={data.storage} />}
-        <Card title="Source" sub="Weekly">
-          <p className="iv-src"><a href={b.source.url} target="_blank" rel="noopener noreferrer">{b.source.name} <ArrowUpRight size={14} /></a></p>
-          <p className="iv-src"><a href={data.storage?.source.url} target="_blank" rel="noopener noreferrer">{data.storage?.source.name} <ArrowUpRight size={14} /></a></p>
-          <p className="iv-src-note">The EIA publishes oil data on Wednesdays and gas storage on Thursdays. Stocks in millions of barrels; flows in thousands of barrels a day.</p>
-        </Card>
-      </div>
-    </div>
+        </Block>
+      )}
+    </Board>
   )
 }
 
@@ -1246,22 +1340,25 @@ const MACRO = [
   ['curve_2s10s', 'US 10Y minus 2Y'], ['can_10y', 'Canada 10-year yield'], ['cad_usd', 'USD/CAD'],
   ['eur_usd', 'EUR/USD'], ['usd_broad', 'Broad US dollar index'],
 ]
+function MiniSeries({ data, id, title, go }) {
+  const s = data.series[id], q = quote(s)
+  if (!q) return null
+  const monthly = s.freq === 'monthly'
+  return (
+    <Card title={<>{title} <Stale s={s} /></>} sub={`${s.freq} · as of ${dfmt(q.last[0], s.freq)}`} className="iv-mini" exp={() => seriesSpec(s, title)}
+      action={<button type="button" className="iv-icon-btn" onClick={() => go({ v: 'markets', s: id })} aria-label={`Open ${title} in Markets`}><ArrowUpRight size={16} /></button>}>
+      <div className="iv-big"><span className="iv-big-v">{fmt(q.last[1], s.unit)}</span><small className="iv-unit">{unitLabel(s.unit)}</small><Chg v={q.chg} unit={s.unit} vs={q.vs} /></div>
+      <TermChart lines={[{ key: id, name: title, data: cut(s.data, monthly ? 36 : 12, monthly) }]} unit={s.unit} monthly={monthly} up={(q.chg ?? 0) >= 0} height={150} />
+    </Card>
+  )
+}
 function Macro({ data, go }) {
   return (
-    <div className="iv-grid">
-      {MACRO.map(([id, title]) => {
-        const s = data.series[id], q = quote(s)
-        if (!q) return null
-        const monthly = s.freq === 'monthly'
-        return (
-          <Card key={id} title={<>{title} <Stale s={s} /></>} sub={`${s.freq} · as of ${dfmt(q.last[0], s.freq)}`} className="iv-mini" exp={() => seriesSpec(s, title)}
-            action={<button type="button" className="iv-icon-btn" onClick={() => go({ v: 'markets', s: id })} aria-label={`Open ${title} in Markets`}><ArrowUpRight size={16} /></button>}>
-            <div className="iv-big"><span className="iv-big-v">{fmt(q.last[1], s.unit)}</span><small className="iv-unit">{unitLabel(s.unit)}</small><Chg v={q.chg} unit={s.unit} vs={q.vs} /></div>
-            <TermChart lines={[{ key: id, name: title, data: cut(s.data, monthly ? 36 : 12, monthly) }]} unit={s.unit} monthly={monthly} up={(q.chg ?? 0) >= 0} height={150} />
-          </Card>
-        )
-      })}
-    </div>
+    <Board view="macro">
+      {MACRO.filter(([id]) => quote(data.series[id])).map(([id, title]) => (
+        <Block key={id} id={id} title={title} span={4} pin={id === 'umcsent' ? undefined : `series:${id}`}><MiniSeries data={data} id={id} title={title} go={go} /></Block>
+      ))}
+    </Board>
   )
 }
 
@@ -1275,9 +1372,9 @@ function Odds({ data, livePoly }) {
       {groups.map(([g, list]) => (
         <div key={g}>
           <h2 className="iv-sec">{g}</h2>
-          <div className="iv-grid">
-            {list.map((m) => <OddsCard key={m.id} m={m} live={livePoly.get(m.id)} asOf={data.predictions?.updated} />)}
-          </div>
+          <Board view={`odds-${g.toLowerCase()}`}>
+            {list.map((m) => <Block key={m.id} id={m.id} title={m.title} span={4} pin={`odds:${m.id}`}><OddsCard m={m} live={livePoly.get(m.id)} asOf={data.predictions?.updated} /></Block>)}
+          </Board>
         </div>
       ))}
     </div>

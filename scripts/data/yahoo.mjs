@@ -65,6 +65,8 @@ const iso = (t) => new Date(t * 1000).toISOString()
 const day = (t, off) => new Date((t + (off || 0)) * 1000).toISOString().slice(0, 10)
 
 // What we quote. unit is the display unit; d the decimals.
+import { readFileSync } from 'node:fs'
+const CA_ENERGY = JSON.parse(readFileSync(new URL('../../src/intel/caEnergy.json', import.meta.url), 'utf8'))
 export const QUOTES = [
   { id: 'wti', symbol: 'CL=F', name: 'WTI crude oil futures (NYMEX)', code: 'WTI crude', tick: 'CL', unit: 'US$/bbl', d: 2, group: 'Energy' },
   { id: 'brent', symbol: 'BZ=F', name: 'Brent crude oil futures (NYMEX)', code: 'Brent crude', tick: 'BZ', unit: 'US$/bbl', d: 2, group: 'Energy' },
@@ -82,13 +84,7 @@ export const QUOTES = [
   { id: 'gold', symbol: 'GC=F', name: 'Gold futures (COMEX)', code: 'Gold', tick: 'GC', unit: 'US$/oz', d: 1, group: 'Markets' },
   { id: 'spx', symbol: 'ES=F', name: 'S&P 500 E-mini futures (CME)', code: 'S&P 500', tick: 'ES', unit: 'index', d: 2, group: 'Markets' },
   { id: 'vix', symbol: '^VIX', name: 'Cboe volatility index', code: 'Volatility index', tick: 'VIX', unit: 'index', d: 2, group: 'Markets' },
-  { id: 'xeg', symbol: 'XEG.TO', name: 'iShares S&P/TSX Capped Energy ETF', code: 'TSX energy', tick: 'XEG', unit: 'C$', d: 2, group: 'Stocks' },
-  { id: 'cnq', symbol: 'CNQ.TO', name: 'Canadian Natural Resources', code: 'Canadian Natural', tick: 'CNQ', unit: 'C$', d: 2, group: 'Stocks' },
-  { id: 'su', symbol: 'SU.TO', name: 'Suncor Energy', code: 'Suncor', tick: 'SU', unit: 'C$', d: 2, group: 'Stocks' },
-  { id: 'cve', symbol: 'CVE.TO', name: 'Cenovus Energy', code: 'Cenovus', tick: 'CVE', unit: 'C$', d: 2, group: 'Stocks' },
-  { id: 'imo', symbol: 'IMO.TO', name: 'Imperial Oil', code: 'Imperial Oil', tick: 'IMO', unit: 'C$', d: 2, group: 'Stocks' },
-  { id: 'enb', symbol: 'ENB.TO', name: 'Enbridge', code: 'Enbridge', tick: 'ENB', unit: 'C$', d: 2, group: 'Stocks' },
-  { id: 'trp', symbol: 'TRP.TO', name: 'TC Energy', code: 'TC Energy', tick: 'TRP', unit: 'C$', d: 2, group: 'Stocks' },
+  ...CA_ENERGY.map((r) => ({ id: r.id, symbol: r.symbol, name: r.name, code: r.code, tick: r.tick, unit: 'C$', d: 2, group: 'Stocks' })),
 ]
 const src = (s) => ({ name: 'Yahoo Finance (exchange data, futures delayed about 10 minutes)', url: `https://finance.yahoo.com/quote/${encodeURIComponent(s)}` })
 

@@ -27,6 +27,7 @@ if (process.env.HTTPS_PROXY && !process.env.NODE_USE_ENV_PROXY) {
 
 import { predictions, implied } from './predictions.mjs'
 import { cot } from './cme.mjs'
+import { news as newsFeeds } from './news.mjs'
 import { cmeSettlements } from './cme_settle.mjs'
 import { tradingDays as monthTradingDays, nyNow } from '../../src/intel/cme.js'
 import { quotes, history, curve, yahooSrc, QUOTES } from './yahoo.mjs'
@@ -378,9 +379,8 @@ await add('spx_f1', { label: 'S&P 500 E-mini futures, front month (CME ES)', uni
 await add('ttf_f1', { label: 'Dutch TTF natural gas futures, front month (ICE Endex)', unit: '€/MWh', freq: 'daily', range: [0, 500], source: yahooSrc('TTF=F') }, () => yhist('TTF=F'))
 await add('vix', { label: 'Cboe volatility index (VIX)', unit: 'index', freq: 'daily', range: [5, 150], source: yahooSrc('^VIX') }, () => yhist('^VIX'))
 // Canadian energy stocks (TSX, C$). Prices are not adjusted for dividends.
-for (const [id, sym, name] of [['eq_xeg', 'XEG.TO', 'iShares S&P/TSX Capped Energy ETF'], ['eq_cnq', 'CNQ.TO', 'Canadian Natural Resources'], ['eq_su', 'SU.TO', 'Suncor Energy'],
-  ['eq_cve', 'CVE.TO', 'Cenovus Energy'], ['eq_imo', 'IMO.TO', 'Imperial Oil'], ['eq_enb', 'ENB.TO', 'Enbridge'], ['eq_trp', 'TRP.TO', 'TC Energy']]) {
-  await add(id, { label: `${name} (TSX)`, unit: 'C$', freq: 'daily', range: [0.5, 5000], source: yahooSrc(sym) }, () => yhist(sym))
+for (const r of JSON.parse(readFileSync(join(root, 'src', 'intel', 'caEnergy.json'), 'utf8'))) {
+  await add(`eq_${r.id}`, { label: `${r.name} (TSX)`, unit: 'C$', freq: 'daily', range: [0.2, 5000], source: yahooSrc(r.symbol) }, () => yhist(r.symbol))
 }
 
 // —— Unit and currency conversions for Canadian desks ——
@@ -532,7 +532,16 @@ try {
   if (markets) markets.stale = true
 }
 
-const out = { schema: 3, generated: new Date().toISOString(), series, live, implied: impl, storage, balance, futures: futures_, settlements, cot: positioning, predictions: markets, errors, warnings }
+// Headlines: optional. A failed feed is a warning, never an error.
+let headlines = previous.news || null
+try {
+  const n = await newsFeeds({ ua: UA, previous: previous.news })
+  warnings.push(...n.errors)
+  headlines = n.news
+  console.log(`news: ${headlines?.items?.length || 0} headlines from ${headlines?.sources?.join(', ') || 'no source'}${headlines?.stale ? ' (stale)' : ''}`)
+} catch (e) { warnings.push(`news: ${e.message}`) }
+
+const out = { schema: 3, generated: new Date().toISOString(), series, live, implied: impl, storage, balance, futures: futures_, settlements, cot: positioning, predictions: markets, news: headlines, errors, warnings }
 writeFileSync(outPath, JSON.stringify(out) + '\n')
 
 // one CSV per series, for download
