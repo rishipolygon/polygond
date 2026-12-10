@@ -98,6 +98,11 @@ export default function Cme({ data, Card, Seg }) {
           </Fold>
         </Card>
         </Block>
+        {months.length > 2 && (
+          <Block id="shape" title="Curve shape" span={12}>
+            <CurveShape months={months} u={u} Card={Card} live={lc.hl} />
+          </Block>
+        )}
         {view.path.length > 2 && (
           <Block id="path" title="Average today" span={12}>
           <Card title={<>{keyName(cur)} average today <LiveTag on={lc.hl} /></>} exp={() => cmaPathSpec({ cur, path: view.path, projSettle: thisM.projSettle, slope: view.slope, u })}
@@ -252,6 +257,38 @@ function MonthChart({ m, lc, front, today, u }) {
 }
 
 // A table tucked behind a toggle
+// The shape of the forward calendar-month averages: each month minus the month after it.
+// Above zero the near month is dearer (backwardation); below zero the curve slopes upward.
+function CurveShape({ months, u, Card, live }) {
+  const ms = months.slice(0, 13)
+  const bars = ms.slice(0, -1).map((x, i) => ({ id: `${keyShort(x.key)} – ${keyShort(ms[i + 1].key)}`, lab: keyShort(x.key), v: x.live - ms[i + 1].live, s: x.settle - ms[i + 1].settle }))
+  const max = Math.max(0.05, ...bars.map((b) => Math.abs(b.v)))
+  const gap = (n) => (ms[n] ? ms[0].live - ms[n].live : null)
+  const total = gap(ms.length - 1)
+  const word = (v) => (v > 0.005 ? 'Backwardation' : v < -0.005 ? 'Upward sloping' : 'Flat')
+  const tiles = [['M1 – M2', gap(1)], ['M1 – M6', gap(5)], [`M1 – M${ms.length}`, total]].filter(([, v]) => v != null)
+  return (
+    <Card title={<>Curve shape: {word(total).toLowerCase()} <LiveTag on={live} /></>} noExport
+      sub={`Each calendar-month average minus the month after it, ${keyShort(ms[0].key)} to ${keyShort(ms.at(-1).key)}. Above the line the near month is dearer (backwardation); below it the curve slopes upward.`}>
+      <div className="cme-strips">
+        {tiles.map(([k, v]) => (
+          <div key={k} className="cme-strip"><em>{k}</em><b>{pmv(v, u)}</b><span className={`iv-pill sm cme-shape-${v > 0.005 ? 'b' : v < -0.005 ? 'u' : 'f'}`}>{word(v)}</span></div>
+        ))}
+      </div>
+      <div className={`cme-shape${bars.some((b) => b.v < 0) ? '' : ' no-dn'}${bars.some((b) => b.v > 0) ? '' : ' no-up'}`} role="img" aria-label={`Month-on-month spreads of the WTI calendar-month average. ${word(total)}: ${keyShort(ms[0].key)} is ${fmt(Math.abs(total), u)} ${total >= 0 ? 'above' : 'below'} ${keyShort(ms.at(-1).key)}.`}>
+        {bars.map((b) => (
+          <div key={b.id} className="cme-shape-c" title={`${b.id}: ${pmv(b.v, u)} (${word(b.v)}); at the prior settlements ${pmv(b.s, u)}`}>
+            <div className="cme-shape-up">{b.v > 0 && <><small>{pmv(b.v, u)}</small><i style={{ height: `${(b.v / max) * 100}%` }} /></>}</div>
+            <div className="cme-shape-dn">{b.v < 0 && <><i style={{ height: `${(-b.v / max) * 100}%` }} /><small>{pmv(b.v, u)}</small></>}</div>
+            <span>{b.lab}</span>
+          </div>
+        ))}
+      </div>
+      <p className="cme-hnote"><i className="cme-shape-k b" /> Backwardation: near month above the next <i className="cme-shape-k u" /> Upward sloping: near month below the next</p>
+    </Card>
+  )
+}
+
 function Fold({ label, children }) {
   return <details className="cme-fold"><summary>{label}<ChevronDown size={16} /></summary>{children}</details>
 }

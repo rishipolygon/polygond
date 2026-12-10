@@ -4,7 +4,7 @@
 // projected here with the same projection, so no map library is needed.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
-import { ArrowRight, BookOpen, Minus, Plus, RotateCcw, X } from 'lucide-react'
+import { ArrowRight, BookOpen, ChevronDown, Minus, Plus, RotateCcw, X } from 'lucide-react'
 import BASE from './pipelines/basemap.json'
 import { project } from './pipelines/projection.js'
 import { EGRESS, HUBS, KINDS, PIPES, connections, coords, fromHub, hubById, hubsOf, pipeById, pipesAt, toHub } from './pipelines/data.js'
@@ -251,6 +251,8 @@ export default function Pipelines({ data, Card, go }) {
       </div>
 
       <Card title="Every line on the map" sub={`${shown.length} of ${PIPES.length} lines shown · tap a row to find it on the map`} exp={() => pipelinesSpec()}>
+        <details className="cme-fold pl-fold">
+          <summary>Show the list of {shown.length} lines<ChevronDown size={16} /></summary>
         <div className="pl-tbl-wrap">
           <table className="iv-tbl pl-tbl">
             <thead><tr><th>Pipeline</th><th>Carries</th><th>From</th><th>To</th><th>Capacity</th><th>Operator</th></tr></thead>
@@ -268,6 +270,7 @@ export default function Pipelines({ data, Card, go }) {
             </tbody>
           </table>
         </div>
+        </details>
       </Card>
     </div>
   )
