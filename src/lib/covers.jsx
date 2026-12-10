@@ -764,7 +764,23 @@ function FullCost() {
   )
 }
 
+// The thin cushion: one storage tank filled just past the dashed usual line, drained by a solid export pipe.
+function ThinCushion() {
+  return (
+    <Frame>
+      <line x1="60" y1="360" x2="740" y2="360" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <rect x="140" y="100" width="220" height="260" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.8" />
+      <rect x="140" y="190" width="220" height="170" fill="currentColor" fillOpacity="0.2" />
+      <rect x="140" y="215" width="220" height="145" fill="currentColor" fillOpacity="0.88" />
+      <line x1="110" y1="215" x2="390" y2="215" stroke="currentColor" strokeWidth="2.4" strokeDasharray="9 8" />
+      <rect x="360" y="320" width="300" height="22" fill="currentColor" fillOpacity="0.9" />
+      <rect x="660" y="250" width="60" height="110" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.8" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-thin-cushion': ThinCushion,
   'the-full-cost': FullCost,
   'the-gas-landlords': GasLandlords,
   'the-billion-barrel-refill': BillionBarrelRefill,

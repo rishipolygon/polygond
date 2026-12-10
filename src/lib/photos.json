@@ -70,5 +70,14 @@
     "alt": "An anchor pylon carrying a high-voltage overhead power line",
     "focus": "50% 50%",
     "ratio": 1.333
+  },
+  "the-thin-cushion": {
+    "source": "File:Pusztaederics underground gas storage 2012 1.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Pusztaederics_underground_gas_storage_2012_1.jpg",
+    "author": "VargaA",
+    "license": "CC BY-SA 3.0",
+    "alt": "Wellheads and pipework at an underground natural gas storage site",
+    "focus": "50% 50%",
+    "ratio": 1.504
   }
 }

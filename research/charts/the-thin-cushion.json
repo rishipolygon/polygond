@@ -1,0 +1,52 @@
+[
+ {
+  "title": "Last January a storage surplus did not stop a $7.72 month",
+  "subtitle": "Henry Hub spot price, monthly average, US dollars per million British thermal units (MMBtu), January 2025 to November 2026",
+  "source": "EIA, Henry Hub natural gas spot price, released December 9, 2026",
+  "note": "On January 16, 2026, US storage stood 6% above its five-year average (EIA Natural Gas Weekly Update, January 22, 2026).",
+  "spec": {
+   "type": "line",
+   "unit": "",
+   "decimals": 2,
+   "data": {
+    "x": ["Jan 25","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec","Jan 26","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov 26"],
+    "series": [
+     { "name": "Henry Hub", "highlight": true, "values": [4.13,4.19,4.12,3.42,3.12,3.02,3.20,2.91,2.97,3.19,3.79,4.26,7.72,3.62,3.04,2.77,2.94,3.15,2.89,2.78,2.95,2.99,3.03] }
+    ]
+   }
+  }
+ },
+ {
+  "title": "US LNG exports have grown 5.8 Bcf/d since 2024",
+  "subtitle": "US LNG exports, billion cubic feet per day (Bcf/d), annual average; 2026 and 2027 are EIA forecasts",
+  "source": "EIA, Short-Term Energy Outlook, December 8, 2026",
+  "note": "EIA expects Rio Grande LNG, CP2 LNG and Port Arthur LNG to start their first trains during 2027.",
+  "spec": {
+   "type": "bar",
+   "unit": " Bcf/d",
+   "decimals": 1,
+   "data": [
+    { "label": "2024", "value": 11.9 },
+    { "label": "2025", "value": 15.1 },
+    { "label": "2026", "value": 17.7 },
+    { "label": "2027", "value": 19.2 }
+   ],
+   "highlight": 2
+  }
+ },
+ {
+  "title": "The first week of December drew a quarter of the usual gas from storage",
+  "subtitle": "Net withdrawal from US working gas storage, week ending December 4, billion cubic feet (Bcf)",
+  "source": "EIA, Weekly Natural Gas Storage Report, December 10, 2026; Reuters, December 10, 2026",
+  "note": "Year-ago and five-year (2021 to 2025) figures for the same week as reported by Reuters. Analysts had forecast 29 Bcf.",
+  "spec": {
+   "type": "hbar",
+   "data": [
+    { "label": "Same week, 2025", "value": 154, "display": "154 Bcf" },
+    { "label": "Five-year average", "value": 96, "display": "96 Bcf" },
+    { "label": "This year", "value": 23, "display": "23 Bcf" }
+   ],
+   "highlight": 2
+  }
+ }
+]
