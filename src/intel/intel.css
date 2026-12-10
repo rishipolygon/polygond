@@ -1541,3 +1541,30 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
 .ch-yr.p1 { opacity: 0.85; } .ch-yr.p2 { opacity: 0.55; stroke-dasharray: 6 4; } .ch-yr.p3 { opacity: 0.4; stroke-dasharray: 2 4; }
 .ch-yr-t { font-size: 13px; font-weight: 600; fill: var(--muted); } .ch-yr-t.cur { fill: var(--au-ink); font-weight: 700; }
 .ch-yr-dot { fill: var(--au-card, #fff); stroke: var(--flare); stroke-width: 2.5; }
+/* —— Phone pass: header tools, chart labels, edit mode —— */
+@media (max-width: 700px) {
+  .iv-head-sub .iv-head-r { flex-wrap: wrap; gap: 0.4rem; }
+  .iv-head-r .iv-custom, .iv-head-r .iv-live { padding: 0.4rem 0.7rem; font-size: 0.78rem; }
+  .cme-shape-c > span { overflow: visible; font-size: 0.66rem; }
+  .cme-shape-c { grid-template-rows: 5rem 5rem auto; }
+  .cme-shape.no-dn .cme-shape-c { grid-template-rows: 7rem 0.6rem auto; }
+  .cme-shape.no-up .cme-shape-c { grid-template-rows: 0.6rem 7rem auto; }
+  .cme-hnote i.cme-shape-k.u, .cme-hnote i.cme-shape-k.s { margin-left: 0.5rem; }
+  .cme-curve-t { font-size: 11px; } .cme-curve-v { font-size: 12px; } .ch-level-t { font-size: 10.5px; } .ch-yr-t { font-size: 11px; }
+  .cme-curve-l { stroke-width: 2.4; }
+  .ch-ctl { gap: 0.5rem; }
+  .ch-ctl label { flex: 1 1 8rem; min-width: 0; }
+  .ch-ctl input[type="date"] { width: 100%; min-width: 0; box-sizing: border-box; font-size: 16px; }
+  .ch-chips { width: 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+  .ch-chips::-webkit-scrollbar { display: none; }
+  .ch-chips button { flex: none; padding: 0.5rem 0.8rem; }
+  .ch-prod { flex-direction: column; align-items: flex-start; }
+  .lb { gap: 1rem; }
+  .lb-bar { padding: 0.35rem 0.45rem 0.35rem 0.6rem; }
+  .lb-bar button { width: 2.25rem; height: 2.25rem; }
+  .lb-grip { display: none; }
+  .iv-editbar { padding: 0.7rem 0.85rem; font-size: 0.84rem; }
+  .lb-tray button, .iv-news-src button { padding: 0.5rem 0.85rem; }
+  .iv-news-list { min-height: 0; max-height: 26rem; }
+  .iv-news-list a { padding: 0.8rem 0.1rem; }
+}

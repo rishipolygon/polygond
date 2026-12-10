@@ -1,12 +1,27 @@
 // CMA History tab: the stored WTI price history. The curve on any date against another date,
 // weekly open, high, low and close bars with last week's levels, and a calendar spread through time.
 // Red is backwardation (near month above the far month); green is an upward sloping curve.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Block, Board } from './layout.jsx'
 import { fmt } from './TermChart.jsx'
 import { keyName, keyShort, keyOf, monthPlan } from './cme.js'
 
 const pm = (v, u) => (v == null || !isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${fmt(v, u)}`)
+// Charts are drawn at the real width of their box, so text stays readable on a phone
+export function useW(start = 1200) {
+  const ref = useRef(null)
+  const [w, setW] = useState(start)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const read = () => { const x = Math.round(el.getBoundingClientRect().width); if (x > 0) setW(x) }
+    read()
+    const ro = new ResizeObserver(read)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  return [ref, w]
+}
 const PRODUCTS = [['wti', 'WTI'], ['brent', 'Brent'], ['ng', 'Henry Hub']]
 const dnice = (iso, o = { month: 'short', day: 'numeric', year: 'numeric' }) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', { ...o, timeZone: 'UTC' })
 const shift = (iso, days) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10) }
@@ -59,11 +74,11 @@ function CurveOnDate({ h, u, Card }) {
   const A = useMemo(() => curveOn(h, a), [h, a]), B = useMemo(() => curveOn(h, b), [h, b])
   const yms = [...new Set([...A, ...B].map((x) => x.ym))].sort((x, y) => x - y)
   const head = A.length > 1 ? A[0].v - A.at(-1).v : null
-  const W = 1200, H = 340, L = 30, R = 70, T = 20, Bm = 40
+  const [box, W] = useW(), nar = W < 640, H = nar ? 250 : 340, L = nar ? 8 : 30, R = nar ? 50 : 70, T = 26, Bm = 34
   const all = [...A, ...B].map((x) => x.v), lo0 = Math.min(...all), hi0 = Math.max(...all), pad = Math.max(0.2, (hi0 - lo0) * 0.12), lo = lo0 - pad, hi = hi0 + pad
   const X = (ym) => L + (yms.length > 1 ? (yms.indexOf(ym) * (W - L - R)) / (yms.length - 1) : 0), Y = (v) => T + ((hi - v) / (hi - lo)) * (H - T - Bm)
   const mapB = new Map(B.map((x) => [x.ym, x.v]))
-  const every = Math.max(1, Math.ceil(yms.length / 9))
+  const every = Math.max(1, Math.ceil(yms.length / (W / 100)))
   const pick = (set, v) => { if (v && v >= first && v <= last) set(v) }
   return (
     <Card noExport title={<>{h.name} curve on {dnice(a)}{head != null && <>: {word(head).toLowerCase()}</>}</>}
@@ -87,7 +102,7 @@ function CurveOnDate({ h, u, Card }) {
             ))}
             {mapB.has(A[0].ym) && <div className="cme-strip"><em>{keyShort(A[0].ym)} since {dnice(b, { month: 'short', day: 'numeric' })}</em><b>{pmv(A[0].v - mapB.get(A[0].ym))}</b></div>}
           </div>
-          <svg className="cme-curve" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${h.name} futures curve on ${dnice(a)} against ${dnice(b)}`}>
+          <svg ref={box} className="cme-curve" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${h.name} futures curve on ${dnice(a)} against ${dnice(b)}`}>
             {[0, 1, 2, 3].map((k) => { const v = lo0 + ((hi0 - lo0) * k) / 3; return <g key={k}><line className="cme-curve-g" x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} /><text className="cme-curve-t" x={W - R + 10} y={Y(v) + 4}>{fmt(v, u)}</text></g> })}
             {B.length > 1 && <path className="cme-curve-s" d={B.map((x, i) => `${i ? 'L' : 'M'}${X(x.ym)},${Y(x.v)}`).join(' ')} />}
             {B.map((x) => <circle key={x.ym} className="ch-dot-b" cx={X(x.ym)} cy={Y(x.v)} r="3.5"><title>{`${keyName(x.ym)} on ${dnice(x.d)}: ${fmt(x.v, u)}`}</title></circle>)}
@@ -128,11 +143,11 @@ function WeeklyBars({ h, u, Card, Seg }) {
   }, [h])
   const ws = weeks.slice(-n), cur = ws.at(-1), prev = ws.at(-2)
   if (!prev) return null
-  const W = 1200, H = 360, L = 30, R = 150, T = 16, B = 36
+  const [box, W] = useW(), nar = W < 640, H = nar ? 270 : 360, L = nar ? 4 : 30, R = nar ? 6 : 150, T = 16, B = 34
   const lo0 = Math.min(...ws.map((w) => w.l)), hi0 = Math.max(...ws.map((w) => w.h)), pad = (hi0 - lo0) * 0.06 || 1, lo = lo0 - pad, hi = hi0 + pad
   const step = (W - L - R) / ws.length, bw = Math.max(3, Math.min(22, step * 0.62))
   const X = (i) => L + step * (i + 0.5), Y = (v) => T + ((hi - v) / (hi - lo)) * (H - T - B)
-  const every = Math.max(1, Math.ceil(ws.length / 9))
+  const every = Math.max(1, Math.ceil(ws.length / (W / 90)))
   const levels = [['Last week high', prev.h], ['Last week close', prev.c], ['Last week low', prev.l]]
   return (
     <Card noExport title={`${h.name} front month, week by week`} sub="Each bar is one week: the body runs from the open to the close, the thin line from the low to the high. Green weeks closed above their open; red weeks below. The dashed lines are last week's high, close and low."
@@ -142,9 +157,9 @@ function WeeklyBars({ h, u, Card, Seg }) {
         <div className="cme-strip"><em>Last week, open to close</em><b>{pmv(prev.c - prev.o)}</b></div>
         <div className="cme-strip"><em>This week so far</em><b>{fmt(cur.c, u)}</b><span className={`iv-pill sm ch-wide ${cur.c - prev.c > 0 ? 'up' : cur.c - prev.c < 0 ? 'dn' : 'fl'}`}>{pmv(cur.c - prev.c)} vs last close</span></div>
       </div>
-      <svg className="cme-curve" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Weekly open, high, low and close for the front month of ${h.name}, ${ws.length} weeks`}>
-        {[0, 1, 2, 3].map((k) => { const v = lo0 + ((hi0 - lo0) * k) / 3; return <g key={k}><line className="cme-curve-g" x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} /><text className="cme-curve-t" x={L} y={Y(v) - 5}>{fmt(v, u)}</text></g> })}
-        {levels.map(([k, v], i) => { const y = Y(v), ty = y + (i === 0 ? -6 : i === 2 ? 15 : 4); return <g key={k}><line className="ch-level" x1={L} x2={W - R + 6} y1={y} y2={y} /><text className="ch-level-t" x={W - R + 12} y={Math.abs(Y(prev.c) - y) < 14 && i !== 1 ? ty + (i === 0 ? -8 : 8) : ty}>{k} {fmt(v, u)}</text></g> })}
+      <svg ref={box} className="cme-curve" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Weekly open, high, low and close for the front month of ${h.name}, ${ws.length} weeks`}>
+        {[0, 1, 2, 3].map((k) => { const v = lo0 + ((hi0 - lo0) * k) / 3; return <g key={k}><line className="cme-curve-g" x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} /><text className="cme-curve-t" x={nar ? W - R : L} y={Y(v) - 5} textAnchor={nar ? 'end' : 'start'}>{fmt(v, u)}</text></g> })}
+        {levels.map(([k, v], i) => { const y = Y(v), ty = y + (i === 0 ? -6 : i === 2 ? 15 : 4); return <g key={k}><line className="ch-level" x1={L} x2={W - R + 6} y1={y} y2={y} />{!nar && <text className="ch-level-t" x={W - R + 12} y={Math.abs(Y(prev.c) - y) < 14 && i !== 1 ? ty + (i === 0 ? -8 : 8) : ty}>{k} {fmt(v, u)}</text>}</g> })}
         {ws.map((w, i) => {
           const up = w.c >= w.o, top = Y(Math.max(w.o, w.c)), bot = Y(Math.min(w.o, w.c))
           return (
@@ -186,10 +201,10 @@ function SpreadHistory({ h, u, Card, Seg }) {
     return near.rows.filter((r) => r[0] >= from && m.has(r[0])).map((r) => [r[0], Math.round((r[4] - m.get(r[0])) * 100) / 100])
   }, [near, other, rng, last])
   if (pts.length < 5) return null
-  const W = 1200, H = 300, L = 30, R = 70, T = 20, B = 36
+  const [box, W] = useW(), nar = W < 640, H = nar ? 230 : 300, L = nar ? 4 : 30, R = nar ? 46 : 70, T = 24, B = 34
   const vs = pts.map((p) => p[1]), lo0 = Math.min(0, ...vs), hi0 = Math.max(0, ...vs), pad = (hi0 - lo0) * 0.1 || 0.2, lo = lo0 - pad, hi = hi0 + pad
   const X = (i) => L + (i * (W - L - R)) / (pts.length - 1), Y = (v) => T + ((hi - v) / (hi - lo)) * (H - T - B)
-  const every = Math.max(1, Math.ceil(pts.length / 8)), cur = pts.at(-1)[1]
+  const every = Math.max(1, Math.ceil(pts.length / (W / 110))), cur = pts.at(-1)[1]
   const days = (k) => pts.filter((p) => shape(p[1]) === k).length
   const flips = []; { let was = null; for (const p of pts) { const k = shape(p[1]); if (k === 'f') continue; if (was && k !== was) flips.push(p); was = k } }
   return (
@@ -203,7 +218,7 @@ function SpreadHistory({ h, u, Card, Seg }) {
         <div className="cme-strip"><em>Days in backwardation</em><b>{days('b')} of {pts.length}</b></div>
         <div className="cme-strip"><em>Last change of shape</em><b>{flips.length ? dnice(flips.at(-1)[0], { month: 'short', day: 'numeric', year: 'numeric' }) : 'None in range'}</b></div>
       </div>
-      <svg className="cme-curve" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${keyShort(near.ym)} minus ${keyShort(other.ym)}, ${pts.length} days, latest ${pmv(cur)}`}>
+      <svg ref={box} className="cme-curve" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${keyShort(near.ym)} minus ${keyShort(other.ym)}, ${pts.length} days, latest ${pmv(cur)}`}>
         {[lo0, hi0].filter((v) => Math.abs(v) > 0.005).map((v) => <g key={v}><line className="cme-curve-g" x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} /><text className="cme-curve-t" x={W - R + 10} y={Y(v) + 4}>{pmv(v)}</text></g>)}
         {pts.slice(0, -1).map((p, i) => { const q = pts[i + 1], k = shape((p[1] + q[1]) / 2); return <polygon key={p[0]} className={`ch-fill ${k}`} points={`${X(i)},${Y(0)} ${X(i)},${Y(p[1])} ${X(i + 1)},${Y(q[1])} ${X(i + 1)},${Y(0)}`} /> })}
         <line className="ch-zero" x1={L} x2={W - R} y1={Y(0)} y2={Y(0)} /><text className="cme-curve-t" x={W - R + 10} y={Y(0) + 4}>0.00</text>
@@ -244,7 +259,7 @@ function CmaHistory({ h, u, Card }) {
   const bKey = keyOf(+b.slice(0, 4), +b.slice(5, 7))
   const B = useMemo(() => pricedOn(h, b, bKey + 1, cur + 12 - bKey), [h, b, bKey, cur])
   const keys = []; for (let k = cur - 12; k <= cur + 12; k++) keys.push(k)
-  const W = 1200, H = 340, L = 30, R = 70, T = 24, Bm = 40
+  const [box, W] = useW(), nar = W < 640, H = nar ? 260 : 340, L = nar ? 4 : 30, R = nar ? 50 : 70, T = 26, Bm = 34
   const all = [...real, ...A, ...B].map((x) => x[1]), lo0 = Math.min(...all), hi0 = Math.max(...all), pad = (hi0 - lo0) * 0.12 || 1, lo = lo0 - pad, hi = hi0 + pad
   const step = (W - L - R) / keys.length, X = (k) => L + step * (k - (cur - 12) + 0.5), Y = (v) => T + ((hi - v) / (hi - lo)) * (H - T - Bm)
   const mapB = new Map(B), done = real.filter(([k]) => k < cur), prevM = done.at(-1), thisM = real.find(([k]) => k === cur)
@@ -261,17 +276,17 @@ function CmaHistory({ h, u, Card }) {
         {A[0] && <div className="cme-strip"><em>{keyName(A[0][0])}, priced now</em><b>{fmt(A[0][1], u)}</b>{mapB.has(A[0][0]) && <span className={`iv-pill sm ch-wide ${A[0][1] > mapB.get(A[0][0]) ? 'up' : A[0][1] < mapB.get(A[0][0]) ? 'dn' : 'fl'}`}>{pmv(A[0][1] - mapB.get(A[0][0]))} since {dnice(b, { month: 'short', day: 'numeric' })}</span>}</div>}
         {hits.at(-1) && <div className="cme-strip"><em>{keyName(hits.at(-1)[0])}: realised vs priced on {dnice(b, { month: 'short', day: 'numeric' })}</em><b>{pmv(hits.at(-1)[1] - mapB.get(hits.at(-1)[0]))}</b></div>}
       </div>
-      <svg className="cme-curve" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Realised WTI calendar-month averages for the last year and the averages the curve prices for the next year">
+      <svg ref={box} className="cme-curve" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Realised WTI calendar-month averages for the last year and the averages the curve prices for the next year">
         {[0, 1, 2, 3].map((k) => { const v = lo0 + ((hi0 - lo0) * k) / 3; return <g key={k}><line className="cme-curve-g" x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} /><text className="cme-curve-t" x={W - R + 10} y={Y(v) + 4}>{fmt(v, u)}</text></g> })}
         {real.map(([k, v, n]) => <rect key={k} className={`ch-real${k === cur ? ' cur' : ''}`} x={X(k) - step * 0.31} width={step * 0.62} y={Y(v)} height={Math.max(2, H - Bm - Y(v))} rx="4"><title>{`${keyName(k)}${k === cur ? ' so far' : ''}: ${fmt(v, u)} over ${n} days`}</title></rect>)}
         {prevM && <text className="cme-curve-v" x={X(prevM[0])} y={Y(prevM[1]) - 8} textAnchor="middle">{fmt(prevM[1], u)}</text>}
         {B.length > 1 && <path className="cme-curve-s" d={B.map(([k, v], i) => `${i ? 'L' : 'M'}${X(k)},${Y(v)}`).join(' ')} />}
         {B.map(([k, v]) => <circle key={k} className="ch-dot-b" cx={X(k)} cy={Y(v)} r="3.5"><title>{`${keyName(k)} as priced on ${dnice(b)}: ${fmt(v, u)}`}</title></circle>)}
         {A.slice(0, -1).map(([k, v], i) => <line key={k} className={`cme-curve-l ${shape(v - A[i + 1][1])}`} x1={X(k)} y1={Y(v)} x2={X(A[i + 1][0])} y2={Y(A[i + 1][1])} />)}
-        {A.map(([k, v], i) => <circle key={k} className={`cme-curve-d ${shape((A[i - 1] || A[i])[1] - (A[i - 1] ? A[i] : A[i + 1] || A[i])[1])}`} cx={X(k)} cy={Y(v)} r="5"><title>{`${keyName(k)} as priced now: ${fmt(v, u)}${mapB.has(k) ? ` (${pmv(v - mapB.get(k))} since ${dnice(b)})` : ''}`}</title></circle>)}
+        {A.map(([k, v], i) => <circle key={k} className={`cme-curve-d ${shape((A[i - 1] || A[i])[1] - (A[i - 1] ? A[i] : A[i + 1] || A[i])[1])}`} cx={X(k)} cy={Y(v)} r={nar ? 3.5 : 5}><title>{`${keyName(k)} as priced now: ${fmt(v, u)}${mapB.has(k) ? ` (${pmv(v - mapB.get(k))} since ${dnice(b)})` : ''}`}</title></circle>)}
         {A.at(-1) && <text className="cme-curve-v" x={X(A.at(-1)[0])} y={Y(A.at(-1)[1]) - 12} textAnchor="middle">{fmt(A.at(-1)[1], u)}</text>}
         <line className="ch-now" x1={X(cur) + step / 2} x2={X(cur) + step / 2} y1={T - 8} y2={H - Bm} /><text className="cme-curve-t" x={X(cur) + step / 2 + 6} y={T}>priced ahead →</text>
-        {keys.map((k, i) => i % 3 === 0 && <text key={k} className="cme-curve-t" x={X(k)} y={H - 12} textAnchor="middle">{keyShort(k)}</text>)}
+        {keys.map((k, i) => i % (nar ? 6 : 3) === 0 && <text key={k} className="cme-curve-t" x={X(k)} y={H - 12} textAnchor="middle">{keyShort(k)}</text>)}
       </svg>
       <p className="cme-hnote"><i className="ch-k-real" /> Realised monthly average <i className="cme-shape-k b" /> Priced now, backwardation <i className="cme-shape-k u" /> Priced now, upward sloping <i className="cme-shape-k s" /> Priced on {dnice(b)}</p>
       <p className="iv-src-note">Where the dashed line crosses a bar you see what the curve priced for a month against what it then averaged. That overlap needs contracts that have since expired, so it fills in as the stored history grows. The price axis does not start at zero, so the bars show differences between months, not proportions.</p>
@@ -287,7 +302,7 @@ function Seasonal({ h, u, Card }) {
     return [...m].filter(([, l]) => l.length > 10).slice(-4)
   }, [h])
   if (years.length < 2) return null
-  const W = 1200, H = 320, L = 30, R = 80, T = 16, B = 36
+  const [box, W] = useW(), nar = W < 640, H = nar ? 250 : 320, L = nar ? 4 : 30, R = nar ? 42 : 80, T = 16, B = 34
   const all = years.flatMap(([, l]) => l.map((p) => p[1])), lo0 = Math.min(...all), hi0 = Math.max(...all), pad = (hi0 - lo0) * 0.06 || 1, lo = lo0 - pad, hi = hi0 + pad
   const X = (d) => L + (d / 365) * (W - L - R), Y = (v) => T + ((hi - v) / (hi - lo)) * (H - T - B)
   const [cy, cl] = years.at(-1), now = cl.at(-1)
@@ -301,12 +316,12 @@ function Seasonal({ h, u, Card }) {
         <div className="cme-strip"><em>{cy} so far</em><b>{pm(now[1] - cl[0][1], u)}</b></div>
         {same.reverse().map(([y, p]) => <div key={y} className="cme-strip"><em>Same date, {y}</em><b>{fmt(p[1], u)}</b><span className={`iv-pill sm ch-wide ${now[1] > p[1] ? 'up' : now[1] < p[1] ? 'dn' : 'fl'}`}>{pm(now[1] - p[1], u)} now vs then</span></div>)}
       </div>
-      <svg className="cme-curve" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${h.name} front-month closes by calendar year, ${years.map(([y]) => y).join(', ')}`}>
+      <svg ref={box} className="cme-curve" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${h.name} front-month closes by calendar year, ${years.map(([y]) => y).join(', ')}`}>
         {[0, 1, 2, 3].map((k) => { const v = lo0 + ((hi0 - lo0) * k) / 3; return <g key={k}><line className="cme-curve-g" x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} /><text className="cme-curve-t" x={L} y={Y(v) - 5}>{fmt(v, u)}</text></g> })}
         {years.map(([y, l], i) => <path key={y} className={`ch-yr ${i === years.length - 1 ? 'cur' : `p${years.length - 1 - i}`}`} d={l.map((p, j) => `${j ? 'L' : 'M'}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}><title>{y}</title></path>)}
         {ends.map((e) => <text key={e.y} className={`ch-yr-t${e.i === years.length - 1 ? ' cur' : ''}`} x={Math.min(e.x + 8, W - R + 8)} y={e.yy + 4}>{e.y}</text>)}
         <circle className="ch-yr-dot" cx={X(now[0])} cy={Y(now[1])} r="5" />
-        {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map((mn, i) => <text key={mn} className="cme-curve-t" x={X(i * 30.42 + 15)} y={H - 10} textAnchor="middle">{mn}</text>)}
+        {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map((mn, i) => (!nar || i % 2 === 0) && <text key={mn} className="cme-curve-t" x={X(i * 30.42 + 15)} y={H - 10} textAnchor="middle">{mn}</text>)}
       </svg>
       <p className="iv-src-note">The front month is the continuous contract, so each line includes the rolls. A seasonal view of the spreads needs the expired contracts, which the store keeps from now on.</p>
     </Card>

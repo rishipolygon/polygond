@@ -275,6 +275,7 @@ export default function Terminal() {
 function TerminalIn() {
   const { user, signOut, interests, saveInterests, updateProfile } = useAuth()
   const L = useLayout()
+  const narrow = useNarrow()
   const [profOpen, setProfOpen] = useState(false)
   const needTerms = Boolean(user) && !user.preview && user.user_metadata?.terms_version !== LEGAL_VERSION
   const needProfile = !needTerms && Boolean(user) && !profileDone(user)
@@ -410,7 +411,7 @@ function TerminalIn() {
 
         {data && L.edit && (
           <div className="iv-editbar">
-            <p><b>Customize {labelOf(view)}.</b> Drag a card to move it, or use the arrows. Change its width, hide it, or pin it to the Overview. Your layout is saved.</p>
+            <p><b>Customize {labelOf(view)}.</b> Move a card with the arrows{narrow ? '' : ', or drag it'}. {narrow ? 'Hide' : 'Change its width, hide'} it, or pin it to the Overview. Your layout is saved.</p>
             <button type="button" className="iv-link" onClick={() => L.reset(view)}><RotateCcw size={14} /> Reset this view</button>
           </div>
         )}
