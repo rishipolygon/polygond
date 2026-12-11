@@ -653,7 +653,7 @@ function withLive(raw) {
 }
 
 const settleAt = (iso) => new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' })
-const STRIP = ['wti', 'brent', 'ng', 'rb', 'ho', 'cad', 'us10y', 'dxy']
+const STRIP = ['wti', 'brent', 'ng', 'rb', 'ho', 'cad', 'us10y', 'dxy', 'vix']
 const SERIES_OF = { wti: 'wti_f1', brent: 'brent_f1', ng: 'ng_f1', rb: 'rb_f1', ho: 'ho_f1', cad: 'cad_usd', us10y: 'ust_10y', dxy: 'dxy', eur: 'eur_usd', gold: 'gold_f1', spx: 'spx_f1', ttf: 'ttf_f1', vix: 'vix', xeg: 'eq_xeg' }
 
 function LiveStrip({ data, go }) {
@@ -667,7 +667,7 @@ function LiveStrip({ data, go }) {
   return (
     <section className="iv-livestrip" aria-label="Live prices" ref={box}>
       <header><b><i />Live prices</b><CardExport box={box} name="Live prices" make={() => quotesSpec(list)} /><span>{anyHL ? `${hlNames.join(', ')}: every 3 seconds (Yahoo price moved by Hyperliquid) · others Yahoo, about 10–20 minutes` : 'Futures delayed about 10 minutes · FX and yields near real time'} · {newest ? `updated ${ago(newest)}` : ''}</span></header>
-      <div className="iv-livegrid iv-livegrid-8">
+      <div className={`iv-livegrid ${list.length === 9 ? 'iv-livegrid-9' : 'iv-livegrid-8'}`}>
         {list.map((q) => {
           const old = !fresh(q) || Date.now() - Date.parse(q.time) > 36e5 * 3
           const unit = q.unit === 'index' ? '' : q.unit
@@ -680,7 +680,7 @@ function LiveStrip({ data, go }) {
               {q.tick && <span className="iv-tick-line">{q.tick}</span>}
               <span className="iv-kpi-v">{fmt(q.price, q.unit)}<small>{unit}</small></span>
               <span className="iv-live-meta">
-                <Chg v={q.chg} unit={q.unit} p={q.unit === '%' ? null : q.chgPct} />
+                <Chg v={q.chg} unit={q.unit} p={q.unit === '%' || NO_PCT.has(q.id) ? null : q.chgPct} />
               </span>
               {q.low != null && q.high != null && <span className="iv-live-meta mut"><span>Day {fmt(q.low, q.unit)}–{fmt(q.high, q.unit)}</span></span>}
               {q.path?.length > 2 && <span className="iv-kpi-spark"><Spark data={q.path} up={(q.chg ?? 0) >= 0} w={120} h={24} /></span>}
