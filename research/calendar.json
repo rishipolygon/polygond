@@ -54,6 +54,12 @@
    "slug": "the-thin-cushion",
    "pillar": "oil-gas",
    "signal": "US gas storage is 169 Bcf above normal but futures hit a 10-month high: the surplus is measured against a pre-LNG-growth benchmark"
+  },
+  {
+   "date": "2026-12-11",
+   "slug": "the-spare-hours",
+   "pillar": "power",
+   "signal": "Virginia's grid runs at 41% but the stress is peak-hour transmission in Loudoun and Prince William: the headroom is spare hours, usable only by flexible load"
   }
  ]
 }

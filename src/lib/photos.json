@@ -79,5 +79,14 @@
     "alt": "Wellheads and pipework at an underground natural gas storage site",
     "focus": "50% 50%",
     "ratio": 1.504
+  },
+  "the-spare-hours": {
+    "source": "File:Data centers in Ashburn.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Data_centers_in_Ashburn.jpg",
+    "author": "Theodore Christopher",
+    "license": "CC0",
+    "alt": "Data centre buildings in Ashburn, Virginia",
+    "focus": "50% 50%",
+    "ratio": 1.568
   }
 }

@@ -1,0 +1,184 @@
+[
+ {
+  "title": "Dominion's grid carries 41% of what it could over a year, and about 80% at the peak",
+  "subtitle": "Grid utilization reported in the first Virginia filings, percent, July 2025 to 2026",
+  "source": "Utility Dive, December 10, 2026; Latitude Media, October 21, 2026; pv magazine USA, October 27, 2026",
+  "note": "Utilities chose their own methods. Dominion measures delivered against deliverable power, hourly, by zone; Appalachian Power measures hourly energy by circuit against seasonal capability, averaged daily. The peak-hour figures are averages across the system.",
+  "spec": {
+   "type": "hbar",
+   "unit": "%",
+   "data": [
+    {
+     "label": "Dominion, peak hours",
+     "value": 80,
+     "display": "about 80%"
+    },
+    {
+     "label": "Appalachian, peak hours",
+     "value": 54,
+     "display": "54%"
+    },
+    {
+     "label": "Dominion, all hours",
+     "value": 41,
+     "display": "41%"
+    },
+    {
+     "label": "Dominion transmission, median",
+     "value": 33,
+     "display": "33%"
+    },
+    {
+     "label": "Appalachian, all hours",
+     "value": 14,
+     "display": "14%"
+    }
+   ],
+   "highlight": 2,
+   "labelWidth": 230
+  }
+ },
+ {
+  "title": "Virginia's quietest month has grown about twice as fast as its record peak since 2023",
+  "subtitle": "Highest and lowest monthly peak load in Dominion's PJM zone, megawatts (MW), 2019 to 2026",
+  "source": "Dominion Energy, monthly PJM-South zone metered peaks, through October 2026",
+  "note": "2026 covers January to October. The lowest monthly peak rose 27% from 2023 to 2026; the highest rose 14%.",
+  "spec": {
+   "type": "line",
+   "unit": "",
+   "decimals": 0,
+   "data": {
+    "x": [
+     "2019",
+     "2020",
+     "2021",
+     "2022",
+     "2023",
+     "2024",
+     "2025",
+     "2026"
+    ],
+    "series": [
+     {
+      "name": "Highest month",
+      "values": [
+       19930,
+       20087,
+       20409,
+       22189,
+       21993,
+       23127,
+       24678,
+       25181
+      ]
+     },
+     {
+      "name": "Lowest month",
+      "highlight": true,
+      "values": [
+       13548,
+       11715,
+       14457,
+       14240,
+       15512,
+       15333,
+       17087,
+       19711
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "title": "Dominion expects its data centres to draw only 44% to 57% of the capacity they have contracted",
+  "subtitle": "Data centre contracted capacity and forecast coincident demand in Dominion's PJM zone, megawatts (MW), 2027 to 2047",
+  "source": "Dominion Energy, 20-Year Data Center Forecast, PJM Load Analysis Subcommittee, September 29, 2026",
+  "note": "Dominion's forecast uses executed contracts and a historical ramp: new campuses take about five years to reach 63% of contracted capacity.",
+  "spec": {
+   "type": "line",
+   "unit": "",
+   "decimals": 0,
+   "data": {
+    "x": [
+     "2027",
+     "2028",
+     "2029",
+     "2030",
+     "2031",
+     "2032",
+     "2033",
+     "2034",
+     "2035",
+     "2036",
+     "2037",
+     "2038",
+     "2039",
+     "2040",
+     "2041",
+     "2042",
+     "2043",
+     "2044",
+     "2045",
+     "2046",
+     "2047"
+    ],
+    "series": [
+     {
+      "name": "Contracted",
+      "values": [
+       11590,
+       12946,
+       15122,
+       17570,
+       18582,
+       19182,
+       21771,
+       22329,
+       24627,
+       26088,
+       26736,
+       27906,
+       28174,
+       29674,
+       30077,
+       30077,
+       30377,
+       31907,
+       33111,
+       34299,
+       34299
+      ]
+     },
+     {
+      "name": "Demand",
+      "highlight": true,
+      "values": [
+       5075,
+       5871,
+       6661,
+       7777,
+       8898,
+       9880,
+       10793,
+       11714,
+       12548,
+       13396,
+       14293,
+       15170,
+       15828,
+       16460,
+       17007,
+       17412,
+       17681,
+       17962,
+       18367,
+       18890,
+       19466
+      ]
+     }
+    ]
+   }
+  }
+ }
+]

@@ -779,7 +779,23 @@ function ThinCushion() {
   )
 }
 
+// The spare hours: a day of hourly load under a dashed capacity line, most hours far below it, the peak hours solid and pressing against it.
+function SpareHours() {
+  const h = [118, 112, 108, 106, 108, 116, 132, 150, 160, 162, 166, 170, 176, 184, 196, 214, 232, 236, 228, 204, 178, 156, 138, 124]
+  const peak = (i) => i >= 15 && i <= 18
+  return (
+    <Frame>
+      <line x1="60" y1="360" x2="740" y2="360" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <line x1="60" y1="110" x2="740" y2="110" stroke="currentColor" strokeWidth="2.4" strokeDasharray="9 8" />
+      {h.map((v, i) => (
+        <rect key={i} x={84 + i * 27} y={360 - v} width="19" height={v} fill="currentColor" fillOpacity={peak(i) ? 0.9 : 0.2} />
+      ))}
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-spare-hours': SpareHours,
   'the-thin-cushion': ThinCushion,
   'the-full-cost': FullCost,
   'the-gas-landlords': GasLandlords,

@@ -405,7 +405,14 @@ function artThinCushion() {
   return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><rect x="740" y="200" width="160" height="220" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/><rect x="740" y="270" width="160" height="150" fill="${INK}" fill-opacity="0.2"/><rect x="740" y="290" width="160" height="130" fill="${INK}" fill-opacity="0.88"/><line x1="720" x2="920" y1="290" y2="290" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/><rect x="900" y="390" width="170" height="18" fill="${INK}" fill-opacity="0.9"/><rect x="1070" y="330" width="50" height="90" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/>`
 }
 
+function artSpareHours() {
+  const h = [78, 74, 71, 70, 71, 76, 87, 99, 106, 107, 110, 112, 116, 121, 129, 141, 153, 156, 150, 135, 117, 103, 91, 82]
+  const bars = h.map((v, i) => `<rect x="${722 + i * 17.5}" y="${420 - v}" width="12" height="${v}" fill="${INK}" fill-opacity="${i >= 15 && i <= 18 ? 0.9 : 0.2}"/>`).join('')
+  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><line x1="710" x2="1140" y1="258" y2="258" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/>${bars}`
+}
+
 const ART = {
+  'the-spare-hours': artSpareHours,
   'the-thin-cushion': artThinCushion,
   'the-full-cost': artFullCost,
   'the-gas-landlords': artGasLandlords,
