@@ -1,0 +1,62 @@
+[
+ {
+  "title": "The same kind of AI building costs 179 bp over Treasuries with Amazon as tenant and 854 bp with CoreWeave",
+  "subtitle": "Spread over Treasuries on AI data centre bonds by tenant, basis points (bp), December 8, 2026",
+  "source": "AIStockWire analysis of SPDR JNK holdings, December 9, 2026",
+  "note": "Spread is yield to maturity minus the matching Treasury yield, as calculated by AIStockWire. The Meta and Oracle rows are Applied Digital bonds, so they also carry a developer that is still building. CoreWeave's own unsecured bonds shown as the median of those held by the fund.",
+  "spec": {
+   "type": "hbar",
+   "unit": " bp",
+   "data": [
+    {"label": "Black Pearl (Amazon)", "value": 179},
+    {"label": "WULF Compute (Google backstop)", "value": 228},
+    {"label": "Stingray (Amazon)", "value": 243},
+    {"label": "Applied Digital (Oracle)", "value": 437},
+    {"label": "Applied Digital (Meta unit)", "value": 477},
+    {"label": "Galaxy Helios (CoreWeave)", "value": 854},
+    {"label": "CoreWeave unsecured, median", "value": 1072}
+   ],
+   "highlight": 5,
+   "labelWidth": 240
+  }
+ },
+ {
+  "title": "In three months, data centre project bonds widened about eight times as much as the hyperscalers' own debt",
+  "subtitle": "Median change in spread over three months to late November 2026, basis points (bp), 110 bonds maturing 2029 to 2033",
+  "source": "LSEG data via Reuters, as reported by Political.org, December 1, 2026",
+  "note": "Hyperscalers are Alphabet, Amazon, Meta and Microsoft. CoreWeave is four unsecured bonds.",
+  "spec": {
+   "type": "hbar",
+   "unit": " bp",
+   "data": [
+    {"label": "Hyperscalers", "value": 15},
+    {"label": "Major cloud companies", "value": 18},
+    {"label": "Chipmakers", "value": 30},
+    {"label": "Data centre project bonds", "value": 118},
+    {"label": "Oracle", "value": 178},
+    {"label": "CoreWeave", "value": 557}
+   ],
+   "highlight": 3,
+   "labelWidth": 220
+  }
+ },
+ {
+  "title": "Data centre project bonds moved from BB-like spreads to wider than the single-B index in two months",
+  "subtitle": "Spread over Treasuries, basis points (bp), October 8 and December 8, 2026",
+  "source": "AIStockWire, December 9, 2026 (ICE BofA indices via FRED)",
+  "note": "Data centre figure is the median of 11 project bonds held by SPDR JNK. ICE indices are option-adjusted spreads, so the comparison is approximate.",
+  "spec": {
+   "type": "bar",
+   "unit": " bp",
+   "data": [
+    {"label": "BB, Oct", "value": 194},
+    {"label": "BB, Dec", "value": 214},
+    {"label": "Single-B, Oct", "value": 315},
+    {"label": "Single-B, Dec", "value": 397},
+    {"label": "DC bonds, Oct", "value": 274},
+    {"label": "DC bonds, Dec", "value": 381}
+   ],
+   "highlight": 5
+  }
+ }
+]

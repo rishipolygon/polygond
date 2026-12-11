@@ -411,7 +411,12 @@ function artSpareHours() {
   return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><line x1="710" x2="1140" y1="258" y2="258" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/>${bars}`
 }
 
+function artTenantSpread() {
+  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><rect x="740" y="350" width="150" height="70" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/><rect x="960" y="350" width="150" height="70" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/><rect x="795" y="315" width="40" height="27" fill="${INK}" fill-opacity="0.2"/><rect x="1015" y="200" width="40" height="142" fill="${INK}" fill-opacity="0.9"/><line x1="720" x2="1130" y1="342" y2="342" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/>`
+}
+
 const ART = {
+  'the-tenant-spread': artTenantSpread,
   'the-spare-hours': artSpareHours,
   'the-thin-cushion': artThinCushion,
   'the-full-cost': artFullCost,

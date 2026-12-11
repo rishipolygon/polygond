@@ -13,6 +13,13 @@
       <description>Dominion Energy Virginia has published the first hourly grid utilization figures in the US, and its wires carried 41% of what they could deliver over the year to July 2026. That number is being read as spare room for data centres. We think it is spare hours, not spare megawatts: the stress in Data Center Alley sits in a few peak hours on the transmission lines of Loudoun and Prince William counties, so the headroom only becomes capacity for load that agrees to step back when the peak arrives.</description>
     </item>
     <item>
+      <title>The tenant spread: AI megawatts are now priced by who signs the lease, and Nscale found the edge</title>
+      <link>https://polygond.com/blog/the-tenant-spread</link>
+      <guid isPermaLink="true">https://polygond.com/blog/the-tenant-spread</guid>
+      <pubDate>Fri, 11 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Nscale has paused its West Virginia campus for Anthropic while it looks for at least $30 billion, and the bond market explains why. On December 8 an AI data centre bond leased to Amazon paid 179 basis points over Treasuries; one leased to CoreWeave paid 854. We think the constraint on new AI capacity outside the hyperscalers has moved from power to credit, and the price of that credit is set by whoever stands behind the lease.</description>
+    </item>
+    <item>
       <title>The full cost: the new federal law doubles what data centres pay for grid power, but the real lever is who gets firm megawatts</title>
       <link>https://polygond.com/blog/the-full-cost</link>
       <guid isPermaLink="true">https://polygond.com/blog/the-full-cost</guid>

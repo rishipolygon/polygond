@@ -60,6 +60,12 @@
    "slug": "the-spare-hours",
    "pillar": "power",
    "signal": "Virginia's grid runs at 41% but the stress is peak-hour transmission in Loudoun and Prince William: the headroom is spare hours, usable only by flexible load"
+  },
+  {
+   "date": "2026-12-11",
+   "slug": "the-tenant-spread",
+   "pillar": "capital",
+   "signal": "AI data centre bonds are priced by who signs the lease (179 bp Amazon vs 854 bp CoreWeave); Nscale's pause shows credit, not power, now binds for non-hyperscaler builders"
   }
  ]
 }

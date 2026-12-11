@@ -88,5 +88,14 @@
     "alt": "Data centre buildings in Ashburn, Virginia",
     "focus": "50% 50%",
     "ratio": 1.568
+  },
+  "the-tenant-spread": {
+    "source": "File:Limonest - Charpente métallique en construction (mars 2018).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Limonest_-_Charpente_m%C3%A9tallique_en_construction_(mars_2018).jpg",
+    "author": "Sebleouf",
+    "license": "CC BY-SA 4.0",
+    "alt": "The steel frame of an unfinished building",
+    "focus": "50% 50%",
+    "ratio": 1.337
   }
 }

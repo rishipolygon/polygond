@@ -794,7 +794,22 @@ function SpareHours() {
   )
 }
 
+// The tenant spread: two identical data centre blocks on one ground line; above each, a column for the extra yield its lender demands, short over one, tall and solid over the other.
+function TenantSpread() {
+  return (
+    <Frame>
+      <line x1="60" y1="360" x2="740" y2="360" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <rect x="150" y="260" width="200" height="100" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.8" />
+      <rect x="450" y="260" width="200" height="100" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.8" />
+      <rect x="220" y="215" width="60" height="35" fill="currentColor" fillOpacity="0.2" />
+      <rect x="520" y="80" width="60" height="170" fill="currentColor" fillOpacity="0.9" />
+      <line x1="120" y1="250" x2="680" y2="250" stroke="currentColor" strokeWidth="2.4" strokeDasharray="9 8" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-tenant-spread': TenantSpread,
   'the-spare-hours': SpareHours,
   'the-thin-cushion': ThinCushion,
   'the-full-cost': FullCost,
