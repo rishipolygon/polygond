@@ -378,6 +378,8 @@ await add('gold_f1', { label: 'Gold futures, front month (COMEX GC)', unit: 'US$
 await add('spx_f1', { label: 'S&P 500 E-mini futures, front month (CME ES)', unit: 'index', freq: 'daily', range: [500, 50000], source: yahooSrc('ES=F') }, () => yhist('ES=F'))
 await add('ttf_f1', { label: 'Dutch TTF natural gas futures, front month (ICE Endex)', unit: '€/MWh', freq: 'daily', range: [0, 500], source: yahooSrc('TTF=F') }, () => yhist('TTF=F'))
 await add('vix', { label: 'Cboe volatility index (VIX)', unit: 'index', freq: 'daily', range: [5, 150], source: yahooSrc('^VIX') }, () => yhist('^VIX'))
+await add('vix3m', { label: 'Cboe 3-month volatility index (VIX3M)', unit: 'index', freq: 'daily', range: [5, 150], source: yahooSrc('^VIX3M') }, () => yhist('^VIX3M'))
+await add('vvix', { label: 'Cboe VIX of VIX (VVIX)', unit: 'index', freq: 'daily', range: [30, 400], source: yahooSrc('^VVIX') }, () => yhist('^VVIX'))
 // Canadian energy stocks (TSX, C$). Prices are not adjusted for dividends.
 for (const r of JSON.parse(readFileSync(join(root, 'src', 'intel', 'caEnergy.json'), 'utf8'))) {
   await add(`eq_${r.id}`, { label: `${r.name} (TSX)`, unit: 'C$', freq: 'daily', range: [0.2, 5000], source: yahooSrc(r.symbol) }, () => yhist(r.symbol))
@@ -408,6 +410,54 @@ await add('ttf_usd', { label: 'Dutch TTF gas in US$/MMBtu, front month', unit: '
 await add('ttf_hh', { label: 'TTF minus Henry Hub, front months', unit: 'US$/MMBtu', freq: 'daily', range: [-20, 200], source: yahooSrc('TTF=F'),
   derived: 'TTF in US$/MMBtu minus NYMEX Henry Hub front month, same day. The gross transatlantic gas spread before liquefaction, shipping and regas costs' },
   async () => zip(series.ttf_usd ? need('ttf_usd') : [], need('ng_f1'), (t, h) => t - h))
+
+// —— Polygon fear gauge (0 = calm, 100 = extreme fear) ——
+// Four parts, each a percentile rank against its own trailing 252 trading days, averaged:
+// VIX level; VIX / VIX3M (above 1 means near-term protection costs more than 3-month: stress);
+// VVIX (the price of hedging VIX itself); and the S&P 500 E-mini against its 125-day average
+// (further below ranks as more fear). A part with no data that day is left out; two or more must count.
+const FEAR_WIN = 252, FEAR_MA = 125, FEAR_MIN = 60
+const fearBand = (v) => (v >= 80 ? 'Extreme fear' : v >= 60 ? 'Fear' : v > 40 ? 'Neutral' : v > 20 ? 'Calm' : 'Complacent')
+function pctRank(a, i) {
+  if (a[i] == null) return null
+  let below = 0, n = 0
+  for (let j = Math.max(0, i - FEAR_WIN + 1); j <= i; j++) {
+    if (a[j] == null) continue
+    n++
+    if (a[j] < a[i]) below++
+    else if (a[j] === a[i]) below += 0.5
+  }
+  return n >= FEAR_MIN ? below / n : null
+}
+await add('fear', { label: 'Polygon fear gauge', unit: 'index', freq: 'daily', range: [0, 100],
+  source: { name: 'Polygon Digital, from Cboe VIX, VIX3M and VVIX and CME S&P 500 futures via Yahoo Finance', url: 'https://polygond.com/intel' },
+  derived: '0 = calm, 100 = extreme fear. Average of four percentile ranks against the trailing 252 trading days: VIX level, VIX / VIX3M, VVIX, and the S&P 500 E-mini against its 125-day average (further below = more fear)' },
+  async () => {
+    const vix = new Map(need('vix')), v3 = new Map(series.vix3m?.data || []), vv = new Map(series.vvix?.data || [])
+    const spx = need('spx_f1').filter(([d]) => vix.has(d))
+    const dates = spx.map(([d]) => d), px = spx.map(([, v]) => v)
+    const lv = dates.map((d) => vix.get(d))
+    const term = dates.map((d) => (v3.get(d) ? vix.get(d) / v3.get(d) : null))
+    const vvx = dates.map((d) => vv.get(d) ?? null)
+    let sum = 0
+    const gap = px.map((v, i) => { sum += v; if (i >= FEAR_MA) sum -= px[i - FEAR_MA]; return i >= FEAR_MA - 1 ? -(v / (sum / FEAR_MA) - 1) : null })
+    const parts = [['vix', 'VIX level', lv], ['term', 'VIX / VIX3M', term], ['vvix', 'VVIX', vvx], ['spx_ma', 'S&P 500 below its 125-day average', gap]]
+    const data = []
+    let last = null
+    for (let i = 0; i < dates.length; i++) {
+      const r = parts.map(([, , a]) => pctRank(a, i))
+      const ok = r.filter((x) => x != null)
+      if (ok.length < 2) continue
+      data.push([dates[i], round((100 * ok.reduce((a, b) => a + b, 0)) / ok.length, 1)])
+      last = i
+    }
+    if (!data.length) throw new Error('not enough history for the fear gauge')
+    const now = data.at(-1)[1]
+    return { data, meta: { band: fearBand(now), parts: parts.map(([id, name, a]) => {
+      const p = pctRank(a, last), v = a[last]
+      return { id, name, value: v == null ? null : id === 'spx_ma' ? round(-v * 100, 2) : round(v, id === 'term' ? 3 : 2), unit: id === 'spx_ma' ? '%' : '', pct: p == null ? null : Math.round(p * 100) }
+    }) } }
+  })
 
 // Live quotes (last, previous settle, day range, intraday path), refreshed every run
 const META = Object.fromEntries(QUOTES.map((q) => [q.id, q]))

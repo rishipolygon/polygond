@@ -26,7 +26,7 @@ QUOTES = [
     ("us10y", "^TNX", 3), ("us5y", "^FVX", 3), ("us30y", "^TYX", 3), ("us3m", "^IRX", 3),
     ("gold", "GC=F", 1), ("spx", "ES=F", 2), ("vix", "^VIX", 2),
 ]
-HISTORY = ["CL=F", "BZ=F", "NG=F", "RB=F", "HO=F", "TTF=F", "DX-Y.NYB", "GC=F", "ES=F", "^VIX"]
+HISTORY = ["CL=F", "BZ=F", "NG=F", "RB=F", "HO=F", "TTF=F", "DX-Y.NYB", "GC=F", "ES=F", "^VIX", "^VIX3M", "^VVIX"]
 # Canadian energy stocks (TSX): one list, shared with the site. They come last, so a
 # Yahoo slowdown costs stocks before it costs the futures.
 with open(os.path.join(ROOT, "src", "intel", "caEnergy.json")) as _f:

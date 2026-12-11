@@ -92,6 +92,9 @@ const INSTRUMENTS = [
   { group: 'Markets', rows: [
     { id: 'spx_f1', code: 'S&P 500', tick: 'ES', name: 'S&P 500 E-mini futures (CME)' },
     { id: 'vix', code: 'Volatility index', tick: 'VIX', name: 'Cboe VIX, expected S&P 500 volatility' },
+    { id: 'fear', code: 'Fear gauge', name: 'Polygon fear gauge, 0 calm to 100 extreme fear', note: 'Ours' },
+    { id: 'vix3m', code: '3-month volatility', tick: 'VIX3M', name: 'Cboe 3-month volatility index' },
+    { id: 'vvix', code: 'Volatility of the VIX', tick: 'VVIX', name: 'Cboe VIX of VIX' },
     { id: 'gold_f1', code: 'Gold', tick: 'GC', name: 'Gold, front-month futures (COMEX)' },
   ] },
   { group: 'Sentiment', rows: [
@@ -102,7 +105,7 @@ const INSTRUMENTS = [
 const ALL = INSTRUMENTS.flatMap((g) => g.rows.map((r) => ({ ...r, group: g.group })))
 // Spreads and rates: a % change of a number near zero means nothing; show the change itself
 // one list with ta.js (spreads, yields and anything that can reach zero), plus the VIX
-const NO_PCT = new Set([...LEVELS, 'vix'])
+const NO_PCT = new Set([...LEVELS, 'vix', 'vix3m', 'vvix', 'fear'])
 // Search also finds views and topics
 const VIEW_SEARCH = [
   ...(TLDR_ON ? [{ v: 'tldr', code: 'Energy TLDR', name: 'Morning brief, week in review and two-minute lessons on crude, gas, pipelines and refining', group: 'View' }] : []),
@@ -654,7 +657,7 @@ function withLive(raw) {
 
 const settleAt = (iso) => new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York', timeZoneName: 'short' })
 const STRIP = ['wti', 'brent', 'ng', 'rb', 'ho', 'cad', 'us10y', 'dxy', 'vix']
-const SERIES_OF = { wti: 'wti_f1', brent: 'brent_f1', ng: 'ng_f1', rb: 'rb_f1', ho: 'ho_f1', cad: 'cad_usd', us10y: 'ust_10y', dxy: 'dxy', eur: 'eur_usd', gold: 'gold_f1', spx: 'spx_f1', ttf: 'ttf_f1', vix: 'vix', xeg: 'eq_xeg' }
+const SERIES_OF = { wti: 'wti_f1', brent: 'brent_f1', ng: 'ng_f1', rb: 'rb_f1', ho: 'ho_f1', cad: 'cad_usd', us10y: 'ust_10y', dxy: 'dxy', eur: 'eur_usd', gold: 'gold_f1', spx: 'spx_f1', ttf: 'ttf_f1', vix: 'vix', fear: 'fear', xeg: 'eq_xeg' }
 
 function LiveStrip({ data, go }) {
   const box = useRef(null)
@@ -667,7 +670,7 @@ function LiveStrip({ data, go }) {
   return (
     <section className="iv-livestrip" aria-label="Live prices" ref={box}>
       <header><b><i />Live prices</b><CardExport box={box} name="Live prices" make={() => quotesSpec(list)} /><span>{anyHL ? `${hlNames.join(', ')}: every 3 seconds (Yahoo price moved by Hyperliquid) · others Yahoo, about 10–20 minutes` : 'Futures delayed about 10 minutes · FX and yields near real time'} · {newest ? `updated ${ago(newest)}` : ''}</span></header>
-      <div className={`iv-livegrid ${list.length === 9 ? 'iv-livegrid-9' : 'iv-livegrid-8'}`}>
+      <div className={`iv-livegrid iv-livegrid-${list.length + (data.series?.fear?.data?.length ? 1 : 0) >= 10 ? 10 : list.length === 9 ? 9 : 8}`}>
         {list.map((q) => {
           const old = !fresh(q) || Date.now() - Date.parse(q.time) > 36e5 * 3
           const unit = q.unit === 'index' ? '' : q.unit
@@ -687,8 +690,29 @@ function LiveStrip({ data, go }) {
             </button>
           )
         })}
+        <FearCard s={data.series?.fear} go={go} />
       </div>
     </section>
+  )
+}
+
+// Polygon fear gauge: percentile ranks of VIX, VIX/VIX3M, VVIX and the S&P 500 gap to its 125-day average
+function FearCard({ s, go }) {
+  const d = s?.data
+  if (!d?.length) return null
+  const [t, v] = d.at(-1), prev = d.at(-2)?.[1]
+  const chg = prev != null ? Math.round((v - prev) * 10) / 10 : null
+  const parts = (s.parts || []).map((p) => `${p.name} ${p.value}${p.unit || ''} (${p.pct}th percentile)`).join('; ')
+  return (
+    <button type="button" className="au-card iv-livecard iv-fearcard" onClick={() => go({ v: 'markets', s: 'fear' })}
+      title={`Polygon fear gauge, ${t}: ${v} of 100, ${s.band || ''}. Average one-year percentile rank of: ${parts}. 0 = calm, 100 = extreme fear.`}>
+      <span className="iv-kpi-top"><b>Fear gauge</b><em>{s.band || ''}</em></span>
+      <span className="iv-tick-line">Polygon, 0 to 100</span>
+      <span className="iv-kpi-v">{v.toFixed(0)}<small>/100</small></span>
+      <span className="iv-fearbar" aria-hidden="true"><i style={{ left: `${Math.max(0, Math.min(100, v))}%` }} /></span>
+      <span className="iv-live-meta">{chg != null && <Chg v={chg} unit="index" p={null} neutral />}</span>
+      {d.length > 5 && <span className="iv-kpi-spark"><Spark data={d.slice(-30)} up={(chg ?? 0) <= 0} w={120} h={24} /></span>}
+    </button>
   )
 }
 
