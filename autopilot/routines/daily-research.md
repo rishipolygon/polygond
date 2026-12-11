@@ -22,6 +22,15 @@ analysis: our own views appear only in research notes.
      hyperscaler capex, on-site generation deals, chip power draw.
    - Capital and policy: M&A, project finance, permitting, tariffs, earnings
      from producers, pipelines, turbine makers, utilities and data center builders.
+1b. **Sweep the Canadian network** in `research/watchlist.md`. Read the RSS
+   feeds it lists for posts since the last run; if a Gmail tool is available,
+   search the owner's inbox for LinkedIn post alerts from the people listed
+   (`from:updates-noreply@linkedin.com newer_than:2d`) and read the snippets;
+   check each series in section 2 that has a release due. Never scrape
+   linkedin.com. A post is a lead: open the primary source before any figure
+   enters the idea bank, and add `"via": "<person>"` to signals that came from
+   the network so we can see whose agenda we are following. Where they argue
+   policy, write the trader's angle (section 3) into the signal `title`.
 2. **Feed the idea bank.** Append one JSON line per finding worth remembering to
    `research/signals.jsonl`, scored with the rubric in `EDITORIAL.md`:
    `{"date","title","pillar","score","number","source_url","note_candidate":score>=7,"used":false}`.
