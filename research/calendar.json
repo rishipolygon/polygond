@@ -66,6 +66,12 @@
    "slug": "the-tenant-spread",
    "pillar": "capital",
    "signal": "AI data centre bonds are priced by who signs the lease (179 bp Amazon vs 854 bp CoreWeave); Nscale's pause shows credit, not power, now binds for non-hyperscaler builders"
+  },
+  {
+   "date": "2026-12-12",
+   "slug": "the-co-op-giant",
+   "pillar": "ai-infra",
+   "signal": "Colossus 3 cleared zoning, but its 6 GW sits behind a co-op with 832 MW of capacity; SpaceX's 24 GWh battery and $3.6B of self-funded wires mean it is building most of the utility itself; Wyoming's Bedrock skips the utility with on-site gas"
   }
  ]
 }

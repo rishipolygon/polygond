@@ -808,7 +808,23 @@ function TenantSpread() {
   )
 }
 
+// The co-op giant: a small solid co-op block beside a dashed campus outline seven times its size, with a row of battery cells under the campus.
+function CoopGiant() {
+  return (
+    <Frame>
+      <line x1="60" y1="360" x2="740" y2="360" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <rect x="110" y="300" width="60" height="60" fill="currentColor" fillOpacity="0.9" />
+      <line x1="170" y1="330" x2="300" y2="330" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.8" />
+      <rect x="300" y="90" width="400" height="230" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.8" strokeDasharray="9 8" />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <rect key={i} x={310 + i * 66} y="330" width="54" height="26" fill="currentColor" fillOpacity="0.2" />
+      ))}
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-co-op-giant': CoopGiant,
   'the-tenant-spread': TenantSpread,
   'the-spare-hours': SpareHours,
   'the-thin-cushion': ThinCushion,

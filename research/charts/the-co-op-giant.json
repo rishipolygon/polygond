@@ -1,0 +1,50 @@
+[
+ {
+  "title": "Colossus 3 at full build would draw about two thirds of Arizona's biggest utility at its record peak",
+  "subtitle": "Planned full build-out load of SpaceX's Cochise County campus against 2026 Arizona utility figures, megawatts (MW)",
+  "source": "Cochise County staff report via Eastern Arizona Courier, December 4, 2026; Arizona Corporation Commission, September 22 and April 15, 2026",
+  "note": "Utility peaks are 2026 records reported to the Arizona Corporation Commission. AEPCO is shown at its total 2026 capacity, including reserves, from the commission's summer preparedness table.",
+  "spec": {
+   "type": "hbar",
+   "data": [
+    { "label": "APS record peak, Aug 2", "value": 9164, "display": "9,164 MW" },
+    { "label": "SRP record peak, Jul 24", "value": 9072, "display": "9,072 MW" },
+    { "label": "Colossus 3, full build", "value": 6000, "display": "6,000 MW" },
+    { "label": "TEP peak, 2026", "value": 2421, "display": "2,421 MW" },
+    { "label": "AEPCO total capacity", "value": 832, "display": "832 MW" }
+   ],
+   "highlight": 2
+  }
+ },
+ {
+  "title": "Phase one alone is nearly twice everything the wholesale co-op has",
+  "subtitle": "Colossus 3 first phase against Arizona Electric Power Cooperative (AEPCO) figures, megawatts (MW)",
+  "source": "Cochise County staff report via Eastern Arizona Courier, December 4, 2026; Arizona Corporation Commission, April 15, 2026; AutoNocion, December 10, 2026",
+  "note": "Phase one is about 1,500 MW of four phases. Apache Generating Station output is about 625 MW per the Arizona Attorney General's letter and SpaceX's reply, and AEPCO says it is already committed to its member co-ops.",
+  "spec": {
+   "type": "hbar",
+   "data": [
+    { "label": "Colossus 3, phase one", "value": 1500, "display": "about 1,500 MW" },
+    { "label": "AEPCO capacity, 2026", "value": 832, "display": "832 MW" },
+    { "label": "AEPCO actual peak, 2025", "value": 789, "display": "789 MW" },
+    { "label": "AEPCO forecast peak, 2026", "value": 717, "display": "717 MW" },
+    { "label": "Apache Generating Station", "value": 625, "display": "about 625 MW" }
+   ],
+   "highlight": 0
+  }
+ },
+ {
+  "title": "Wyoming's gas campus would match the whole state's average demand",
+  "subtitle": "Planned campus load as a share of each state's 2024 average retail electricity demand, percent",
+  "source": "EIA State Electricity Profiles, Arizona and Wyoming, data for 2024; Cowboy State Daily, December 10, 2026; Eastern Arizona Courier, December 4, 2026",
+  "note": "Average demand is 2024 retail sales divided by the 8,784 hours of 2024: about 10,342 MW in Arizona and about 1,960 MW in Wyoming. Polygon Digital arithmetic. Bedrock's figure is its 2 GW first phase across two Thunderbasin sites.",
+  "spec": {
+   "type": "hbar",
+   "data": [
+    { "label": "Bedrock, Wyoming (2 GW)", "value": 102, "display": "102%" },
+    { "label": "Colossus 3, Arizona (6 GW)", "value": 58, "display": "58%" }
+   ],
+   "highlight": 0
+  }
+ }
+]

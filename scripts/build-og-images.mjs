@@ -415,7 +415,13 @@ function artTenantSpread() {
   return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><rect x="740" y="350" width="150" height="70" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/><rect x="960" y="350" width="150" height="70" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/><rect x="795" y="315" width="40" height="27" fill="${INK}" fill-opacity="0.2"/><rect x="1015" y="200" width="40" height="142" fill="${INK}" fill-opacity="0.9"/><line x1="720" x2="1130" y1="342" y2="342" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/>`
 }
 
+function artCoopGiant() {
+  const cells = [0, 1, 2, 3, 4].map((i) => `<rect x="${880 + i * 50}" y="396" width="40" height="20" fill="${INK}" fill-opacity="0.2"/>`).join('')
+  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><rect x="730" y="350" width="50" height="70" fill="${INK}" fill-opacity="0.9"/><line x1="780" x2="870" y1="380" y2="380" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/><rect x="870" y="200" width="260" height="186" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="9 8"/>${cells}`
+}
+
 const ART = {
+  'the-co-op-giant': artCoopGiant,
   'the-tenant-spread': artTenantSpread,
   'the-spare-hours': artSpareHours,
   'the-thin-cushion': artThinCushion,

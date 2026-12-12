@@ -97,5 +97,14 @@
     "alt": "The steel frame of an unfinished building",
     "focus": "50% 50%",
     "ratio": 1.337
+  },
+  "the-co-op-giant": {
+    "source": "File:Willcox Playa National Natural Landmark (54722121722).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Willcox_Playa_National_Natural_Landmark_(54722121722).jpg",
+    "author": "BLMArizona",
+    "license": "Public domain",
+    "alt": "The Willcox Playa in Cochise County, Arizona, near the proposed Colossus 3 site",
+    "focus": "50% 50%",
+    "ratio": 1.333
   }
 }
