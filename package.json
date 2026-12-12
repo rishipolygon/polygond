@@ -23,6 +23,8 @@
     "data": "node scripts/data/fetch.mjs"
   },
   "dependencies": {
+    "@deck.gl/core": "^9.1.14",
+    "@deck.gl/layers": "^9.1.14",
     "@fontsource-variable/manrope": "^5.2.5",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "@fontsource-variable/sora": "^5.2.5",

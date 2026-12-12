@@ -31,6 +31,7 @@ import Technicals from './Technicals.jsx'
 import Cme from './Cme.jsx'
 // the pipeline map carries its own base map (about 90 KB): load it when the view opens
 const Pipelines = lazy(() => import('./Pipelines.jsx'))
+const Wells = lazy(() => import('./Wells.jsx'))
 import { liveCurves, liveSpreads } from './spreads.js'
 import { deskFor, deskForSpread } from '../lib/links.js'
 import { BookOpen } from 'lucide-react'
@@ -110,6 +111,7 @@ const NO_PCT = new Set([...LEVELS, 'vix', 'vix3m', 'vvix', 'fear'])
 const VIEW_SEARCH = [
   ...(TLDR_ON ? [{ v: 'tldr', code: 'Energy TLDR', name: 'Morning brief, week in review and two-minute lessons on crude, gas, pipelines and refining', group: 'View' }] : []),
   { v: 'fundamentals', code: 'Fundamentals', name: 'Balances and pipelines: US oil stocks, Cushing, SPR, imports, exports, production, refinery runs, gas storage, Canadian pipeline map, egress', group: 'View' },
+  { v: 'wells', code: 'Wells', name: 'Montney well map: every Alberta and BC Montney well in 3D, benches, liquids yield, operators, new-well supply', group: 'View' },
   { v: 'odds', code: 'Odds', name: 'Prediction markets: Fed, CPI, recession, oil and gasoline odds', group: 'View' },
   { v: 'cme', code: 'CMA', name: 'WTI calendar-month average (CMA), forward months, strips, settlements and monthly contracts', group: 'View' },
   { v: 'technicals', code: 'Technicals', name: 'Signals, RSI, MACD, moving averages, backtests', group: 'View' },
@@ -124,6 +126,7 @@ const VIEWS = [
   ['technicals', 'Technicals'],
   // balances and the pipeline map are one view: the physical side of the market
   ['fundamentals', 'Fundamentals'],
+  ['wells', 'Wells'],
   ['cme', 'CMA'],
   ...(TLDR_ON ? [['tldr', 'Energy TLDR']] : []),
   // Outlook is switched off for now (Outlook.jsx keeps the code)
@@ -137,7 +140,7 @@ const ALIAS = { balances: 'fundamentals', pipelines: 'fundamentals' }
 // The bar shows the views a desk opens daily; the rest sit under More
 const MAIN = ['overview', 'markets', 'technicals']
 const DOCK_MAIN = ['overview', 'markets', 'technicals']
-const BLURB = { tldr: 'Morning briefs and two-minute lessons', fundamentals: 'Stocks, trade, storage and pipelines', cme: 'Monthly average, forwards, settlements', macro: 'Rates, FX, inflation, the economy', odds: 'Prediction-market odds' }
+const BLURB = { tldr: 'Morning briefs and two-minute lessons', fundamentals: 'Stocks, trade, storage and pipelines', wells: 'Montney wells in 3D, benches and supply', cme: 'Monthly average, forwards, settlements', macro: 'Rates, FX, inflation, the economy', odds: 'Prediction-market odds' }
 const labelOf = (k) => VIEWS.find(([x]) => x === k)?.[1] || k
 
 // "More" button with a small menu of the other views. When one of them is open it takes its name.
@@ -436,6 +439,7 @@ function TerminalIn() {
         })()}
         {data && view === 'cme' && <Cme data={data} Card={Card} Seg={Seg} />}
         {data && view === 'fundamentals' && <Fundamentals data={data} go={go} />}
+        {data && view === 'wells' && <Suspense fallback={<p className="iv-empty">Loading the well map…</p>}><Wells Card={Card} Seg={Seg} /></Suspense>}
         {data && view === 'tldr' && <Tldr Card={Card} go={go} open={params.get('d')} />}
         {data && view === 'macro' && <Macro data={data} go={go} />}
         {data && view === 'odds' && <Odds data={data} livePoly={livePoly} />}
@@ -469,6 +473,11 @@ function TerminalIn() {
 // Sources and notes for the view on screen, folded at the foot of every tab
 const uniq = (list) => { const seen = new Set(); return list.filter((x) => x?.name && !seen.has(x.name) && seen.add(x.name)) }
 const NOTES = {
+  wells: ['Montney wells are Alberta wells with a production string in a Montney pool (Petrinex pool codes 0524xxx and 0525xxx) and BC wells with production from formation code 5000. Paths are directional surveys where the regulators have them; the rest are straight-line estimates.',
+    'Alberta benches compare 12 points along each lateral with the Alberta Geological Survey Geological Framework of Alberta v4 elevation surfaces. BC wells sit outside those surfaces, so they are placed in the upper, middle or lower third between the Montney and Belloy tops picked in BC wells.',
+    'Many Alberta gas wells report to effluent measurement batteries that meter the wet stream as gas, so their condensate is only measured at the gas plant. For those wells the liquids yield is each plant\'s pentanes-plus and condensate per unit of inlet gas over the last 12 months, carried back through the gathering systems by gas volume. It is an estimate, marked as such. BC does not publish plant volumes, so BC wells with no liquids at the well are shown as not reported rather than dry.',
+    'Petrinex and the BC Energy Regulator withhold confidential wells, so the newest wells and months appear late. Operators are the current Alberta licensee and BC operator, rolled up through name changes and mergers.',
+    'The data are rebuilt monthly, after the Petrinex reporting deadline.'],
   prices: ['Live futures, FX and yield quotes come from Yahoo Finance (futures delayed about 10 minutes), read every 15 minutes on weekdays.',
     'WTI, Brent, natural gas, diesel, gold, the S&P 500 and the euro then update every 3 seconds: the Yahoo price is moved by the change since then in the matching Hyperliquid contract, which trades around the clock. That is an estimate of the futures price, not an exchange quote.',
     'Spot prices from FRED and EIA lag about a week. Alberta data are monthly averages. Treasury, Bank of Canada and ECB rates are same-day official fixes.',
@@ -489,6 +498,12 @@ const NOTES = {
     'Lessons use example numbers, not market prices.'],
   odds: ['Odds are what traders on Kalshi and Polymarket price, not our view. Polymarket odds refresh live; Kalshi with each data run.'],
 }
+const WELL_SOURCES = [
+  { name: 'Alberta Energy Regulator, ST37 list of wells and well geometry', url: 'https://www.aer.ca/data-and-performance-reports/statistical-reports/st37' },
+  { name: 'Petrinex, Alberta public data (volumetrics, field and pool codes)', url: 'https://www.petrinex.ca/public-data/apd/' },
+  { name: 'Alberta Geological Survey, Geological Framework of Alberta v4', url: 'https://ags.aer.ca/publications/all-publications/iam-017' },
+  { name: 'BC Energy Regulator, well, survey, formation top and production data', url: 'https://www.bc-er.ca/data-reports/data-centre/' },
+]
 function Notes({ view, data }) {
   if (!data) return null
   const desk = (view === 'fundamentals' ? [...new Set([...deskFor({ view: 'pipelines' }), ...deskFor({ view: 'balances' })])] : deskFor({ view, tab: new URLSearchParams(window.location.search).get('tab') || 'month' })).slice(0, 6)
@@ -498,10 +513,11 @@ function Notes({ view, data }) {
     view === 'cme' ? [...fut, data.settlements?.source, ...ser(['cad_usd'])]
       : view === 'fundamentals' ? [data.balance?.source, data.storage?.source, { name: 'Canada Energy Regulator: pipelines it regulates', url: 'https://www.cer-rec.gc.ca/en/data-analysis/facilities-we-regulate/' }, { name: 'Natural Earth (base map)', url: 'https://www.naturalearthdata.com/' }]
         : view === 'tldr' ? []
+        : view === 'wells' ? WELL_SOURCES
         : view === 'odds' ? (data.predictions?.markets || []).map((m) => ({ name: m.venue, url: m.venue === 'Kalshi' ? 'https://kalshi.com' : 'https://polymarket.com' }))
           : view === 'macro' ? ser(MACRO.map(([id]) => id))
             : [...ser(), ...fut])
-  const notes = view === 'fundamentals' ? [...NOTES.balances, ...NOTES.pipelines] : [...(NOTES[view] || []), ...(['cme', 'odds', 'tldr'].includes(view) ? [] : NOTES.prices)]
+  const notes = view === 'fundamentals' ? [...NOTES.balances, ...NOTES.pipelines] : [...(NOTES[view] || []), ...(['cme', 'odds', 'tldr', 'wells'].includes(view) ? [] : NOTES.prices)]
   return (
     <details className="iv-notes">
       <summary>Sources and notes <ChevronDown size={15} /></summary>

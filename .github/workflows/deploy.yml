@@ -50,6 +50,14 @@ jobs:
       # Check the fresh data. On scheduled runs a crashed data job or >30% stale
       # series stops the deploy, so the last good site stays live.
       - run: node scripts/data/check.mjs
+      # The Montney well map (Wells view): the latest monthly build from the intel-wells
+      # branch (wells.yml). If it is missing, the copy committed in main is served.
+      - name: Montney well data
+        continue-on-error: true
+        run: |
+          git fetch --quiet --depth 1 origin intel-wells && git show FETCH_HEAD:montney.json > /tmp/montney.json \
+            && python3 -c "import json;d=json.load(open('/tmp/montney.json'));assert len(d['wells'])>5000" \
+            && mkdir -p public/data/wells && cp /tmp/montney.json public/data/wells/montney.json || echo "keeping the committed well data"
       - run: npm run build
       # SPA fallback so /blog/some-post deep links work on Pages
       - run: cp dist/index.html dist/404.html

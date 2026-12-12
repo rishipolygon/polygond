@@ -1686,3 +1686,38 @@ i.k-bb { height: 0.6rem !important; background: color-mix(in srgb, var(--au-ink)
   .ch-ctl label { flex: 1 1 100%; }
   .ch-date { min-height: 2.9rem; }
 }
+
+/* —— Wells (Montney well map) —— */
+.iv-wells { display: grid; gap: 1rem; }
+.iv-wfigs { display: flex; flex-wrap: wrap; gap: 0.8rem 2.2rem; padding: 0.2rem 0 0.4rem; }
+.iv-wfigs div { display: flex; flex-direction: column; max-width: 15rem; }
+.iv-wfigs b { font-size: 1.7rem; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.iv-wfigs span { font-size: 0.8rem; color: var(--au-ink-2); }
+.iv-wctl { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.7rem; align-items: center; }
+.iv-wtoggle { font: inherit; font-size: 0.85rem; padding: 0.4rem 0.8rem; border-radius: 999px; border: 1px solid var(--au-border); background: transparent; color: inherit; cursor: pointer; min-height: 36px; }
+.iv-wtoggle.on { background: var(--au-solid); color: var(--au-solid-fg); border-color: var(--au-solid); }
+.iv-wmap { position: relative; height: min(66vh, 620px); min-height: 420px; border-radius: 12px; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #18292b, #0b1012 70%); color: #93a19e; }
+.iv-wcanvas { position: absolute; inset: 0; display: grid; place-items: center; }
+.iv-wkey { position: absolute; left: 12px; bottom: 12px; display: grid; gap: 3px; font-size: 12px; color: #eef2f0; background: #0e1315d9; border: 1px solid #2a3433; border-radius: 10px; padding: 8px 10px; max-width: calc(100% - 24px); pointer-events: none; }
+.iv-wkey i, .iv-wdot { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 7px; vertical-align: -1px; }
+.iv-wkey-flat { position: static; background: none; border: 0; color: var(--au-ink-2); grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); padding: 8px 0 0; }
+.iv-wgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 1rem; }
+.iv-wbars { display: grid; gap: 7px; }
+.iv-wbar { display: grid; grid-template-columns: 42px minmax(0, 1fr) 40px; gap: 10px; align-items: center; font-size: 13px; }
+.iv-wbar .t { display: flex; height: 20px; border-radius: 4px; overflow: hidden; }
+.iv-wbar .t i { display: block; height: 100%; }
+.iv-wbar em { font-style: normal; color: var(--au-ink-2); text-align: right; font-variant-numeric: tabular-nums; }
+.iv-wtot line { stroke: var(--au-border); }
+.iv-wtot text { fill: var(--au-ink-2); font-size: 11px; }
+.iv-scroll { overflow-x: auto; }
+.iv-wtable { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+.iv-wtable th { font-weight: 500; color: var(--au-ink-2); text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--au-border); white-space: nowrap; }
+.iv-wtable td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--au-border); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.iv-wtable th:first-child, .iv-wtable td:first-child { text-align: left; }
+.iv-wtable td.bar { width: 22%; min-width: 80px; }
+.iv-wtable td.bar span { display: block; height: 10px; border-radius: 3px; }
+.iv-wnote { font-size: 0.78rem; color: var(--au-ink-2); margin: 0.6rem 0 0; }
+.iv-wuses { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem; }
+.iv-wuses b { display: block; margin-bottom: 0.25rem; }
+.iv-wuses p { margin: 0; color: var(--au-ink-2); font-size: 0.9rem; }
+@media (max-width: 600px) { .iv-wmap { height: 480px; } .iv-wfigs b { font-size: 1.35rem; } }

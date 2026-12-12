@@ -1,0 +1,50 @@
+name: Montney well data
+
+# Rebuild the Montney well map (/intel, Wells view) from AER, Petrinex, the Alberta
+# Geological Survey and the BC Energy Regulator. Petrinex publishes a production month
+# after its reporting deadline, so this runs twice a month. The result goes to the
+# intel-wells branch, never to main; the deploy copies it into the site.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 9 4,19 * *'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: wells
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/wells/requirements.txt
+      - run: pip install --quiet -r scripts/wells/requirements.txt
+      - run: python scripts/wells/fetch.py
+      - run: python scripts/wells/build.py
+      - run: python scripts/wells/check.py
+      - name: Publish to the intel-wells branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          rm -rf /tmp/wells && mkdir /tmp/wells && cd /tmp/wells
+          git init --quiet -b intel-wells
+          cp "$GITHUB_WORKSPACE/public/data/wells/montney.json" .
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' add montney.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --quiet -m "Montney well data $(date -u +%Y-%m-%d)"
+          # one commit, replaced each time: the branch holds only the latest build
+          git push --quiet --force "$url" intel-wells
+      - name: Redeploy the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
