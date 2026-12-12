@@ -334,7 +334,7 @@ writeFileSync(
 
 > Independent research on energy, power markets and the infrastructure behind AI, based in Calgary, Canada. Polygon Digital publishes research notes, The Desk explainers, and Polygon Intel, a live market terminal for energy and macro data.
 
-Contact: contact@polygond.com. Nothing on this site is investment advice (${SITE}/disclaimer).
+Contact: rishabh.yyc@gmail.com. Nothing on this site is investment advice (${SITE}/disclaimer).
 
 ## Polygon Intel
 
