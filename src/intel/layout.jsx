@@ -2,7 +2,7 @@
 // and which cards from other views are pinned to the Overview. Saved on the device
 // and, for signed-in users, on the account.
 import { Children, createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Eye, EyeOff, GripVertical, MoveHorizontal, Pin, PinOff } from 'lucide-react'
+import { GripVertical, Plus, RotateCcw, X } from 'lucide-react'
 
 const KEY = 'pi-layout'
 const EMPTY = { v: 1, views: {}, pins: [] }
@@ -15,7 +15,6 @@ export const useLayout = () => useContext(Ctx)
 
 export function LayoutProvider({ user, updateProfile, children }) {
   const [layout, setLayout] = useState(() => read() || (user?.user_metadata?.layout?.v === 1 ? user.user_metadata.layout : EMPTY))
-  const [edit, setEdit] = useState(false)
   const timer = useRef(null)
   const change = useCallback((fn) => {
     setLayout((cur) => {
@@ -31,81 +30,88 @@ export function LayoutProvider({ user, updateProfile, children }) {
   const api = useMemo(() => {
     const at = (l, v) => (l.views[v] ||= blank())
     return {
-      layout, edit, setEdit,
+      layout,
       viewOf: (v) => layout.views[v] || blank(),
       setOrder: (v, ids) => change((l) => { at(l, v).order = ids }),
       toggleHide: (v, id) => change((l) => { const x = at(l, v); x.hidden = x.hidden.includes(id) ? x.hidden.filter((k) => k !== id) : [...x.hidden, id] }),
-      setSpan: (v, id, n) => change((l) => { at(l, v).span[id] = n }),
-      pinned: (key) => layout.pins.includes(key),
       togglePin: (key) => change((l) => { l.pins = l.pins.includes(key) ? l.pins.filter((k) => k !== key) : [...l.pins, key] }),
       reset: (v) => change((l) => { for (const k of Object.keys(l.views)) if (k === v || k.startsWith(`${v}-`)) delete l.views[k]; if (v === 'overview') l.pins = [] }),
     }
-  }, [layout, edit, change])
+  }, [layout, change])
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>
 }
 
-// One card on a board. id: stable key. title: its name in the edit bar. span: default
-// width out of 12. pin: the key that brings this card to the Overview.
+// One card on a board. id: stable key. title: its name in the controls. span: default
+// width out of 12. Every card can be dragged by its handle or removed; removed cards
+// wait in an "Add back" row at the foot of the board.
 export function Block({ children }) { return children }
 
 export function Board({ view, children, className = '' }) {
   const L = useLayout()
   const st = L.viewOf(view)
-  const drag = useRef(null)
+  const box = useRef(null)
+  const [dragging, setDragging] = useState(null)
   const kids = Children.toArray(children).filter((c) => c?.props?.id)
   const byId = Object.fromEntries(kids.map((c) => [c.props.id, c]))
   const ids = kids.map((c) => c.props.id)
   const order = [...st.order.filter((id) => byId[id]), ...ids.filter((id) => !st.order.includes(id))]
   const shown = order.filter((id) => !st.hidden.includes(id))
   const hidden = order.filter((id) => st.hidden.includes(id))
+  const changed = st.order.length > 0 || st.hidden.length > 0
 
-  const place = (id, before) => {
-    if (id === before) return
+  // put id where target is: after it when moving later, before it when moving earlier
+  const moveTo = (id, target) => {
+    if (id === target) return
+    const later = order.indexOf(target) > order.indexOf(id)
     const next = order.filter((k) => k !== id)
-    next.splice(next.indexOf(before), 0, id)
+    next.splice(next.indexOf(target) + (later ? 1 : 0), 0, id)
     L.setOrder(view, next)
   }
-  const step = (id, d) => {
-    const i = shown.indexOf(id), j = i + d
-    if (j < 0 || j >= shown.length) return
-    const next = [...order]; const a = next.indexOf(id), b = next.indexOf(shown[j])
-    next[a] = shown[j]; next[b] = id
-    L.setOrder(view, next)
+  const step = (id, d) => { const t = shown[shown.indexOf(id) + d]; if (t) moveTo(id, t) }
+  const remove = (id) => {
+    if (view === 'overview' && id.startsWith('pin:')) L.togglePin(id.slice(4))
+    else L.toggleHide(view, id)
+  }
+
+  // pointer drag on the handle: works with a mouse, a pen and a finger
+  const down = (id) => (e) => {
+    if (e.button > 0) return
+    e.preventDefault()
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+    setDragging(id)
+  }
+  const move = (e) => {
+    if (!dragging) return
+    const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-lb]')
+    if (el && el.parentElement === box.current) moveTo(dragging, el.dataset.lb)
+  }
+  const up = () => setDragging(null)
+  const key = (id) => (e) => {
+    const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]
+    if (d) { e.preventDefault(); step(id, d) }
   }
 
   return (
-    <div className={`lb${L.edit ? ' lb-edit' : ''} ${className}`}>
-      {shown.map((id, i) => {
+    <div ref={box} className={`lb${dragging ? ' lb-dragging' : ''} ${className}`}>
+      {shown.map((id) => {
         const p = byId[id].props
         const span = st.span[id] ?? p.span ?? 12
-        const isPin = view === 'overview' && id.startsWith('pin:')
-        const key = isPin ? id.slice(4) : p.pin
         return (
-          <div key={id} className="lb-b" style={{ '--span': span }} draggable={L.edit}
-            onDragStart={(e) => { drag.current = id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', id) }}
-            onDragOver={(e) => { if (!L.edit || !drag.current) return; e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(); if (drag.current !== id && e.clientX > r.left + r.width * 0.25) place(drag.current, id) }}
-            onDragEnd={() => { drag.current = null }}>
-            {L.edit && (
-              <div className="lb-bar">
-                <span className="lb-grip" title="Drag to move"><GripVertical size={15} /></span>
-                <b>{p.title}</b>
-                <button type="button" onClick={() => step(id, -1)} disabled={i === 0} aria-label={`Move ${p.title} earlier`} title="Move earlier"><ChevronLeft size={15} /></button>
-                <button type="button" onClick={() => step(id, 1)} disabled={i === shown.length - 1} aria-label={`Move ${p.title} later`} title="Move later"><ChevronRight size={15} /></button>
-                <button type="button" className="lb-wide" onClick={() => L.setSpan(view, id, WIDTHS[(WIDTHS.indexOf(span) + 1) % WIDTHS.length])} aria-label={`Change the width of ${p.title}`} title="Change width"><MoveHorizontal size={15} /></button>
-                {key && (isPin
-                  ? <button type="button" onClick={() => L.togglePin(key)} aria-label={`Remove ${p.title} from the Overview`} title="Remove from Overview"><PinOff size={15} /></button>
-                  : <button type="button" className={L.pinned(key) ? 'on' : ''} onClick={() => L.togglePin(key)} aria-pressed={L.pinned(key)} aria-label={`Pin ${p.title} to the Overview`} title={L.pinned(key) ? 'Pinned to Overview. Click to unpin' : 'Pin to Overview'}><Pin size={15} /></button>)}
-                {!isPin && <button type="button" onClick={() => L.toggleHide(view, id)} aria-label={`Hide ${p.title}`} title="Hide"><EyeOff size={15} /></button>}
-              </div>
-            )}
+          <div key={id} data-lb={id} className={`lb-b${dragging === id ? ' lb-held' : ''}`} style={{ '--span': span }}>
+            <div className="lb-ctl">
+              <button type="button" className="lb-grip" onPointerDown={down(id)} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key(id)}
+                aria-label={`Move ${p.title}. Drag, or use the arrow keys`} title="Drag to move"><GripVertical size={14} /></button>
+              <button type="button" onClick={() => remove(id)} aria-label={`Remove ${p.title}`} title="Remove"><X size={14} /></button>
+            </div>
             <div className="lb-in">{p.children}</div>
           </div>
         )
       })}
-      {L.edit && hidden.length > 0 && (
+      {changed && (
         <div className="lb-tray">
-          <span>Hidden</span>
-          {hidden.map((id) => <button key={id} type="button" onClick={() => L.toggleHide(view, id)}><Eye size={14} /> {byId[id].props.title}</button>)}
+          {hidden.length > 0 && <span>Add back</span>}
+          {hidden.map((id) => <button key={id} type="button" onClick={() => L.toggleHide(view, id)}><Plus size={14} /> {byId[id].props.title}</button>)}
+          <button type="button" className="lb-reset" onClick={() => L.reset(view)}><RotateCcw size={14} /> Reset layout</button>
         </div>
       )}
     </div>

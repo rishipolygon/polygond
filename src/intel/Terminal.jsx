@@ -1,6 +1,6 @@
-import { Fragment, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, LayoutGrid, LogOut, Pin, RotateCcw, Search, SlidersHorizontal, UserRound, Volume2, VolumeX } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ChevronDown, LogOut, RotateCcw, Search, SlidersHorizontal, UserRound, Volume2, VolumeX } from 'lucide-react'
 import CA_ENERGY from './caEnergy.json'
 import Tldr, { TldrCard } from './Tldr.jsx'
 
@@ -286,8 +286,6 @@ export default function Terminal() {
 
 function TerminalIn() {
   const { user, signOut, interests, saveInterests, updateProfile } = useAuth()
-  const L = useLayout()
-  const narrow = useNarrow()
   const [profOpen, setProfOpen] = useState(false)
   const needTerms = Boolean(user) && !user.preview && user.user_metadata?.terms_version !== LEGAL_VERSION
   const needProfile = !needTerms && Boolean(user) && !profileDone(user)
@@ -414,7 +412,6 @@ function TerminalIn() {
           </div>
           <div className="iv-head-r">
             <MarketPills />
-            {data && <button type="button" className={`iv-custom${L.edit ? ' on' : ''}`} aria-pressed={L.edit} onClick={() => L.setEdit(!L.edit)}>{L.edit ? <><Check size={14} /> Done</> : <><LayoutGrid size={14} /> Customize</>}</button>}
             {data && <ViewExport key={view} label={VIEWS.find(([k]) => k === view)?.[1] || 'Intel'} box={viewBox} />}
             <span className={`iv-live${failed ? ' off' : genMin > 90 ? ' old' : ''}`}
               title={failed ? 'The data could not load.' : data ? `The data job last ran ${AT.format(new Date(data.generated))}. It runs every 15 minutes on weekdays and hourly overnight. Each value shows its own date.` : ''}>
@@ -423,12 +420,6 @@ function TerminalIn() {
           </div>
         </div>
 
-        {data && L.edit && (
-          <div className="iv-editbar">
-            <p><b>Customize {labelOf(view)}.</b> Move a card with the arrows{narrow ? '' : ', or drag it'}. {narrow ? 'Hide' : 'Change its width, hide'} it, or pin it to the Overview. Your layout is saved.</p>
-            <button type="button" className="iv-link" onClick={() => L.reset(view)}><RotateCcw size={14} /> Reset this view</button>
-          </div>
-        )}
         <div ref={viewBox} className="iv-viewbox">
         {data && view === 'overview' && <Overview data={data} livePoly={livePoly} go={go} interests={interests} onEdit={() => setEditing(true)} />}
         {data && view === 'markets' && <Markets data={data} sel={sel} go={go} />}
@@ -922,7 +913,6 @@ function Overview({ data, livePoly, go, interests, onEdit }) {
           <button type="button" className="iv-link" onClick={onEdit}><SlidersHorizontal size={14} /> Edit</button>
         </div>
       )}
-      {LB.edit && <PinCatalog data={data} />}
       <Board view="overview">
         <Block id="strip" title="Live prices" span={12}><LiveStrip data={data} go={go} /></Block>
         {kpis.length > 0 && <Block id="kpis" title="Key numbers" span={12}><KpiRow kpis={kpis} data={data} go={go} /></Block>}
@@ -986,27 +976,6 @@ function pinCard(key, { data, go, livePoly }) {
     return m ? { title: m.title, span: 4, node: <OddsCard m={m} live={livePoly.get(m.id)} asOf={data.predictions?.updated} /> } : null
   }
   return null
-}
-
-function PinCatalog({ data }) {
-  const LB = useLayout()
-  const groups = [
-    ['Fundamentals', [['fund:trade', FUND.trade], ['fund:supply', FUND.supply], ['fund:pipelines', 'Canadian pipeline map']]],
-    ['Macro', MACRO.filter(([id]) => id !== 'umcsent' && data.series[id]).map(([id, t]) => [`series:${id}`, t])],
-    ['Odds', (data.predictions?.markets || []).map((m) => [`odds:${m.id}`, m.title])],
-  ]
-  return (
-    <div className="lb-tray iv-catalog">
-      <span>Add cards from other tabs</span>
-      <em>Any price can be added too: open it in Markets, press Customize and pin its chart.</em>
-      {groups.filter(([, l]) => l.length).map(([g, list]) => (
-        <Fragment key={g}>
-          <h4>{g}</h4>
-          {list.map(([key, t]) => <button key={key} type="button" className={LB.pinned(key) ? 'on' : ''} aria-pressed={LB.pinned(key)} onClick={() => LB.togglePin(key)}>{LB.pinned(key) ? <Check size={14} /> : <Pin size={14} />} {t}</button>)}
-        </Fragment>
-      ))}
-    </div>
-  )
 }
 
 const NEWS_AGO = (iso) => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 6e4)); return m < 60 ? `${m}m` : m < 1440 ? `${Math.round(m / 60)}h` : `${Math.round(m / 1440)}d` }
