@@ -15,8 +15,9 @@ charts and 5 sources. Instagram is switched off: queue nothing in `social/queue/
    `YYYY-MM-DD HH:MM | research-note | skipped, this slot is already published`
    to `research/runlog.md`, commit and push that line per `_common.md`.
 1. **Scan the last 24 hours** (72 on a Monday) across the four pillars, as in
-   steps 1 and 2 of `autopilot/routines/daily-research.md`, and append what is
-   worth keeping to `research/signals.jsonl`. This keeps the idea bank fresh now
+   steps 1 to 2 of `autopilot/routines/daily-research.md` (including the deal
+   log in step 1c), and append what is worth keeping to `research/signals.jsonl`
+   and `research/deals.jsonl`. This keeps the idea bank fresh now
    that the note runs daily.
 1b. **Check what is trending.** Search for the stories getting the most coverage
    in the four pillars in the last 24 hours. Score each 0 to 2 on: would someone
@@ -33,7 +34,10 @@ charts and 5 sources. Instagram is switched off: queue nothing in `social/queue/
    existing note in `src/posts/` already covers.
 3. **Research in depth.** At least 8 searches. Open primary sources (EIA, IEA,
    FERC, ISO reports, CER, AER, filings, earnings calls). Build a small table of
-   every figure you intend to use: value, unit, date, source URL. For company
+   every figure you intend to use: value, unit, date, source URL. For a note
+   about a deal or a play, pull every deal in that play from
+   `research/deals.jsonl` and chart the price per flowing boe (or per kW, per
+   MMcf/d) across them; re-open the source of each deal you plot. For company
    financials use the keyless SEC tools described in `autopilot/README.md` if
    available in this environment.
 4. **Form a thesis.** One sentence that a smart reader could disagree with. If

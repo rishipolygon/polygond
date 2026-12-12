@@ -20,8 +20,9 @@ analysis: our own views appear only in research notes.
      transformer supply, nuclear and SMR decisions, ERCOT, PJM and AESO events.
    - AI infrastructure: data center announcements with a stated MW or GW figure,
      hyperscaler capex, on-site generation deals, chip power draw.
-   - Capital and policy: M&A, project finance, permitting, tariffs, earnings
-     from producers, pipelines, turbine makers, utilities and data center builders.
+   - Capital and policy: M&A (logged in step 1c), project finance, permitting,
+     tariffs, earnings from producers, pipelines, turbine makers, utilities and
+     data center builders.
 1b. **Sweep the Canadian network** in `research/watchlist.md`. Read the RSS
    feeds it lists for posts since the last run; if a Gmail tool is available,
    search the owner's inbox for LinkedIn post alerts from the people listed
@@ -30,7 +31,20 @@ analysis: our own views appear only in research notes.
    linkedin.com. A post is a lead: open the primary source before any figure
    enters the idea bank, and add `"via": "<person>"` to signals that came from
    the network so we can see whose agenda we are following. Where they argue
-   policy, write the trader's angle (section 3) into the signal `title`.
+   policy, write the trader's angle (section 4) into the signal `title`.
+1c. **Log the deal flow.** Read the BOE Report feed and run the deal searches
+   in `research/watchlist.md` section 3 for the window. For every deal that
+   meets the bar in `research/deals.md`, open the press release or filing and
+   append one line to `research/deals.jsonl` with the fields and rules in that
+   file. Log a deal even if it never becomes a note. Then check the log:
+   - If this deal is the third or more in the same `play` and `segment` in the
+     last 90 days, or its `ev_mm` is 1,000 or more, add a signal in step 2
+     whose `title` is the comparison (for example "Montney buyers are paying
+     $X per flowing boe, Y% above last spring's deals") and whose `number`
+     gives the range of `per_flowing_boe` across those deals. Score it with the
+     rubric; a sourced comp set counts as a sourced number.
+   - A closing, amendment or termination of a logged deal is a new line, not
+     a new signal, unless the terms changed.
 2. **Feed the idea bank.** Append one JSON line per finding worth remembering to
    `research/signals.jsonl`, scored with the rubric in `EDITORIAL.md`:
    `{"date","title","pillar","score","number","source_url","note_candidate":score>=7,"used":false}`.

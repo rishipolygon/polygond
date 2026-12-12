@@ -97,6 +97,35 @@ for (const dir of ['social/queue', 'social/examples']) for (const f of list(dir,
   })
 }
 
+// Deal log (research/deals.md): one JSON object per line, append-only.
+if (existsSync(join(root, 'research', 'deals.jsonl'))) {
+  const file = 'research/deals.jsonl'
+  const SEGMENTS = new Set(['upstream', 'midstream', 'power'])
+  const STATUSES = new Set(['announced', 'closed', 'amended', 'terminated'])
+  const num = (v) => v === null || v === undefined || (typeof v === 'number' && Number.isFinite(v))
+  readFileSync(join(root, file), 'utf8').split(/\r?\n/).forEach((line, i) => {
+    if (!line.trim()) return
+    const at = `${file} line ${i + 1}`
+    let d
+    try { d = JSON.parse(line) } catch (e) { return bad(at, `invalid JSON: ${e.message}`) }
+    if (EM.test(line)) bad(at, 'contains an em dash')
+    for (const k of ['id', 'announced', 'status', 'segment', 'buyer', 'asset', 'play', 'country', 'currency', 'source_url']) if (!d[k]) bad(at, `missing "${k}"`)
+    if (d.announced && !/^\d{4}-\d{2}-\d{2}$/.test(d.announced)) bad(at, 'announced must be YYYY-MM-DD')
+    if (d.announced > today) bad(at, `announced ${d.announced} is in the future`)
+    if (d.status && !STATUSES.has(d.status)) bad(at, `status must be one of ${[...STATUSES].join(', ')}`)
+    if (d.segment && !SEGMENTS.has(d.segment)) bad(at, `segment must be one of ${[...SEGMENTS].join(', ')}`)
+    if (d.country && !['CA', 'US'].includes(d.country)) bad(at, 'country must be CA or US')
+    if (d.currency && !['CAD', 'USD'].includes(d.currency)) bad(at, 'currency must be CAD or USD')
+    if (d.source_url && !/^https:\/\//.test(d.source_url)) bad(at, 'source_url must be an https link')
+    for (const k of ['price_mm', 'debt_assumed_mm', 'ev_mm', 'boed', 'liquids_pct', 'reserves_2p_mmboe', 'per_flowing_boe', 'per_boe_2p']) if (!num(d[k])) bad(at, `"${k}" must be a number or null`)
+    if (d.liquids_pct != null && (d.liquids_pct < 0 || d.liquids_pct > 100)) bad(at, 'liquids_pct must be 0 to 100')
+    // The metrics are ours: they must match the inputs within 1%.
+    const near = (a, b) => Math.abs(a - b) <= Math.abs(b) * 0.01 + 0.01
+    if (d.ev_mm && d.boed && d.per_flowing_boe != null && !near(d.per_flowing_boe, (d.ev_mm * 1e6) / d.boed)) bad(at, 'per_flowing_boe does not equal ev_mm * 1e6 / boed')
+    if (d.ev_mm && d.reserves_2p_mmboe && d.per_boe_2p != null && !near(d.per_boe_2p, d.ev_mm / d.reserves_2p_mmboe)) bad(at, 'per_boe_2p does not equal ev_mm / reserves_2p_mmboe')
+  })
+}
+
 if (problems.length) {
   console.error(`check failed, ${problems.length} problem(s):\n- ${problems.join('\n- ')}`)
   process.exit(1)
