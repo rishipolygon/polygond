@@ -477,6 +477,7 @@ const NOTES = {
     'Alberta benches compare 12 points along each lateral with the Alberta Geological Survey Geological Framework of Alberta v4 elevation surfaces. BC wells sit outside those surfaces, so they are placed in the upper, middle or lower third between the Montney and Belloy tops picked in BC wells.',
     'Many Alberta gas wells report to effluent measurement batteries that meter the wet stream as gas, so their condensate is only measured at the gas plant. For those wells the liquids yield is each plant\'s pentanes-plus and condensate per unit of inlet gas over the last 12 months, carried back through the gathering systems by gas volume. It is an estimate, marked as such. BC does not publish plant volumes, so BC wells with no liquids at the well are shown as not reported rather than dry.',
     'Petrinex and the BC Energy Regulator withhold confidential wells, so the newest wells and months appear late. Operators are the current Alberta licensee and BC operator, rolled up through name changes and mergers.',
+    'Gas plants: Alberta inlet and liquids are Petrinex receipts and processed pentanes-plus and condensate over the latest 12 months; each well is tied to the plant that takes most of its gas, traced from its battery through the gathering systems. BC inlet is the BC Energy Regulator facility receipts; BC does not publish which wells feed which plant. Plants are placed at the centre of their legal location.',
     'The data are rebuilt monthly, after the Petrinex reporting deadline.'],
   prices: ['Live futures, FX and yield quotes come from Yahoo Finance (futures delayed about 10 minutes), read every 15 minutes on weekdays.',
     'WTI, Brent, natural gas, diesel, gold, the S&P 500 and the euro then update every 3 seconds: the Yahoo price is moved by the change since then in the matching Hyperliquid contract, which trades around the clock. That is an estimate of the futures price, not an exchange quote.',
@@ -502,7 +503,8 @@ const WELL_SOURCES = [
   { name: 'Alberta Energy Regulator, ST37 list of wells and well geometry', url: 'https://www.aer.ca/data-and-performance-reports/statistical-reports/st37' },
   { name: 'Petrinex, Alberta public data (volumetrics, field and pool codes)', url: 'https://www.petrinex.ca/public-data/apd/' },
   { name: 'Alberta Geological Survey, Geological Framework of Alberta v4', url: 'https://ags.aer.ca/publications/all-publications/iam-017' },
-  { name: 'BC Energy Regulator, well, survey, formation top and production data', url: 'https://www.bc-er.ca/data-reports/data-centre/' },
+  { name: 'BC Energy Regulator, well, survey, formation top, facility and production data', url: 'https://www.bc-er.ca/data-reports/data-centre/' },
+  { name: 'Natural Resources Canada, Canada Base Map – Transportation (Open Government Licence – Canada)', url: 'https://natural-resources.canada.ca/maps-tools-and-publications/maps/canada-base-map' },
 ]
 function Notes({ view, data }) {
   if (!data) return null

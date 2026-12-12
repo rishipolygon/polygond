@@ -35,6 +35,13 @@ need(len(t['ab']['month']) >= 24 and len(t['bc']['month']) >= 24, 'at least 24 m
 raw = d.get('recon', {}).get('ab_raw_gas_bcfd', {}).get('2025')
 if raw:
     need(1.0 < raw / 11.5 < 1.35, f'Alberta raw gas 2025 {raw} Bcf/d vs AER marketable 11.5 (ratio {raw / 11.5:.2f})')
+pl = d.get('plants', [])
+abp, bcp = [x for x in pl if x['prov'] == 'AB'], [x for x in pl if x['prov'] == 'BC']
+need(len(abp) > 60 and len(bcp) > 15, f'{len(abp)} Alberta and {len(bcp)} BC gas plants located')
+tied = sum('plant' in x for x in ab)
+need(tied / len(ab) > 0.5, f'{tied / len(ab):.0%} of Alberta wells traced to a gas plant')
+mty = sum(x.get('mty', 0) for x in abp) / 1000
+need(0.6 < mty / max(t['ab']['gas_bcfd'][-1], 0.1) < 1.15, f'Montney gas traced to plants {mty:.2f} Bcf/d vs {t["ab"]["gas_bcfd"][-1]} at the wells')
 size = os.path.getsize(P) / 1e6
 need(size < 25, f'{size:.1f} MB')
 sys.exit(1 if fails else 0)

@@ -56,7 +56,7 @@ jobs:
         continue-on-error: true
         run: |
           git fetch --quiet --depth 1 origin intel-wells && git show FETCH_HEAD:montney.json > /tmp/montney.json \
-            && python3 -c "import json;d=json.load(open('/tmp/montney.json'));assert len(d['wells'])>5000" \
+            && python3 -c "import json;d=json.load(open('/tmp/montney.json'));assert len(d['wells'])>5000 and len(d.get('plants',[]))>50" \
             && mkdir -p public/data/wells && cp /tmp/montney.json public/data/wells/montney.json || echo "keeping the committed well data"
       - run: npm run build
       # SPA fallback so /blog/some-post deep links work on Pages

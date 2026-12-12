@@ -235,7 +235,7 @@ def ab_metrics(wells, w, fac, recent):
     t = m.groupby('ProductionMonth').agg(GAS=('GAS', 'sum'), liq=('liq', 'sum'), plant=('plant', 'sum'), days=('days', 'first'))
     tot = {'month': list(t.index), 'gas_bcfd': (t.GAS * MCF / 1e6 / t.days).round(3).tolist(),
            'liq_kbd': (t.liq * BBL / 1e3 / t.days).round(1).tolist(), 'plant_kbd': (t.plant * BBL / 1e3 / t.days).round(1).tolist()}
-    return tot, months
+    return tot, months, bat
 
 
 def metrics(m, first_month, days_of):
@@ -516,6 +516,156 @@ def simplify(xyz, tol_m=25):
     return a[sorted(set(keep))]
 
 
+# ——— Gas plants ———
+BBOX = (-122.6, 53.0, -115.0, 58.6)          # lon/lat box around the Montney fairway
+
+
+def in_box(lon, lat):
+    return BBOX[0] <= lon <= BBOX[2] and BBOX[1] <= lat <= BBOX[3]
+
+
+def nice(name):
+    s = re.sub(r'\s+', ' ', str(name or '').strip())
+    return s.title() if s.isupper() else s
+
+
+def ab_locator():
+    """Legal subdivision -> lat/lon, from the surveyed surface locations of Alberta's wells."""
+    import pyogrio
+    g = glob.glob(os.path.join(C, 'st37', '**', '*.gdb'), recursive=True)[0]
+    lay = [l for l, _ in pyogrio.list_layers(g) if 'Surface_Hole' in l][0]
+    sh = pyogrio.read_dataframe(g, layer=lay, columns=['Licence_Surface_Location_Label', 'SH_Actual_Latitude', 'SH_Actual_Longitude'], read_geometry=False)
+    sh = sh.dropna()
+    sh['k'] = sh.Licence_Surface_Location_Label.str.strip().str.upper()
+    by = [sh.groupby('k')[['SH_Actual_Latitude', 'SH_Actual_Longitude']].mean()]
+    for n in (3, 6):                         # section, then township and range
+        sh['k'] = sh.k.str[n:]
+        by.append(sh.groupby('k')[['SH_Actual_Latitude', 'SH_Actual_Longitude']].mean())
+    by = [b.to_dict('index') for b in by]
+
+    def find(loc):
+        loc = str(loc or '').strip().upper()
+        for b, k in zip(by, (loc, loc[3:], loc[6:])):
+            r = b.get(k)
+            if r:
+                return round(r['SH_Actual_Longitude'], 4), round(r['SH_Actual_Latitude'], 4)
+        return None
+    return find
+
+
+def ab_plants(fac, recent, bat, wells):
+    log('AB: gas plants')
+    f = sorted(glob.glob(os.path.join(C, 'vol', '*.zip')))[-1]
+    pm = os.path.join(C, 'parsed', 'meta.parquet')
+    if os.path.exists(pm) and os.path.getmtime(pm) >= os.path.getmtime(f):
+        meta = pd.read_parquet(pm)
+    else:
+        z = zipfile.ZipFile(f)
+        inner = z.read(z.namelist()[0])
+        h = zipfile.ZipFile(io.BytesIO(inner)) if inner[:2] == b'PK' else None
+        meta = pd.read_csv(h.open(h.namelist()[0]) if h else io.BytesIO(inner), dtype=str,
+                           usecols=['OperatorName', 'ReportingFacilityID', 'ReportingFacilityType', 'ReportingFacilityName',
+                                    'ReportingFacilitySubTypeDesc', 'ReportingFacilityLocation'])
+        meta = meta[meta.ReportingFacilityType == 'GP'].drop_duplicates('ReportingFacilityID')
+        meta.to_parquet(pm)
+    agg = fac.groupby(['ReportingFacilityID', 'ActivityID', 'ProductID', 'FromToID'], dropna=False).v.sum().reset_index()
+    days = sum(pd.Period(m).days_in_month for m in recent)
+    inlet = agg[(agg.ActivityID == 'REC') & (agg.ProductID == 'GAS')].groupby('ReportingFacilityID').v.sum() / days
+    liq = agg[agg.ActivityID == 'PROC'].groupby('ReportingFacilityID').v.sum() / days
+    gp = set(meta.ReportingFacilityID)
+    # where each battery's gas ends up: share of its outflow reaching each gas plant
+    out = defaultdict(list)
+    for r in agg[(agg.ActivityID == 'DISP') & (agg.ProductID == 'GAS') & agg.FromToID.notna()].itertuples():
+        if r.FromToID != r.ReportingFacilityID and r.v > 0:
+            out[r.ReportingFacilityID].append((r.FromToID, r.v))
+    memo = {}
+
+    def reach(f, depth=0, seen=()):
+        if f in gp:
+            return {f: 1.0}
+        if f in memo:
+            return memo[f]
+        res = defaultdict(float)
+        o = out.get(f, [])
+        tot = sum(x for _, x in o)
+        if depth < 8 and f not in seen and tot > 0:
+            for t, x in o:
+                for k, v in reach(t, depth + 1, seen + (f,)).items():
+                    res[k] += x / tot * v
+        memo[f] = dict(res)
+        return memo[f]
+    supply, count = defaultdict(float), defaultdict(int)
+    for x in wells:
+        r = reach(bat.get(x['id'])) if bat.get(x['id']) else {}
+        if not r:
+            continue
+        main = max(r, key=r.get)
+        if r[main] >= 0.3:
+            x['plant'] = main
+            count[main] += 1
+        for k, v in r.items():
+            supply[k] += v * (x.get('now_gas') or 0)
+    find = ab_locator()
+    res = []
+    for m in meta.itertuples():
+        i = m.ReportingFacilityID
+        ll = find(m.ReportingFacilityLocation)
+        g = float(inlet.get(i, 0)) * MCF / 1e3
+        if not ll or not in_box(*ll) or g < 2:
+            continue
+        l = float(liq.get(i, 0)) * BBL
+        sub = str(m.ReportingFacilitySubTypeDesc or '').replace('GAS PLANT ', '').lower()
+        res.append({'id': i, 'prov': 'AB', 'name': nice(m.ReportingFacilityName), 'op': operator(m.OperatorName),
+                    'type': sub, 'loc': m.ReportingFacilityLocation, 'lon': ll[0], 'lat': ll[1],
+                    'inlet': round(g, 1), 'liq': round(l), 'cgr': round(l / g, 1) if g > 0 else None,
+                    'mty': round(supply.get(i, 0), 1), 'n': count.get(i, 0)})
+    log(f'  {len(res)} Alberta gas plants in the fairway, {sum(1 for x in wells if "plant" in x)} wells tied to a plant')
+    return res
+
+
+def bc_plants():
+    log('BC: gas plants')
+    fa = bc_read('drill_csv.zip', 'facilities.csv')
+    fa = fa[(fa['Fac Class Code'].str.strip().isin(['PL', 'NGL'])) & fa['Ops Term Date'].isna()]
+    fa['fid'] = fa['Fac Id Code'].str.strip()
+    fa = fa.rename(columns={'Fac Name': 'fname', 'Fac Class Code': 'fclass'})
+    r = bc_read('drill_csv.zip', 'f_receipt.csv')
+    r['fid'] = r['Fac Id Code'].str.strip()
+    r = r[r.fid.isin(fa.fid)]
+    per = sorted(r['Prod Period'].dropna().unique())[-12:]
+    r = r[r['Prod Period'].isin(per)]
+    days = sum(pd.Period(f'{p[:4]}-{p[4:6]}').days_in_month for p in per)
+    rec = r.assign(v=pd.to_numeric(r['Tot Gas Recpts Vol'], errors='coerce')).groupby('fid').v.sum() / days * MCF / 1e3
+    fo = bc_read('drill_csv.zip', 'f_operator.csv')
+    fo = fo[fo['Fac Oper Term Period'].isna()]
+    fop = dict(zip(fo['Fac Id Code'].str.strip(), fo['Oper Id'].str.strip()))
+    cl = bc_read('drill_csv.zip', 'clients.csv')
+    cname = dict(zip(cl['Client Id'].str.strip(), cl['Client Name'].str.strip()))
+    # locations from the surveyed surface points of BC wells, by legal subdivision or NTS unit
+    wl = bc_read('drill_csv.zip', 'wells.csv')
+    wl = wl.assign(lat=wl['Surf Nad83 Lat'].map(dms), lon=-wl['Surf Nad83 Long'].map(dms)).dropna(subset=['lat', 'lon'])
+    st = lambda d, cols: d[cols].fillna('').apply(lambda c: c.str.strip().str.lstrip('0')).agg('|'.join, axis=1)
+    keys = [['Surf Lsd', 'Surf Sect', 'Surf Twp', 'Surf Range'], ['Surf Sect', 'Surf Twp', 'Surf Range'],
+            ['Surf Qtr Unit', 'Surf Unit', 'Surf Block', 'Surf Map'], ['Surf Unit', 'Surf Block', 'Surf Map'], ['Surf Block', 'Surf Map']]
+    look = [wl.assign(k=st(wl, k)).groupby('k')[['lat', 'lon']].mean().to_dict('index') for k in keys]
+    fk = [st(fa, k) for k in keys]
+    res = []
+    for j, m in enumerate(fa.itertuples()):
+        ll = None
+        for lk, f in zip(look, fk):
+            k = f.iloc[j]
+            if all(k.split('|')) and k in lk:
+                ll = (round(lk[k]['lon'], 4), round(lk[k]['lat'], 4))
+                break
+        g = float(rec.get(m.fid, 0) or 0)
+        if not ll or not in_box(*ll) or g < 2:
+            continue
+        res.append({'id': 'BC' + m.fid, 'prov': 'BC', 'name': nice(m.fname), 'op': operator(cname.get(fop.get(m.fid), '')),
+                    'type': 'gas plant' if m.fclass.strip() == 'PL' else 'NGL plant', 'lon': ll[0], 'lat': ll[1], 'inlet': round(g, 1)})
+    log(f'  {len(res)} BC gas plants in the fairway, window {per[0]}-{per[-1]}')
+    return res, [f'{per[0][:4]}-{per[0][4:]}', f'{per[-1][:4]}-{per[-1][4:]}']
+
+
 def ab_recon():
     """Raw gas at all Alberta wells, by full calendar year, to reconcile with AER's published totals."""
     out = {}
@@ -531,10 +681,13 @@ def ab_recon():
 def main():
     ab, pid = ab_wells()
     w, fac, recent = ab_volumes(pid)
-    ab_tot, months = ab_metrics(ab, w, fac, recent)
+    ab_tot, months, bat = ab_metrics(ab, w, fac, recent)
+    plants = ab_plants(fac, recent, bat, ab)
     log('AB: benches')
     ab_benches(ab)
     bc, bc_tot, pts = bc_all()
+    bcp, bc_win = bc_plants()
+    plants += bcp
     log('BC: benches')
     bc_benches(bc, pts)
     out = []
@@ -556,7 +709,8 @@ def main():
     res = {
         'built': dt.date.today().isoformat(),
         'recon': ab_recon(),
-        'asof': {'ab': months[-1], 'bc': bc_tot['month'][-1], 'plant_window': [recent[0], recent[-1]]},
+        'asof': {'ab': months[-1], 'bc': bc_tot['month'][-1], 'plant_window': [recent[0], recent[-1]], 'bc_plant_window': bc_win},
+        'plants': plants,
         'totals': {'ab': ab_tot, 'bc': bc_tot},
         'benches': {'uMo': 'Upper Montney (AGS)', 'mMoA': 'Middle Montney A (AGS)', 'tbd': 'Montney turbidite (AGS)',
                     'mMoB': 'Middle Montney B (AGS)', 'lMo': 'Lower Montney (AGS)', 'BC_u': 'Upper third (BC tops)',
