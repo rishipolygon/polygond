@@ -1,4 +1,4 @@
-# Watchlist: the Canadian power and data-centre network
+# Watchlist: the Canadian power, data-centre and deal network
 
 What the people who shape this conversation in Canada track, and how each run
 checks it. Read by `routines/daily-research.md` step 1b (and so by every
@@ -48,7 +48,25 @@ run, and (c) web search on the person and the topic. Never scrape linkedin.com.
 | CER Canada's Energy Futures | cer-rec.gc.ca | Annual | 12 GW of Canadian data centre load by 2050 in the Higher scenario |
 | Gas turbine prices and slots, new-build $/kW vs plant deals | Company filings, Enverus | On news | Buy-versus-build gap |
 
-## 3. Our angle against theirs
+## 3. Deal flow
+
+Read on every daily-research run (step 1c) and logged in `research/deals.jsonl`
+per `research/deals.md`. These are where we hear about a deal first. The
+numbers always come from the press release or filing behind it.
+
+| Source | Read via | What to pull |
+|---|---|---|
+| BOE Report | RSS `https://boereport.com/feed/`; web search `site:boereport.com acquisition OR acquire OR sale OR disposition` for the window | Western Canadian asset and corporate deals, dispositions, tuck-ins, closings, strategic reviews. Also picks up Reuters wire copy on US deals |
+| Company newswires | Web search on Newswire.ca and GlobeNewswire for `acquisition` with `boe/d` in the window | The release itself: price, production, liquids weighting, 2P, net debt, the company's own per-boe metrics |
+| SEDAR+ and EDGAR | sedarplus.ca material change reports; EDGAR 8-K (keyless SEC tools in `autopilot/README.md`) | Material deals: final terms, financing, closing |
+| Investor decks | The buyer's investor relations page | Type curves, inventory, the buyer's stated metrics and strip assumptions |
+
+What we look for, as a buyer or seller would: the price per flowing boe/d and
+per 2P boe against other deals in the same play, adjusted for liquids
+weighting and the strip on the day; who is consolidating which play; and where
+asset values sit against new drilling.
+
+## 4. Our angle against theirs
 
 They argue policy and queues. We price the arbitrage: what Alberta gas is worth
 burned in an on-site turbine against pool price and against US hubs (a data
