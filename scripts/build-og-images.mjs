@@ -420,7 +420,13 @@ function artCoopGiant() {
   return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><rect x="730" y="350" width="50" height="70" fill="${INK}" fill-opacity="0.9"/><line x1="780" x2="870" y1="380" y2="380" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/><rect x="870" y="200" width="260" height="186" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="9 8"/>${cells}`
 }
 
+function artUnhedgedYear() {
+  const barrels = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => i === 0 ? `<rect x="${725 + i * 52}" y="350" width="36" height="70" fill="${INK}" fill-opacity="0.9"/>` : `<rect x="${725 + i * 52}" y="350" width="36" height="70" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/>`).join('')
+  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${barrels}<path d="M715 220 H860 V260 H1000 V290 H1135" fill="none" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/>`
+}
+
 const ART = {
+  'the-unhedged-year': artUnhedgedYear,
   'the-co-op-giant': artCoopGiant,
   'the-tenant-spread': artTenantSpread,
   'the-spare-hours': artSpareHours,

@@ -1,0 +1,54 @@
+[
+ {
+  "title": "Shale's hedge cover for 2027 is a fraction of this year's",
+  "subtitle": "Share of oil and gas output hedged, percent",
+  "source": "Bloomberg via Energy Connects, November 16, 2026 (Fitch, SM Energy); Oilprice.com via Fairs Online, November 25, 2026",
+  "note": "Different samples. Fitch median excludes producers with no hedges. The Oilprice.com sample covers US shale producers and gives 6% to 7% for 2027; the upper end is shown.",
+  "spec": {
+   "type": "hbar",
+   "data": [
+    { "label": "SM Energy, oil, as of June", "value": 54, "display": "54%" },
+    { "label": "Fitch median hedger, 2H 2026", "value": 54, "display": "54%" },
+    { "label": "Shale sample, Q3 2026", "value": 17, "display": "17%" },
+    { "label": "Shale sample, 2027", "value": 7, "display": "6 to 7%" }
+   ],
+   "highlight": 3
+  }
+ },
+ {
+  "title": "The margin over a new well has shrunk by two thirds since September",
+  "subtitle": "WTI crude, US dollars per barrel, against the $66 average price Dallas Fed respondents need to drill a new well",
+  "source": "Dallas Fed Energy Survey, Q1 and Q3 2026; Reuters settlements via MLQ, December 11, 2026",
+  "note": "Margin is our arithmetic: WTI minus $66. Survey-window WTI averaged $98.70 (September 16 to 24). Producers' own two-year expectation is $79.",
+  "spec": {
+   "type": "bar",
+   "unit": "",
+   "decimals": 2,
+   "data": [
+    { "label": "Sep survey", "value": 32.70, "display": "$32.70" },
+    { "label": "Dec 4 settle", "value": 17.15, "display": "$17.15" },
+    { "label": "Dec 11 settle", "value": 11.20, "display": "$11.20" },
+    { "label": "2-year view", "value": 13.00, "display": "$13.00" }
+   ],
+   "highlight": 2
+  }
+ },
+ {
+  "title": "US crude output is running about 360,000 b/d above last year",
+  "subtitle": "US field production of crude oil, weekly, thousand barrels per day, late October to early December",
+  "source": "EIA, Weekly Petroleum Status Report, weekly field production of crude oil, released December 9, 2026",
+  "note": "Weeks ending October 23 to December 4, 2026, against the matching weeks of 2025. EIA's weekly figures are modelled estimates and are revised.",
+  "spec": {
+   "type": "line",
+   "unit": "",
+   "decimals": 0,
+   "data": {
+    "x": ["Oct 23","Oct 30","Nov 6","Nov 13","Nov 20","Nov 27","Dec 4"],
+    "series": [
+     { "name": "2026", "highlight": true, "values": [13992,14003,14013,14032,14065,14088,14215] },
+     { "name": "2025", "values": [13644,13651,13862,13834,13814,13815,13853] }
+    ]
+   }
+  }
+ }
+]

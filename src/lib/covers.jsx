@@ -823,7 +823,21 @@ function CoopGiant() {
   )
 }
 
+// The unhedged year: a row of barrels on one ground line, only the first one solid (hedged), under a dashed price line stepping down.
+function UnhedgedYear() {
+  return (
+    <Frame>
+      <line x1="60" y1="360" x2="740" y2="360" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
+        <rect key={i} x={90 + i * 64} y="260" width="46" height="100" fill={i === 0 ? 'currentColor' : 'none'} fillOpacity={i === 0 ? 0.9 : undefined} stroke="currentColor" strokeOpacity={i === 0 ? undefined : 0.45} strokeWidth="1.8" />
+      ))}
+      <path d="M70 110 H300 V160 H520 V200 H730" fill="none" stroke="currentColor" strokeWidth="2.4" strokeDasharray="9 8" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-unhedged-year': UnhedgedYear,
   'the-co-op-giant': CoopGiant,
   'the-tenant-spread': TenantSpread,
   'the-spare-hours': SpareHours,
