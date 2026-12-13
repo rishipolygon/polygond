@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-12T17:47:52.212Z",
+ "generated": "2026-12-13T18:20:19.625Z",
  "readme": "Figures a brief may quote. Daily series: last is the latest close; live quotes are about 10 minutes delayed.",
  "live": {
   "wti": {
@@ -17,10 +17,10 @@
   "brent": {
    "name": "Brent crude oil futures (NYMEX)",
    "unit": "US$/bbl",
-   "price": 84.77,
+   "price": 83.04,
    "prevSettle": 90.18,
-   "change": -5.41,
-   "changePct": -6,
+   "change": -7.14,
+   "changePct": -7.92,
    "dayHigh": 88.04,
    "dayLow": 82.02,
    "time": "2026-12-11T21:55:00Z",
@@ -41,10 +41,10 @@
   "rb": {
    "name": "RBOB gasoline futures (NYMEX)",
    "unit": "US$/gal",
-   "price": 2.3563,
+   "price": 2.3574,
    "prevSettle": 2.4785,
-   "change": -0.1222,
-   "changePct": -4.93,
+   "change": -0.1211,
+   "changePct": -4.89,
    "dayHigh": 2.432,
    "dayLow": 2.3423,
    "time": "2026-12-11T21:55:00Z",
@@ -77,10 +77,10 @@
   "cad": {
    "name": "Canadian dollars per US dollar",
    "unit": "C$ per US$",
-   "price": 1.4382,
+   "price": 1.4374,
    "prevSettle": 1.4407,
-   "change": -0.0025,
-   "changePct": -0.17,
+   "change": -0.0033,
+   "changePct": -0.23,
    "dayHigh": 1.4413,
    "dayLow": 1.4326,
    "time": "2026-12-11T23:00:00Z",
@@ -102,9 +102,9 @@
    "name": "US dollar index (ICE)",
    "unit": "index",
    "price": 105.51,
-   "prevSettle": 105.67,
-   "change": -0.16,
-   "changePct": -0.15,
+   "prevSettle": 105.51,
+   "change": 0,
+   "changePct": 0,
    "dayHigh": 105.63,
    "dayLow": 104.95,
    "time": "2026-12-11T21:55:00Z",
@@ -724,7 +724,7 @@
    "changeWeek": 0.09,
    "monthAgo": 80.37,
    "changeMonth": 0.09,
-   "stale": true
+   "stale": false
   },
   "wcs_wti": {
    "label": "WCS minus WTI (monthly average)",
@@ -738,7 +738,7 @@
    "changeWeek": -4.67,
    "monthAgo": -16.94,
    "changeMonth": -4.67,
-   "stale": true
+   "stale": false
   },
   "ab_gas": {
    "label": "Alberta natural gas price, monthly (government)",
@@ -913,13 +913,13 @@
    "unit": "US$/bbl",
    "freq": "daily",
    "asOf": "2026-12-11",
-   "last": 84.77,
+   "last": 83.04,
    "prev": 90.18,
-   "change": -5.41,
+   "change": -7.14,
    "weekAgo": 91.63,
-   "changeWeek": -6.86,
+   "changeWeek": -8.59,
    "monthAgo": 92.76,
-   "changeMonth": -7.99,
+   "changeMonth": -9.72,
    "stale": false
   },
   "ng_f1": {
@@ -941,13 +941,13 @@
    "unit": "US$/gal",
    "freq": "daily",
    "asOf": "2026-12-11",
-   "last": 2.3563,
+   "last": 2.3574,
    "prev": 2.4785,
-   "change": -0.1222,
+   "change": -0.1211,
    "weekAgo": 2.4644,
-   "changeWeek": -0.1081,
+   "changeWeek": -0.107,
    "monthAgo": 2.6075,
-   "changeMonth": -0.2512,
+   "changeMonth": -0.2501,
    "stale": false
   },
   "ho_f1": {
@@ -969,13 +969,13 @@
    "unit": "US$/bbl",
    "freq": "daily",
    "asOf": "2026-12-11",
-   "last": 7.57,
+   "last": 5.84,
    "prev": 8.27,
-   "change": -0.7,
+   "change": -2.43,
    "weekAgo": 8.48,
-   "changeWeek": -0.91,
+   "changeWeek": -2.64,
    "monthAgo": 6.23,
-   "changeMonth": 1.34,
+   "changeMonth": -0.39,
    "stale": false
   },
   "crack_321f": {
@@ -983,13 +983,13 @@
    "unit": "US$/bbl",
    "freq": "daily",
    "asOf": "2026-12-11",
-   "last": 33.85,
+   "last": 33.88,
    "prev": 34.39,
-   "change": -0.54,
+   "change": -0.51,
    "weekAgo": 34.29,
-   "changeWeek": -0.44,
+   "changeWeek": -0.41,
    "monthAgo": 45.44,
-   "changeMonth": -11.59,
+   "changeMonth": -11.56,
    "stale": false
   },
   "dxy": {
@@ -2016,8 +2016,8 @@
     "weekOf": "2026-12-07",
     "open": 91.56,
     "high": 93.48,
-    "low": 83.74,
-    "close": 84.77,
+    "low": 82.02,
+    "close": 83.04,
     "days": 5,
     "lastDay": "2026-12-11"
    },
@@ -2190,7 +2190,7 @@
    "title": "WTI settle on Dec 18",
    "venue": "Kalshi",
    "closes": "2026-12-18T19:30:00Z",
-   "implied": 76.68,
+   "implied": 76.54,
    "rows": [
     {
      "label": "Above $68.00",
@@ -2198,15 +2198,15 @@
     },
     {
      "label": "Above $71.00",
-     "probabilityPct": 88.1
+     "probabilityPct": 88.9
     },
     {
      "label": "Above $74.00",
-     "probabilityPct": 73.3
+     "probabilityPct": 73.5
     },
     {
      "label": "Above $77.00",
-     "probabilityPct": 47
+     "probabilityPct": 45.3
     }
    ]
   },
@@ -2214,19 +2214,19 @@
    "title": "US gasoline (AAA) on Dec 30",
    "venue": "Kalshi",
    "closes": "2026-12-31T04:59:00Z",
-   "implied": 3.27,
+   "implied": 3.26,
    "rows": [
     {
      "label": "Above $3.20",
-     "probabilityPct": 80.5
+     "probabilityPct": 78.5
     },
     {
      "label": "Above $3.30",
-     "probabilityPct": 38
+     "probabilityPct": 33.5
     },
     {
      "label": "Above $3.40",
-     "probabilityPct": 11.5
+     "probabilityPct": 8.5
     }
    ]
   },
@@ -2242,7 +2242,7 @@
     },
     {
      "label": "Fed maintains rate",
-     "probabilityPct": 25.5
+     "probabilityPct": 24
     },
     {
      "label": "Hike >25bps",
@@ -2258,23 +2258,19 @@
    "title": "CPI month on month, 26DEC",
    "venue": "Kalshi",
    "closes": "2027-01-13T13:29:00Z",
-   "implied": -0.08,
+   "implied": -0.09,
    "rows": [
     {
      "label": "Above -0.2%",
-     "probabilityPct": 84
+     "probabilityPct": 83.5
     },
     {
      "label": "Above -0.1%",
-     "probabilityPct": 59
+     "probabilityPct": 55.5
     },
     {
      "label": "Above 0%",
-     "probabilityPct": 15.5
-    },
-    {
-     "label": "Above 0.1%",
-     "probabilityPct": 6.5
+     "probabilityPct": 13.5
     }
    ]
   },
@@ -2286,7 +2282,7 @@
    "rows": [
     {
      "label": "Yes",
-     "probabilityPct": 31.5
+     "probabilityPct": 28.5
     }
    ]
   },
@@ -2298,11 +2294,11 @@
    "rows": [
     {
      "label": "25 bps increase",
-     "probabilityPct": 73.5
+     "probabilityPct": 76.5
     },
     {
      "label": "No change",
-     "probabilityPct": 23.5
+     "probabilityPct": 21.5
     },
     {
      "label": "50+ bps increase",
@@ -2322,7 +2318,7 @@
    "rows": [
     {
      "label": "Yes",
-     "probabilityPct": 1.3
+     "probabilityPct": 1.4
     }
    ]
   },
@@ -2334,7 +2330,7 @@
    "rows": [
     {
      "label": "December 31, 2027",
-     "probabilityPct": 22
+     "probabilityPct": 21.5
     },
     {
      "label": "September 30, 2027",
@@ -2358,7 +2354,7 @@
    "rows": [
     {
      "label": "1.2m",
-     "probabilityPct": 37
+     "probabilityPct": 33.5
     },
     {
      "label": "1.3m",
@@ -2382,12 +2378,42 @@
    "rows": [
     {
      "label": "Yes",
-     "probabilityPct": 1.9
+     "probabilityPct": 2.2
     }
    ]
   }
  ],
  "news": [
+  {
+   "title": "Germany’s Renewable Energy Boom Enters a Critical New Phase",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/Germanys-Renewable-Energy-Boom-Enters-a-Critical-New-Phase.html",
+   "time": "2026-12-13T16:00:00.000Z"
+  },
+  {
+   "title": "Hawaiian Electric Gets Up To $3B DOE Infrastructure Loan",
+   "source": "Rigzone",
+   "url": "https://www.rigzone.com/news/hawaiian_electric_gets_up_to_3b_doe_infrastructure_loan-13-dec-2026-185294-article/?rss=true",
+   "time": "2026-12-13T11:00:00.000Z"
+  },
+  {
+   "title": "Airlines Face 18% Higher Fuel Spending as Cheap Hedges Expire",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/Airlines-Face-18-Higher-Fuel-Spending-as-Cheap-Hedges-Expire.html",
+   "time": "2026-12-13T00:00:00.000Z"
+  },
+  {
+   "title": "China and Europe Lead a Global Push for Electrification",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/China-and-Europe-Lead-a-Global-Push-for-Electrification.html",
+   "time": "2026-12-12T20:00:00.000Z"
+  },
+  {
+   "title": "64% of Britons Say New Data Centers Would Hurt the Environment",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/64-of-Britons-Say-New-Data-Centers-Would-Hurt-the-Environment.html",
+   "time": "2026-12-12T18:00:00.000Z"
+  },
   {
    "title": "Spain’s Shift to the Right Could Transform Its Energy Future",
    "source": "OilPrice.com",
@@ -2503,40 +2529,10 @@
    "time": "2026-12-11T17:49:43.000Z"
   },
   {
-   "title": "China Is Past Peak Oil Demand, Top Refiner Sinopec Says",
-   "source": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/China-Is-Past-Peak-Oil-Demand-Top-Refiner-Sinopec-Says.html",
-   "time": "2026-12-11T17:30:00.000Z"
-  },
-  {
    "title": "Natural Gas Bulls Battle for $4, but Will Winter Deliver?",
    "source": "Natural Gas Intelligence",
    "url": "https://naturalgasintel.com/news/natural-gas-bulls-battle-for-4-but-will-winter-deliver/",
    "time": "2026-12-11T17:15:28.000Z"
-  },
-  {
-   "title": "Inflation expected to ease as gas prices fall, but risks from oil shock persist",
-   "source": "BOE Report",
-   "url": "https://boereport.com/2026/12/11/inflation-expected-to-ease-as-gas-prices-fall-but-risks-from-oil-shock-persist/",
-   "time": "2026-12-11T17:11:07.000Z"
-  },
-  {
-   "title": "America’s Natural Gas Storage Cushion Masks Growing Regional Divide",
-   "source": "Natural Gas Intelligence",
-   "url": "https://naturalgasintel.com/news/americas-natural-gas-storage-cushion-masks-growing-regional-divide/",
-   "time": "2026-12-11T17:10:00.000Z"
-  },
-  {
-   "title": "Bearish Supply, El Niño Outlook Cloud 2027 Henry Hub Price Trajectory",
-   "source": "Natural Gas Intelligence",
-   "url": "https://naturalgasintel.com/news/bearish-supply-el-ni%C3%B1o-outlook-cloud-2027-henry-hub-price-trajectory/",
-   "time": "2026-12-11T17:03:00.000Z"
-  },
-  {
-   "title": "LNG Ships Gain an Edge as IMO Softens Net-Zero Framework",
-   "source": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/LNG-Ships-Gain-an-Edge-as-IMO-Softens-Net-Zero-Framework.html",
-   "time": "2026-12-11T17:00:00.000Z"
   }
  ]
 }
