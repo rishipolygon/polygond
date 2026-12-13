@@ -1,0 +1,55 @@
+[
+ {
+  "title": "Texas's audit removed 11 GW; its own survey finds 108 GW with no customer",
+  "subtitle": "Data centres seeking to connect to the ERCOT grid, gigawatts (GW) of requested grid demand, December 10, 2026",
+  "source": "ERCOT, Data Center State and Community Impact Report and Batch Zero Verification and Audit Report, December 10, 2026",
+  "note": "Survey covers 429 not-yet-energized facilities of 25 MW or more; customer split is Polygon arithmetic on ERCOT's 61% share. The audit figure covers Batch Zero large loads of 75 MW or more. Record peak is July 22, 2026.",
+  "spec": {
+   "type": "hbar",
+   "data": [
+    { "label": "Requested by 429 surveyed sites", "value": 177.4, "display": "177.4 GW" },
+    { "label": "No end-use customer", "value": 108.2, "display": "about 108 GW" },
+    { "label": "Customer for some or all", "value": 69.2, "display": "about 69 GW" },
+    { "label": "Disqualified by the audit", "value": 11.2, "display": "11.2 GW" },
+    { "label": "ERCOT record peak", "value": 91.1, "display": "91.1 GW" }
+   ],
+   "highlight": 1,
+   "labelWidth": 230
+  }
+ },
+ {
+  "title": "Apply a customer and today's draw rate, and 177 GW becomes about 30 to 37 GW",
+  "subtitle": "Texas data centre demand under successive filters, gigawatts (GW)",
+  "source": "ERCOT, Data Center State and Community Impact Report, December 10, 2026 (citing ERCOT Monthly Operational Overview, October 2026)",
+  "note": "Polygon arithmetic: 39% of requested demand has a customer for some or all capacity; loads ERCOT approved to energize have drawn 44% to 54% of approved capacity since December 2025. Bar shows the midpoint. An illustration, not a forecast.",
+  "spec": {
+   "type": "hbar",
+   "data": [
+    { "label": "Requested grid demand", "value": 177.4, "display": "177.4 GW" },
+    { "label": "Asked for by end of 2028", "value": 131, "display": "about 131 GW" },
+    { "label": "Has a customer", "value": 69.2, "display": "about 69 GW" },
+    { "label": "At today's 44 to 54% draw", "value": 33.9, "display": "30 to 37 GW" },
+    { "label": "ERCOT record peak", "value": 91.1, "display": "91.1 GW" }
+   ],
+   "highlight": 3,
+   "labelWidth": 230
+  }
+ },
+ {
+  "title": "PJM's utilities have already trimmed almost as much as the shortfall",
+  "subtitle": "PJM capacity figures for 2028/29 and beyond, gigawatts (GW) of capacity or load",
+  "source": "PJM 2028/2029 BRA Report, July 14, 2026; Utility Dive, November 3, 2026 (citing Jefferies and Charles River Associates)",
+  "note": "Shortfall is 6,831 MW UCAP below the reliability requirement. The 6.5 GW cut is near-term large-load forecast reductions filed by PPL Electric, FirstEnergy and AES Ohio, not yet adopted. 630 MW is a Jefferies estimate, not a PJM figure.",
+  "spec": {
+   "type": "hbar",
+   "data": [
+    { "label": "2028/29 auction shortfall", "value": 6.83, "display": "6.8 GW" },
+    { "label": "Utility large-load forecast cuts", "value": 6.5, "display": "6.5 GW" },
+    { "label": "Backstop, Jefferies low case", "value": 0.63, "display": "0.63 GW" },
+    { "label": "CRA shortfall estimate, 2030", "value": 11.5, "display": "11.5 GW" }
+   ],
+   "highlight": 1,
+   "labelWidth": 230
+  }
+ }
+]
