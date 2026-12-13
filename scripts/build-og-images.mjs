@@ -425,7 +425,13 @@ function artUnhedgedYear() {
   return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${barrels}<path d="M715 220 H860 V260 H1000 V290 H1135" fill="none" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/>`
 }
 
+function artFiftyMegawattLine() {
+  const small = [0, 1, 2, 3, 4].map((i) => `<rect x="${725 + i * 40}" y="380" width="28" height="40" fill="${INK}" fill-opacity="0.2"/>`).join('')
+  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${small}<rect x="940" y="200" width="110" height="220" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/><rect x="1065" y="320" width="50" height="100" fill="${INK}" fill-opacity="0.9"/><line x1="710" x2="1140" y1="368" y2="368" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/>`
+}
+
 const ART = {
+  'the-fifty-megawatt-line': artFiftyMegawattLine,
   'the-unhedged-year': artUnhedgedYear,
   'the-co-op-giant': artCoopGiant,
   'the-tenant-spread': artTenantSpread,

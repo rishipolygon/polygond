@@ -836,7 +836,23 @@ function UnhedgedYear() {
   )
 }
 
+// The fifty megawatt line: a dashed size line low over the ground; a row of small faded sites fits under it, one large outlined campus breaks through it, with a solid generation block beside it.
+function FiftyMegawattLine() {
+  return (
+    <Frame>
+      <line x1="60" y1="360" x2="740" y2="360" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <rect key={i} x={90 + i * 56} y="310" width="40" height="50" fill="currentColor" fillOpacity="0.2" />
+      ))}
+      <rect x="450" y="110" width="170" height="250" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.8" />
+      <rect x="640" y="250" width="60" height="110" fill="currentColor" fillOpacity="0.9" />
+      <line x1="60" y1="295" x2="740" y2="295" stroke="currentColor" strokeWidth="2.4" strokeDasharray="9 8" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-fifty-megawatt-line': FiftyMegawattLine,
   'the-unhedged-year': UnhedgedYear,
   'the-co-op-giant': CoopGiant,
   'the-tenant-spread': TenantSpread,

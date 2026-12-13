@@ -1,0 +1,51 @@
+[
+ {
+  "title": "In three grids, the data centre queue is now as large as the grid itself, or larger",
+  "subtitle": "Requested large-load capacity divided by each grid's peak demand, multiple (x)",
+  "source": "AESO November 2026 connection list via Politically Centered, November 17, 2026; KEPCO data via Hankyung and Chip Dispatch, December 13, 2026; Kyunghyang Shinmun, June 25, 2026; Reuters via Investing.com, December 3, 2026; i10x, December 4, 2026",
+  "note": "Alberta: 27,646 MW of data centre requests against a peak of about 11,500 MW. Korea: data centre demand in preliminary notices (61,788 MW is 60.4% of it, so about 102,300 MW in all) against the 97.1 GW record of August 2024. Sweden: 26,700 MW of queued new demand of all kinds, and 8,200 MW of data centres alone, against a peak of about 25,000 MW. Polygon Digital arithmetic.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 250,
+   "data": [
+    { "label": "Alberta, data centres", "value": 2.4, "display": "2.4x" },
+    { "label": "Sweden, all new large loads", "value": 1.07, "display": "1.07x" },
+    { "label": "Korea, data centre notices", "value": 1.05, "display": "1.05x" },
+    { "label": "Sweden, data centres only", "value": 0.33, "display": "0.33x" }
+   ],
+   "highlight": 0
+  }
+ },
+ {
+  "title": "Microsoft's stalled Busan site is two and a half times the size Korea waves through",
+  "subtitle": "Size of Microsoft's planned third Busan data centre against the size lines in each grid's new rules, megawatts (MW)",
+  "source": "Chip Dispatch citing Hankyung, December 13, 2026; Kyunghyang Shinmun, November 20, 2026; Svenska kraftnät, December 3, 2026; Alberta Data Centre Regulation via Politically Centered, November 17, 2026",
+  "note": "Korea's draft decree exempts AI data centres outside the capital region at 50 MW of contracted power or less. Sweden's pause covers offtake of 50 MW or more. Alberta's regulation applies to grid-connected data centres of 75 MW or more.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 250,
+   "data": [
+    { "label": "Microsoft Busan, third site", "value": 125, "display": "125 MW" },
+    { "label": "Alberta rule applies from", "value": 75, "display": "75 MW" },
+    { "label": "Sweden pause applies from", "value": 50, "display": "50 MW" },
+    { "label": "Korea exemption, up to", "value": 50, "display": "50 MW" }
+   ],
+   "highlight": 0
+  }
+ },
+ {
+  "title": "Korea's grid test is a location filter: most capital-region data centres failed it",
+  "subtitle": "Share of data centre applications passing the main power-system impact review, August 2024 to March 27, 2026, percent",
+  "source": "Gigawatt Asia, December 4, 2026, citing Money Today and climate ministry data obtained by lawmaker Lee Jung-heon",
+  "note": "58.3% of capital-region applications failed the main review; outside the capital region 26 of 29 passed. 522 of 736 first-stage applications were in the capital region.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 250,
+   "data": [
+    { "label": "Outside the capital region", "value": 89.7, "display": "89.7%" },
+    { "label": "Seoul capital region", "value": 41.7, "display": "41.7%" }
+   ],
+   "highlight": 1
+  }
+ }
+]
