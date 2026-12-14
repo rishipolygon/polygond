@@ -1,0 +1,54 @@
+[
+ {
+  "title": "OPEC sees 2027 oil demand about 3 million b/d above where the IEA and EIA do",
+  "subtitle": "World oil demand, change from each agency's own 2025 level, million barrels per day",
+  "source": "IEA Oil Market Report, December 11, 2026; EIA Short-Term Energy Outlook, December 8, 2026; OPEC Monthly Oil Market Report, December 14, 2026, via Edge Consultancy",
+  "note": "Cumulative change is our arithmetic on each agency's annual growth: IEA -2.7 then +2.2; EIA -2.3 then +1.9 (102.5 and 104.4 mb/d against 104.8); OPEC +0.12 then +2.55. The agencies define demand differently, so compare the changes, not the levels.",
+  "spec": {
+   "type": "line",
+   "decimals": 1,
+   "data": {
+    "x": ["2025", "2026", "2027"],
+    "series": [
+     { "name": "OPEC", "highlight": true, "values": [0, 0.12, 2.67] },
+     { "name": "EIA", "values": [0, -2.3, -0.4] },
+     { "name": "IEA", "values": [0, -2.7, -0.5] }
+    ]
+   }
+  }
+ },
+ {
+  "title": "Saudi Arabia's own count says it pumped 12% less in November and sold more",
+  "subtitle": "Saudi crude, thousand barrels per day, October and November 2026",
+  "source": "OPEC Monthly Oil Market Report, December 14, 2026, via Edge Consultancy and The Company Chronicle",
+  "note": "Direct communication is the figure Riyadh reports to OPEC; secondary sources are OPEC's average of outside estimates. The November gap between supply to market and production, about 234,000 b/d, is our arithmetic.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 270,
+   "data": [
+    { "label": "Own count, production, Oct", "value": 10563, "display": "10,563" },
+    { "label": "Own count, production, Nov", "value": 9300, "display": "9,300" },
+    { "label": "Own count, supply to market, Nov", "value": 9534, "display": "9,534" },
+    { "label": "Secondary sources, Nov", "value": 9502, "display": "9,502" }
+   ],
+   "highlight": 1
+  }
+ },
+ {
+  "title": "Middle East shut-ins almost doubled in November, after falling from a 10.9 million b/d peak",
+  "subtitle": "Middle East crude production shut in, million barrels per day, EIA estimate",
+  "source": "EIA Short-Term Energy Outlook, global oil markets, December 8, 2026",
+  "note": "EIA says shut-ins were essentially flat in December because tankers and ship-to-ship transfers limit exports through the Strait of Hormuz.",
+  "spec": {
+   "type": "bar",
+   "decimals": 1,
+   "unit": "",
+   "data": [
+    { "label": "May peak", "value": 10.9 },
+    { "label": "October", "value": 1.8 },
+    { "label": "November", "value": 3.2 }
+   ],
+   "highlight": 2
+  }
+ }
+]

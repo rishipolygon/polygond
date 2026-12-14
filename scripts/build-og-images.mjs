@@ -430,7 +430,12 @@ function artFiftyMegawattLine() {
   return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${small}<rect x="940" y="200" width="110" height="220" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/><rect x="1065" y="320" width="50" height="100" fill="${INK}" fill-opacity="0.9"/><line x1="710" x2="1140" y1="368" y2="368" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/>`
 }
 
+function artCountingGap() {
+  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><rect x="740" y="340" width="80" height="80" fill="${INK}" fill-opacity="0.2"/><rect x="860" y="350" width="80" height="70" fill="${INK}" fill-opacity="0.2"/><rect x="980" y="230" width="80" height="190" fill="${INK}" fill-opacity="0.9"/><line x1="720" x2="1080" y1="340" y2="340" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/><line x1="1090" x2="1090" y1="230" y2="340" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/>`
+}
+
 const ART = {
+  'the-counting-gap': artCountingGap,
   'the-fifty-megawatt-line': artFiftyMegawattLine,
   'the-unhedged-year': artUnhedgedYear,
   'the-co-op-giant': artCoopGiant,

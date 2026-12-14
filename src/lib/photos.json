@@ -124,5 +124,14 @@
     "alt": "An electrical substation in Tuntorp, Sweden",
     "focus": "50% 50%",
     "ratio": 1.5
+  },
+  "the-counting-gap": {
+    "source": "File:Oil Tanker in North Sea 3928.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Oil_Tanker_in_North_Sea_3928.jpg",
+    "author": "ImagePerson",
+    "license": "CC BY 4.0",
+    "alt": "An oil tanker passing an offshore wind farm in the North Sea",
+    "focus": "50% 50%",
+    "ratio": 1.5
   }
 }

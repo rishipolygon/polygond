@@ -851,7 +851,22 @@ function FiftyMegawattLine() {
   )
 }
 
+// The counting gap: three faded tally columns of barrels side by side, two short and level, one solid column standing far taller, with a dashed line marking the gap.
+function CountingGap() {
+  return (
+    <Frame>
+      <line x1="60" y1="360" x2="740" y2="360" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <rect x="150" y="250" width="110" height="110" fill="currentColor" fillOpacity="0.2" />
+      <rect x="330" y="262" width="110" height="98" fill="currentColor" fillOpacity="0.2" />
+      <rect x="510" y="110" width="110" height="250" fill="currentColor" fillOpacity="0.9" />
+      <line x1="120" y1="250" x2="660" y2="250" stroke="currentColor" strokeWidth="2.4" strokeDasharray="9 8" />
+      <line x1="660" y1="110" x2="660" y2="250" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.8" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-counting-gap': CountingGap,
   'the-fifty-megawatt-line': FiftyMegawattLine,
   'the-unhedged-year': UnhedgedYear,
   'the-co-op-giant': CoopGiant,
