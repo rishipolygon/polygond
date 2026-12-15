@@ -1,0 +1,49 @@
+[
+ {
+  "title": "ERCOT's study stops before Amazon's load is full size, and the reserve-margin cost nearly triples when it gets there",
+  "subtitle": "Reduction in ERCOT's planning reserve margin from the Comanche Peak arrangement, percentage points",
+  "source": "ERCOT reliability study, PUCT Docket 59399, October 13, 2026, via DataCenterFeed and MLQ.ai",
+  "note": "The study covers fall 2027 to winter 2030/2031, when the load ramps toward 1,200 MW; the largest effect in that window is 0.83 points. The fall 2031 figures are ERCOT approximations for net load and peak net load hours.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 280,
+   "decimals": 2,
+   "data": [
+    {
+     "label": "Fall 2027 to winter 2030/31, largest",
+     "value": 0.83
+    },
+    {
+     "label": "Fall 2031, net load hours",
+     "value": 2.29
+    },
+    {
+     "label": "Fall 2031, peak net load hours",
+     "value": 2.34
+    }
+   ],
+   "highlight": 2
+  }
+ },
+ {
+  "title": "Only 14 of 429 Texas data centre and crypto-mining sites expect to draw nothing from the grid in 2032",
+  "subtitle": "Data centre and crypto-mining sites in ERCOT's December 2026 survey, by expected net grid draw in 2032, number of sites",
+  "source": "ERCOT Data Center State and Community Impact Report, December 10, 2026, via Utility Dive",
+  "note": "415 is our arithmetic: 429 surveyed sites less the 14 that expect no net draw.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 280,
+   "data": [
+    {
+     "label": "Expect to draw from the grid",
+     "value": 415
+    },
+    {
+     "label": "Expect no net grid draw",
+     "value": 14
+    }
+   ],
+   "highlight": 1
+  }
+ }
+]

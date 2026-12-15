@@ -142,5 +142,14 @@
     "alt": "The roof of a data centre lined with cooling equipment",
     "focus": "50% 50%",
     "ratio": 1.333
+  },
+  "the-interruptible-reactor": {
+    "source": "File:Comanche Peak Nuclear Power Plant August 2017.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Comanche_Peak_Nuclear_Power_Plant_August_2017.jpg",
+    "author": "Michael Barera",
+    "license": "CC BY-SA 4.0",
+    "alt": "The two containment domes of the Comanche Peak nuclear plant in Somervell County, Texas",
+    "focus": "50% 50%",
+    "ratio": 1.5
   }
 }

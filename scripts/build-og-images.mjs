@@ -439,7 +439,12 @@ function artPoweredShell() {
   return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><rect x="730" y="330" width="70" height="90" fill="${INK}" fill-opacity="0.9"/><line x1="800" x2="880" y1="360" y2="360" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/><rect x="880" y="220" width="250" height="200" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/>${racks}`
 }
 
+function artInterruptibleReactor() {
+  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><path d="M730 420 V330 A45 45 0 0 1 820 330 V420" fill="${INK}" fill-opacity="0.2" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/><path d="M835 420 V330 A45 45 0 0 1 925 330 V420" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/><line x1="925" x2="975" y1="360" y2="360" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/><line x1="975" x2="1010" y1="360" y2="330" stroke="${INK}" stroke-width="2.4"/><line x1="1015" x2="1040" y1="360" y2="360" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/><rect x="1040" y="280" width="95" height="140" fill="${INK}" fill-opacity="0.9"/>`
+}
+
 const ART = {
+  'the-interruptible-reactor': artInterruptibleReactor,
   'the-powered-shell': artPoweredShell,
   'the-counting-gap': artCountingGap,
   'the-fifty-megawatt-line': artFiftyMegawattLine,

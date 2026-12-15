@@ -96,6 +96,12 @@
    "slug": "the-powered-shell",
    "pillar": "ai-infra",
    "signal": "Oracle's $110B funding bridge (customers supply $45B of hardware, prepay $40B) makes it a landlord of powered shells; capex $30.8B a quarter, RPO cut by the Commerce remote-access rule, under 35 days from power to revenue"
+  },
+  {
+   "date": "2026-12-15",
+   "slug": "the-interruptible-reactor",
+   "pillar": "power",
+   "signal": "PUCT approved Amazon's 1,200 MW behind Comanche Peak on condition of full curtailment within 30 minutes of an ERCOT emergency; co-location in Texas is now interruptible, and the reserve-margin cost rises to about 2.3 points at full load in 2031"
   }
  ]
 }

@@ -880,7 +880,23 @@ function PoweredShell() {
   )
 }
 
+// The interruptible reactor: two outlined reactor domes on the ground line feed one solid data centre block through a dashed line that is broken by an open switch.
+function InterruptibleReactor() {
+  return (
+    <Frame>
+      <line x1="60" y1="360" x2="740" y2="360" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <path d="M110 360 V250 A60 60 0 0 1 230 250 V360" fill="currentColor" fillOpacity="0.2" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.8" />
+      <path d="M250 360 V250 A60 60 0 0 1 370 250 V360" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.8" />
+      <line x1="370" y1="290" x2="450" y2="290" stroke="currentColor" strokeWidth="2.4" strokeDasharray="9 8" />
+      <line x1="450" y1="290" x2="500" y2="250" stroke="currentColor" strokeWidth="2.4" />
+      <line x1="510" y1="290" x2="560" y2="290" stroke="currentColor" strokeWidth="2.4" strokeDasharray="9 8" />
+      <rect x="560" y="200" width="150" height="160" fill="currentColor" fillOpacity="0.9" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-interruptible-reactor': InterruptibleReactor,
   'the-powered-shell': PoweredShell,
   'the-counting-gap': CountingGap,
   'the-fifty-megawatt-line': FiftyMegawattLine,
