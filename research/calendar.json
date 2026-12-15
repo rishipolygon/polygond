@@ -90,6 +90,12 @@
    "slug": "the-counting-gap",
    "pillar": "oil-gas",
    "signal": "OPEC (+0.12 mb/d) and the IEA (-2.7 mb/d) disagree by 2.8 mb/d on 2026 demand; the gap is about counting war-disrupted barrels, and the low count means OPEC+'s 1.8 mb/d higher 2027 call rests on demand that did not arrive"
+  },
+  {
+   "date": "2026-12-14",
+   "slug": "the-powered-shell",
+   "pillar": "ai-infra",
+   "signal": "Oracle's $110B funding bridge (customers supply $45B of hardware, prepay $40B) makes it a landlord of powered shells; capex $30.8B a quarter, RPO cut by the Commerce remote-access rule, under 35 days from power to revenue"
   }
  ]
 }

@@ -434,7 +434,13 @@ function artCountingGap() {
   return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><rect x="740" y="340" width="80" height="80" fill="${INK}" fill-opacity="0.2"/><rect x="860" y="350" width="80" height="70" fill="${INK}" fill-opacity="0.2"/><rect x="980" y="230" width="80" height="190" fill="${INK}" fill-opacity="0.9"/><line x1="720" x2="1080" y1="340" y2="340" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/><line x1="1090" x2="1090" y1="230" y2="340" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/>`
 }
 
+function artPoweredShell() {
+  const racks = [0, 1, 2, 3].map((i) => [0, 1].map((j) => `<rect x="${905 + i * 55}" y="${260 + j * 70}" width="38" height="48" fill="${INK}" fill-opacity="0.2"/>`).join('')).join('')
+  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><rect x="730" y="330" width="70" height="90" fill="${INK}" fill-opacity="0.9"/><line x1="800" x2="880" y1="360" y2="360" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/><rect x="880" y="220" width="250" height="200" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/>${racks}`
+}
+
 const ART = {
+  'the-powered-shell': artPoweredShell,
   'the-counting-gap': artCountingGap,
   'the-fifty-megawatt-line': artFiftyMegawattLine,
   'the-unhedged-year': artUnhedgedYear,

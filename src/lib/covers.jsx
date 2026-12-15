@@ -865,7 +865,23 @@ function CountingGap() {
   )
 }
 
+// The powered shell: an outlined building on the ground line holding a grid of faded chip racks it does not own, fed by one solid power block through a line.
+function PoweredShell() {
+  return (
+    <Frame>
+      <line x1="60" y1="360" x2="740" y2="360" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <rect x="100" y="250" width="90" height="110" fill="currentColor" fillOpacity="0.9" />
+      <line x1="190" y1="290" x2="300" y2="290" stroke="currentColor" strokeWidth="2.4" strokeDasharray="9 8" />
+      <rect x="300" y="130" width="400" height="230" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.8" />
+      {[0, 1, 2, 3, 4].map((i) => [0, 1].map((j) => (
+        <rect key={`${i}-${j}`} x={330 + i * 74} y={190 + j * 80} width="52" height="56" fill="currentColor" fillOpacity="0.2" />
+      )))}
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-powered-shell': PoweredShell,
   'the-counting-gap': CountingGap,
   'the-fifty-megawatt-line': FiftyMegawattLine,
   'the-unhedged-year': UnhedgedYear,

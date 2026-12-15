@@ -133,5 +133,14 @@
     "alt": "An oil tanker passing an offshore wind farm in the North Sea",
     "focus": "50% 50%",
     "ratio": 1.5
+  },
+  "the-powered-shell": {
+    "source": "File:Data center roof.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Data_center_roof.jpg",
+    "author": "Rsparks3",
+    "license": "CC0",
+    "alt": "The roof of a data centre lined with cooling equipment",
+    "focus": "50% 50%",
+    "ratio": 1.333
   }
 }

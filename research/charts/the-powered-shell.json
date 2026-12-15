@@ -1,0 +1,53 @@
+[
+ {
+  "title": "Oracle spent more on equipment and buildings in six months than in all of fiscal 2026",
+  "subtitle": "Oracle capital expenditures by fiscal quarter, billions of US dollars",
+  "source": "Oracle Q2 FY27 results, Form 8-K Exhibit 99.1, December 14, 2026",
+  "note": "Fiscal years end May 31; Q2 FY27 is the quarter to November 30, 2026. First-half FY27 capex was $59.3 billion against $55.7 billion for all of FY26.",
+  "spec": {
+   "type": "bar",
+   "decimals": 1,
+   "data": [
+    { "label": "Q1 FY26", "value": 8.5 },
+    { "label": "Q2 FY26", "value": 12.0 },
+    { "label": "Q3 FY26", "value": 18.6 },
+    { "label": "Q4 FY26", "value": 16.5 },
+    { "label": "Q1 FY27", "value": 28.5 },
+    { "label": "Q2 FY27", "value": 30.8 }
+   ],
+   "highlight": 5
+  }
+ },
+ {
+  "title": "When the customer brings the chips, Oracle's upfront bill for a gigawatt falls from $37 billion to $6 billion or less",
+  "subtitle": "Capital Oracle funds in the first two years of an illustrative 1 GW project, billions of US dollars",
+  "source": "Oracle Investor Day, October 28, 2026, CFO remarks (transcript via StockAnalysis)",
+  "note": "Oracle's own illustrative example. The vendor case assumes 70% five-year vendor financing. Oracle put revenue at about $16 billion a year per gigawatt once ramped, lower under bring your own hardware.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 260,
+   "data": [
+    { "label": "Oracle pays for everything", "value": 37, "display": "$37B" },
+    { "label": "70% vendor financing", "value": 18, "display": "$18B" },
+    { "label": "Customer brings its own chips", "value": 6, "display": "$6B or less" }
+   ],
+   "highlight": 2
+  }
+ },
+ {
+  "title": "The largest piece of Oracle's $110 billion funding bridge is hardware it will never buy",
+  "subtitle": "Upfront cash outlays Oracle expects to defer from Q2 FY27 to the second half of FY28, billions of US dollars",
+  "source": "Oracle Q2 FY27 results, Form 8-K Exhibit 99.1, and Q2 FY27 earnings call, December 14, 2026",
+  "note": "All three are contracted, per Oracle. Approximate figures as given by the company.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 260,
+   "data": [
+    { "label": "Customer-provided hardware", "value": 45, "display": "$45B" },
+    { "label": "Customer prepayments", "value": 40, "display": "$40B" },
+    { "label": "Vendor financing", "value": 25, "display": "$25B" }
+   ],
+   "highlight": 0
+  }
+ }
+]
