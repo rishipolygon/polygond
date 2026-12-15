@@ -443,7 +443,14 @@ function artInterruptibleReactor() {
   return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><path d="M730 420 V330 A45 45 0 0 1 820 330 V420" fill="${INK}" fill-opacity="0.2" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/><path d="M835 420 V330 A45 45 0 0 1 925 330 V420" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/><line x1="925" x2="975" y1="360" y2="360" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/><line x1="975" x2="1010" y1="360" y2="330" stroke="${INK}" stroke-width="2.4"/><line x1="1015" x2="1040" y1="360" y2="360" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/><rect x="1040" y="280" width="95" height="140" fill="${INK}" fill-opacity="0.9"/>`
 }
 
+function artEightDollarDiscount() {
+  const up = [6, 5, 0, 18, 100, 80, 52].map((h, i) => `<rect x="${725 + i * 40}" y="${330 - h}" width="26" height="${h}" fill="${INK}" fill-opacity="0.2"/>`).join('')
+  const down = [8, 10, 10, 26].map((h, i) => `<rect x="${1005 + i * 28}" y="330" width="18" height="${h}" fill="${INK}" fill-opacity="0.2"/>`).join('')
+  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${up}${down}<rect x="1115" y="330" width="24" height="42" fill="${INK}" fill-opacity="0.9"/><line x1="710" x2="1140" y1="330" y2="330" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/>`
+}
+
 const ART = {
+  'the-eight-dollar-discount': artEightDollarDiscount,
   'the-interruptible-reactor': artInterruptibleReactor,
   'the-powered-shell': artPoweredShell,
   'the-counting-gap': artCountingGap,

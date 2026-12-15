@@ -97,15 +97,19 @@ function line(spec, t, W, H, s) {
   const plotW = W - left - right
   const all = data.series.flatMap((se) => se.values.filter((v) => v != null))
   const minRaw = Math.min(...all)
-  const min = spec.zero === false ? minRaw - (Math.max(...all) - minRaw) * 0.1 : Math.min(0, minRaw)
-  const { max, step } = niceScale(Math.max(...all) - min)
-  const top_ = min + max
+  const min0 = spec.zero === false ? minRaw - (Math.max(...all) - minRaw) * 0.1 : Math.min(0, minRaw)
+  const { max, step } = niceScale(Math.max(...all) - min0)
+  // Below zero, snap the floor to a whole step so a tick lands on 0 and the
+  // premium/discount line is visible; charts at or above zero are unchanged.
+  const min = min0 < 0 && spec.zero !== false ? Math.floor(min0 / step) * step : min0
+  const top_ = min < min0 ? Math.ceil(Math.max(...all) / step) * step : min + max
   const n = data.x.length
   const X = (i) => left + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW)
   const Y = (v) => top + plotH - ((v - min) / (top_ - min)) * plotH
   let out = ''
   for (let v = min + step; v <= top_ + 1e-9; v += step) {
-    out += `<line x1="${left}" x2="${left + plotW}" y1="${Y(v)}" y2="${Y(v)}" stroke="${t.grid}" stroke-opacity="${t.gridOpacity}"/>`
+    const zeroLine = min < 0 && Math.abs(v) < 1e-9
+    out += `<line x1="${left}" x2="${left + plotW}" y1="${Y(v)}" y2="${Y(v)}" stroke="${zeroLine ? t.base : t.grid}" stroke-opacity="${zeroLine ? t.baseOpacity : t.gridOpacity}"/>`
     out += `<text x="${left + plotW + 8 * s}" y="${Y(v) + fs * 0.35}" font-family="${t.font}" font-size="${fs * 0.9}" fill="${t.muted}"${t.mutedOpacity < 1 ? ` fill-opacity="${t.mutedOpacity}"` : ''}>${esc(fmt(v, decimals))}</text>`
   }
   out += `<line x1="${left}" x2="${left + plotW}" y1="${top + plotH}" y2="${top + plotH}" stroke="${t.fg}" stroke-opacity="0.5"/>`

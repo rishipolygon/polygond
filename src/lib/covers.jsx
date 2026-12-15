@@ -895,7 +895,26 @@ function InterruptibleReactor() {
   )
 }
 
+// The eight-dollar discount: a level ground line with faded price bars that rise to a peak and fall away, the last solid bar hanging below the line, with a dashed benchmark line across.
+function EightDollarDiscount() {
+  const heights = [10, 8, 0, 30, 150, 120, 80]
+  return (
+    <Frame>
+      <line x1="60" y1="250" x2="740" y2="250" stroke="currentColor" strokeWidth="2.4" strokeDasharray="9 8" />
+      {heights.map((h, i) => (
+        <rect key={i} x={90 + i * 62} y={250 - h} width="40" height={h} fill="currentColor" fillOpacity="0.2" />
+      ))}
+      {[12, 16, 16, 40, 56].map((h, i) => (
+        <rect key={`d${i}`} x={524 + i * 28} y="250" width="20" height={h} fill="currentColor" fillOpacity="0.2" />
+      ))}
+      <rect x="664" y="250" width="40" height="64" fill="currentColor" fillOpacity="0.9" />
+      <line x1="60" y1="360" x2="740" y2="360" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-eight-dollar-discount': EightDollarDiscount,
   'the-interruptible-reactor': InterruptibleReactor,
   'the-powered-shell': PoweredShell,
   'the-counting-gap': CountingGap,

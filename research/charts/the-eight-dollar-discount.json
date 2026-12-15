@@ -1,0 +1,143 @@
+[
+ {
+  "title": "Asia took almost all of the cuts: Arab Light there is $8.60 below a year ago, while North America is $2.10 above",
+  "subtitle": "Arab Light official selling price differential, dollars per barrel, delivery months January 2026 to January 2027",
+  "source": "Argaam, monthly Saudi Aramco OSP announcements, December 4, 2025 to December 5, 2026",
+  "note": "Asia is priced against the Oman/Dubai average and North America against the Argus Sour Crude Index, so each line is the premium or discount to its own regional benchmark; below zero is a discount. Northwest Europe (against ICE Brent) moved from plus $0.05 to minus $1.15 over the same year. Year-on-year changes are our arithmetic.",
+  "spec": {
+   "type": "line",
+   "decimals": 2,
+   "data": {
+    "x": [
+     "Jan 26",
+     "Feb",
+     "Mar",
+     "Apr",
+     "May",
+     "Jun",
+     "Jul",
+     "Aug",
+     "Sep",
+     "Oct",
+     "Nov",
+     "Dec",
+     "Jan 27"
+    ],
+    "series": [
+     {
+      "name": "Asia",
+      "highlight": true,
+      "values": [
+       0.6,
+       0.3,
+       0.0,
+       2.5,
+       19.5,
+       15.5,
+       9.5,
+       -1.5,
+       -2.0,
+       -2.0,
+       -5.0,
+       -7.0,
+       -8.0
+      ]
+     },
+     {
+      "name": "N America",
+      "values": [
+       2.5,
+       2.2,
+       2.1,
+       4.6,
+       14.6,
+       14.6,
+       12.6,
+       4.6,
+       3.6,
+       4.6,
+       4.6,
+       4.6,
+       4.6
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "title": "The cuts are shrinking: $1 for January, against the $5 that buyers expected",
+  "subtitle": "Month-on-month cut in Arab Light's Asian differential, dollars per barrel, by delivery month",
+  "source": "Argaam, monthly Saudi Aramco OSP announcements; Bloomberg survey via Free Malaysia Today, December 5, 2026",
+  "note": "Cuts are our arithmetic on Argaam's published differentials (September and October were both minus $2.00, so October shows no cut). The expected figure is the median of a Bloomberg survey of traders and refiners.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 230,
+   "decimals": 2,
+   "data": [
+    {
+     "label": "August",
+     "value": 11.0,
+     "display": "11.00"
+    },
+    {
+     "label": "September",
+     "value": 0.5,
+     "display": "0.50"
+    },
+    {
+     "label": "October",
+     "value": 0,
+     "display": "0.00"
+    },
+    {
+     "label": "November",
+     "value": 3.0,
+     "display": "3.00"
+    },
+    {
+     "label": "December",
+     "value": 2.0,
+     "display": "2.00"
+    },
+    {
+     "label": "January, expected",
+     "value": 5.0,
+     "display": "5.00"
+    },
+    {
+     "label": "January, actual",
+     "value": 1.0,
+     "display": "1.00"
+    }
+   ],
+   "highlight": 6
+  }
+ },
+ {
+  "title": "Hormuz flows are falling again, so the discount is not chasing a flood of Gulf barrels",
+  "subtitle": "Crude flows through the Strait of Hormuz, million barrels per day",
+  "source": "Kpler via Reuters (Ron Bousso), December 14, 2026; IEA Oil Market Report, December 11, 2026",
+  "note": "December is month to date as of the Reuters column. The IEA puts November at 11.8 mb/d too.",
+  "spec": {
+   "type": "bar",
+   "decimals": 1,
+   "unit": "",
+   "data": [
+    {
+     "label": "Pre-war",
+     "value": 13.5
+    },
+    {
+     "label": "November",
+     "value": 11.8
+    },
+    {
+     "label": "December to date",
+     "value": 10.5
+    }
+   ],
+   "highlight": 2
+  }
+ }
+]

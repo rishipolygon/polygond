@@ -1,0 +1,132 @@
+---
+title: "The eight-dollar discount: Aramco's record discount to Asia is a market-share defence with a ceiling"
+date: 2026-12-15
+photo: File:An oil tanker, Cochin Oil Terminal.jpg
+photo_alt: An oil tanker at the Cochin oil terminal in southern India
+photo_focus: 50% 50%
+summary: Saudi Aramco priced January Arab Light for Asia at $8 a barrel below the Oman/Dubai benchmark, the deepest discount in Reuters records back to 2003. It looks like the start of a price war. We think it is something narrower: a cut a fifth the size buyers expected, aimed almost entirely at Asia, made while fewer Gulf barrels are getting out, which is Riyadh defending its Asian customers without yet choosing volume over price.
+tags: oil-gas, capital
+pillar: oil-gas
+---
+
+<p class="article-dek">On December 5 Saudi Aramco set its January official selling prices (OSPs), the monthly list price it charges term customers. Arab Light, its flagship grade, will sell to Asia at $8 a barrel below the average of the Oman and Dubai benchmarks, a $1 cut and the third in a row.<sup class="cite"><a href="#fn1">1</a></sup><sup class="cite"><a href="#fn4">4</a></sup> Reuters records say it is the lowest since at least 2003.<sup class="cite"><a href="#fn6">6</a></sup> Read alone, that headline says the Gulf has started a price war.</p>
+
+<p class="lead">Our thesis in one sentence: the record discount is Aramco following a weak Dubai market to defend its Asian customers, not starting a price war, and the real decision on Gulf volumes waits for OPEC+ in June 2027.</p>
+
+<div class="stat-band">
+<div class="stat"><span class="stat-v">-$8.00</span><span class="stat-l">Arab Light to Asia for January, against Oman/Dubai<sup class="cite"><a href="#fn1">1</a></sup><sup class="cite"><a href="#fn6">6</a></sup></span></div>
+<div class="stat"><span class="stat-v">$1 vs $5</span><span class="stat-l">January cut made, against the cut buyers expected<sup class="cite"><a href="#fn4">4</a></sup></span></div>
+<div class="stat"><span class="stat-v">10.5 mb/d</span><span class="stat-l">Hormuz crude flows in December so far, from 13.5 pre-war<sup class="cite"><a href="#fn6">6</a></sup></span></div>
+</div>
+
+## What happened, in order
+
+The background: the war that began when the US and Israel attacked Iran, about nine months before this price list, nearly closed the Strait of Hormuz, the route for as much as a fifth of the world's oil and gas.<sup class="cite"><a href="#fn4">4</a></sup> Gulf producers have spent the year getting barrels out around it, and Asian refiners have spent it buying elsewhere.
+
+A unit first. An OSP is quoted as a differential: dollars per barrel above or below a regional benchmark. For Asia the benchmark is the average of Oman and Dubai crude; for Northwest Europe it is ICE Brent; for North America it is the Argus Sour Crude Index (ASCI).<sup class="cite"><a href="#fn1">1</a></sup> A minus sign means Aramco is selling below the benchmark, not that oil is cheap: the IEA says Brent futures slipped below $90 in early December, and Reuters reports they fell below $85 on December 11.<sup class="cite"><a href="#fn7">7</a></sup><sup class="cite"><a href="#fn8">8</a></sup>
+
+- **January 2026:** Arab Light to Asia at a premium of $0.60.<sup class="cite"><a href="#fn3">3</a></sup>
+- **May 2026:** with the Strait of Hormuz nearly shut, a premium of $19.50 to Asia and $27.85 to Northwest Europe.<sup class="cite"><a href="#fn2">2</a></sup>
+- **August 2026:** the Asian premium flips to a $1.50 discount, a cut of $11 in one month (our arithmetic on Argaam's figures).<sup class="cite"><a href="#fn2">2</a></sup>
+- **November and December 2026:** discounts of $5 and then $7.<sup class="cite"><a href="#fn2">2</a></sup>
+- **December 5:** January set at minus $8. Northwest Europe and the Mediterranean also cut $1; North America unchanged at plus $4.60.<sup class="cite"><a href="#fn1">1</a></sup><sup class="cite"><a href="#fn4">4</a></sup>
+- **December 11:** with the market in surplus since October, the IEA's forecasts imply a 2027 surplus of about 2.5 million barrels a day (mb/d), Reuters reports, down from 3.8 mb/d a month earlier.<sup class="cite"><a href="#fn4">4</a></sup><sup class="cite"><a href="#fn8">8</a></sup>
+- **December 14:** Reuters columnist Ron Bousso reports that Hormuz flows have slipped to about 10.5 mb/d so far this month, from 11.8 mb/d in November.<sup class="cite"><a href="#fn6">6</a></sup>
+
+<figure class="fig">
+<p class="fig-title">Asia took almost all of the cuts: Arab Light there is $8.60 below a year ago, while North America is $2.10 above</p>
+<p class="fig-sub">Arab Light official selling price differential, dollars per barrel, delivery months January 2026 to January 2027</p>
+<svg viewBox="0 0 700 300" role="img" aria-label="Asia took almost all of the cuts: Arab Light there is $8.60 below a year ago, while North America is $2.10 above. Arab Light official selling price differential, dollars per barrel, delivery months January 2026 to January 2027" xmlns="http://www.w3.org/2000/svg"><line x1="4" x2="580" y1="186.66666666666669" y2="186.66666666666669" stroke="currentColor" stroke-opacity="0.32"/><text x="588" y="190.86666666666667" font-family="'IBM Plex Mono', monospace" font-size="10.8" fill="currentColor" fill-opacity="0.55">0.00</text><line x1="4" x2="580" y1="103.33333333333334" y2="103.33333333333334" stroke="currentColor" stroke-opacity="0.12"/><text x="588" y="107.53333333333335" font-family="'IBM Plex Mono', monospace" font-size="10.8" fill="currentColor" fill-opacity="0.55">10.00</text><line x1="4" x2="580" y1="20" y2="20" stroke="currentColor" stroke-opacity="0.12"/><text x="588" y="24.2" font-family="'IBM Plex Mono', monospace" font-size="10.8" fill="currentColor" fill-opacity="0.55">20.00</text><line x1="4" x2="580" y1="270" y2="270" stroke="currentColor" stroke-opacity="0.5"/><text x="4" y="292" text-anchor="start" font-family="'IBM Plex Mono', monospace" font-size="12" fill="currentColor" fill-opacity="0.55">Jan 26</text><text x="148" y="292" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12" fill="currentColor" fill-opacity="0.55">Apr</text><text x="292" y="292" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12" fill="currentColor" fill-opacity="0.55">Jul</text><text x="436" y="292" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12" fill="currentColor" fill-opacity="0.55">Oct</text><text x="580" y="292" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="12" fill="currentColor" fill-opacity="0.55">Jan 27</text><polyline points="4.0,165.8 52.0,168.3 100.0,169.2 148.0,148.3 196.0,65.0 244.0,65.0 292.0,81.7 340.0,148.3 388.0,156.7 436.0,148.3 484.0,148.3 532.0,148.3 580.0,148.3" fill="none" stroke="currentColor" stroke-opacity="0.64" stroke-width="2" stroke-linejoin="round"/><text x="590" y="138.33333333333334" text-anchor="end" font-family="'Manrope Variable', sans-serif" font-size="12" font-weight="600" fill="currentColor">N America 4.60</text><polyline points="4.0,181.7 52.0,184.2 100.0,186.7 148.0,165.8 196.0,24.2 244.0,57.5 292.0,107.5 340.0,199.2 388.0,203.3 436.0,203.3 484.0,228.3 532.0,245.0 580.0,253.3" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="580" cy="253.33333333333334" r="5" fill="currentColor"/><text x="590" y="243.33333333333334" text-anchor="end" font-family="'Manrope Variable', sans-serif" font-size="12" font-weight="600" fill="currentColor">Asia -8.00</text></svg>
+<p class="fig-note">Asia is priced against the Oman/Dubai average and North America against the Argus Sour Crude Index, so each line is the premium or discount to its own regional benchmark; below zero is a discount. Northwest Europe (against ICE Brent) moved from plus $0.05 to minus $1.15 over the same year. Year-on-year changes are our arithmetic.</p>
+<figcaption>Source: Argaam, monthly Saudi Aramco OSP announcements, December 4, 2025 to December 5, 2026</figcaption>
+</figure>
+
+## Is this a price war?
+
+A price war means selling more barrels at a lower price on purpose, to take share from a rival or to punish one. Three things in the January price list argue against that reading.
+
+The first is size. Bloomberg's survey of traders and refiners expected a $5 cut for January. Aramco cut $1.<sup class="cite"><a href="#fn4">4</a></sup> A seller trying to flood a market does not undershoot its customers' own expectations by $4 a barrel. Each month's cut has also been smaller than the one before: $3 for November, $2 for December, $1 for January (our arithmetic on Argaam's series).<sup class="cite"><a href="#fn2">2</a></sup>
+
+The second is geography. Asia's differential has fallen $8.60 since January 2026. Northwest Europe's has fallen $1.20. North America's has risen $2.10, to plus $4.60, unchanged for January (all our arithmetic).<sup class="cite"><a href="#fn1">1</a></sup><sup class="cite"><a href="#fn3">3</a></sup> A general war for volume would cut everywhere. This is a targeted move in the region where Aramco lost customers during the closure, and where its Gulf neighbours sell too: Bousso reports that Iraq and Kuwait have also cut.<sup class="cite"><a href="#fn6">6</a></sup>
+
+The third is the benchmark itself. An OSP is set against Dubai, and Dubai has weakened on its own. Bousso cites LSEG data showing the Dubai cash premium to swaps (what buyers pay for prompt physical Dubai cargoes over the paper price, a gauge of how tight the Gulf market is) below $1 a barrel in recent days, the lowest since August, from a record above $6 in March.<sup class="cite"><a href="#fn6">6</a></sup> When the benchmark's own structure collapses by more than $5, a $1 cut in the differential is Aramco following the market, not leading it. The record itself depends on the yardstick: as House of Saud notes, S&amp;P Global described the January price as a four-year low, while Reuters, using a longer series, calls it the lowest since 2003.<sup class="cite"><a href="#fn11">11</a></sup>
+
+<figure class="fig">
+<p class="fig-title">The cuts are shrinking: $1 for January, against the $5 that buyers expected</p>
+<p class="fig-sub">Month-on-month cut in Arab Light&#39;s Asian differential, dollars per barrel, by delivery month</p>
+<svg viewBox="0 0 700 378" role="img" aria-label="The cuts are shrinking: $1 for January, against the $5 that buyers expected. Month-on-month cut in Arab Light&#39;s Asian differential, dollars per barrel, by delivery month" xmlns="http://www.w3.org/2000/svg"><text x="216" y="31.55" text-anchor="end" font-family="'Manrope Variable', sans-serif" font-size="13" font-weight="600" fill="currentColor">August</text><rect x="230" y="11.879999999999999" width="334" height="30.240000000000002" fill="currentColor" fill-opacity="0.32"/><text x="574" y="31.55" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="500" fill="currentColor">11.00</text><text x="216" y="85.55" text-anchor="end" font-family="'Manrope Variable', sans-serif" font-size="13" font-weight="600" fill="currentColor">September</text><rect x="230" y="65.88" width="15.181818181818182" height="30.240000000000002" fill="currentColor" fill-opacity="0.32"/><text x="255.1818181818182" y="85.55" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="500" fill="currentColor">0.50</text><text x="216" y="139.55" text-anchor="end" font-family="'Manrope Variable', sans-serif" font-size="13" font-weight="600" fill="currentColor">October</text><rect x="230" y="119.88" width="2" height="30.240000000000002" fill="currentColor" fill-opacity="0.32"/><text x="242" y="139.55" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="500" fill="currentColor">0.00</text><text x="216" y="193.55" text-anchor="end" font-family="'Manrope Variable', sans-serif" font-size="13" font-weight="600" fill="currentColor">November</text><rect x="230" y="173.88" width="91.09090909090908" height="30.240000000000002" fill="currentColor" fill-opacity="0.32"/><text x="331.09090909090907" y="193.55" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="500" fill="currentColor">3.00</text><text x="216" y="247.55" text-anchor="end" font-family="'Manrope Variable', sans-serif" font-size="13" font-weight="600" fill="currentColor">December</text><rect x="230" y="227.88" width="60.72727272727273" height="30.240000000000002" fill="currentColor" fill-opacity="0.32"/><text x="300.72727272727275" y="247.55" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="500" fill="currentColor">2.00</text><text x="216" y="301.55" text-anchor="end" font-family="'Manrope Variable', sans-serif" font-size="13" font-weight="600" fill="currentColor">January, expected</text><rect x="230" y="281.88" width="151.8181818181818" height="30.240000000000002" fill="currentColor" fill-opacity="0.32"/><text x="391.8181818181818" y="301.55" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="500" fill="currentColor">5.00</text><text x="216" y="355.55" text-anchor="end" font-family="'Manrope Variable', sans-serif" font-size="13" font-weight="600" fill="currentColor">January, actual</text><rect x="230" y="335.88" width="30.363636363636363" height="30.240000000000002" fill="currentColor"/><text x="270.3636363636364" y="355.55" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="500" fill="currentColor">1.00</text></svg>
+<p class="fig-note">Cuts are our arithmetic on Argaam&#39;s published differentials (September and October were both minus $2.00, so October shows no cut). The expected figure is the median of a Bloomberg survey of traders and refiners.</p>
+<figcaption>Source: Argaam, monthly Saudi Aramco OSP announcements; Bloomberg survey via Free Malaysia Today, December 5, 2026</figcaption>
+</figure>
+
+## Then why cut at all?
+
+Because the Asian customer base is the asset, and it was rented out to others during the war. Bloomberg ties the cuts to slumping refining margins and to Gulf producers keeping barrels competitive in Asia as supply recovers, with Aramco selling through tenders, spot offers and ship-to-ship transfers for several months.<sup class="cite"><a href="#fn4">4</a></sup> The Nation, reporting the same price list, calls those commercial tools a first for Saudi Arabia.<sup class="cite"><a href="#fn10">10</a></sup>
+
+India shows what is at stake. House of Saud, citing Business Standard and Reuters, reports Saudi crude shipments to India of 785,000 barrels a day (b/d) in November, up from 611,000 b/d in October.<sup class="cite"><a href="#fn11">11</a></sup> A second piece from the same site cites Reuters reporting that Russian Urals for January delivery to India needs discounts of $4 to $6 a barrel below Dated Brent, up from $2 to $3.<sup class="cite"><a href="#fn9">9</a></sup> Russia is cutting its price to hold Indian buyers it won during the closure; Aramco is cutting to win them back.
+
+## Why the barrels are not there to flood the market
+
+The strongest evidence against a volume war is that the volume is not getting out. Kpler data cited by Reuters puts Hormuz crude flows at about 13.5 mb/d before the war, close to zero in March, 11.8 mb/d in November and about 10.5 mb/d so far in December.<sup class="cite"><a href="#fn6">6</a></sup> The IEA's December report has total Gulf exports down nearly 1 mb/d in November to 17.8 mb/d, 28% below pre-war, with bypass routes down 880,000 b/d to 6 mb/d.<sup class="cite"><a href="#fn7">7</a></sup>
+
+The IEA puts Saudi supply at 9.25 mb/d in November, 1.23 mb/d below its OPEC+ target, against sustainable capacity of 12.11 mb/d.<sup class="cite"><a href="#fn7">7</a></sup> Reuters reports the agency cut its Saudi supply estimate by 700,000 b/d in this report, the bulk of its 1.3 mb/d cut to 2027 world supply.<sup class="cite"><a href="#fn8">8</a></sup> Freight out of the Gulf is above $30 a barrel, ten times its level at the start of the year, and at least four tankers have been hit in December.<sup class="cite"><a href="#fn6">6</a></sup> A seller who cannot ship more barrels cannot start a war over volume. What Aramco can do is make sure the barrels it does ship land with buyers it wants to keep.
+
+<figure class="fig">
+<p class="fig-title">Hormuz flows are falling again, so the discount is not chasing a flood of Gulf barrels</p>
+<p class="fig-sub">Crude flows through the Strait of Hormuz, million barrels per day</p>
+<svg viewBox="0 0 700 300" role="img" aria-label="Hormuz flows are falling again, so the discount is not chasing a flood of Gulf barrels. Crude flows through the Strait of Hormuz, million barrels per day" xmlns="http://www.w3.org/2000/svg"><line x1="4" x2="696" y1="188.66666666666669" y2="188.66666666666669" stroke="currentColor" stroke-opacity="0.12"/><line x1="4" x2="696" y1="107.33333333333334" y2="107.33333333333334" stroke="currentColor" stroke-opacity="0.12"/><line x1="4" x2="696" y1="26" y2="26" stroke="currentColor" stroke-opacity="0.12"/><line x1="4" x2="696" y1="270" y2="270" stroke="currentColor" stroke-opacity="0.5"/><rect x="47.82666666666667" y="50.400000000000006" width="143.01333333333332" height="219.6" fill="currentColor" fill-opacity="0.32"/><text x="119.33333333333333" y="42.400000000000006" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12" fill="currentColor">13.5</text><text x="119.33333333333333" y="292" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12" fill="currentColor" fill-opacity="0.55">Pre-war</text><rect x="278.49333333333334" y="78.05333333333331" width="143.01333333333332" height="191.9466666666667" fill="currentColor" fill-opacity="0.32"/><text x="350" y="70.05333333333331" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12" fill="currentColor">11.8</text><text x="350" y="292" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12" fill="currentColor" fill-opacity="0.55">November</text><rect x="509.15999999999997" y="99.20000000000002" width="143.01333333333332" height="170.79999999999998" fill="currentColor"/><text x="580.6666666666666" y="91.20000000000002" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12" fill="currentColor">10.5</text><text x="580.6666666666666" y="292" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12" fill="currentColor" fill-opacity="0.55">December to date</text></svg>
+<p class="fig-note">December is month to date as of the Reuters column. The IEA puts November at 11.8 mb/d too.</p>
+<figcaption>Source: Kpler via Reuters (Ron Bousso), December 14, 2026; IEA Oil Market Report, December 11, 2026</figcaption>
+</figure>
+
+## What it means for 2027
+
+This matters because the cut is a preview of a decision that has not been made. At their November 29 meeting OPEC+ ministers kept production policy unchanged and pushed the decision on 2027 targets to June 2027, or earlier if markets require it, pending a capacity assessment expected by the end of March.<sup class="cite"><a href="#fn5">5</a></sup> Until then the OSP is the only lever Riyadh is pulling, and it is pulling it gently.
+
+The IEA's 2027 numbers say why it may have to pull harder. Supply rebounds 5.6 mb/d to 106.9 mb/d while demand rebounds 2.2 mb/d to 104.4 mb/d, still below 2025.<sup class="cite"><a href="#fn7">7</a></sup> Reuters reports that as a 2.5 mb/d surplus, about 2.4% of world demand, though the IEA also says refilling the stocks drawn in 2026 could take until 2028 and absorb much of it.<sup class="cite"><a href="#fn8">8</a></sup> We covered why that demand number is contested in <a href="/blog/the-counting-gap">The counting gap</a>, and what lower prices do to US shale cash flow in <a href="/blog/the-unhedged-year">The unhedged year</a>.
+
+Put together: if Hormuz reopens fully, Gulf barrels come back into a market the IEA already sees in surplus, and every Gulf seller will want the same Asian refiners. The January price list shows Aramco preparing for that fight, not yet fighting it.
+
+## What would change our view
+
+- **A bigger cut for February.** If Aramco cuts $3 or more for February while Hormuz flows are flat or falling, it is leading the market down, and our "ceiling" reading is wrong.
+- **Cuts outside Asia.** A meaningful cut to North America or Europe would turn a regional defence into a general bid for volume.
+- **Flows that rise with the discount.** If Hormuz flows climb back toward 13.5 mb/d and Aramco keeps cutting, that is the classic price war we argue has not started.
+- **An early OPEC+ move.** A ministerial decision on 2027 targets before June, especially one that raises Saudi output, would make the discount a policy and not a price list.
+
+## What to watch
+
+- **Late December 2026:** Kpler's full-month Hormuz figure for December, against the 10.5 mb/d month to date.<sup class="cite"><a href="#fn6">6</a></sup>
+- **Early January 2027:** Aramco's February OSPs. Its 2026 price lists came out between the 3rd and the 8th of the month.<sup class="cite"><a href="#fn2">2</a></sup>
+- **January 2027:** the IEA's next Oil Market Report, and whether the 2027 surplus shrinks again or Saudi supply is revised back up.<sup class="cite"><a href="#fn7">7</a></sup>
+- **End of March 2027:** the OPEC+ capacity assessment that sets the basis for 2027 quotas.<sup class="cite"><a href="#fn5">5</a></sup>
+- **June 2027:** the OPEC+ ministerial meeting on 2027 production targets.<sup class="cite"><a href="#fn5">5</a></sup>
+
+<div class="takeaways">
+<h3>The five things to remember</h3>
+<ol>
+<li><strong>Read the benchmark, not the headline.</strong> Dubai's own premium fell by more than $5 a barrel since March, so a minus $8 differential mostly tracks a weaker Gulf market.</li>
+<li><strong>Restraint, not a flood.</strong> Each cut since November has been smaller than the last: $3, $2, then $1.</li>
+<li><strong>Customers, not volume.</strong> The cuts target the Asian refiners that bought Russian and other crude during the closure; India's Saudi intake rose in November.</li>
+<li><strong>The constraint.</strong> Gulf exports are 28% below pre-war and Saudi supply is 1.23 mb/d under target, so there are no spare barrels to flood the market with yet.</li>
+<li><strong>The real test.</strong> The February price list in early January, and OPEC+ in June 2027, show whether this becomes a fight for volume.</li>
+</ol>
+</div>
+
+## References
+
+<ol class="refs">
+<li id="fn1"><span class="src">Argaam (citing a Saudi Aramco statement)</span>: Saudi Aramco sets Arab crude OSP for January 2027, December 5, 2026. <a href="https://www.argaam.com/en/article/articledetail/id/1958932" target="_blank" rel="noopener">argaam.com</a></li>
+<li id="fn2"><span class="src">Argaam (citing Saudi Aramco statements)</span>: monthly Arab crude OSP announcements for February to December 2026 deliveries, January 5 to November 5, 2026; May 2026 prices shown. <a href="https://www.argaam.com/en/article/articledetail/id/1893990" target="_blank" rel="noopener">argaam.com</a></li>
+<li id="fn3"><span class="src">Argaam (citing a Saudi Aramco statement)</span>: Saudi Aramco sets Arab crude OSP for January 2026, December 4, 2025. <a href="https://www.argaam.com/en/article/articledetail/id/1863854" target="_blank" rel="noopener">argaam.com</a></li>
+<li id="fn4"><span class="src">Bloomberg, via Free Malaysia Today</span>: Saudi Arabia cuts all oil prices to Asia for January 2027, December 5, 2026. <a href="https://www.freemalaysiatoday.com/category/business/2026/12/05/saudi-arabia-cuts-all-oil-prices-to-asia-for-january-2027" target="_blank" rel="noopener">freemalaysiatoday.com</a></li>
+<li id="fn5"><span class="src">All India Radio</span>: OPEC+ keeps oil production policy unchanged, defers decision on 2027 targets to June, November 30, 2026. <a href="https://newsonair.gov.in/opec-keeps-oil-production-policy-unchanged-defers-decision-on-2027-targets-to-june/" target="_blank" rel="noopener">newsonair.gov.in</a></li>
+<li id="fn6"><span class="src">Reuters (Ron Bousso column, citing Kpler, LSEG and UKMTO), via BOE Report</span>: Gulf oil exports stall as Iran expands tanker strike range, December 14, 2026. <a href="https://boereport.com/2026/12/14/gulf-oil-exports-stall-as-iran-expands-tanker-strike-range-bousso/" target="_blank" rel="noopener">boereport.com</a></li>
+<li id="fn7"><span class="src">International Energy Agency</span>: Oil Market Report, December 2026, published December 11, 2026. <a href="https://www.iea.org/reports/oil-market-report-december-2026" target="_blank" rel="noopener">iea.org</a></li>
+<li id="fn8"><span class="src">Reuters, via gCaptain</span>: World oil market to see smaller surplus in 2027, IEA says, December 11, 2026. <a href="https://gcaptain.com/world-oil-market-to-see-smaller-surplus-in-2027/" target="_blank" rel="noopener">gcaptain.com</a></li>
+<li id="fn9"><span class="src">House of Saud (citing Reuters)</span>: Aramco drops Asia oil price to deepest since 2003, December 8, 2026. <a href="https://houseofsaud.com/aramco-india-oil-discount-russia/" target="_blank" rel="noopener">houseofsaud.com</a></li>
+<li id="fn10"><span class="src">The Nation (Thailand)</span>: Saudi Arabia cuts prices for all crude oil grades exported to Asia, December 6, 2026. <a href="https://www.nationthailand.com/news/world/40074318" target="_blank" rel="noopener">nationthailand.com</a></li>
+<li id="fn11"><span class="src">House of Saud (citing Reuters, Bloomberg, Business Standard and S&amp;P Global)</span>: Aramco cuts oil price for Asia to lowest in over 20 years, December 6, 2026. <a href="https://houseofsaud.com/aramco-january-2027-osp-asia-cut/" target="_blank" rel="noopener">houseofsaud.com</a></li>
+</ol>
+
+<p class="disclaimer"><strong>Disclaimer.</strong> This note is research and commentary, not investment advice. The month-on-month cuts, the year-on-year regional changes and the $11 August cut are Polygon Digital's own arithmetic on Argaam's published differentials; Argaam's September and October 2026 articles both show minus $2.00 for Asia. The 2.5 mb/d 2027 surplus is Reuters' figure for the gap between the IEA's supply and demand forecasts. The India shipment and Urals discount figures are as reported by House of Saud from Reuters and Business Standard; we did not open those originals. Hormuz flows for December are month to date. Views are as of the publication date.</p>
