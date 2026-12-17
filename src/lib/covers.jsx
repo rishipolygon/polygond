@@ -931,7 +931,23 @@ function MothballLane() {
   )
 }
 
+// The cash megawatt: a stack of solid coins (cash) on the left balanced against a faded power-plant block with a stack on the right, joined by a ground line.
+function CashMegawatt() {
+  return (
+    <Frame>
+      <line x1="60" y1="320" x2="740" y2="320" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <rect key={i} x="150" y={290 - i * 30} width="150" height="22" rx="11" fill="currentColor" fillOpacity="0.9" />
+      ))}
+      <rect x="460" y="200" width="200" height="120" fill="currentColor" fillOpacity="0.18" />
+      <rect x="600" y="110" width="34" height="90" fill="currentColor" fillOpacity="0.18" />
+      <line x1="300" y1="230" x2="460" y2="230" stroke="currentColor" strokeWidth="2.4" strokeDasharray="9 8" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-cash-megawatt': CashMegawatt,
   'the-mothball-lane': MothballLane,
   'the-eight-dollar-discount': EightDollarDiscount,
   'the-interruptible-reactor': InterruptibleReactor,

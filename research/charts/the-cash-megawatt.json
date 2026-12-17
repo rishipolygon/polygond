@@ -1,0 +1,56 @@
+[
+ {
+  "title": "TVA's $1.5 million per MW charge matches its cheapest new gas plant, not its next one",
+  "subtitle": "Capacity commitment charge against TVA gas plant cost per MW of capacity, million US dollars per MW",
+  "source": "TVA Form 10-K for fiscal year ended September 30, 2026, filed November 13, 2026",
+  "note": "Plant cost per MW is our arithmetic: amount spent at September 30, 2026 plus TVA's stated remaining or maximum additional spend, divided by rated capacity. Cumberland combined cycle 1,450 MW ($2.0 billion plus $92 million); Kingston combined cycle and aeroderivative 1,500 MW ($2.4 billion plus $432 million); Lagoon Creek four combustion turbines 350 MW ($98 million plus up to $572 million); 1,550 MW approved August 2026 for 2032 ($463 million of long-lead equipment plus up to $3.1 billion).",
+  "spec": {
+   "type": "hbar",
+   "decimals": 2,
+   "highlight": 0,
+   "data": [
+    {"label": "TVA charge per MW", "value": 1.5, "display": "$1.50M"},
+    {"label": "Cumberland (2026)", "value": 1.443, "display": "$1.44M"},
+    {"label": "Kingston (2028)", "value": 1.888, "display": "$1.89M"},
+    {"label": "Lagoon Creek CTs", "value": 1.914, "display": "$1.91M"},
+    {"label": "New 1,550 MW (2032)", "value": 2.299, "display": "$2.30M"}
+   ]
+  }
+ },
+ {
+  "title": "One data centre contract is worth almost a year of TVA's planned capacity spending",
+  "subtitle": "TVA capacity expansion capital expenditure by fiscal year, billion US dollars, against the first capacity commitment contract",
+  "source": "TVA Form 10-K for fiscal year ended September 30, 2026, filed November 13, 2026",
+  "note": "Fiscal 2026 is actual, 2027 to 2031 are TVA estimates of currently planned spending. The $1.7 billion contract is paid as $31 million on signing and 59 further installments, so it is spread over several years, not one; the comparison is of size, not timing.",
+  "spec": {
+   "type": "hbar",
+   "decimals": 2,
+   "highlight": 0,
+   "data": [
+    {"label": "One CCC contract", "value": 1.7, "display": "$1.70B"},
+    {"label": "FY2026 actual", "value": 2.107, "display": "$2.11B"},
+    {"label": "FY2027", "value": 1.817, "display": "$1.82B"},
+    {"label": "FY2028", "value": 2.445, "display": "$2.45B"},
+    {"label": "FY2029", "value": 2.253, "display": "$2.25B"},
+    {"label": "FY2030", "value": 1.972, "display": "$1.97B"},
+    {"label": "FY2031", "value": 1.727, "display": "$1.73B"}
+   ]
+  }
+ },
+ {
+  "title": "TVA has $9.3 billion of room under its bond cap, about two years of planned capital spending",
+  "subtitle": "TVA bonds outstanding at September 30 against the TVA Act limit, billion US dollars",
+  "source": "TVA Form 10-K for fiscal year ended September 30, 2026, filed November 13, 2026",
+  "note": "Bonds outstanding exclude unamortized discounts, premiums and net foreign exchange gains. Headroom and the two-year comparison (fiscal 2027 and 2028 total capital expenditure of $4.2 billion and $4.7 billion) are our arithmetic. Lease financings and other arrangements are not subject to the limit.",
+  "spec": {
+   "type": "hbar",
+   "decimals": 1,
+   "highlight": 2,
+   "data": [
+    {"label": "2025 outstanding", "value": 22.1, "display": "$22.1B"},
+    {"label": "2026 outstanding", "value": 20.7, "display": "$20.7B"},
+    {"label": "TVA Act limit", "value": 30.0, "display": "$30.0B"}
+   ]
+  }
+ }
+]

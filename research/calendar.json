@@ -114,6 +114,12 @@
    "slug": "the-mothball-lane",
    "pillar": "power",
    "signal": "AESO set BYOG1 bridging at 0 MW (from 1,600 MW drafted), cut the large data centre threshold to 20 MW from 75 MW (1,400+ MW clustered below 75) and capped data centre load tethered to mothballed or underutilized units at 1,250 MW; with Q3 spot at $36/MWh, idle steam units (TransAlta's 951 MW mothballs) become the fastest route to a connection"
+  },
+  {
+   "date": "2026-12-17",
+   "slug": "the-cash-megawatt",
+   "pillar": "capital",
+   "signal": "TVA's first Capacity Commitment Charge contract ($1.7B, about $1.5M per MW above 5 MW, $31M plus 59 installments) collects in cash the same $1.5M/MW Dominion only holds as collateral; with bonds at $20.7B under a $30.0B cap, data centres prepay gas capacity priced near Cumberland's $1.44M/MW, below the 2032 plant's ~$2.30M/MW"
   }
  ]
 }

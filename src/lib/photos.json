@@ -169,5 +169,14 @@
     "alt": "The Sundance power station on the shore of Lake Wabamun, west of Edmonton",
     "focus": "50% 50%",
     "ratio": 1.778
+  },
+  "the-cash-megawatt": {
+    "source": "File:Kingston Fossil Plant (Tennessee Valley Authority).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Kingston_Fossil_Plant_(Tennessee_Valley_Authority).jpg",
+    "author": "Quintin Soloviev",
+    "license": "CC BY 4.0",
+    "alt": "The Kingston Fossil Plant on the Clinch River in Tennessee, where TVA is building a gas plant",
+    "focus": "50% 50%",
+    "ratio": 1.499
   }
 }

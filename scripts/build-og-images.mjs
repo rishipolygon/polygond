@@ -454,7 +454,13 @@ function artMothballLane() {
   return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${plants}<line x1="960" x2="1020" y1="370" y2="370" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/><rect x="1020" y="300" width="115" height="120" fill="${INK}" fill-opacity="0.9"/>`
 }
 
+function artCashMegawatt() {
+  const coins = [0, 1, 2, 3, 4].map((i) => `<rect x="740" y="${370 - i * 26}" width="120" height="18" rx="9" fill="${INK}" fill-opacity="0.9"/>`).join('')
+  return `<line x1="710" x2="1140" y1="392" y2="392" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${coins}<rect x="960" y="300" width="160" height="92" fill="${INK}" fill-opacity="0.18"/><rect x="1072" y="230" width="28" height="70" fill="${INK}" fill-opacity="0.18"/><line x1="860" x2="960" y1="330" y2="330" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/>`
+}
+
 const ART = {
+  'the-cash-megawatt': artCashMegawatt,
   'the-mothball-lane': artMothballLane,
   'the-eight-dollar-discount': artEightDollarDiscount,
   'the-interruptible-reactor': artInterruptibleReactor,
