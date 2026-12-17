@@ -1,74 +1,74 @@
 {
- "generated": "2026-12-16T20:18:03.428Z",
+ "generated": "2026-12-17T12:55:44.468Z",
  "readme": "Figures a brief may quote. Daily series: last is the latest close; live quotes are about 10 minutes delayed.",
  "live": {
   "wti": {
    "name": "WTI crude oil futures (NYMEX)",
    "unit": "US$/bbl",
-   "price": 78.8,
-   "prevSettle": 76.08,
-   "change": 2.72,
-   "changePct": 3.58,
-   "dayHigh": 78.85,
-   "dayLow": 76.07,
-   "time": "2026-12-16T20:05:00Z",
+   "price": 79.86,
+   "prevSettle": 78.34,
+   "change": 1.52,
+   "changePct": 1.94,
+   "dayHigh": 80.12,
+   "dayLow": 78.98,
+   "time": "2026-12-17T12:40:00Z",
    "stale": false
   },
   "brent": {
    "name": "Brent crude oil futures (NYMEX)",
    "unit": "US$/bbl",
-   "price": 85.01,
-   "prevSettle": 83.17,
-   "change": 1.84,
-   "changePct": 2.21,
-   "dayHigh": 85.02,
-   "dayLow": 81.9,
-   "time": "2026-12-16T20:05:00Z",
+   "price": 86.57,
+   "prevSettle": 86.18,
+   "change": 0.39,
+   "changePct": 0.45,
+   "dayHigh": 86.7,
+   "dayLow": 85.58,
+   "time": "2026-12-17T12:40:00Z",
    "stale": false
   },
   "ng": {
    "name": "Henry Hub natural gas futures (NYMEX)",
    "unit": "US$/MMBtu",
-   "price": 3.922,
-   "prevSettle": 3.852,
-   "change": 0.07,
-   "changePct": 1.82,
-   "dayHigh": 4.032,
-   "dayLow": 3.87,
-   "time": "2026-12-16T20:05:00Z",
+   "price": 3.765,
+   "prevSettle": 3.897,
+   "change": -0.132,
+   "changePct": -3.39,
+   "dayHigh": 3.94,
+   "dayLow": 3.743,
+   "time": "2026-12-17T12:40:00Z",
    "stale": false
   },
   "rb": {
    "name": "RBOB gasoline futures (NYMEX)",
    "unit": "US$/gal",
-   "price": 2.4166,
-   "prevSettle": 2.3107,
-   "change": 0.1059,
-   "changePct": 4.58,
-   "dayHigh": 2.4194,
-   "dayLow": 2.3241,
-   "time": "2026-12-16T20:05:00Z",
+   "price": 2.4487,
+   "prevSettle": 2.4068,
+   "change": 0.0419,
+   "changePct": 1.74,
+   "dayHigh": 2.4561,
+   "dayLow": 2.4303,
+   "time": "2026-12-17T12:40:00Z",
    "stale": false
   },
   "ho": {
    "name": "ULSD diesel futures (NYMEX)",
    "unit": "US$/gal",
-   "price": 3.2542,
-   "prevSettle": 3.1343,
-   "change": 0.1199,
-   "changePct": 3.83,
-   "dayHigh": 3.2571,
-   "dayLow": 3.0816,
-   "time": "2026-12-16T20:05:00Z",
+   "price": 3.3344,
+   "prevSettle": 3.2417,
+   "change": 0.0927,
+   "changePct": 2.86,
+   "dayHigh": 3.3472,
+   "dayLow": 3.2694,
+   "time": "2026-12-17T12:40:00Z",
    "stale": false
   },
   "ttf": {
    "name": "Dutch TTF natural gas futures (ICE Endex)",
    "unit": "€/MWh",
-   "price": 66.96,
-   "prevSettle": 71.68,
-   "change": -4.72,
-   "changePct": -6.58,
+   "price": 66.97,
+   "prevSettle": 67,
+   "change": -0.04,
+   "changePct": -0.05,
    "dayHigh": 68.33,
    "dayLow": 66.76,
    "time": "2026-12-16T15:30:00Z",
@@ -77,37 +77,37 @@
   "cad": {
    "name": "Canadian dollars per US dollar",
    "unit": "C$ per US$",
-   "price": 1.4476,
-   "prevSettle": 1.4427,
-   "change": 0.005,
-   "changePct": 0.34,
-   "dayHigh": 1.4492,
-   "dayLow": 1.4413,
-   "time": "2026-12-16T20:15:00Z",
+   "price": 1.4444,
+   "prevSettle": 1.4424,
+   "change": 0.002,
+   "changePct": 0.14,
+   "dayHigh": 1.4482,
+   "dayLow": 1.4434,
+   "time": "2026-12-17T12:50:00Z",
    "stale": false
   },
   "eur": {
    "name": "US dollars per euro",
    "unit": "US$ per €",
-   "price": 1.0669,
-   "prevSettle": 1.0743,
-   "change": -0.0074,
-   "changePct": -0.69,
-   "dayHigh": 1.0765,
-   "dayLow": 1.0666,
-   "time": "2026-12-16T20:15:00Z",
+   "price": 1.0714,
+   "prevSettle": 1.076,
+   "change": -0.0046,
+   "changePct": -0.43,
+   "dayHigh": 1.0715,
+   "dayLow": 1.067,
+   "time": "2026-12-17T12:50:00Z",
    "stale": false
   },
   "dxy": {
    "name": "US dollar index (ICE)",
    "unit": "index",
-   "price": 106.6,
-   "prevSettle": 105.72,
-   "change": 0.88,
-   "changePct": 0.84,
-   "dayHigh": 106.65,
-   "dayLow": 105.86,
-   "time": "2026-12-16T20:05:00Z",
+   "price": 106.26,
+   "prevSettle": 106.62,
+   "change": -0.36,
+   "changePct": -0.33,
+   "dayHigh": 106.53,
+   "dayLow": 106.18,
+   "time": "2026-12-17T12:40:00Z",
    "stale": false
   },
   "us10y": {
@@ -161,193 +161,193 @@
   "gold": {
    "name": "Gold futures (COMEX)",
    "unit": "US$/oz",
-   "price": 3669.7,
-   "prevSettle": 3738.1,
-   "change": -68.4,
-   "changePct": -1.83,
-   "dayHigh": 3714.2,
-   "dayLow": 3632.7,
-   "time": "2026-12-16T20:05:00Z",
+   "price": 3700.8,
+   "prevSettle": 3638.8,
+   "change": 62,
+   "changePct": 1.7,
+   "dayHigh": 3708.9,
+   "dayLow": 3689.4,
+   "time": "2026-12-17T12:40:00Z",
    "stale": false
   },
   "spx": {
    "name": "S&P 500 E-mini futures (CME)",
    "unit": "index",
-   "price": 7050.25,
-   "prevSettle": 6899,
-   "change": 151.25,
-   "changePct": 2.19,
-   "dayHigh": 7058.5,
-   "dayLow": 6948.75,
-   "time": "2026-12-16T20:05:00Z",
+   "price": 7124.5,
+   "prevSettle": 6972.25,
+   "change": 152.25,
+   "changePct": 2.18,
+   "dayHigh": 7129.5,
+   "dayLow": 7065,
+   "time": "2026-12-17T12:40:00Z",
    "stale": false
   },
   "vix": {
    "name": "Cboe volatility index",
    "unit": "index",
-   "price": 23.32,
-   "prevSettle": 25.4,
-   "change": -2.08,
-   "changePct": -8.19,
-   "dayHigh": 25.36,
-   "dayLow": 23.29,
-   "time": "2026-12-16T20:00:00Z",
+   "price": 21.99,
+   "prevSettle": 23.77,
+   "change": -1.78,
+   "changePct": -7.49,
+   "dayHigh": 22.76,
+   "dayLow": 21.84,
+   "time": "2026-12-17T12:35:00Z",
    "stale": false
   },
   "xeg": {
    "name": "iShares S&P/TSX Capped Energy ETF",
    "unit": "C$",
-   "price": 26,
+   "price": 25.94,
    "prevSettle": 25.87,
-   "change": 0.13,
-   "changePct": 0.5,
+   "change": 0.07,
+   "changePct": 0.27,
    "dayHigh": 26.1,
    "dayLow": 25.76,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "cnq": {
    "name": "Canadian Natural Resources",
    "unit": "C$",
-   "price": 61.92,
+   "price": 61.96,
    "prevSettle": 61.24,
-   "change": 0.68,
-   "changePct": 1.11,
+   "change": 0.72,
+   "changePct": 1.18,
    "dayHigh": 62.07,
    "dayLow": 61.22,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "su": {
    "name": "Suncor Energy",
    "unit": "C$",
-   "price": 90.99,
+   "price": 90.74,
    "prevSettle": 91.02,
-   "change": -0.03,
-   "changePct": -0.03,
+   "change": -0.28,
+   "changePct": -0.31,
    "dayHigh": 91.55,
    "dayLow": 89.95,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "cve": {
    "name": "Cenovus Energy",
    "unit": "C$",
-   "price": 35.99,
+   "price": 35.8,
    "prevSettle": 35.66,
-   "change": 0.33,
-   "changePct": 0.93,
+   "change": 0.14,
+   "changePct": 0.39,
    "dayHigh": 36.31,
    "dayLow": 35.6,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "imo": {
    "name": "Imperial Oil",
    "unit": "C$",
-   "price": 156.02,
+   "price": 156.35,
    "prevSettle": 157.51,
-   "change": -1.49,
-   "changePct": -0.95,
+   "change": -1.16,
+   "changePct": -0.74,
    "dayHigh": 159,
    "dayLow": 154.88,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "scr": {
    "name": "Strathcona Resources",
    "unit": "C$",
-   "price": 32.91,
+   "price": 32.9,
    "prevSettle": 32.82,
-   "change": 0.09,
-   "changePct": 0.27,
+   "change": 0.08,
+   "changePct": 0.24,
    "dayHigh": 33.1,
    "dayLow": 32.27,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "tou": {
    "name": "Tourmaline Oil",
    "unit": "C$",
-   "price": 59.69,
+   "price": 59.47,
    "prevSettle": 59.8,
-   "change": -0.11,
-   "changePct": -0.18,
+   "change": -0.33,
+   "changePct": -0.55,
    "dayHigh": 60.4,
    "dayLow": 59.37,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "wcp": {
    "name": "Whitecap Resources",
    "unit": "C$",
-   "price": 15.76,
+   "price": 15.74,
    "prevSettle": 15.52,
-   "change": 0.24,
-   "changePct": 1.55,
-   "dayHigh": 15.76,
+   "change": 0.22,
+   "changePct": 1.42,
+   "dayHigh": 15.77,
    "dayLow": 15.4,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "bte": {
    "name": "Baytex Energy",
    "unit": "C$",
-   "price": 5.32,
+   "price": 5.3,
    "prevSettle": 5.26,
-   "change": 0.06,
-   "changePct": 1.14,
-   "dayHigh": 5.32,
+   "change": 0.04,
+   "changePct": 0.76,
+   "dayHigh": 5.33,
    "dayLow": 5.14,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "vet": {
    "name": "Vermilion Energy",
    "unit": "C$",
-   "price": 13.92,
+   "price": 13.9,
    "prevSettle": 13.67,
-   "change": 0.25,
-   "changePct": 1.83,
-   "dayHigh": 13.92,
+   "change": 0.23,
+   "changePct": 1.68,
+   "dayHigh": 13.93,
    "dayLow": 13.57,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "pey": {
    "name": "Peyto Exploration",
    "unit": "C$",
-   "price": 24.11,
+   "price": 24.05,
    "prevSettle": 24.14,
-   "change": -0.03,
-   "changePct": -0.12,
+   "change": -0.09,
+   "changePct": -0.37,
    "dayHigh": 24.3,
-   "dayLow": 24.03,
-   "time": "2026-12-16T20:15:00Z",
+   "dayLow": 24.02,
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "pou": {
    "name": "Paramount Resources",
    "unit": "C$",
-   "price": 29.02,
+   "price": 28.9,
    "prevSettle": 28.89,
-   "change": 0.13,
-   "changePct": 0.45,
+   "change": 0.01,
+   "changePct": 0.03,
    "dayHigh": 29.22,
    "dayLow": 28.74,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "tve": {
    "name": "Tamarack Valley Energy",
    "unit": "C$",
-   "price": 11.95,
+   "price": 11.99,
    "prevSettle": 11.8,
-   "change": 0.15,
-   "changePct": 1.27,
+   "change": 0.19,
+   "changePct": 1.61,
    "dayHigh": 12.06,
    "dayLow": 11.67,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "aav": {
@@ -359,55 +359,55 @@
    "changePct": 0,
    "dayHigh": 13.48,
    "dayLow": 13.46,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "bir": {
    "name": "Birchcliff Energy",
    "unit": "C$",
-   "price": 6.15,
+   "price": 6.09,
    "prevSettle": 6.17,
-   "change": -0.02,
-   "changePct": -0.32,
+   "change": -0.08,
+   "changePct": -1.3,
    "dayHigh": 6.26,
-   "dayLow": 6.11,
-   "time": "2026-12-16T20:15:00Z",
+   "dayLow": 6.08,
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "kel": {
    "name": "Kelt Exploration",
    "unit": "C$",
-   "price": 13.42,
+   "price": 13.35,
    "prevSettle": 13.47,
-   "change": -0.05,
-   "changePct": -0.37,
+   "change": -0.12,
+   "changePct": -0.89,
    "dayHigh": 13.72,
    "dayLow": 13.22,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "cj": {
    "name": "Cardinal Energy",
    "unit": "C$",
-   "price": 10.71,
+   "price": 10.74,
    "prevSettle": 10.61,
-   "change": 0.1,
-   "changePct": 0.94,
-   "dayHigh": 10.74,
+   "change": 0.13,
+   "changePct": 1.23,
+   "dayHigh": 10.76,
    "dayLow": 10.52,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "sgy": {
    "name": "Surge Energy",
    "unit": "C$",
-   "price": 9.88,
+   "price": 9.85,
    "prevSettle": 9.75,
-   "change": 0.13,
-   "changePct": 1.33,
+   "change": 0.1,
+   "changePct": 1.03,
    "dayHigh": 9.92,
    "dayLow": 9.62,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "obe": {
@@ -419,211 +419,211 @@
    "changePct": 3.11,
    "dayHigh": 11.69,
    "dayLow": 11.31,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "ipco": {
    "name": "International Petroleum",
    "unit": "C$",
-   "price": 32.65,
+   "price": 32.68,
    "prevSettle": 32.32,
-   "change": 0.33,
-   "changePct": 1.02,
+   "change": 0.36,
+   "changePct": 1.11,
    "dayHigh": 32.8,
    "dayLow": 32.12,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "pxt": {
    "name": "Parex Resources",
    "unit": "C$",
-   "price": 19,
+   "price": 18.89,
    "prevSettle": 18.29,
-   "change": 0.71,
-   "changePct": 3.88,
-   "dayHigh": 19.01,
+   "change": 0.6,
+   "changePct": 3.28,
+   "dayHigh": 19.03,
    "dayLow": 18.35,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "psk": {
    "name": "PrairieSky Royalty",
    "unit": "C$",
-   "price": 33.91,
+   "price": 33.9,
    "prevSettle": 34.1,
-   "change": -0.19,
-   "changePct": -0.56,
+   "change": -0.2,
+   "changePct": -0.59,
    "dayHigh": 34.21,
    "dayLow": 33.62,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "fru": {
    "name": "Freehold Royalties",
    "unit": "C$",
-   "price": 16.63,
+   "price": 16.58,
    "prevSettle": 16.54,
-   "change": 0.09,
-   "changePct": 0.54,
+   "change": 0.04,
+   "changePct": 0.24,
    "dayHigh": 16.72,
    "dayLow": 16.47,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "tpz": {
    "name": "Topaz Energy",
    "unit": "C$",
-   "price": 27.9,
+   "price": 27.68,
    "prevSettle": 28.14,
-   "change": -0.24,
-   "changePct": -0.85,
+   "change": -0.46,
+   "changePct": -1.63,
    "dayHigh": 28.17,
    "dayLow": 27.65,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "enb": {
    "name": "Enbridge",
    "unit": "C$",
-   "price": 66.29,
+   "price": 65.96,
    "prevSettle": 66.11,
-   "change": 0.18,
-   "changePct": 0.27,
+   "change": -0.15,
+   "changePct": -0.23,
    "dayHigh": 66.42,
    "dayLow": 65.54,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "trp": {
    "name": "TC Energy",
    "unit": "C$",
-   "price": 92.57,
+   "price": 91.97,
    "prevSettle": 91.85,
-   "change": 0.72,
-   "changePct": 0.78,
+   "change": 0.12,
+   "changePct": 0.13,
    "dayHigh": 92.81,
    "dayLow": 91.25,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "ppl": {
    "name": "Pembina Pipeline",
    "unit": "C$",
-   "price": 70.72,
+   "price": 70.41,
    "prevSettle": 70.14,
-   "change": 0.58,
-   "changePct": 0.83,
+   "change": 0.27,
+   "changePct": 0.38,
    "dayHigh": 71.05,
    "dayLow": 70.21,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "sobo": {
    "name": "South Bow",
    "unit": "C$",
-   "price": 48.97,
+   "price": 48.87,
    "prevSettle": 48.73,
-   "change": 0.24,
-   "changePct": 0.48,
-   "dayHigh": 49.01,
+   "change": 0.14,
+   "changePct": 0.29,
+   "dayHigh": 49.06,
    "dayLow": 48.29,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "key": {
    "name": "Keyera",
    "unit": "C$",
-   "price": 52.98,
+   "price": 52.78,
    "prevSettle": 53.39,
-   "change": -0.41,
-   "changePct": -0.77,
+   "change": -0.61,
+   "changePct": -1.14,
    "dayHigh": 53.58,
-   "dayLow": 52.88,
-   "time": "2026-12-16T20:15:00Z",
+   "dayLow": 52.65,
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "gei": {
    "name": "Gibson Energy",
    "unit": "C$",
-   "price": 33.49,
+   "price": 33.33,
    "prevSettle": 33.16,
-   "change": 0.33,
-   "changePct": 1,
+   "change": 0.17,
+   "changePct": 0.51,
    "dayHigh": 33.67,
    "dayLow": 33.07,
-   "time": "2026-12-16T20:10:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "ala": {
    "name": "AltaGas",
    "unit": "C$",
-   "price": 57.43,
+   "price": 57.39,
    "prevSettle": 58.06,
-   "change": -0.63,
-   "changePct": -1.09,
+   "change": -0.67,
+   "changePct": -1.15,
    "dayHigh": 58.51,
-   "dayLow": 57.41,
-   "time": "2026-12-16T20:15:00Z",
+   "dayLow": 57.32,
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "pd": {
    "name": "Precision Drilling",
    "unit": "C$",
-   "price": 127.75,
+   "price": 126.84,
    "prevSettle": 124.71,
-   "change": 3.04,
-   "changePct": 2.44,
+   "change": 2.13,
+   "changePct": 1.71,
    "dayHigh": 128.17,
    "dayLow": 125.58,
-   "time": "2026-12-16T20:05:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "ceu": {
    "name": "CES Energy Solutions",
    "unit": "C$",
-   "price": 18.31,
+   "price": 18.28,
    "prevSettle": 18.27,
-   "change": 0.04,
-   "changePct": 0.22,
+   "change": 0.01,
+   "changePct": 0.05,
    "dayHigh": 18.48,
    "dayLow": 18.11,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "tcw": {
    "name": "Trican Well Service",
    "unit": "C$",
-   "price": 6.16,
+   "price": 6.13,
    "prevSettle": 5.97,
-   "change": 0.19,
-   "changePct": 3.18,
+   "change": 0.16,
+   "changePct": 2.68,
    "dayHigh": 6.25,
    "dayLow": 6.02,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "efx": {
    "name": "Enerflex",
    "unit": "C$",
-   "price": 30.85,
+   "price": 30.76,
    "prevSettle": 29.43,
-   "change": 1.42,
-   "changePct": 4.83,
-   "dayHigh": 30.91,
+   "change": 1.33,
+   "changePct": 4.52,
+   "dayHigh": 30.96,
    "dayLow": 29.85,
-   "time": "2026-12-16T20:15:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   },
   "psi": {
    "name": "Pason Systems",
    "unit": "C$",
-   "price": 12.79,
+   "price": 12.77,
    "prevSettle": 12.7,
-   "change": 0.09,
-   "changePct": 0.71,
+   "change": 0.07,
+   "changePct": 0.55,
    "dayHigh": 12.85,
    "dayLow": 12.5,
-   "time": "2026-12-16T20:10:00Z",
+   "time": "2026-12-16T20:55:00Z",
    "stale": false
   }
  },
@@ -632,56 +632,56 @@
    "label": "WTI crude, Cushing spot",
    "unit": "US$/bbl",
    "freq": "daily",
-   "asOf": "2026-12-08",
-   "last": 84.21,
-   "prev": 83.58,
-   "change": 0.63,
-   "weekAgo": 86.72,
-   "changeWeek": -2.51,
-   "monthAgo": 94.37,
-   "changeMonth": -10.16,
+   "asOf": "2026-12-15",
+   "last": 77.73,
+   "prev": 79.19,
+   "change": -1.46,
+   "weekAgo": 84.21,
+   "changeWeek": -6.48,
+   "monthAgo": 91.96,
+   "changeMonth": -14.23,
    "stale": false
   },
   "brent": {
    "label": "Brent crude, Europe spot (FOB)",
    "unit": "US$/bbl",
    "freq": "daily",
-   "asOf": "2026-12-08",
-   "last": 101.36,
-   "prev": 95.19,
-   "change": 6.17,
-   "weekAgo": 98.28,
-   "changeWeek": 3.08,
-   "monthAgo": 97.83,
-   "changeMonth": 3.53,
+   "asOf": "2026-12-15",
+   "last": 83.33,
+   "prev": 84.28,
+   "change": -0.95,
+   "weekAgo": 101.36,
+   "changeWeek": -18.03,
+   "monthAgo": 95.17,
+   "changeMonth": -11.84,
    "stale": false
   },
   "brent_wti": {
    "label": "Brent minus WTI, spot",
    "unit": "US$/bbl",
    "freq": "daily",
-   "asOf": "2026-12-08",
-   "last": 17.15,
-   "prev": 11.61,
-   "change": 5.54,
-   "weekAgo": 11.56,
-   "changeWeek": 5.59,
-   "monthAgo": 3.46,
-   "changeMonth": 13.69,
+   "asOf": "2026-12-15",
+   "last": 5.6,
+   "prev": 5.09,
+   "change": 0.51,
+   "weekAgo": 17.15,
+   "changeWeek": -11.55,
+   "monthAgo": 3.21,
+   "changeMonth": 2.39,
    "stale": false
   },
   "crack_321": {
    "label": "3-2-1 crack, NYH spot",
    "unit": "US$/bbl",
    "freq": "daily",
-   "asOf": "2026-12-08",
-   "last": 27.58,
-   "prev": 26.98,
-   "change": 0.6,
-   "weekAgo": 32.53,
-   "changeWeek": -4.95,
-   "monthAgo": 39.93,
-   "changeMonth": -12.35,
+   "asOf": "2026-12-15",
+   "last": 25.91,
+   "prev": 25.49,
+   "change": 0.42,
+   "weekAgo": 27.58,
+   "changeWeek": -1.67,
+   "monthAgo": 36.57,
+   "changeMonth": -10.66,
    "stale": false
   },
   "henry_hub": {
@@ -702,14 +702,14 @@
    "label": "USD/CAD, Bank of Canada daily rate",
    "unit": "C$ per US$",
    "freq": "daily",
-   "asOf": "2026-12-15",
-   "last": 1.4412,
-   "prev": 1.4428,
-   "change": -0.0016,
-   "weekAgo": 1.4256,
-   "changeWeek": 0.0156,
-   "monthAgo": 1.4257,
-   "changeMonth": 0.0155,
+   "asOf": "2026-12-16",
+   "last": 1.447,
+   "prev": 1.4412,
+   "change": 0.0058,
+   "weekAgo": 1.4288,
+   "changeWeek": 0.0182,
+   "monthAgo": 1.4298,
+   "changeMonth": 0.0172,
    "stale": false
   },
   "wcs": {
@@ -766,7 +766,7 @@
    "changeWeek": -0.0176,
    "monthAgo": 1.1014,
    "changeMonth": -0.031,
-   "stale": false
+   "stale": true
   },
   "usd_broad": {
    "label": "Broad US dollar index (Fed, nominal)",
@@ -786,7 +786,7 @@
    "label": "Effective federal funds rate",
    "unit": "%",
    "freq": "daily",
-   "asOf": "2026-12-14",
+   "asOf": "2026-12-15",
    "last": 4.14,
    "prev": 4.14,
    "change": 0,
@@ -800,41 +800,41 @@
    "label": "US Treasury 2-year yield",
    "unit": "%",
    "freq": "daily",
-   "asOf": "2026-12-15",
-   "last": 4.67,
-   "prev": 4.72,
-   "change": -0.05,
-   "weekAgo": 4.83,
-   "changeWeek": -0.16,
-   "monthAgo": 4.88,
-   "changeMonth": -0.21,
+   "asOf": "2026-12-16",
+   "last": 4.71,
+   "prev": 4.67,
+   "change": 0.04,
+   "weekAgo": 4.78,
+   "changeWeek": -0.07,
+   "monthAgo": 4.83,
+   "changeMonth": -0.12,
    "stale": false
   },
   "ust_10y": {
    "label": "US Treasury 10-year yield",
    "unit": "%",
    "freq": "daily",
-   "asOf": "2026-12-15",
-   "last": 4.84,
-   "prev": 4.86,
-   "change": -0.02,
-   "weekAgo": 5.01,
-   "changeWeek": -0.17,
-   "monthAgo": 5.15,
-   "changeMonth": -0.31,
+   "asOf": "2026-12-16",
+   "last": 4.9,
+   "prev": 4.84,
+   "change": 0.06,
+   "weekAgo": 4.92,
+   "changeWeek": -0.02,
+   "monthAgo": 5.12,
+   "changeMonth": -0.22,
    "stale": false
   },
   "curve_2s10s": {
    "label": "US 10-year minus 2-year",
    "unit": "pp",
    "freq": "daily",
-   "asOf": "2026-12-15",
-   "last": 0.17,
-   "prev": 0.14,
-   "change": 0.03,
-   "weekAgo": 0.18,
-   "changeWeek": -0.01,
-   "monthAgo": 0.27,
+   "asOf": "2026-12-16",
+   "last": 0.19,
+   "prev": 0.17,
+   "change": 0.02,
+   "weekAgo": 0.14,
+   "changeWeek": 0.05,
+   "monthAgo": 0.29,
    "changeMonth": -0.1,
    "stale": false
   },
@@ -898,140 +898,140 @@
    "label": "WTI crude futures, front month (NYMEX CL)",
    "unit": "US$/bbl",
    "freq": "daily",
-   "asOf": "2026-12-16",
-   "last": 78.8,
-   "prev": 76.08,
-   "change": 2.72,
-   "weekAgo": 82.01,
-   "changeWeek": -3.21,
-   "monthAgo": 85.72,
-   "changeMonth": -6.92,
+   "asOf": "2026-12-17",
+   "last": 79.85,
+   "prev": 78.34,
+   "change": 1.51,
+   "weekAgo": 81.91,
+   "changeWeek": -2.06,
+   "monthAgo": 86.01,
+   "changeMonth": -6.16,
    "stale": false
   },
   "brent_f1": {
    "label": "Brent crude futures, front month (NYMEX BZ)",
    "unit": "US$/bbl",
    "freq": "daily",
-   "asOf": "2026-12-16",
-   "last": 85,
-   "prev": 83.17,
-   "change": 1.83,
-   "weekAgo": 89.7,
-   "changeWeek": -4.7,
-   "monthAgo": 92.44,
-   "changeMonth": -7.44,
+   "asOf": "2026-12-17",
+   "last": 86.58,
+   "prev": 86.18,
+   "change": 0.4,
+   "weekAgo": 90.18,
+   "changeWeek": -3.6,
+   "monthAgo": 93.14,
+   "changeMonth": -6.56,
    "stale": false
   },
   "ng_f1": {
    "label": "Henry Hub natural gas futures, front month (NYMEX NG)",
    "unit": "US$/MMBtu",
    "freq": "daily",
-   "asOf": "2026-12-16",
-   "last": 3.919,
-   "prev": 3.852,
-   "change": 0.067,
-   "weekAgo": 3.648,
-   "changeWeek": 0.271,
-   "monthAgo": 3.122,
-   "changeMonth": 0.797,
+   "asOf": "2026-12-17",
+   "last": 3.763,
+   "prev": 3.897,
+   "change": -0.134,
+   "weekAgo": 3.974,
+   "changeWeek": -0.211,
+   "monthAgo": 3.208,
+   "changeMonth": 0.555,
    "stale": false
   },
   "rb_f1": {
    "label": "RBOB gasoline futures, front month (NYMEX RB)",
    "unit": "US$/gal",
    "freq": "daily",
-   "asOf": "2026-12-16",
-   "last": 2.4164,
-   "prev": 2.3107,
-   "change": 0.1057,
-   "weekAgo": 2.4896,
-   "changeWeek": -0.0732,
-   "monthAgo": 2.5379,
-   "changeMonth": -0.1215,
+   "asOf": "2026-12-17",
+   "last": 2.4485,
+   "prev": 2.4068,
+   "change": 0.0417,
+   "weekAgo": 2.4785,
+   "changeWeek": -0.03,
+   "monthAgo": 2.5349,
+   "changeMonth": -0.0864,
    "stale": false
   },
   "ho_f1": {
    "label": "ULSD futures, front month (NYMEX HO)",
    "unit": "US$/gal",
    "freq": "daily",
-   "asOf": "2026-12-16",
-   "last": 3.253,
-   "prev": 3.1343,
-   "change": 0.1187,
-   "weekAgo": 3.3687,
-   "changeWeek": -0.1157,
-   "monthAgo": 4.0818,
-   "changeMonth": -0.8288,
+   "asOf": "2026-12-17",
+   "last": 3.3359,
+   "prev": 3.2417,
+   "change": 0.0942,
+   "weekAgo": 3.3501,
+   "changeWeek": -0.0142,
+   "monthAgo": 4.0475,
+   "changeMonth": -0.7116,
    "stale": false
   },
   "brent_wti_f": {
    "label": "Brent minus WTI, futures (front months, as listed)",
    "unit": "US$/bbl",
    "freq": "daily",
-   "asOf": "2026-12-16",
-   "last": 6.2,
-   "prev": 7.09,
-   "change": -0.89,
-   "weekAgo": 7.69,
-   "changeWeek": -1.49,
-   "monthAgo": 6.72,
-   "changeMonth": -0.52,
+   "asOf": "2026-12-17",
+   "last": 6.73,
+   "prev": 7.84,
+   "change": -1.11,
+   "weekAgo": 8.27,
+   "changeWeek": -1.54,
+   "monthAgo": 7.13,
+   "changeMonth": -0.4,
    "stale": false
   },
   "crack_321f": {
    "label": "3-2-1 crack, NYMEX futures",
    "unit": "US$/bbl",
    "freq": "daily",
-   "asOf": "2026-12-16",
-   "last": 34.4,
-   "prev": 32.5,
-   "change": 1.9,
-   "weekAgo": 34.86,
-   "changeWeek": -0.46,
-   "monthAgo": 42.49,
-   "changeMonth": -8.09,
+   "asOf": "2026-12-17",
+   "last": 35.41,
+   "prev": 34.43,
+   "change": 0.98,
+   "weekAgo": 34.39,
+   "changeWeek": 1.02,
+   "monthAgo": 41.63,
+   "changeMonth": -6.22,
    "stale": false
   },
   "dxy": {
    "label": "US dollar index (ICE DXY)",
    "unit": "index",
    "freq": "daily",
-   "asOf": "2026-12-16",
-   "last": 106.606,
-   "prev": 105.72,
-   "change": 0.886,
-   "weekAgo": 104.65,
-   "changeWeek": 1.956,
-   "monthAgo": 103.55,
-   "changeMonth": 3.056,
+   "asOf": "2026-12-17",
+   "last": 106.27,
+   "prev": 106.62,
+   "change": -0.35,
+   "weekAgo": 105.67,
+   "changeWeek": 0.6,
+   "monthAgo": 103.49,
+   "changeMonth": 2.78,
    "stale": false
   },
   "gold_f1": {
    "label": "Gold futures, front month (COMEX GC)",
    "unit": "US$/oz",
    "freq": "daily",
-   "asOf": "2026-12-16",
-   "last": 3669.8999,
-   "prev": 3738.1001,
-   "change": -68.2002,
-   "weekAgo": 3801.8,
-   "changeWeek": -131.9001,
-   "monthAgo": 3853,
-   "changeMonth": -183.1001,
+   "asOf": "2026-12-17",
+   "last": 3700.6001,
+   "prev": 3638.8,
+   "change": 61.8001,
+   "weekAgo": 3745.8,
+   "changeWeek": -45.1999,
+   "monthAgo": 3864.2,
+   "changeMonth": -163.5999,
    "stale": false
   },
   "spx_f1": {
    "label": "S&P 500 E-mini futures, front month (CME ES)",
    "unit": "index",
    "freq": "daily",
-   "asOf": "2026-12-16",
-   "last": 7050.5,
-   "prev": 6899,
-   "change": 151.5,
-   "weekAgo": 7264.25,
-   "changeWeek": -213.75,
-   "monthAgo": 7439,
-   "changeMonth": -388.5,
+   "asOf": "2026-12-17",
+   "last": 7123.5,
+   "prev": 6972.25,
+   "change": 151.25,
+   "weekAgo": 7053,
+   "changeWeek": 70.5,
+   "monthAgo": 7359,
+   "changeMonth": -235.5,
    "stale": false
   },
   "ttf_f1": {
@@ -1039,27 +1039,27 @@
    "unit": "€/MWh",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 66.965,
+   "last": 67.001,
    "prev": 71.681,
-   "change": -4.716,
+   "change": -4.68,
    "weekAgo": 75.954,
-   "changeWeek": -8.989,
+   "changeWeek": -8.953,
    "monthAgo": 84.749,
-   "changeMonth": -17.784,
+   "changeMonth": -17.748,
    "stale": false
   },
   "vix": {
    "label": "Cboe volatility index (VIX)",
    "unit": "index",
    "freq": "daily",
-   "asOf": "2026-12-16",
-   "last": 23.34,
-   "prev": 25.4,
-   "change": -2.06,
-   "weekAgo": 20.73,
-   "changeWeek": 2.61,
-   "monthAgo": 22.91,
-   "changeMonth": 0.43,
+   "asOf": "2026-12-17",
+   "last": 21.98,
+   "prev": 23.77,
+   "change": -1.79,
+   "weekAgo": 26.23,
+   "changeWeek": -4.25,
+   "monthAgo": 25.46,
+   "changeMonth": -3.48,
    "stale": false
   },
   "vix3m": {
@@ -1067,13 +1067,13 @@
    "unit": "index",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 24.32,
+   "last": 24.51,
    "prev": 25.83,
-   "change": -1.51,
+   "change": -1.32,
    "weekAgo": 22.08,
-   "changeWeek": 2.24,
+   "changeWeek": 2.43,
    "monthAgo": 23.02,
-   "changeMonth": 1.3,
+   "changeMonth": 1.49,
    "stale": false
   },
   "vvix": {
@@ -1081,13 +1081,13 @@
    "unit": "index",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 99.86,
+   "last": 99.89,
    "prev": 105.82,
-   "change": -5.96,
+   "change": -5.93,
    "weekAgo": 99.33,
-   "changeWeek": 0.53,
+   "changeWeek": 0.56,
    "monthAgo": 114.23,
-   "changeMonth": -14.37,
+   "changeMonth": -14.34,
    "stale": false
   },
   "eq_xeg": {
@@ -1095,13 +1095,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 26,
+   "last": 25.94,
    "prev": 25.87,
-   "change": 0.13,
+   "change": 0.07,
    "weekAgo": 28.25,
-   "changeWeek": -2.25,
+   "changeWeek": -2.31,
    "monthAgo": 28.06,
-   "changeMonth": -2.06,
+   "changeMonth": -2.12,
    "stale": false
   },
   "eq_cnq": {
@@ -1109,13 +1109,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 61.93,
+   "last": 61.96,
    "prev": 61.24,
-   "change": 0.69,
+   "change": 0.72,
    "weekAgo": 68.2,
-   "changeWeek": -6.27,
+   "changeWeek": -6.24,
    "monthAgo": 68.96,
-   "changeMonth": -7.03,
+   "changeMonth": -7,
    "stale": false
   },
   "eq_su": {
@@ -1123,13 +1123,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 90.99,
+   "last": 90.74,
    "prev": 91.02,
-   "change": -0.03,
+   "change": -0.28,
    "weekAgo": 98.99,
-   "changeWeek": -8,
+   "changeWeek": -8.25,
    "monthAgo": 97.26,
-   "changeMonth": -6.27,
+   "changeMonth": -6.52,
    "stale": false
   },
   "eq_cve": {
@@ -1137,13 +1137,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 35.99,
+   "last": 35.8,
    "prev": 35.66,
-   "change": 0.33,
+   "change": 0.14,
    "weekAgo": 40.44,
-   "changeWeek": -4.45,
+   "changeWeek": -4.64,
    "monthAgo": 40.43,
-   "changeMonth": -4.44,
+   "changeMonth": -4.63,
    "stale": false
   },
   "eq_imo": {
@@ -1151,13 +1151,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 156.02,
+   "last": 156.35,
    "prev": 157.51,
-   "change": -1.49,
+   "change": -1.16,
    "weekAgo": 177.67,
-   "changeWeek": -21.65,
+   "changeWeek": -21.32,
    "monthAgo": 178.37,
-   "changeMonth": -22.35,
+   "changeMonth": -22.02,
    "stale": false
   },
   "eq_scr": {
@@ -1165,13 +1165,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 32.91,
+   "last": 32.9,
    "prev": 32.82,
-   "change": 0.09,
+   "change": 0.08,
    "weekAgo": 34.63,
-   "changeWeek": -1.72,
+   "changeWeek": -1.73,
    "monthAgo": 38.34,
-   "changeMonth": -5.43,
+   "changeMonth": -5.44,
    "stale": false
   },
   "eq_tou": {
@@ -1179,13 +1179,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 59.69,
+   "last": 59.47,
    "prev": 59.8,
-   "change": -0.11,
+   "change": -0.33,
    "weekAgo": 62.72,
-   "changeWeek": -3.03,
+   "changeWeek": -3.25,
    "monthAgo": 64.75,
-   "changeMonth": -5.06,
+   "changeMonth": -5.28,
    "stale": false
   },
   "eq_wcp": {
@@ -1193,13 +1193,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 15.76,
+   "last": 15.74,
    "prev": 15.52,
-   "change": 0.24,
+   "change": 0.22,
    "weekAgo": 16.89,
-   "changeWeek": -1.13,
+   "changeWeek": -1.15,
    "monthAgo": 17.04,
-   "changeMonth": -1.28,
+   "changeMonth": -1.3,
    "stale": false
   },
   "eq_bte": {
@@ -1207,13 +1207,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 5.32,
+   "last": 5.3,
    "prev": 5.26,
-   "change": 0.06,
+   "change": 0.04,
    "weekAgo": 5.83,
-   "changeWeek": -0.51,
+   "changeWeek": -0.53,
    "monthAgo": 5.93,
-   "changeMonth": -0.61,
+   "changeMonth": -0.63,
    "stale": false
   },
   "eq_vet": {
@@ -1221,13 +1221,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 13.92,
+   "last": 13.9,
    "prev": 13.67,
-   "change": 0.25,
+   "change": 0.23,
    "weekAgo": 15.59,
-   "changeWeek": -1.67,
+   "changeWeek": -1.69,
    "monthAgo": 15.29,
-   "changeMonth": -1.37,
+   "changeMonth": -1.39,
    "stale": false
   },
   "eq_pey": {
@@ -1235,13 +1235,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 24.105,
+   "last": 24.05,
    "prev": 24.14,
-   "change": -0.035,
+   "change": -0.09,
    "weekAgo": 25.3,
-   "changeWeek": -1.195,
+   "changeWeek": -1.25,
    "monthAgo": 25.71,
-   "changeMonth": -1.605,
+   "changeMonth": -1.66,
    "stale": false
   },
   "eq_pou": {
@@ -1249,13 +1249,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 29.02,
+   "last": 28.9,
    "prev": 28.89,
-   "change": 0.13,
+   "change": 0.01,
    "weekAgo": 30.94,
-   "changeWeek": -1.92,
+   "changeWeek": -2.04,
    "monthAgo": 32.1,
-   "changeMonth": -3.08,
+   "changeMonth": -3.2,
    "stale": false
   },
   "eq_tve": {
@@ -1263,13 +1263,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 11.945,
+   "last": 11.99,
    "prev": 11.8,
-   "change": 0.145,
+   "change": 0.19,
    "weekAgo": 12.76,
-   "changeWeek": -0.815,
+   "changeWeek": -0.77,
    "monthAgo": 11.49,
-   "changeMonth": 0.455,
+   "changeMonth": 0.5,
    "stale": false
   },
   "eq_aav": {
@@ -1291,13 +1291,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 6.15,
+   "last": 6.09,
    "prev": 6.17,
-   "change": -0.02,
+   "change": -0.08,
    "weekAgo": 6.79,
-   "changeWeek": -0.64,
+   "changeWeek": -0.7,
    "monthAgo": 7.03,
-   "changeMonth": -0.88,
+   "changeMonth": -0.94,
    "stale": false
   },
   "eq_kel": {
@@ -1305,13 +1305,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 13.42,
+   "last": 13.35,
    "prev": 13.47,
-   "change": -0.05,
+   "change": -0.12,
    "weekAgo": 13.44,
-   "changeWeek": -0.02,
+   "changeWeek": -0.09,
    "monthAgo": 12.72,
-   "changeMonth": 0.7,
+   "changeMonth": 0.63,
    "stale": false
   },
   "eq_cj": {
@@ -1319,13 +1319,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 10.71,
+   "last": 10.74,
    "prev": 10.61,
-   "change": 0.1,
+   "change": 0.13,
    "weekAgo": 11.15,
-   "changeWeek": -0.44,
+   "changeWeek": -0.41,
    "monthAgo": 11.2,
-   "changeMonth": -0.49,
+   "changeMonth": -0.46,
    "stale": false
   },
   "eq_sgy": {
@@ -1333,13 +1333,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 9.88,
+   "last": 9.85,
    "prev": 9.75,
-   "change": 0.13,
+   "change": 0.1,
    "weekAgo": 10.44,
-   "changeWeek": -0.56,
+   "changeWeek": -0.59,
    "monthAgo": 10.48,
-   "changeMonth": -0.6,
+   "changeMonth": -0.63,
    "stale": false
   },
   "eq_obe": {
@@ -1361,13 +1361,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 32.65,
+   "last": 32.68,
    "prev": 32.32,
-   "change": 0.33,
+   "change": 0.36,
    "weekAgo": 37.46,
-   "changeWeek": -4.81,
+   "changeWeek": -4.78,
    "monthAgo": 37.99,
-   "changeMonth": -5.34,
+   "changeMonth": -5.31,
    "stale": false
   },
   "eq_pxt": {
@@ -1375,13 +1375,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 19,
+   "last": 18.89,
    "prev": 18.29,
-   "change": 0.71,
+   "change": 0.6,
    "weekAgo": 20.25,
-   "changeWeek": -1.25,
+   "changeWeek": -1.36,
    "monthAgo": 20.35,
-   "changeMonth": -1.35,
+   "changeMonth": -1.46,
    "stale": false
   },
   "eq_psk": {
@@ -1389,13 +1389,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 33.91,
+   "last": 33.9,
    "prev": 34.1,
-   "change": -0.19,
+   "change": -0.2,
    "weekAgo": 36.24,
-   "changeWeek": -2.33,
+   "changeWeek": -2.34,
    "monthAgo": 35.44,
-   "changeMonth": -1.53,
+   "changeMonth": -1.54,
    "stale": false
   },
   "eq_fru": {
@@ -1403,13 +1403,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 16.63,
+   "last": 16.58,
    "prev": 16.54,
-   "change": 0.09,
+   "change": 0.04,
    "weekAgo": 17.49,
-   "changeWeek": -0.86,
+   "changeWeek": -0.91,
    "monthAgo": 17.15,
-   "changeMonth": -0.52,
+   "changeMonth": -0.57,
    "stale": false
   },
   "eq_tpz": {
@@ -1417,13 +1417,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 27.9,
+   "last": 27.68,
    "prev": 28.14,
-   "change": -0.24,
+   "change": -0.46,
    "weekAgo": 29.5,
-   "changeWeek": -1.6,
+   "changeWeek": -1.82,
    "monthAgo": 29.14,
-   "changeMonth": -1.24,
+   "changeMonth": -1.46,
    "stale": false
   },
   "eq_enb": {
@@ -1431,13 +1431,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 66.29,
+   "last": 65.96,
    "prev": 66.11,
-   "change": 0.18,
+   "change": -0.15,
    "weekAgo": 69.39,
-   "changeWeek": -3.1,
+   "changeWeek": -3.43,
    "monthAgo": 67.68,
-   "changeMonth": -1.39,
+   "changeMonth": -1.72,
    "stale": false
   },
   "eq_trp": {
@@ -1445,13 +1445,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 92.56,
+   "last": 91.97,
    "prev": 91.85,
-   "change": 0.71,
+   "change": 0.12,
    "weekAgo": 95.59,
-   "changeWeek": -3.03,
+   "changeWeek": -3.62,
    "monthAgo": 91.72,
-   "changeMonth": 0.84,
+   "changeMonth": 0.25,
    "stale": false
   },
   "eq_ppl": {
@@ -1459,13 +1459,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 70.72,
+   "last": 70.41,
    "prev": 70.14,
-   "change": 0.58,
+   "change": 0.27,
    "weekAgo": 74.72,
-   "changeWeek": -4,
+   "changeWeek": -4.31,
    "monthAgo": 71.13,
-   "changeMonth": -0.41,
+   "changeMonth": -0.72,
    "stale": false
   },
   "eq_sobo": {
@@ -1473,13 +1473,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 48.965,
+   "last": 48.87,
    "prev": 48.73,
-   "change": 0.235,
+   "change": 0.14,
    "weekAgo": 51.33,
-   "changeWeek": -2.365,
+   "changeWeek": -2.46,
    "monthAgo": 47.12,
-   "changeMonth": 1.845,
+   "changeMonth": 1.75,
    "stale": false
   },
   "eq_key": {
@@ -1487,13 +1487,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 52.98,
+   "last": 52.78,
    "prev": 53.39,
-   "change": -0.41,
+   "change": -0.61,
    "weekAgo": 56.22,
-   "changeWeek": -3.24,
+   "changeWeek": -3.44,
    "monthAgo": 51.79,
-   "changeMonth": 1.19,
+   "changeMonth": 0.99,
    "stale": false
   },
   "eq_gei": {
@@ -1501,13 +1501,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 33.49,
+   "last": 33.33,
    "prev": 33.16,
-   "change": 0.33,
+   "change": 0.17,
    "weekAgo": 34.52,
-   "changeWeek": -1.03,
+   "changeWeek": -1.19,
    "monthAgo": 32.65,
-   "changeMonth": 0.84,
+   "changeMonth": 0.68,
    "stale": false
   },
   "eq_ala": {
@@ -1515,13 +1515,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 57.45,
+   "last": 57.39,
    "prev": 58.06,
-   "change": -0.61,
+   "change": -0.67,
    "weekAgo": 58.56,
-   "changeWeek": -1.11,
+   "changeWeek": -1.17,
    "monthAgo": 55.43,
-   "changeMonth": 2.02,
+   "changeMonth": 1.96,
    "stale": false
   },
   "eq_pd": {
@@ -1529,13 +1529,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 127.8,
+   "last": 126.84,
    "prev": 124.71,
-   "change": 3.09,
+   "change": 2.13,
    "weekAgo": 142.95,
-   "changeWeek": -15.15,
+   "changeWeek": -16.11,
    "monthAgo": 131.08,
-   "changeMonth": -3.28,
+   "changeMonth": -4.24,
    "stale": false
   },
   "eq_ceu": {
@@ -1543,13 +1543,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 18.31,
+   "last": 18.28,
    "prev": 18.27,
-   "change": 0.04,
+   "change": 0.01,
    "weekAgo": 20.3,
-   "changeWeek": -1.99,
+   "changeWeek": -2.02,
    "monthAgo": 20.66,
-   "changeMonth": -2.35,
+   "changeMonth": -2.38,
    "stale": false
   },
   "eq_tcw": {
@@ -1557,13 +1557,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 6.16,
+   "last": 6.13,
    "prev": 5.97,
-   "change": 0.19,
+   "change": 0.16,
    "weekAgo": 6.59,
-   "changeWeek": -0.43,
+   "changeWeek": -0.46,
    "monthAgo": 6.11,
-   "changeMonth": 0.05,
+   "changeMonth": 0.02,
    "stale": false
   },
   "eq_efx": {
@@ -1571,13 +1571,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 30.85,
+   "last": 30.76,
    "prev": 29.43,
-   "change": 1.42,
+   "change": 1.33,
    "weekAgo": 29.57,
-   "changeWeek": 1.28,
+   "changeWeek": 1.19,
    "monthAgo": 27.71,
-   "changeMonth": 3.14,
+   "changeMonth": 3.05,
    "stale": false
   },
   "eq_psi": {
@@ -1585,13 +1585,13 @@
    "unit": "C$",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 12.79,
+   "last": 12.77,
    "prev": 12.7,
-   "change": 0.09,
+   "change": 0.07,
    "weekAgo": 13.78,
-   "changeWeek": -0.99,
+   "changeWeek": -1.01,
    "monthAgo": 14.06,
-   "changeMonth": -1.27,
+   "changeMonth": -1.29,
    "stale": false
   },
   "wcs_cad": {
@@ -1641,13 +1641,13 @@
    "unit": "US$/MMBtu",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 21.01,
+   "last": 21.02,
    "prev": 22.55,
-   "change": -1.54,
+   "change": -1.53,
    "weekAgo": 24.22,
-   "changeWeek": -3.21,
+   "changeWeek": -3.2,
    "monthAgo": 27.36,
-   "changeMonth": -6.35,
+   "changeMonth": -6.34,
    "stale": false
   },
   "ttf_hh": {
@@ -1655,27 +1655,27 @@
    "unit": "US$/MMBtu",
    "freq": "daily",
    "asOf": "2026-12-16",
-   "last": 17.09,
+   "last": 17.12,
    "prev": 18.7,
-   "change": -1.61,
+   "change": -1.58,
    "weekAgo": 20.57,
-   "changeWeek": -3.48,
+   "changeWeek": -3.45,
    "monthAgo": 24.24,
-   "changeMonth": -7.15,
+   "changeMonth": -7.12,
    "stale": false
   },
   "fear": {
    "label": "Polygon fear gauge",
    "unit": "index",
    "freq": "daily",
-   "asOf": "2026-12-16",
-   "last": 81.5,
-   "prev": 88.7,
-   "change": -7.2,
-   "weekAgo": 78.6,
-   "changeWeek": 2.9,
-   "monthAgo": 90.4,
-   "changeMonth": -8.9,
+   "asOf": "2026-12-17",
+   "last": 89.9,
+   "prev": 82.6,
+   "change": 7.3,
+   "weekAgo": 94.2,
+   "changeWeek": -4.3,
+   "monthAgo": 95.6,
+   "changeMonth": -5.7,
    "stale": false
   }
  },
@@ -1685,94 +1685,94 @@
    "unit": "US$/bbl",
    "structure": "backwardation",
    "spreads": {
-    "m1m2": 0.39,
-    "m1m6": 3.45,
-    "m1m12": 8.41
+    "m1m2": 0.58,
+    "m1m6": 3.77,
+    "m1m12": 8.9
    },
    "months": [
     {
      "contract": "Jan 2027",
-     "settle": 78.79,
-     "date": "2026-12-16",
-     "prevSettle": 76.08,
-     "weekAgo": 82.01
+     "settle": 80.43,
+     "date": "2026-12-17",
+     "prevSettle": 78.34,
+     "weekAgo": 81.91
     },
     {
      "contract": "Feb 2027",
-     "settle": 78.4,
-     "date": "2026-12-16",
-     "prevSettle": 75.69,
-     "weekAgo": 81.18
+     "settle": 79.85,
+     "date": "2026-12-17",
+     "prevSettle": 77.94,
+     "weekAgo": 81.27
     },
     {
      "contract": "Mar 2027",
-     "settle": 77.83,
-     "date": "2026-12-16",
-     "prevSettle": 75.16,
-     "weekAgo": 80.27
+     "settle": 79.22,
+     "date": "2026-12-17",
+     "prevSettle": 77.41,
+     "weekAgo": 80.52
     },
     {
      "contract": "Apr 2027",
-     "settle": 77.07,
-     "date": "2026-12-16",
-     "prevSettle": 74.55,
-     "weekAgo": 79.38
+     "settle": 78.43,
+     "date": "2026-12-17",
+     "prevSettle": 76.69,
+     "weekAgo": 79.72
     },
     {
      "contract": "May 2027",
-     "settle": 76.22,
-     "date": "2026-12-16",
-     "prevSettle": 73.91,
-     "weekAgo": 78.49
+     "settle": 77.48,
+     "date": "2026-12-17",
+     "prevSettle": 75.88,
+     "weekAgo": 78.89
     },
     {
      "contract": "Jun 2027",
-     "settle": 75.34,
-     "date": "2026-12-16",
-     "prevSettle": 73.24,
-     "weekAgo": 77.54
+     "settle": 76.66,
+     "date": "2026-12-17",
+     "prevSettle": 75.03,
+     "weekAgo": 78
     },
     {
      "contract": "Jul 2027",
-     "settle": 74.43,
-     "date": "2026-12-16",
-     "prevSettle": 72.55,
-     "weekAgo": 76.57
+     "settle": 75.59,
+     "date": "2026-12-17",
+     "prevSettle": 74.16,
+     "weekAgo": 77.07
     },
     {
      "contract": "Aug 2027",
-     "settle": 73.42,
-     "date": "2026-12-16",
-     "prevSettle": 71.85,
-     "weekAgo": 75.58
+     "settle": 74.77,
+     "date": "2026-12-17",
+     "prevSettle": 73.3,
+     "weekAgo": 76.12
     },
     {
      "contract": "Sep 2027",
-     "settle": 72.62,
-     "date": "2026-12-16",
-     "prevSettle": 71.15,
-     "weekAgo": 74.59
+     "settle": 73.9,
+     "date": "2026-12-17",
+     "prevSettle": 72.45,
+     "weekAgo": 75.15
     },
     {
      "contract": "Oct 2027",
-     "settle": 71.69,
-     "date": "2026-12-16",
-     "prevSettle": 70.46,
-     "weekAgo": 73.62
+     "settle": 73,
+     "date": "2026-12-17",
+     "prevSettle": 71.63,
+     "weekAgo": 74.18
     },
     {
      "contract": "Nov 2027",
-     "settle": 71,
-     "date": "2026-12-16",
-     "prevSettle": 69.84,
-     "weekAgo": 72.73
+     "settle": 72.2,
+     "date": "2026-12-17",
+     "prevSettle": 70.9,
+     "weekAgo": 73.29
     },
     {
      "contract": "Dec 2027",
-     "settle": 70.38,
-     "date": "2026-12-16",
-     "prevSettle": 69.29,
-     "weekAgo": 71.91
+     "settle": 71.53,
+     "date": "2026-12-17",
+     "prevSettle": 70.24,
+     "weekAgo": 72.46
     },
     {
      "contract": "Jan 2028",
@@ -1788,101 +1788,101 @@
    "unit": "US$/bbl",
    "structure": "backwardation",
    "spreads": {
-    "m1m2": 1.63,
-    "m1m6": 8.9,
-    "m1m12": 13.32
+    "m1m2": 1.77,
+    "m1m6": 8.74,
+    "m1m12": 13.93
    },
    "months": [
     {
      "contract": "Feb 2027",
-     "settle": 86.64,
-     "date": "2026-12-16",
-     "prevSettle": 83.17,
-     "weekAgo": 89.7
+     "settle": 88.4,
+     "date": "2026-12-17",
+     "prevSettle": 86.18,
+     "weekAgo": 90.18
     },
     {
      "contract": "Mar 2027",
-     "settle": 85.01,
-     "date": "2026-12-16",
-     "prevSettle": 81.78,
-     "weekAgo": 87.76
+     "settle": 86.63,
+     "date": "2026-12-17",
+     "prevSettle": 84.6,
+     "weekAgo": 88.17
     },
     {
      "contract": "Apr 2027",
-     "settle": 83.08,
-     "date": "2026-12-16",
-     "prevSettle": 80.57,
-     "weekAgo": 86.15
+     "settle": 84.5,
+     "date": "2026-12-17",
+     "prevSettle": 83.12,
+     "weekAgo": 86.59
     },
     {
      "contract": "May 2027",
-     "settle": 81.99,
+     "settle": 81.87,
      "date": "2026-12-16",
      "prevSettle": 79.56,
      "weekAgo": 84.8
     },
     {
      "contract": "Jun 2027",
-     "settle": 80.98,
-     "date": "2026-12-16",
-     "prevSettle": 78.63,
-     "weekAgo": 83.56
+     "settle": 82.46,
+     "date": "2026-12-17",
+     "prevSettle": 80.74,
+     "weekAgo": 84.08
     },
     {
      "contract": "Jul 2027",
-     "settle": 77.74,
-     "date": "2026-12-15",
-     "prevSettle": 78.87,
-     "weekAgo": 82.4
+     "settle": 79.66,
+     "date": "2026-12-16",
+     "prevSettle": 77.74,
+     "weekAgo": 82.37
     },
     {
      "contract": "Aug 2027",
-     "settle": 76.88,
-     "date": "2026-12-15",
-     "prevSettle": 77.92,
-     "weekAgo": 81.22
+     "settle": 78.63,
+     "date": "2026-12-16",
+     "prevSettle": 76.88,
+     "weekAgo": 81.21
     },
     {
      "contract": "Sep 2027",
-     "settle": 76.05,
-     "date": "2026-12-15",
-     "prevSettle": 77.01,
-     "weekAgo": 80.1
+     "settle": 77.66,
+     "date": "2026-12-16",
+     "prevSettle": 76.05,
+     "weekAgo": 80.08
     },
     {
      "contract": "Oct 2027",
-     "settle": 75.27,
-     "date": "2026-12-15",
-     "prevSettle": 76.15,
-     "weekAgo": 79.05
+     "settle": 78.12,
+     "date": "2026-12-17",
+     "prevSettle": 76.74,
+     "weekAgo": 79.59
     },
     {
      "contract": "Nov 2027",
-     "settle": 74.56,
-     "date": "2026-12-15",
-     "prevSettle": 75.38,
-     "weekAgo": 78.1
+     "settle": 75.91,
+     "date": "2026-12-16",
+     "prevSettle": 74.56,
+     "weekAgo": 78.03
     },
     {
      "contract": "Dec 2027",
-     "settle": 75.29,
-     "date": "2026-12-16",
-     "prevSettle": 73.91,
-     "weekAgo": 77.13
+     "settle": 76.57,
+     "date": "2026-12-17",
+     "prevSettle": 75.16,
+     "weekAgo": 77.7
     },
     {
      "contract": "Jan 2028",
-     "settle": 73.32,
-     "date": "2026-12-15",
-     "prevSettle": 74.04,
-     "weekAgo": 76.42
+     "settle": 74.47,
+     "date": "2026-12-16",
+     "prevSettle": 73.32,
+     "weekAgo": 76.31
     },
     {
      "contract": "Feb 2028",
-     "settle": 72.81,
-     "date": "2026-12-15",
-     "prevSettle": 73.48,
-     "weekAgo": 75.7
+     "settle": 73.87,
+     "date": "2026-12-16",
+     "prevSettle": 72.81,
+     "weekAgo": 75.57
     }
    ]
   },
@@ -1891,101 +1891,101 @@
    "unit": "US$/MMBtu",
    "structure": "backwardation",
    "spreads": {
-    "m1m2": 0.596,
-    "m1m6": 1.313,
-    "m1m12": -0.041
+    "m1m2": 0.533,
+    "m1m6": 1.189,
+    "m1m12": -0.176
    },
    "months": [
     {
      "contract": "Jan 2027",
-     "settle": 3.916,
-     "date": "2026-12-16",
-     "prevSettle": 3.852,
-     "weekAgo": 3.648
+     "settle": 3.757,
+     "date": "2026-12-17",
+     "prevSettle": 3.897,
+     "weekAgo": 3.974
     },
     {
      "contract": "Feb 2027",
-     "settle": 3.32,
-     "date": "2026-12-16",
-     "prevSettle": 3.337,
-     "weekAgo": 3.189
+     "settle": 3.224,
+     "date": "2026-12-17",
+     "prevSettle": 3.311,
+     "weekAgo": 3.389
     },
     {
      "contract": "Mar 2027",
-     "settle": 2.417,
-     "date": "2026-12-16",
-     "prevSettle": 2.473,
-     "weekAgo": 2.456
+     "settle": 2.374,
+     "date": "2026-12-17",
+     "prevSettle": 2.413,
+     "weekAgo": 2.513
     },
     {
      "contract": "Apr 2027",
-     "settle": 2.376,
-     "date": "2026-12-16",
-     "prevSettle": 2.427,
-     "weekAgo": 2.417
+     "settle": 2.337,
+     "date": "2026-12-17",
+     "prevSettle": 2.373,
+     "weekAgo": 2.462
     },
     {
      "contract": "May 2027",
-     "settle": 2.429,
-     "date": "2026-12-16",
-     "prevSettle": 2.478,
-     "weekAgo": 2.476
+     "settle": 2.393,
+     "date": "2026-12-17",
+     "prevSettle": 2.426,
+     "weekAgo": 2.509
     },
     {
      "contract": "Jun 2027",
-     "settle": 2.603,
-     "date": "2026-12-16",
-     "prevSettle": 2.648,
-     "weekAgo": 2.65
+     "settle": 2.568,
+     "date": "2026-12-17",
+     "prevSettle": 2.599,
+     "weekAgo": 2.676
     },
     {
      "contract": "Jul 2027",
-     "settle": 2.853,
-     "date": "2026-12-16",
-     "prevSettle": 2.894,
-     "weekAgo": 2.903
+     "settle": 2.82,
+     "date": "2026-12-17",
+     "prevSettle": 2.849,
+     "weekAgo": 2.92
     },
     {
      "contract": "Aug 2027",
-     "settle": 2.942,
-     "date": "2026-12-16",
-     "prevSettle": 2.983,
-     "weekAgo": 2.993
+     "settle": 2.91,
+     "date": "2026-12-17",
+     "prevSettle": 2.939,
+     "weekAgo": 3.008
     },
     {
      "contract": "Sep 2027",
-     "settle": 2.934,
-     "date": "2026-12-16",
-     "prevSettle": 2.974,
-     "weekAgo": 2.984
+     "settle": 2.902,
+     "date": "2026-12-17",
+     "prevSettle": 2.931,
+     "weekAgo": 3
     },
     {
      "contract": "Oct 2027",
-     "settle": 3.012,
-     "date": "2026-12-16",
-     "prevSettle": 3.056,
-     "weekAgo": 3.056
+     "settle": 2.979,
+     "date": "2026-12-17",
+     "prevSettle": 3.009,
+     "weekAgo": 3.074
     },
     {
      "contract": "Nov 2027",
-     "settle": 3.292,
-     "date": "2026-12-16",
-     "prevSettle": 3.337,
-     "weekAgo": 3.318
+     "settle": 3.262,
+     "date": "2026-12-17",
+     "prevSettle": 3.291,
+     "weekAgo": 3.333
     },
     {
      "contract": "Dec 2027",
-     "settle": 3.957,
-     "date": "2026-12-16",
-     "prevSettle": 4.006,
-     "weekAgo": 3.96
+     "settle": 3.933,
+     "date": "2026-12-17",
+     "prevSettle": 3.958,
+     "weekAgo": 3.981
     },
     {
      "contract": "Jan 2028",
-     "settle": 4.515,
-     "date": "2026-12-16",
-     "prevSettle": 4.552,
-     "weekAgo": 4.493
+     "settle": 4.491,
+     "date": "2026-12-17",
+     "prevSettle": 4.511,
+     "weekAgo": 4.525
     }
    ]
   }
@@ -1995,11 +1995,11 @@
    "thisWeek": {
     "weekOf": "2026-12-14",
     "open": 76.81,
-    "high": 78.85,
+    "high": 80.12,
     "low": 75.57,
-    "close": 78.8,
-    "days": 3,
-    "lastDay": "2026-12-16"
+    "close": 79.85,
+    "days": 4,
+    "lastDay": "2026-12-17"
    },
    "lastWeek": {
     "weekOf": "2026-12-07",
@@ -2015,11 +2015,11 @@
    "thisWeek": {
     "weekOf": "2026-12-14",
     "open": 84.5,
-    "high": 86.17,
-    "low": 81.68,
-    "close": 85,
-    "days": 3,
-    "lastDay": "2026-12-16"
+    "high": 86.7,
+    "low": 82.6,
+    "close": 86.58,
+    "days": 4,
+    "lastDay": "2026-12-17"
    },
    "lastWeek": {
     "weekOf": "2026-12-07",
@@ -2035,11 +2035,11 @@
    "thisWeek": {
     "weekOf": "2026-12-14",
     "open": 3.906,
-    "high": 4.031,
-    "low": 3.8,
-    "close": 3.919,
-    "days": 3,
-    "lastDay": "2026-12-16"
+    "high": 4.032,
+    "low": 3.743,
+    "close": 3.763,
+    "days": 4,
+    "lastDay": "2026-12-17"
    },
    "lastWeek": {
     "weekOf": "2026-12-07",
@@ -2190,23 +2190,23 @@
    "title": "WTI settle on Dec 18",
    "venue": "Kalshi",
    "closes": "2026-12-18T19:30:00Z",
-   "implied": 78.23,
+   "implied": 79.59,
    "rows": [
     {
      "label": "Above $69.00",
-     "probabilityPct": 95.7
+     "probabilityPct": 95.4
     },
     {
-     "label": "Above $71.00",
-     "probabilityPct": 93.9
-    },
-    {
-     "label": "Above $73.00",
-     "probabilityPct": 91.7
+     "label": "Above $72.00",
+     "probabilityPct": 92.6
     },
     {
      "label": "Above $75.00",
-     "probabilityPct": 86.5
+     "probabilityPct": 89.4
+    },
+    {
+     "label": "Above $78.00",
+     "probabilityPct": 76.5
     }
    ]
   },
@@ -2214,19 +2214,19 @@
    "title": "US gasoline (AAA) on Dec 30",
    "venue": "Kalshi",
    "closes": "2026-12-31T04:59:00Z",
-   "implied": 3.28,
+   "implied": 3.32,
    "rows": [
     {
      "label": "Above $3.20",
-     "probabilityPct": 89
+     "probabilityPct": 94.5
     },
     {
      "label": "Above $3.30",
-     "probabilityPct": 42.5
+     "probabilityPct": 56
     },
     {
      "label": "Above $3.40",
-     "probabilityPct": 11
+     "probabilityPct": 18
     },
     {
      "label": "Above $3.50",
@@ -2246,7 +2246,7 @@
     },
     {
      "label": "Fed maintains rate",
-     "probabilityPct": 19.5
+     "probabilityPct": 20.5
     },
     {
      "label": "Hike >25bps",
@@ -2262,11 +2262,11 @@
    "title": "CPI month on month, 26DEC",
    "venue": "Kalshi",
    "closes": "2027-01-13T13:29:00Z",
-   "implied": -0.11,
+   "implied": -0.12,
    "rows": [
     {
      "label": "Above -0.3%",
-     "probabilityPct": 95.5
+     "probabilityPct": 96
     },
     {
      "label": "Above -0.2%",
@@ -2274,11 +2274,11 @@
     },
     {
      "label": "Above -0.1%",
-     "probabilityPct": 46.5
+     "probabilityPct": 41.5
     },
     {
      "label": "Above 0%",
-     "probabilityPct": 10.5
+     "probabilityPct": 11.5
     }
    ]
   },
@@ -2306,7 +2306,7 @@
     },
     {
      "label": "No change",
-     "probabilityPct": 20.5
+     "probabilityPct": 19.5
     },
     {
      "label": "50+ bps increase",
@@ -2338,11 +2338,11 @@
    "rows": [
     {
      "label": "December 31, 2027",
-     "probabilityPct": 20
+     "probabilityPct": 20.5
     },
     {
      "label": "September 30, 2027",
-     "probabilityPct": 14.5
+     "probabilityPct": 20.5
     },
     {
      "label": "June 30, 2027",
@@ -2366,7 +2366,7 @@
     },
     {
      "label": "1.3m",
-     "probabilityPct": 4.3
+     "probabilityPct": 3.9
     },
     {
      "label": "1.4m",
@@ -2393,154 +2393,154 @@
  ],
  "news": [
   {
-   "title": "Natural Gas Bears Have Reason to Be Patient",
-   "source": "Natural Gas Intelligence",
-   "url": "https://naturalgasintel.com/news/natural-gas-bears-have-reason-to-be-patient/",
-   "time": "2026-12-16T20:01:07.000Z"
+   "title": "Prysmian Takes Delivery of Giant VARD-Built CLV Alessandro Volta",
+   "source": "Offshore Engineer",
+   "url": "https://www.oedigital.com/news/545169-prysmian-takes-delivery-of-giant-vard-built-clv-alessandro-volta",
+   "time": "2026-12-17T12:40:13.000Z"
   },
   {
-   "title": "Oman Pitches AI Investors Cheap Power Outside Hormuz",
+   "title": "Shifting AI Tasks Could Help China Ease Power Constraints",
    "source": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Natural-Gas/Oman-Pitches-AI-Investors-Cheap-Power-Outside-Hormuz.html",
-   "time": "2026-12-16T20:00:00.000Z"
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Shifting-AI-Tasks-Could-Help-China-Ease-Power-Constraints.html",
+   "time": "2026-12-17T12:30:00.000Z"
   },
   {
-   "title": "CP2 LNG Nears Key Milestone as Feedgas Pipeline Prepares to Enter Service",
-   "source": "Natural Gas Intelligence",
-   "url": "https://naturalgasintel.com/news/cp2-lng-nears-key-milestone-as-feedgas-pipeline-prepares-to-enter-service/",
-   "time": "2026-12-16T19:07:00.000Z"
+   "title": "TotalEnergies Adds Two Surveys to Shearwater's Angola Campaign",
+   "source": "Offshore Engineer",
+   "url": "https://www.oedigital.com/news/545167-totalenergies-adds-two-surveys-to-shearwater-s-angola-campaign",
+   "time": "2026-12-17T12:18:02.000Z"
   },
   {
-   "title": "China’s $40 Billion Push Into Central Asia Reaches Outer Space",
-   "source": "OilPrice.com",
-   "url": "https://oilprice.com/Geopolitics/Asia/Chinas-40-Billion-Push-Into-Central-Asia-Reaches-Outer-Space.html",
-   "time": "2026-12-16T19:00:00.000Z"
-  },
-  {
-   "title": "E&Ps Focused on Growing Production Despite ‘Pullback in Optimism’",
-   "source": "Natural Gas Intelligence",
-   "url": "https://naturalgasintel.com/news/eps-focused-on-growing-production-despite-pullback-in-optimism/",
-   "time": "2026-12-16T18:59:14.000Z"
-  },
-  {
-   "title": "TOP WELL REPORT – October Oil and Condensate Results – Ovintiv and Canadian Natural lead the way",
+   "title": "Bill C-39 (Building Canada Strong Act) becomes law: What it means for Canadian oil and gas and the country’s economic future",
    "source": "BOE Report",
-   "url": "https://boereport.com/2026/12/16/top-well-report-october-oil-and-condensate-results-ovintiv-and-canadian-natural-lead-the-way/",
-   "time": "2026-12-16T18:36:11.000Z"
+   "url": "https://boereport.com/2026/12/17/bill-c-39-building-canada-strong-act-becomes-law-what-it-means-for-canadian-oil-and-gas-and-the-countrys-economic-future/",
+   "time": "2026-12-17T12:00:46.000Z"
   },
   {
-   "title": "Premier Houston warned Ottawa last year that wind tower tariff could hurt Nova Scotia",
-   "source": "Pipeline Online",
-   "url": "https://pipelineonline.ca/premier-houston-warned-ottawa-last-year-that-wind-tower-tariff-could-hurt-nova-scotia/",
-   "time": "2026-12-16T18:13:48.000Z"
+   "title": "Four Decades After Installation, McDermott Returns to Remove Harriet Alpha Platform",
+   "source": "Offshore Engineer",
+   "url": "https://www.oedigital.com/news/545164-four-decades-after-installation-mcdermott-returns-to-remove-harriet-alpha-platform",
+   "time": "2026-12-17T11:53:18.000Z"
   },
   {
-   "title": "B.C. energy minister says new oil and gas royalties regime will pay off in jobs",
-   "source": "Pipeline Online",
-   "url": "https://pipelineonline.ca/b-c-energy-minister-says-new-oil-and-gas-royalties-regime-will-pay-off-in-jobs/",
-   "time": "2026-12-16T18:10:54.000Z"
+   "title": "Shell Taps Halliburton for Deepwater Completions Work off Malaysia",
+   "source": "Offshore Engineer",
+   "url": "https://www.oedigital.com/news/545161-shell-taps-halliburton-for-deepwater-completions-work-off-malaysia",
+   "time": "2026-12-17T11:28:24.000Z"
   },
   {
-   "title": "Dallas Fed: America's Oil Patch Is No Longer Chasing Higher Prices",
-   "source": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/Americas-Oil-Patch-Is-No-Longer-Chasing-Higher-Prices.html",
-   "time": "2026-12-16T17:35:00.000Z"
-  },
-  {
-   "title": "Iron Ore Hits a Four-Year Low With a Bigger Surplus Coming in 2027",
-   "source": "OilPrice.com",
-   "url": "https://oilprice.com/Metals/Commodities/Iron-Ore-Hits-a-Four-Year-Low-With-a-Bigger-Surplus-Coming-in-2027.html",
-   "time": "2026-12-16T17:30:00.000Z"
-  },
-  {
-   "title": "Argentina's Shale Boom Leaves Its Refineries Short of Heavy Crude",
-   "source": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Argentinas-Shale-Boom-Leaves-Its-Refineries-Short-of-Heavy-Crude.html",
-   "time": "2026-12-16T17:30:00.000Z"
-  },
-  {
-   "title": "January Futures Rebound as Natural Gas Market Faces Cold Snap",
-   "source": "Natural Gas Intelligence",
-   "url": "https://naturalgasintel.com/news/january-futures-rebound-as-natural-gas-market-faces-cold-snap/",
-   "time": "2026-12-16T17:04:52.000Z"
-  },
-  {
-   "title": "Chevron wins Texas regulator permit approval for data center power plant",
-   "source": "BOE Report",
-   "url": "https://boereport.com/2026/12/16/chevron-wins-texas-regulator-permit-approval-for-data-center-power-plant/",
-   "time": "2026-12-16T17:00:51.000Z"
-  },
-  {
-   "title": "G20 Summit Exposes Deep Divisions Between Trump and Europe Over Russia",
-   "source": "OilPrice.com",
-   "url": "https://oilprice.com/Geopolitics/Europe/G20-Summit-Exposes-Deep-Divisions-Between-Trump-and-Europe-Over-Russia.html",
-   "time": "2026-12-16T17:00:00.000Z"
-  },
-  {
-   "title": "US oil producers grow cautious despite rising output, Dallas Fed survey shows",
-   "source": "BOE Report",
-   "url": "https://boereport.com/2026/12/16/us-oil-producers-grow-cautious-despite-rising-output-dallas-fed-survey-shows/",
-   "time": "2026-12-16T16:51:50.000Z"
-  },
-  {
-   "title": "NextDecade Readies for Cooldown Cargoes Ahead of Rio Grande LNG Startup",
-   "source": "Natural Gas Intelligence",
-   "url": "https://naturalgasintel.com/news/nextdecade-readies-for-cooldown-cargoes-ahead-of-rio-grande-lng-startup/",
-   "time": "2026-12-16T16:45:15.000Z"
-  },
-  {
-   "title": "US LNG Feedgas Demand Poised to End 2026 at Record Levels",
-   "source": "Natural Gas Intelligence",
-   "url": "https://naturalgasintel.com/news/us-lng-feedgas-demand-poised-to-end-2026-at-record-levels/",
-   "time": "2026-12-16T16:37:00.000Z"
-  },
-  {
-   "title": "Canadian Oil and Gas M&A Hits Highest Level Since 2014",
-   "source": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Canadian-Oil-and-Gas-MA-Hits-Highest-Level-Since-2014.html",
-   "time": "2026-12-16T16:30:00.000Z"
-  },
-  {
-   "title": "US crude stocks fall, gasoline and distillate inventories rise, EIA says",
-   "source": "BOE Report",
-   "url": "https://boereport.com/2026/12/16/us-crude-stocks-fall-gasoline-and-distillate-inventories-rise-eia-says-5/",
-   "time": "2026-12-16T16:08:00.000Z"
-  },
-  {
-   "title": "US Oil Inventory Rise Falters",
-   "source": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/US-Oil-Inventory-Rise-Falters.html",
-   "time": "2026-12-16T15:45:00.000Z"
-  },
-  {
-   "title": "India’s Crude Oil Imports Slump 16% to Three-Month Low",
-   "source": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Indias-Crude-Oil-Imports-Slump-16-to-Three-Month-Low.html",
-   "time": "2026-12-16T15:30:00.000Z"
-  },
-  {
-   "title": "Double E Solidifies Desert Southwest Link as Permian Natural Gas Egress Expands",
-   "source": "Natural Gas Intelligence",
-   "url": "https://naturalgasintel.com/news/double-e-solidifies-desert-southwest-link-as-permian-natural-gas-egress-expands/",
-   "time": "2026-12-16T15:30:00.000Z"
-  },
-  {
-   "title": "Oracle Data Center Pipeline Faces FERC Vote as Natural Gas Fuel Cell Demand Grows",
-   "source": "Natural Gas Intelligence",
-   "url": "https://naturalgasintel.com/news/oracle-data-center-pipeline-faces-ferc-vote-as-natural-gas-fuel-cell-demand-grows/",
-   "time": "2026-12-16T15:25:40.000Z"
-  },
-  {
-   "title": "Tanzania Gas Venture Inks Deal to Supply Mini-LNG Plant",
+   "title": "Recovering Refinery Throughput to Boost Brent Demand",
    "source": "Rigzone",
-   "url": "https://www.rigzone.com/news/tanzania_gas_venture_inks_deal_to_supply_minilng_plant-16-dec-2026-185331-article/?rss=true",
-   "time": "2026-12-16T15:24:31.000Z"
+   "url": "https://www.rigzone.com/news/recovering_refinery_throughput_to_boost_brent_demand-17-dec-2026-185336-article/?rss=true",
+   "time": "2026-12-17T11:27:25.000Z"
   },
   {
-   "title": "Another $8 per MMBtu January Cannot be Dismissed",
+   "title": "Iraq Inks Preliminary Terms for Major Fields with Chevron, ExxonMobil",
    "source": "Rigzone",
-   "url": "https://www.rigzone.com/news/another_8_per_mmbtu_january_cannot_be_dismissed-16-dec-2026-185332-article/?rss=true",
-   "time": "2026-12-16T15:19:55.000Z"
+   "url": "https://www.rigzone.com/news/iraq_inks_preliminary_terms_for_major_fields_with_chevron_exxonmobil-17-dec-2026-185335-article/?rss=true",
+   "time": "2026-12-17T11:08:14.000Z"
+  },
+  {
+   "title": "BOMESC Lines Up Major FPSO Topsides Work Under SBM Offshore Deal",
+   "source": "Offshore Engineer",
+   "url": "https://www.oedigital.com/news/545160-bomesc-lines-up-major-fpso-topsides-work-under-sbm-offshore-deal",
+   "time": "2026-12-17T11:00:37.000Z"
+  },
+  {
+   "title": "China’s Carbon Emissions Set for First Drop in a Decade as Oil Demand Slumps",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Chinas-Carbon-Emissions-Set-for-First-Drop-in-a-Decade-as-Oil-Demand-Slumps.html",
+   "time": "2026-12-17T11:00:00.000Z"
+  },
+  {
+   "title": "Ocean Winds Set to Take 50% Stake in PGE's 1.3GW Polish Offshore Wind Farm",
+   "source": "Offshore Engineer",
+   "url": "https://www.oedigital.com/news/545158-ocean-winds-set-to-take-50-stake-in-pge-s-1-3gw-polish-offshore-wind-farm",
+   "time": "2026-12-17T10:16:58.000Z"
+  },
+  {
+   "title": "Neptun Deep Advances Toward 2027 Start as Drilling Wraps Up in Black Sea",
+   "source": "Offshore Engineer",
+   "url": "https://www.oedigital.com/news/545157-neptun-deep-advances-toward-2027-start-as-drilling-wraps-up-in-black-sea",
+   "time": "2026-12-17T10:04:04.000Z"
+  },
+  {
+   "title": "Soaring LNG Prices Push Global Coal Demand Toward Another Record High",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Soaring-LNG-Prices-Push-Global-Coal-Demand-Toward-Another-Record-High.html",
+   "time": "2026-12-17T09:45:00.000Z"
+  },
+  {
+   "title": "Russia Extends Deadline for Sale of Exxon's Sakhalin-1 Stake to 2028",
+   "source": "Offshore Engineer",
+   "url": "https://www.oedigital.com/news/545156-russia-extends-deadline-for-sale-of-exxon-s-sakhalin-1-stake-to-2028",
+   "time": "2026-12-17T09:16:53.000Z"
+  },
+  {
+   "title": "Santos, Partners Greenlight $13.85B Papua LNG Project",
+   "source": "Offshore Engineer",
+   "url": "https://www.oedigital.com/news/545155-santos-partners-greenlight-13-85b-papua-lng-project",
+   "time": "2026-12-17T09:04:42.000Z"
+  },
+  {
+   "title": "Has the Oil Industry Found a Way Around the Hormuz Crisis?",
+   "source": "Offshore Engineer",
+   "url": "https://www.oedigital.com/news/545154-has-the-oil-industry-found-a-way-around-the-hormuz-crisis",
+   "time": "2026-12-17T08:55:18.000Z"
+  },
+  {
+   "title": "U.S. LNG Attracts Another Japanese Energy Giant",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/US-LNG-Attracts-Another-Japanese-Energy-Giant.html",
+   "time": "2026-12-17T08:30:00.000Z"
+  },
+  {
+   "title": "Mideast Oil Flows Show Resilience amid Rising Attacks",
+   "source": "Rigzone",
+   "url": "https://www.rigzone.com/news/wire/mideast_oil_flows_show_resilience_amid_rising_attacks-17-dec-2026-185334-article/?rss=true",
+   "time": "2026-12-17T07:34:13.000Z"
+  },
+  {
+   "title": "India’s Reliance Joins $7.5 Billion Oil Project in Venezuela",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Indias-Reliance-Joins-75-Billion-Oil-Project-in-Venezuela.html",
+   "time": "2026-12-17T07:30:00.000Z"
+  },
+  {
+   "title": "Oil Prices Rise as Tanker Attacks Overshadow Glut Fears",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Oil-Prices-Rise-as-Tanker-Attacks-Overshadow-Glut-Fears.html",
+   "time": "2026-12-17T05:40:00.000Z"
+  },
+  {
+   "title": "Doubling Oil Exports Could Add 837,000 Jobs and Boost Canada’s GDP by 7.3%",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Crude-Oil/Doubling-Oil-Exports-Could-Add-837000-Jobs-and-Boost-Canadas-GDP-by-73.html",
+   "time": "2026-12-17T01:00:00.000Z"
+  },
+  {
+   "title": "Six Weeks That Will Decide Namibia's Oil Future",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Crude-Oil/Six-Weeks-That-Will-Decide-Namibias-Oil-Future.html",
+   "time": "2026-12-17T00:00:00.000Z"
+  },
+  {
+   "title": "Why China’s $4bn Push Into the World’s Largest Gas Field Isn’t Paying Off",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Natural-Gas/Why-Chinas-4bn-Push-Into-the-Worlds-Largest-Gas-Field-Isnt-Paying-Off.html",
+   "time": "2026-12-17T00:00:00.000Z"
+  },
+  {
+   "title": "Gran Tierra Energy Inc. Announces Leadership Appointments and Right-Sized G&A to Deliver Its Canada and Azerbaijan Growth Portfolio",
+   "source": "BOE Report",
+   "url": "https://boereport.com/2026/12/16/gran-tierra-energy-inc-announces-leadership-appointments-and-right-sized-ga-to-deliver-its-canada-and-azerbaijan-growth-portfolio/",
+   "time": "2026-12-16T23:15:00.000Z"
+  },
+  {
+   "title": "Gran Tierra Energy Inc. Completes Sale of Colombian and Ecuadorian Businesses and Announces Fully Funded, Debt-Free 2027 Program",
+   "source": "BOE Report",
+   "url": "https://boereport.com/2026/12/16/gran-tierra-energy-inc-completes-sale-of-colombian-and-ecuadorian-businesses-and-announces-fully-funded-debt-free-2027-program/",
+   "time": "2026-12-16T23:08:00.000Z"
   }
  ]
 }
