@@ -1,0 +1,40 @@
+[
+ {
+  "title": "Revenue rose 4.7 times in a year, but Micron now reinvests less than a fifth of it in fabs",
+  "subtitle": "Net capital expenditures as a share of revenue, per cent, fiscal quarters Q1 2026 to Q1 2027",
+  "source": "Micron Technology quarterly earnings releases (Form 8-K, Exhibit 99.1), December 2025 to December 17, 2026",
+  "note": "Net capex is Micron's own non-GAAP measure: spending on property, plant and equipment less government incentives received. Revenue by quarter: $13.64B, $23.86B, $41.46B, $54.23B, $63.61B. Shares are our arithmetic. Micron's fiscal Q1 2027 ended December 3, 2026.",
+  "spec": {
+   "type": "bar",
+   "unit": "%",
+   "decimals": 1,
+   "highlight": 4,
+   "data": [
+    {"label": "Q1 FY26", "value": 33.0},
+    {"label": "Q2 FY26", "value": 21.0},
+    {"label": "Q3 FY26", "value": 17.1},
+    {"label": "Q4 FY26", "value": 19.9},
+    {"label": "Q1 FY27", "value": 18.4}
+   ]
+  }
+ },
+ {
+  "title": "Customers handed Micron more cash in deposits last quarter than it spent on new plant",
+  "subtitle": "Selected cash flows, billions of US dollars, fiscal Q1 2027 (September 4 to December 3, 2026)",
+  "source": "Micron Technology Q1 fiscal 2027 earnings release and prepared remarks, December 17, 2026",
+  "note": "Customer deposits are cash received under strategic customer agreements and other sales contracts, reported in financing activities and kept out of free cash flow. Gross plant spending is before $1.45B of government incentives; net capex is after them. Buybacks of about $19B since December 9 fall in fiscal Q2 and are not shown.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 230,
+   "decimals": 1,
+   "unit": "B",
+   "highlight": 1,
+   "data": [
+    {"label": "Operating cash flow", "value": 48.2, "display": "$48.2B"},
+    {"label": "Customer deposits", "value": 13.7, "display": "$13.7B"},
+    {"label": "Plant spending, gross", "value": 13.2, "display": "$13.2B"},
+    {"label": "Net capex", "value": 11.7, "display": "$11.7B"}
+   ]
+  }
+ }
+]

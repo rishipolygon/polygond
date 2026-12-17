@@ -913,7 +913,26 @@ function EightDollarDiscount() {
   )
 }
 
+// The mothball lane: three outlined, idle steam plants with chimneys on a ground line; a dashed tether runs from the last one to a solid data centre block, with a faded new turbine far off in a dashed outline.
+function MothballLane() {
+  return (
+    <Frame>
+      <line x1="60" y1="360" x2="740" y2="360" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      {[0, 1, 2].map((i) => (
+        <g key={i}>
+          <rect x={90 + i * 120} y="250" width="90" height="110" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.8" />
+          <rect x={150 + i * 120} y="170" width="18" height="80" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.8" />
+        </g>
+      ))}
+      <line x1="420" y1="300" x2="540" y2="300" stroke="currentColor" strokeWidth="2.4" strokeDasharray="9 8" />
+      <rect x="540" y="230" width="150" height="130" fill="currentColor" fillOpacity="0.9" />
+      <rect x="700" y="300" width="30" height="60" fill="none" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" strokeDasharray="5 5" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-mothball-lane': MothballLane,
   'the-eight-dollar-discount': EightDollarDiscount,
   'the-interruptible-reactor': InterruptibleReactor,
   'the-powered-shell': PoweredShell,

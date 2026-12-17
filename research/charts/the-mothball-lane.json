@@ -1,0 +1,39 @@
+[
+ {
+  "title": "Alberta cut temporary grid access to zero and opened a 1,250 MW lane for idle plants instead",
+  "subtitle": "Data centre grid access in Alberta by route, megawatts, June 2025 to December 2026",
+  "source": "AESO, Large Load Integration Phase 2A (BYOG) update, December 11, 2026; The Logic, June 24, 2026; Pembina Institute, December 11, 2026",
+  "note": "Phase 1 contracts are the 1,200 MW of demand transmission service the AESO allocated in 2025. Bridging is temporary grid service before a data centre's own generation runs: 1,600 MW in the June 2026 draft, 0 MW for the first intake (BYOG1). The idle-plant lane is the cap on data centre load that may be tethered to mothballed or underutilized units in BYOG1. Sub-75 MW requests are service requests already in the AESO's connection process, now covered by the 20 MW threshold.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 260,
+   "decimals": 0,
+   "unit": " MW",
+   "highlight": 3,
+   "data": [
+    {"label": "Bridging, June 2026 draft", "value": 1600, "display": "1,600 MW"},
+    {"label": "Sub-75 MW requests caught", "value": 1400, "display": "1,400+ MW"},
+    {"label": "Phase 1 contracts", "value": 1200, "display": "1,200 MW"},
+    {"label": "Idle-plant lane, BYOG1", "value": 1250, "display": "1,250 MW"},
+    {"label": "Bridging, BYOG1", "value": 0, "display": "0 MW"}
+   ]
+  }
+ },
+ {
+  "title": "At $36 a megawatt-hour, Alberta pays an old steam unit too little to run, which is why the data centre lane matters",
+  "subtitle": "Alberta average spot power price by quarter and TransAlta's hedged price for 2027, Canadian dollars per megawatt-hour",
+  "source": "TransAlta Q3 2026 earnings call, November 3, 2026, via The Motley Fool transcript",
+  "note": "Spot prices are TransAlta's reported Alberta averages for the third quarters of 2025 and 2026. The 2027 figure is the average price on 6.7 TWh TransAlta has hedged for 2027, which management called significantly above current forward levels.",
+  "spec": {
+   "type": "bar",
+   "decimals": 0,
+   "unit": "",
+   "highlight": 1,
+   "data": [
+    {"label": "Q3 2025 spot", "value": 51, "display": "$51"},
+    {"label": "Q3 2026 spot", "value": 36, "display": "$36"},
+    {"label": "2027 hedged", "value": 65, "display": "$65"}
+   ]
+  }
+ }
+]

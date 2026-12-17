@@ -449,7 +449,13 @@ function artEightDollarDiscount() {
   return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${up}${down}<rect x="1115" y="330" width="24" height="42" fill="${INK}" fill-opacity="0.9"/><line x1="710" x2="1140" y1="330" y2="330" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/>`
 }
 
+function artMothballLane() {
+  const plants = [0, 1, 2].map((i) => `<rect x="${725 + i * 85}" y="330" width="65" height="90" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/><rect x="${770 + i * 85}" y="270" width="14" height="60" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"/>`).join('')
+  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${plants}<line x1="960" x2="1020" y1="370" y2="370" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/><rect x="1020" y="300" width="115" height="120" fill="${INK}" fill-opacity="0.9"/>`
+}
+
 const ART = {
+  'the-mothball-lane': artMothballLane,
   'the-eight-dollar-discount': artEightDollarDiscount,
   'the-interruptible-reactor': artInterruptibleReactor,
   'the-powered-shell': artPoweredShell,
