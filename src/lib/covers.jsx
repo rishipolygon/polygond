@@ -964,7 +964,21 @@ function CashMegawatt() {
   )
 }
 
+// The dearer mile: two identical spans of line on one ground line, the first tower outlined and short, the second solid and twice as tall, joined by a dashed wire.
+function DearerMile() {
+  return (
+    <Frame>
+      <line x1="60" y1="360" x2="740" y2="360" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <path d="M170 360 L205 230 L240 360 M150 262 H260" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="2.4" />
+      <path d="M500 360 L565 100 H585 L650 360 H625 L575 160 L525 360 Z" fill="currentColor" fillOpacity="0.9" />
+      <rect x="480" y="150" width="190" height="12" fill="currentColor" fillOpacity="0.9" />
+      <path d="M260 262 Q390 300 480 156" fill="none" stroke="currentColor" strokeWidth="2.4" strokeDasharray="9 8" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-dearer-mile': DearerMile,
   'the-cash-megawatt': CashMegawatt,
   'the-mothball-lane': MothballLane,
   'the-empty-tanker': EmptyTanker,

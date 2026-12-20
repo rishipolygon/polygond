@@ -466,7 +466,12 @@ function artEmptyTanker() {
   return `<line x1="710" x2="1140" y1="350" y2="350" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/>${ship(725, 326, solid)}${ship(865, 308, empty)}${ship(1005, 308, empty)}`
 }
 
+function artDearerMile() {
+  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><path d="M765 420 L790 335 L815 420 M750 356 H830" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2.4"/><path d="M985 420 L1030 240 H1046 L1091 420 H1073 L1038 284 L1003 420 Z" fill="${INK}" fill-opacity="0.9"/><rect x="972" y="274" width="132" height="9" fill="${INK}" fill-opacity="0.9"/><path d="M830 356 Q915 382 972 279" fill="none" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/>`
+}
+
 const ART = {
+  'the-dearer-mile': artDearerMile,
   'the-empty-tanker': artEmptyTanker,
   'the-cash-megawatt': artCashMegawatt,
   'the-mothball-lane': artMothballLane,

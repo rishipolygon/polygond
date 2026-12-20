@@ -126,6 +126,12 @@
    "slug": "the-empty-tanker",
    "pillar": "oil-gas",
    "signal": "Iran hit at least eight tankers in a day, yet Gulf to China freight fell to $22.31/bbl: the shuttle fleet (100+ VLCCs, 8.4 mb/d) outgrew loadings (6.8 mb/d), so falling freight partly reports lost cargoes; about three extra days per voyage would use up the slack"
+  },
+  {
+   "date": "2026-12-19",
+   "slug": "the-dearer-mile",
+   "pillar": "power",
+   "signal": "PJM approved Valley Link's cost rising from $2.732B to $5.115B (+87%) and finish slipping from 2029 to 2031, as Berkeley Lab shows US transmission spending doubled since 2010 while new miles halved; data centres drive the need for lines and compete for the crews and equipment, so first estimates understate what large loads pay and when power arrives"
   }
  ]
 }
