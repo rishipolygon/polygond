@@ -990,7 +990,24 @@ function UsedPlant() {
   )
 }
 
+// The vacant slot: a powered wire runs over a row of eight bays on one ground line; two bays are solid (leased), six are outlined and empty.
+function VacantSlot() {
+  return (
+    <Frame>
+      <line x1="60" y1="340" x2="740" y2="340" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <line x1="80" y1="150" x2="720" y2="150" stroke="currentColor" strokeWidth="2.4" strokeDasharray="9 8" />
+      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+        <g key={i}>
+          <line x1={125 + i * 80} y1="150" x2={125 + i * 80} y2="220" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.8" />
+          <rect x={95 + i * 80} y="220" width="60" height="120" fill={i < 2 ? 'currentColor' : 'none'} fillOpacity={i < 2 ? 0.9 : undefined} stroke="currentColor" strokeOpacity={i < 2 ? undefined : 0.45} strokeWidth={i < 2 ? undefined : 1.8} />
+        </g>
+      ))}
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-vacant-slot': VacantSlot,
   'the-used-plant': UsedPlant,
   'the-dearer-mile': DearerMile,
   'the-cash-megawatt': CashMegawatt,

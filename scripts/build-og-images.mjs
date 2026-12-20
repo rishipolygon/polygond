@@ -474,7 +474,17 @@ function artUsedPlant() {
   return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><path d="M965 420 V300 H1005 V220 H1035 V300 H1095 V420" fill="none" stroke="${INK}" stroke-opacity="0.6" stroke-width="2.4" stroke-dasharray="9 8"/><path d="M750 420 V360 H790 V320 H820 V360 H880 V420 Z" fill="${INK}" fill-opacity="0.9"/><rect x="828" y="334" width="52" height="20" fill="none" stroke="${INK}" stroke-width="2.4"/><path d="M834 354 L848 334 M850 354 L864 334 M866 354 L880 334" stroke="${INK}" stroke-width="2.4"/>`
 }
 
+function artVacantSlot() {
+  const bays = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+    const x = 722 + i * 52
+    const box = i < 2 ? `fill="${INK}" fill-opacity="0.9"` : `fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"`
+    return `<line x1="${x + 18}" x2="${x + 18}" y1="270" y2="320" stroke="${INK}" stroke-opacity="0.45" stroke-width="1.8"/><rect x="${x}" y="320" width="36" height="100" ${box}/>`
+  }).join('')
+  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><line x1="715" x2="1135" y1="270" y2="270" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/>${bays}`
+}
+
 const ART = {
+  'the-vacant-slot': artVacantSlot,
   'the-used-plant': artUsedPlant,
   'the-dearer-mile': artDearerMile,
   'the-empty-tanker': artEmptyTanker,

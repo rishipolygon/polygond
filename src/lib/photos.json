@@ -205,5 +205,14 @@
     "alt": "A gas-fired power station in Australia",
     "focus": "50% 50%",
     "ratio": 1.5
+  },
+  "the-vacant-slot": {
+    "source": "File:Cryptocurrency Mining Farm.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Cryptocurrency_Mining_Farm.jpg",
+    "author": "Marco Krohn",
+    "license": "CC BY-SA 4.0",
+    "alt": "Rows of cryptocurrency mining machines on racks inside a mining farm",
+    "focus": "50% 50%",
+    "ratio": 1.778
   }
 }
