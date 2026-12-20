@@ -1,0 +1,20 @@
+[
+ {"title":"Gulf freight fell by more than a fifth in about a week, while the attacks spread",
+  "subtitle":"Middle East Gulf to China supertanker freight, dollars per barrel, November 27 to December 14, 2026",
+  "source":"Kpler freight reports, November 27, December 4, December 11 and December 14, 2026",
+  "note":"November 27, December 4 and December 11 show the rate published in Kpler's weekly report of that date; the one-day fall and the December 14 rate come from its December 14 note. All of these readings predate the eight-tanker day reported on December 17.",
+  "spec":{"type":"bar","decimals":2,"data":[
+   {"label":"Nov 27","value":30.15},{"label":"Dec 4","value":28.81},{"label":"Dec 11 report","value":28.44},{"label":"Dec 11 close","value":23.54},{"label":"Dec 14","value":22.31}],"highlight":4}},
+ {"title":"The shuttle fleet can carry more oil than the Gulf is loading",
+  "subtitle":"Crude volumes, million barrels per day",
+  "source":"Kpler, December 4 and December 14, 2026",
+  "note":"Capacity is Kpler's estimate for the shuttle VLCC fleet in early December. Loadings are Middle East Gulf crude loadings in the last third of November. Clearance is all crude through Hormuz in the week to December 12 and may be revised as ships switch tracking back on.",
+  "spec":{"type":"hbar","labelWidth":250,"decimals":1,"data":[
+   {"label":"Shuttle fleet capacity","value":8.4},{"label":"Loadings, late November","value":6.8},{"label":"Hormuz clearance, to Dec 12","value":7.5},{"label":"Hormuz before the war","value":13.5}],"highlight":0}},
+ {"title":"The freight penalty on a US barrel to China has shrunk to less than the Brent-WTI gap",
+  "subtitle":"Dollars per barrel: extra freight from the US Gulf compared with the Gulf of Oman, against WTI's discount to Brent",
+  "source":"Breakwave Advisors, October 23; Business Model Analyst, November 4; Kpler, December 11; Rigzone, December 18, 2026",
+  "note":"Our arithmetic, except the November 4 discount. Extra freight is US Gulf to China minus Gulf of Oman to China. The December discount compares February contracts. Freight and price dates do not match exactly, and neither freight figure should be read as including war-risk insurance.",
+  "spec":{"type":"hbar","labelWidth":250,"decimals":2,"data":[
+   {"label":"Extra freight, Oct 23","value":13.40},{"label":"WTI discount, Nov 4","value":7.90},{"label":"Extra freight, Dec 11","value":7.98},{"label":"WTI discount, Dec 18","value":9.33}],"highlight":2}}
+]

@@ -178,5 +178,14 @@
     "alt": "The Kingston Fossil Plant on the Clinch River in Tennessee, where TVA is building a gas plant",
     "focus": "50% 50%",
     "ratio": 1.499
+  },
+  "the-empty-tanker": {
+    "source": "File:STS operations on suezmax oil tanker.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:STS_operations_on_suezmax_oil_tanker.jpg",
+    "author": "Martian-2007",
+    "license": "CC BY-SA 4.0",
+    "alt": "Two oil tankers moored side by side during a ship-to-ship transfer at sea",
+    "focus": "50% 50%",
+    "ratio": 1.778
   }
 }

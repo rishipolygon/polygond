@@ -459,7 +459,15 @@ function artCashMegawatt() {
   return `<line x1="710" x2="1140" y1="392" y2="392" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${coins}<rect x="960" y="300" width="160" height="92" fill="${INK}" fill-opacity="0.18"/><rect x="1072" y="230" width="28" height="70" fill="${INK}" fill-opacity="0.18"/><line x1="860" x2="960" y1="330" y2="330" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/>`
 }
 
+function artEmptyTanker() {
+  const ship = (x, y, style) => `<path d="M${x} ${y} h120 l-13 38 h-96 z" ${style}/><rect x="${x + 10}" y="${y - 32}" width="22" height="32" ${style}/>`
+  const solid = `fill="${INK}" fill-opacity="0.9"`
+  const empty = `fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2"`
+  return `<line x1="710" x2="1140" y1="350" y2="350" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/>${ship(725, 326, solid)}${ship(865, 308, empty)}${ship(1005, 308, empty)}`
+}
+
 const ART = {
+  'the-empty-tanker': artEmptyTanker,
   'the-cash-megawatt': artCashMegawatt,
   'the-mothball-lane': artMothballLane,
   'the-eight-dollar-discount': artEightDollarDiscount,

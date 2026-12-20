@@ -913,6 +913,24 @@ function EightDollarDiscount() {
   )
 }
 
+// The empty tanker: a solid loaded tanker low in the water, followed by three outlined empty tankers riding high, above a dashed waterline.
+function EmptyTanker() {
+  const hull = (x, y) => `M${x} ${y} h150 l-16 46 h-120 z`
+  return (
+    <Frame>
+      <line x1="60" y1="300" x2="740" y2="300" stroke="currentColor" strokeWidth="2.4" strokeDasharray="9 8" />
+      <path d={hull(80, 272)} fill="currentColor" fillOpacity="0.9" />
+      <rect x="92" y="232" width="26" height="40" fill="currentColor" fillOpacity="0.9" />
+      {[0, 1, 2].map((i) => (
+        <g key={i} fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.8">
+          <path d={hull(256 + i * 164, 250)} />
+          <rect x={268 + i * 164} y="210" width="26" height="40" />
+        </g>
+      ))}
+    </Frame>
+  )
+}
+
 // The mothball lane: three outlined, idle steam plants with chimneys on a ground line; a dashed tether runs from the last one to a solid data centre block, with a faded new turbine far off in a dashed outline.
 function MothballLane() {
   return (
@@ -949,6 +967,7 @@ function CashMegawatt() {
 const covers = {
   'the-cash-megawatt': CashMegawatt,
   'the-mothball-lane': MothballLane,
+  'the-empty-tanker': EmptyTanker,
   'the-eight-dollar-discount': EightDollarDiscount,
   'the-interruptible-reactor': InterruptibleReactor,
   'the-powered-shell': PoweredShell,
