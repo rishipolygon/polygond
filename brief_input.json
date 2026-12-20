@@ -1,14 +1,14 @@
 {
- "generated": "2026-12-19T15:14:08.075Z",
+ "generated": "2026-12-20T11:34:35.110Z",
  "readme": "Figures a brief may quote. Daily series: last is the latest close; live quotes are about 10 minutes delayed.",
  "live": {
   "wti": {
    "name": "WTI crude oil futures (NYMEX)",
    "unit": "US$/bbl",
-   "price": 81.25,
+   "price": 80.69,
    "prevSettle": 81.51,
-   "change": -0.26,
-   "changePct": -0.32,
+   "change": -0.82,
+   "changePct": -1.01,
    "dayHigh": 81.53,
    "dayLow": 79.85,
    "time": "2026-12-18T21:55:00Z",
@@ -17,10 +17,10 @@
   "brent": {
    "name": "Brent crude oil futures (NYMEX)",
    "unit": "US$/bbl",
-   "price": 90.02,
+   "price": 87.8,
    "prevSettle": 89.66,
-   "change": 0.36,
-   "changePct": 0.4,
+   "change": -1.86,
+   "changePct": -2.07,
    "dayHigh": 88.57,
    "dayLow": 86.64,
    "time": "2026-12-18T21:55:00Z",
@@ -41,9 +41,9 @@
   "rb": {
    "name": "RBOB gasoline futures (NYMEX)",
    "unit": "US$/gal",
-   "price": 2.4526,
+   "price": 2.4525,
    "prevSettle": 2.4621,
-   "change": -0.0095,
+   "change": -0.0096,
    "changePct": -0.39,
    "dayHigh": 2.4786,
    "dayLow": 2.4389,
@@ -53,10 +53,10 @@
   "ho": {
    "name": "ULSD diesel futures (NYMEX)",
    "unit": "US$/gal",
-   "price": 3.3316,
+   "price": 3.3354,
    "prevSettle": 3.3443,
-   "change": -0.0127,
-   "changePct": -0.38,
+   "change": -0.0089,
+   "changePct": -0.27,
    "dayHigh": 3.3673,
    "dayLow": 3.3002,
    "time": "2026-12-18T21:55:00Z",
@@ -101,10 +101,10 @@
   "dxy": {
    "name": "US dollar index (ICE)",
    "unit": "index",
-   "price": 106.29,
-   "prevSettle": 106.05,
-   "change": 0.24,
-   "changePct": 0.23,
+   "price": 106.44,
+   "prevSettle": 106.29,
+   "change": 0.15,
+   "changePct": 0.14,
    "dayHigh": 106.47,
    "dayLow": 105.81,
    "time": "2026-12-18T21:55:00Z",
@@ -173,10 +173,10 @@
   "spx": {
    "name": "S&P 500 E-mini futures (CME)",
    "unit": "index",
-   "price": 7215.06,
+   "price": 7372,
    "prevSettle": 7196.25,
-   "change": 18.81,
-   "changePct": 0.26,
+   "change": 175.75,
+   "changePct": 2.44,
    "dayHigh": 7383.75,
    "dayLow": 7223,
    "time": "2026-12-18T21:55:00Z",
@@ -899,13 +899,13 @@
    "unit": "US$/bbl",
    "freq": "daily",
    "asOf": "2026-12-18",
-   "last": 81.25,
+   "last": 80.69,
    "prev": 81.51,
-   "change": -0.26,
+   "change": -0.82,
    "weekAgo": 77.2,
-   "changeWeek": 4.05,
+   "changeWeek": 3.49,
    "monthAgo": 83.26,
-   "changeMonth": -2.01,
+   "changeMonth": -2.57,
    "stale": false
   },
   "brent_f1": {
@@ -913,13 +913,13 @@
    "unit": "US$/bbl",
    "freq": "daily",
    "asOf": "2026-12-18",
-   "last": 90.02,
+   "last": 87.8,
    "prev": 89.66,
-   "change": 0.36,
+   "change": -1.86,
    "weekAgo": 84.77,
-   "changeWeek": 5.25,
+   "changeWeek": 3.03,
    "monthAgo": 91.95,
-   "changeMonth": -1.93,
+   "changeMonth": -4.15,
    "stale": false
   },
   "ng_f1": {
@@ -941,13 +941,13 @@
    "unit": "US$/gal",
    "freq": "daily",
    "asOf": "2026-12-18",
-   "last": 2.4526,
+   "last": 2.4525,
    "prev": 2.4621,
-   "change": -0.0095,
+   "change": -0.0096,
    "weekAgo": 2.3563,
-   "changeWeek": 0.0963,
+   "changeWeek": 0.0962,
    "monthAgo": 2.4819,
-   "changeMonth": -0.0293,
+   "changeMonth": -0.0294,
    "stale": false
   },
   "ho_f1": {
@@ -955,13 +955,13 @@
    "unit": "US$/gal",
    "freq": "daily",
    "asOf": "2026-12-18",
-   "last": 3.3316,
+   "last": 3.3354,
    "prev": 3.3443,
-   "change": -0.0127,
+   "change": -0.0089,
    "weekAgo": 3.2193,
-   "changeWeek": 0.1123,
+   "changeWeek": 0.1161,
    "monthAgo": 3.9723,
-   "changeMonth": -0.6407,
+   "changeMonth": -0.6369,
    "stale": false
   },
   "brent_wti_f": {
@@ -969,13 +969,13 @@
    "unit": "US$/bbl",
    "freq": "daily",
    "asOf": "2026-12-18",
-   "last": 8.77,
+   "last": 7.11,
    "prev": 8.15,
-   "change": 0.62,
+   "change": -1.04,
    "weekAgo": 7.57,
-   "changeWeek": 1.2,
+   "changeWeek": -0.46,
    "monthAgo": 8.69,
-   "changeMonth": 0.08,
+   "changeMonth": -1.58,
    "stale": false
   },
   "crack_321f": {
@@ -983,13 +983,13 @@
    "unit": "US$/bbl",
    "freq": "daily",
    "asOf": "2026-12-18",
-   "last": 34.07,
+   "last": 34.68,
    "prev": 34.25,
-   "change": -0.18,
+   "change": 0.43,
    "weekAgo": 33.85,
-   "changeWeek": 0.22,
+   "changeWeek": 0.83,
    "monthAgo": 41.85,
-   "changeMonth": -7.78,
+   "changeMonth": -7.17,
    "stale": false
   },
   "dxy": {
@@ -1025,13 +1025,13 @@
    "unit": "index",
    "freq": "daily",
    "asOf": "2026-12-18",
-   "last": 7215.0601,
+   "last": 7372,
    "prev": 7196.25,
-   "change": 18.8101,
+   "change": 175.75,
    "weekAgo": 7068.75,
-   "changeWeek": 146.3101,
+   "changeWeek": 303.25,
    "monthAgo": 7340.5,
-   "changeMonth": -125.4399,
+   "changeMonth": 31.5,
    "stale": false
   },
   "ttf_f1": {
@@ -1669,13 +1669,13 @@
    "unit": "index",
    "freq": "daily",
    "asOf": "2026-12-18",
-   "last": 49.2,
+   "last": 47.1,
    "prev": 70.7,
-   "change": -21.5,
+   "change": -23.6,
    "weekAgo": 85.8,
-   "changeWeek": -36.6,
+   "changeWeek": -38.7,
    "monthAgo": 94.6,
-   "changeMonth": -45.4,
+   "changeMonth": -47.5,
    "stale": false
   }
  },
@@ -1995,9 +1995,9 @@
    "thisWeek": {
     "weekOf": "2026-12-14",
     "open": 76.81,
-    "high": 82.15,
+    "high": 82.05,
     "low": 75.57,
-    "close": 81.25,
+    "close": 80.69,
     "days": 5,
     "lastDay": "2026-12-18"
    },
@@ -2015,9 +2015,9 @@
    "thisWeek": {
     "weekOf": "2026-12-14",
     "open": 84.5,
-    "high": 90.66,
+    "high": 89.72,
     "low": 82.6,
-    "close": 90.02,
+    "close": 87.8,
     "days": 5,
     "lastDay": "2026-12-18"
    },
@@ -2190,7 +2190,7 @@
    "title": "WTI settle on Dec 24",
    "venue": "Kalshi",
    "closes": "2026-12-24T19:30:00Z",
-   "implied": 81.02,
+   "implied": 81,
    "rows": [
     {
      "label": "Above $72.00",
@@ -2202,11 +2202,11 @@
     },
     {
      "label": "Above $78.00",
-     "probabilityPct": 78.2
+     "probabilityPct": 78.3
     },
     {
      "label": "Above $81.00",
-     "probabilityPct": 50.2
+     "probabilityPct": 50
     }
    ]
   },
@@ -2218,15 +2218,15 @@
    "rows": [
     {
      "label": "Above $3.30",
-     "probabilityPct": 71
+     "probabilityPct": 69.5
     },
     {
      "label": "Above $3.40",
-     "probabilityPct": 23.5
+     "probabilityPct": 22.5
     },
     {
      "label": "Above $3.50",
-     "probabilityPct": 6.5
+     "probabilityPct": 5.5
     }
    ]
   },
@@ -2238,7 +2238,7 @@
    "rows": [
     {
      "label": "Hike 25bps",
-     "probabilityPct": 81.5
+     "probabilityPct": 84.5
     },
     {
      "label": "Fed maintains rate",
@@ -2274,7 +2274,7 @@
     },
     {
      "label": "Above 0.1%",
-     "probabilityPct": 6.5
+     "probabilityPct": 7
     }
    ]
   },
@@ -2286,7 +2286,7 @@
    "rows": [
     {
      "label": "Yes",
-     "probabilityPct": 27.5
+     "probabilityPct": 28.5
     }
    ]
   },
@@ -2298,11 +2298,11 @@
    "rows": [
     {
      "label": "25 bps increase",
-     "probabilityPct": 82.5
+     "probabilityPct": 84.5
     },
     {
      "label": "No change",
-     "probabilityPct": 15.5
+     "probabilityPct": 14.5
     },
     {
      "label": "50+ bps increase",
@@ -2310,7 +2310,7 @@
     },
     {
      "label": "50+ bps decrease",
-     "probabilityPct": 0.7
+     "probabilityPct": 0.6
     }
    ]
   },
@@ -2334,11 +2334,11 @@
    "rows": [
     {
      "label": "December 31, 2027",
-     "probabilityPct": 22
+     "probabilityPct": 23
     },
     {
      "label": "September 30, 2027",
-     "probabilityPct": 17.5
+     "probabilityPct": 18.5
     },
     {
      "label": "June 30, 2027",
@@ -2362,15 +2362,15 @@
     },
     {
      "label": "1.3m",
-     "probabilityPct": 3.3
+     "probabilityPct": 3.9
+    },
+    {
+     "label": "2m",
+     "probabilityPct": 2.6
     },
     {
      "label": "1.4m",
      "probabilityPct": 1.3
-    },
-    {
-     "label": "1.5m",
-     "probabilityPct": 1
     }
    ]
   },
@@ -2388,6 +2388,36 @@
   }
  ],
  "news": [
+  {
+   "title": "Germany May Need 50 New Power Plants to Keep the Lights On",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/Germany-May-Need-50-New-Power-Plants-to-Keep-the-Lights-On.html",
+   "time": "2026-12-20T00:00:00.000Z"
+  },
+  {
+   "title": "The AI Boom Is Fueling a New Copper Rush in Latin America",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/The-AI-Boom-Is-Fueling-a-New-Copper-Rush-in-Latin-America.html",
+   "time": "2026-12-19T22:00:00.000Z"
+  },
+  {
+   "title": "MIT Is Testing Additives That Could Stretch U.S. Uranium Fuel Further",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Alternative-Energy/Nuclear-Power/MIT-Is-Testing-Additives-That-Could-Stretch-US-Uranium-Fuel-Further.html",
+   "time": "2026-12-19T20:00:00.000Z"
+  },
+  {
+   "title": "Sunlight Recycling Trick Could Dent China's Metals Grip",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/Sunlight-Recycling-Trick-Could-Dent-Chinas-Metals-Grip.html",
+   "time": "2026-12-19T18:00:00.000Z"
+  },
+  {
+   "title": "Australia’s Largest Untapped Gas Resource Faces a Funding Crunch",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/Australias-Largest-Untapped-Gas-Resource-Faces-a-Funding-Crunch.html",
+   "time": "2026-12-19T16:00:00.000Z"
+  },
   {
    "title": "EU Forces Board Another Russian Shadow Fleet Tanker",
    "source": "Rigzone",
@@ -2479,12 +2509,6 @@
    "time": "2026-12-18T18:08:15.000Z"
   },
   {
-   "title": "Iran's Factories Lose Power as Gas Shortages Worsen",
-   "source": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Irans-Factories-Lose-Power-as-Gas-Shortages-Worsen.html",
-   "time": "2026-12-18T17:30:00.000Z"
-  },
-  {
    "title": "Orsted Divests 50% Stake in Baltica Wind Farm to PGE",
    "source": "Offshore Engineer",
    "url": "https://www.oedigital.com/news/545220-orsted-divests-50-stake-in-baltica-wind-farm-to-pge",
@@ -2495,12 +2519,6 @@
    "source": "Natural Gas Intelligence",
    "url": "https://naturalgasintel.com/news/natural-gas-prices-struggle-for-momentum-as-demand-fails-to-impress/",
    "time": "2026-12-18T17:03:21.000Z"
-  },
-  {
-   "title": "The Kremlin’s €7 Billion Disinformation Empire Is Growing",
-   "source": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/The-Kremlins-7-Billion-Disinformation-Empire-Is-Growing.html",
-   "time": "2026-12-18T17:00:00.000Z"
   },
   {
    "title": "TotalEnergies Supercharges Rio Grande LNG Expansion With Equity, Offtake Deals",
@@ -2515,28 +2533,10 @@
    "time": "2026-12-18T16:39:24.000Z"
   },
   {
-   "title": "Russia’s Subsidies for Fuel Producers Double to Record High",
-   "source": "OilPrice.com",
-   "url": "https://oilprice.com/Latest-Energy-News/World-News/Russias-Subsidies-for-Fuel-Producers-Double-to-Record-High.html",
-   "time": "2026-12-18T16:30:00.000Z"
-  },
-  {
    "title": "Southwest, SoCal Natural Gas Spot Prices Outperform",
    "source": "Natural Gas Intelligence",
    "url": "https://naturalgasintel.com/news/southwest-socal-natural-gas-spot-prices-outperform/",
    "time": "2026-12-18T16:09:00.000Z"
-  },
-  {
-   "title": "Iran’s Escalation Threatens to Send Oil Prices Even Higher",
-   "source": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Crude-Oil/Irans-Escalation-Threatens-to-Send-Oil-Prices-Even-Higher.html",
-   "time": "2026-12-18T16:00:00.000Z"
-  },
-  {
-   "title": "Maurel & Prom Seals $1.3B Acquisition of Gran Tierra Assets",
-   "source": "Rigzone",
-   "url": "https://www.rigzone.com/news/maurel_prom_seals_13b_acquisition_of_gran_tierra_assets-18-dec-2026-185356-article/?rss=true",
-   "time": "2026-12-18T15:53:26.000Z"
   }
  ]
 }
