@@ -1,0 +1,142 @@
+[
+ {
+  "title": "One old plant, priced at half of new, or a little more once it is repaired",
+  "subtitle": "US dollars per kilowatt of capacity",
+  "source": "Cleco, Nov 2023; LPSC docket U-37801 settlement, Dec 2026; Louisiana Illuminator via MGrid, Dec 2026; per-kW figures are our arithmetic",
+  "note": "The 2024 figure is the average for a 14-unit portfolio sold with its co-operative supply contracts ($600 million, 3,379 MW), not a price for Cottonwood alone. Cottonwood is 1,263 MW: $1.33 billion to buy, about $1.40 billion with transaction costs and contingency, plus $309.3 million of listed repairs. New units: $13 billion or more for about 5,300 MW, so the true figure may be higher.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 250,
+   "highlight": 3,
+   "data": [
+    {
+     "label": "2024 portfolio average",
+     "value": 178,
+     "display": "$178"
+    },
+    {
+     "label": "Cottonwood, price",
+     "value": 1053,
+     "display": "$1,053"
+    },
+    {
+     "label": "With deal costs",
+     "value": 1108,
+     "display": "$1,108"
+    },
+    {
+     "label": "With repairs",
+     "value": 1353,
+     "display": "$1,353"
+    },
+    {
+     "label": "New units for Meta",
+     "value": 2453,
+     "display": "$2,453"
+    }
+   ]
+  }
+ },
+ {
+  "title": "Most of Louisiana's bill cut came from Meta, and two cents came from the seller",
+  "subtitle": "What lowered Cottonwood's effect on a 1,000 kWh monthly bill from $7.11 to $0.84, US dollars a month",
+  "source": "R. Lane Sisung, testimony in support of settlement, LPSC docket U-37801, Dec 4, 2026",
+  "note": "The items add to $6.27. Capacity sales is our net of a $1.38 first-year credit and a $1.10 reversal when auction income falls. Meta's capacity payments come through a mechanism that was already in its contract. The Westlake effect starts when that plant enters service, projected for October 2030.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 250,
+   "decimals": 2,
+   "highlight": 6,
+   "data": [
+    {
+     "label": "Meta, capacity payments",
+     "value": 2.94,
+     "display": "$2.94"
+    },
+    {
+     "label": "Slower start to recovery",
+     "value": 1.74,
+     "display": "$1.74"
+    },
+    {
+     "label": "Meta, cash for Westlake plant",
+     "value": 0.91,
+     "display": "$0.91"
+    },
+    {
+     "label": "Meta, share of price cut",
+     "value": 0.31,
+     "display": "$0.31"
+    },
+    {
+     "label": "Capacity sales, net",
+     "value": 0.28,
+     "display": "$0.28"
+    },
+    {
+     "label": "Fuel savings",
+     "value": 0.07,
+     "display": "$0.07"
+    },
+    {
+     "label": "Seller, share of price cut",
+     "value": 0.02,
+     "display": "$0.02"
+    }
+   ]
+  }
+ },
+ {
+  "title": "Used gas plants sell for far less than new ones, but the range is wide",
+  "subtitle": "Price or budget per kilowatt, US dollars, deals and projects of 2026",
+  "source": "Vistra, Constellation, NRG, Capital Power, LPSC, IEEFA, MGrid; per-kW figures are our arithmetic except Cogentrix and Jack County",
+  "note": "Not like for like. Cogentrix is net of expected tax benefits. Capital Power is enterprise value for a 12 GW fleet that includes renewables and batteries, converted at the Bank of Canada rate for December 3 (1.4266). Cottonwood is the purchase price before costs and repairs. Canadys is a proposal by Dominion and Santee Cooper, before pipeline costs.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 250,
+   "highlight": 2,
+   "data": [
+    {
+     "label": "Cogentrix fleet",
+     "value": 730,
+     "display": "$730"
+    },
+    {
+     "label": "NRG's six plants",
+     "value": 816,
+     "display": "$816"
+    },
+    {
+     "label": "Cottonwood",
+     "value": 1053,
+     "display": "$1,053"
+    },
+    {
+     "label": "Rhode Island (RISEC)",
+     "value": 1174,
+     "display": "$1,174"
+    },
+    {
+     "label": "Capital Power fleet",
+     "value": 1227,
+     "display": "$1,227"
+    },
+    {
+     "label": "Jack County, Texas",
+     "value": 1400,
+     "display": "$1,400"
+    },
+    {
+     "label": "New: Canadys, S.C.",
+     "value": 2293,
+     "display": "$2,293"
+    },
+    {
+     "label": "New: units for Meta",
+     "value": 2453,
+     "display": "$2,453"
+    }
+   ]
+  }
+ }
+]

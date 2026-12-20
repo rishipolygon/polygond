@@ -977,7 +977,21 @@ function DearerMile() {
   )
 }
 
+// The used plant: the new plant as a tall dashed outline, the old one half its height and solid, with a hatched patch of repairs on top.
+function UsedPlant() {
+  return (
+    <Frame>
+      <line x1="60" y1="360" x2="740" y2="360" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <path d="M470 360 V180 H530 V80 H570 V180 H660 V360" fill="none" stroke="currentColor" strokeOpacity="0.6" strokeWidth="2.4" strokeDasharray="9 8" />
+      <path d="M150 360 V270 H210 V220 H250 V270 H340 V360 Z" fill="currentColor" fillOpacity="0.9" />
+      <rect x="262" y="236" width="78" height="26" fill="none" stroke="currentColor" strokeWidth="2.4" />
+      <path d="M270 262 L290 236 M292 262 L312 236 M314 262 L334 236" stroke="currentColor" strokeWidth="2.4" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-used-plant': UsedPlant,
   'the-dearer-mile': DearerMile,
   'the-cash-megawatt': CashMegawatt,
   'the-mothball-lane': MothballLane,

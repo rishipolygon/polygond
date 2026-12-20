@@ -470,7 +470,12 @@ function artDearerMile() {
   return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><path d="M765 420 L790 335 L815 420 M750 356 H830" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2.4"/><path d="M985 420 L1030 240 H1046 L1091 420 H1073 L1038 284 L1003 420 Z" fill="${INK}" fill-opacity="0.9"/><rect x="972" y="274" width="132" height="9" fill="${INK}" fill-opacity="0.9"/><path d="M830 356 Q915 382 972 279" fill="none" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/>`
 }
 
+function artUsedPlant() {
+  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><path d="M965 420 V300 H1005 V220 H1035 V300 H1095 V420" fill="none" stroke="${INK}" stroke-opacity="0.6" stroke-width="2.4" stroke-dasharray="9 8"/><path d="M750 420 V360 H790 V320 H820 V360 H880 V420 Z" fill="${INK}" fill-opacity="0.9"/><rect x="828" y="334" width="52" height="20" fill="none" stroke="${INK}" stroke-width="2.4"/><path d="M834 354 L848 334 M850 354 L864 334 M866 354 L880 334" stroke="${INK}" stroke-width="2.4"/>`
+}
+
 const ART = {
+  'the-used-plant': artUsedPlant,
   'the-dearer-mile': artDearerMile,
   'the-empty-tanker': artEmptyTanker,
   'the-cash-megawatt': artCashMegawatt,

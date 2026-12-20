@@ -196,5 +196,14 @@
     "alt": "Aerial view of a converter station under construction beside power lines in Nova Scotia",
     "focus": "50% 50%",
     "ratio": 1.5
+  },
+  "the-used-plant": {
+    "source": "File:Braemar Power Station.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Braemar_Power_Station.jpg",
+    "author": "Steven Bradley",
+    "license": "CC BY-SA 3.0",
+    "alt": "A gas-fired power station in Australia",
+    "focus": "50% 50%",
+    "ratio": 1.5
   }
 }

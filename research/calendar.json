@@ -132,6 +132,12 @@
    "slug": "the-dearer-mile",
    "pillar": "power",
    "signal": "PJM approved Valley Link's cost rising from $2.732B to $5.115B (+87%) and finish slipping from 2029 to 2031, as Berkeley Lab shows US transmission spending doubled since 2010 while new miles halved; data centres drive the need for lines and compete for the crews and equipment, so first estimates understate what large loads pay and when power arrives"
+  },
+  {
+   "date": "2026-12-20",
+   "slug": "the-used-plant",
+   "pillar": "capital",
+   "signal": "Entergy buys the 2003 Cottonwood plant at $1,053/kW ($1,353 with costs and repairs) against about $2,453/kW for Meta's new units; of the $100M price cut the seller gave up $7M net because Meta's Evest took on $93M of other charges, and Meta's payments are about two-thirds of the bill reduction"
   }
  ]
 }
