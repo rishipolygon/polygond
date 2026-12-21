@@ -150,6 +150,12 @@
    "slug": "the-used-plant",
    "pillar": "capital",
    "signal": "Entergy buys the 2003 Cottonwood plant at $1,053/kW ($1,353 with costs and repairs) against about $2,453/kW for Meta's new units; of the $100M price cut the seller gave up $7M net because Meta's Evest took on $93M of other charges, and Meta's payments are about two-thirds of the bill reduction"
+  },
+  {
+   "date": "2026-12-21",
+   "slug": "the-backup-switch",
+   "pillar": "power",
+   "signal": "One Virginia fault moved about 3,800 MW of data centre load onto backup power, more than PJM's 3,000 MW 30-minute reserve; NERC's ride-through minimum is targeted for June 2027 and PJM gives existing sites until January 2028, while Dominion's 12.2 GW of signed agreements already exceed the ~10 GW of computational load PJM counts"
   }
  ]
 }

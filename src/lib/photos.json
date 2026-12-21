@@ -214,5 +214,14 @@
     "alt": "Rows of cryptocurrency mining machines on racks inside a mining farm",
     "focus": "50% 50%",
     "ratio": 1.778
+  },
+  "the-backup-switch": {
+    "source": "File:Data centers in Ashburn.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Data_centers_in_Ashburn.jpg",
+    "author": "Theodore Christopher",
+    "license": "CC0",
+    "alt": "Low data centre buildings in Ashburn, Virginia, the largest data centre market on the PJM grid",
+    "focus": "50% 50%",
+    "ratio": 1.568
   }
 }

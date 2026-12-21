@@ -483,7 +483,16 @@ function artVacantSlot() {
   return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><line x1="715" x2="1135" y1="270" y2="270" stroke="${INK}" stroke-width="2.4" stroke-dasharray="9 8"/>${bays}`
 }
 
+function artBackupSwitch() {
+  const drops = [0, 1, 2, 3, 4, 5].map((i) => {
+    const x = 745 + i * 74
+    return `<line x1="${x}" x2="${x}" y1="250" y2="276" stroke="${INK}" stroke-opacity="0.6" stroke-width="2"/><line x1="${x}" x2="${x + 15}" y1="276" y2="292" stroke="${INK}" stroke-opacity="0.6" stroke-width="2"/><line x1="${x}" x2="${x}" y1="300" y2="318" stroke="${INK}" stroke-opacity="0.6" stroke-width="2"/><rect x="${x - 25}" y="318" width="50" height="70" fill="none" stroke="${INK}" stroke-opacity="0.55" stroke-width="1.8"/><rect x="${x - 15}" y="388" width="30" height="32" fill="${INK}" fill-opacity="0.9"/>`
+  }).join('')
+  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><line x1="715" x2="1135" y1="250" y2="250" stroke="${INK}" stroke-width="2.4"/>${drops}`
+}
+
 const ART = {
+  'the-backup-switch': artBackupSwitch,
   'the-vacant-slot': artVacantSlot,
   'the-used-plant': artUsedPlant,
   'the-dearer-mile': artDearerMile,

@@ -1006,7 +1006,30 @@ function VacantSlot() {
   )
 }
 
+// The backup switch: a grid line feeds six buildings, every drop has its switch thrown open, and each building sits on its own solid generator block.
+function BackupSwitch() {
+  return (
+    <Frame>
+      <line x1="60" y1="340" x2="740" y2="340" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <line x1="80" y1="120" x2="720" y2="120" stroke="currentColor" strokeWidth="2.4" />
+      {[0, 1, 2, 3, 4, 5].map((i) => {
+        const x = 140 + i * 104
+        return (
+          <g key={i}>
+            <line x1={x} y1="120" x2={x} y2="160" stroke="currentColor" strokeOpacity="0.6" strokeWidth="2" />
+            <line x1={x} y1="160" x2={x + 22} y2="184" stroke="currentColor" strokeOpacity="0.6" strokeWidth="2" />
+            <line x1={x} y1="196" x2={x} y2="220" stroke="currentColor" strokeOpacity="0.6" strokeWidth="2" />
+            <rect x={x - 36} y="220" width="72" height="84" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.8" />
+            <rect x={x - 22} y="304" width="44" height="36" fill="currentColor" fillOpacity="0.9" />
+          </g>
+        )
+      })}
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-backup-switch': BackupSwitch,
   'the-vacant-slot': VacantSlot,
   'the-used-plant': UsedPlant,
   'the-dearer-mile': DearerMile,
