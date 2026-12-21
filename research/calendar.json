@@ -156,6 +156,12 @@
    "slug": "the-backup-switch",
    "pillar": "power",
    "signal": "One Virginia fault moved about 3,800 MW of data centre load onto backup power, more than PJM's 3,000 MW 30-minute reserve; NERC's ride-through minimum is targeted for June 2027 and PJM gives existing sites until January 2028, while Dominion's 12.2 GW of signed agreements already exceed the ~10 GW of computational load PJM counts"
+  },
+  {
+   "date": "2026-12-21",
+   "slug": "the-stranded-barrel",
+   "pillar": "oil-gas",
+   "signal": "Russian refinery intake fell about 1.0 mb/d in November (Kpler) while crude output fell 0.76 mb/d and exports rose about 0.07 mb/d (IEA): with Baltic ports near their 2.1 mb/d limit, refinery strikes now cut crude supply, not only diesel"
   }
  ]
 }

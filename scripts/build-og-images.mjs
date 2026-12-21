@@ -491,7 +491,13 @@ function artBackupSwitch() {
   return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><line x1="715" x2="1135" y1="250" y2="250" stroke="${INK}" stroke-width="2.4"/>${drops}`
 }
 
+function artStrandedBarrel() {
+  const barrels = [0, 1, 2, 3, 4, 5].map((i) => `<rect x="${730 + i * 44}" y="366" width="32" height="54" fill="${INK}" fill-opacity="${(0.25 + i * 0.13).toFixed(2)}"/>`).join('')
+  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${barrels}<line x1="715" x2="1000" y1="320" y2="320" stroke="${INK}" stroke-width="2.4"/><line x1="860" x2="860" y1="320" y2="286" stroke="${INK}" stroke-opacity="0.6" stroke-width="2"/><line x1="848" x2="872" y1="279" y2="270" stroke="${INK}" stroke-width="2.4"/><rect x="834" y="222" width="52" height="40" fill="none" stroke="${INK}" stroke-opacity="0.55" stroke-width="1.8" stroke-dasharray="6 6"/><path d="M1000 302 L1036 338 L1036 302 L1000 338 Z" fill="${INK}" fill-opacity="0.9"/><line x1="1036" x2="1135" y1="320" y2="320" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6" stroke-dasharray="6 6"/>`
+}
+
 const ART = {
+  'the-stranded-barrel': artStrandedBarrel,
   'the-backup-switch': artBackupSwitch,
   'the-vacant-slot': artVacantSlot,
   'the-used-plant': artUsedPlant,

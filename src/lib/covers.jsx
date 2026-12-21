@@ -1028,7 +1028,26 @@ function BackupSwitch() {
   )
 }
 
+// The stranded barrel: a pipeline fills from the left, the refinery branch is cut, and the barrels queue behind a closed valve at the port.
+function StrandedBarrel() {
+  return (
+    <Frame>
+      <line x1="60" y1="340" x2="740" y2="340" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <rect key={i} x={90 + i * 66} y="270" width="48" height="70" fill="currentColor" fillOpacity={0.25 + i * 0.13} />
+      ))}
+      <line x1="80" y1="210" x2="520" y2="210" stroke="currentColor" strokeWidth="2.4" />
+      <line x1="300" y1="210" x2="300" y2="160" stroke="currentColor" strokeOpacity="0.6" strokeWidth="2" />
+      <line x1="284" y1="150" x2="316" y2="138" stroke="currentColor" strokeWidth="2.4" />
+      <rect x="264" y="76" width="72" height="52" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.8" strokeDasharray="6 6" />
+      <path d="M520 186 L568 234 L568 186 L520 234 Z" fill="currentColor" fillOpacity="0.9" />
+      <line x1="568" y1="210" x2="720" y2="210" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" strokeDasharray="6 6" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-stranded-barrel': StrandedBarrel,
   'the-backup-switch': BackupSwitch,
   'the-vacant-slot': VacantSlot,
   'the-used-plant': UsedPlant,

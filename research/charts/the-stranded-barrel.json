@@ -1,0 +1,121 @@
+[
+ {
+  "title": "Most of the crude Russian refineries refused never reached a port",
+  "subtitle": "Change from October to November 2026, million barrels a day (mb/d)",
+  "source": "Kpler via Clash Report; IEA Dec 2026; TASS and Reuters citing IEA",
+  "note": "Refinery intake is Kpler's estimate; output and exports are IEA estimates. The export rise compares 5.33 mb/d with a rounded 5.4 mb/d.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 250,
+   "data": [
+    {
+     "label": "Refinery intake, fell by",
+     "value": 1.0,
+     "display": "1.00"
+    },
+    {
+     "label": "Crude output, fell by",
+     "value": 0.76,
+     "display": "0.76"
+    },
+    {
+     "label": "Crude exports, rose by",
+     "value": 0.07,
+     "display": "0.07"
+    }
+   ],
+   "highlight": 1
+  }
+ },
+ {
+  "title": "The diesel premium almost halved while Russian refining collapsed",
+  "subtitle": "US diesel price over WTI crude, dollars a barrel, weekly average, 2026",
+  "source": "Global Oil Shock, from EIA spot prices, Dec 17, 2026",
+  "spec": {
+   "type": "bar",
+   "height": 280,
+   "decimals": 0,
+   "data": [
+    {
+     "label": "Oct 2",
+     "value": 106.51
+    },
+    {
+     "label": "Oct 9",
+     "value": 109.38
+    },
+    {
+     "label": "Oct 16",
+     "value": 111.2
+    },
+    {
+     "label": "Oct 23",
+     "value": 111.27
+    },
+    {
+     "label": "Oct 30",
+     "value": 94.2
+    },
+    {
+     "label": "Nov 6",
+     "value": 97.99
+    },
+    {
+     "label": "Nov 13",
+     "value": 88.35
+    },
+    {
+     "label": "Nov 20",
+     "value": 82.49
+    },
+    {
+     "label": "Nov 27",
+     "value": 77.11
+    },
+    {
+     "label": "Dec 4",
+     "value": 70.76
+    },
+    {
+     "label": "Dec 11",
+     "value": 58.52
+    }
+   ],
+   "highlight": 10
+  }
+ },
+ {
+  "title": "Another month like November would strand half a million more barrels a day",
+  "subtitle": "Russian refinery crude intake, million barrels a day, Kpler estimates and December scenarios",
+  "source": "Kpler via Clash Report and GazeWire",
+  "note": "December bars are midpoints of Kpler's ranges: 3.5 to 3.6 mb/d if strikes ease and repairs finish, 2.6 to 2.7 mb/d if November's attack rate resumes.",
+  "spec": {
+   "type": "bar",
+   "height": 280,
+   "decimals": 2,
+   "data": [
+    {
+     "label": "October",
+     "value": 4.2,
+     "display": "4.2"
+    },
+    {
+     "label": "November",
+     "value": 3.2,
+     "display": "3.2"
+    },
+    {
+     "label": "Dec, repairs",
+     "value": 3.55,
+     "display": "3.5 to 3.6"
+    },
+    {
+     "label": "Dec, more strikes",
+     "value": 2.65,
+     "display": "2.6 to 2.7"
+    }
+   ],
+   "highlight": 3
+  }
+ }
+]
