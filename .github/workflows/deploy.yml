@@ -58,6 +58,13 @@ jobs:
           git fetch --quiet --depth 1 origin intel-wells && git show FETCH_HEAD:montney.json > /tmp/montney.json \
             && python3 -c "import json;d=json.load(open('/tmp/montney.json'));assert len(d['wells'])>5000 and len(d.get('plants',[]))>50" \
             && mkdir -p public/data/wells && cp /tmp/montney.json public/data/wells/montney.json || echo "keeping the committed well data"
+      # The Egress view: the latest build from the intel-egress branch (egress.yml), same rule
+      - name: Egress data
+        continue-on-error: true
+        run: |
+          git fetch --quiet --depth 1 origin intel-egress && git show FETCH_HEAD:egress.json > /tmp/egress.json \
+            && python3 -c "import json;d=json.load(open('/tmp/egress.json'));assert len(d['pipes_now'])==3 and len(d['prices_daily'])>200 and d['generated']>=json.load(open('public/data/egress.json'))['generated']" \
+            && cp /tmp/egress.json public/data/egress.json || echo "keeping the committed egress data"
       - run: npm run build
       # SPA fallback so /blog/some-post deep links work on Pages
       - run: cp dist/index.html dist/404.html

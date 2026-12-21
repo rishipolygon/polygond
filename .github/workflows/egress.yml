@@ -1,0 +1,55 @@
+name: Egress data
+
+# Rebuild the Egress view of /intel (pipelines, apportionment, rail, exports, WCS) from
+# the Canada Energy Regulator, EIA and Alberta Treasury Board. CER files change about once
+# a month and the Alberta price file weekly, so this runs on Fridays (evening, Calgary time)
+# and Mondays. The result goes to the intel-egress branch, never to main; the deploy copies
+# it into the site. On work branches it only builds and checks: nothing is published.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['scripts/egress/**', '.github/workflows/egress.yml']
+  schedule:
+    - cron: '41 1 * * 6'
+    - cron: '41 12 * * 1'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: egress
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/egress/requirements.txt
+      - run: pip install --quiet -r scripts/egress/requirements.txt
+      - run: python scripts/egress/build.py
+      - name: Publish to the intel-egress branch
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          rm -rf /tmp/egress && mkdir /tmp/egress && cd /tmp/egress
+          git init --quiet -b intel-egress
+          cp "$GITHUB_WORKSPACE/public/data/egress.json" .
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' add egress.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --quiet -m "Egress data $(date -u +%Y-%m-%d)"
+          # one commit, replaced each time: the branch holds only the latest build
+          git push --quiet --force "$url" intel-egress
+      - name: Redeploy the site
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main

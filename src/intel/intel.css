@@ -1764,3 +1764,11 @@ em.iv-wchip { cursor: default; }
 .iv-wmap details.iv-wkey { pointer-events: auto; bottom: 26px; }
 .iv-wmap details.iv-wkey summary { font-weight: 600; cursor: pointer; list-style-position: inside; }
 .iv-wmap details.iv-wkey[open] summary { margin-bottom: 2px; }
+
+/* Egress view: summary tiles that do not open anything, and the monthly table on phones */
+.eg-kpi { cursor: default; }
+.eg-kpi:hover { transform: none; }
+.eg-foot { font-size: 0.78rem; line-height: 1.4; color: var(--muted); }
+.eg-scroll { overflow-x: auto; }
+.eg-scroll .iv-tbl th, .eg-scroll .iv-tbl td { white-space: nowrap; }
+.eg .iv-tbl th:not(:first-child) { padding-left: 0.6rem; }

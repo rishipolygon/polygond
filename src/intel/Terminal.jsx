@@ -32,6 +32,7 @@ import Cme from './Cme.jsx'
 // the pipeline map carries its own base map (about 90 KB): load it when the view opens
 const Pipelines = lazy(() => import('./Pipelines.jsx'))
 const Wells = lazy(() => import('./Wells.jsx'))
+const Egress = lazy(() => import('./Egress.jsx'))
 import { liveCurves, liveSpreads } from './spreads.js'
 import { deskFor, deskForSpread } from '../lib/links.js'
 import { BookOpen } from 'lucide-react'
@@ -41,7 +42,7 @@ import { soundOn, setSound, playTick } from './sound.js'
 
 // Polygon Intel terminal, in the research site's design language: floating
 // pill nav, rounded cards with soft shadows, Plus Jakarta throughout.
-// Views (?v=): overview, markets, technicals, cme, outlook, balances, macro, odds.
+// Views (?v=): overview, markets, technicals, fundamentals, egress, wells, cme, macro, odds.
 
 // code: the plain name shown on screen. tick: the exchange code, shown small.
 const CA_SECTORS = [...new Set(CA_ENERGY.map((r) => r.sector))]
@@ -111,6 +112,7 @@ const NO_PCT = new Set([...LEVELS, 'vix', 'vix3m', 'vvix', 'fear'])
 const VIEW_SEARCH = [
   ...(TLDR_ON ? [{ v: 'tldr', code: 'Energy TLDR', name: 'Morning brief, week in review and two-minute lessons on crude, gas, pipelines and refining', group: 'View' }] : []),
   { v: 'fundamentals', code: 'Fundamentals', name: 'Balances and pipelines: US oil stocks, Cushing, SPR, imports, exports, production, refinery runs, gas storage, Canadian pipeline map, egress', group: 'View' },
+  { v: 'egress', code: 'Egress', name: 'Western Canadian egress: Mainline, Trans Mountain and Keystone throughput, apportionment, crude by rail, exports by PADD, daily WCS differential', group: 'View' },
   { v: 'wells', code: 'Wells', name: 'Montney well map: every Alberta and BC Montney well in 3D, benches, liquids yield, operators, new-well supply', group: 'View' },
   { v: 'odds', code: 'Odds', name: 'Prediction markets: Fed, CPI, recession, oil and gasoline odds', group: 'View' },
   { v: 'cme', code: 'CMA', name: 'WTI calendar-month average (CMA), forward months, strips, settlements and monthly contracts', group: 'View' },
@@ -126,6 +128,7 @@ const VIEWS = [
   ['technicals', 'Technicals'],
   // balances and the pipeline map are one view: the physical side of the market
   ['fundamentals', 'Fundamentals'],
+  ['egress', 'Egress'],
   ['wells', 'Wells'],
   ['cme', 'CMA'],
   ...(TLDR_ON ? [['tldr', 'Energy TLDR']] : []),
@@ -140,7 +143,7 @@ const ALIAS = { balances: 'fundamentals', pipelines: 'fundamentals' }
 // The bar shows the views a desk opens daily; the rest sit under More
 const MAIN = ['overview', 'markets', 'technicals']
 const DOCK_MAIN = ['overview', 'markets', 'technicals']
-const BLURB = { tldr: 'Morning briefs and two-minute lessons', fundamentals: 'Stocks, trade, storage and pipelines', wells: 'Montney wells in 3D, benches and supply', cme: 'Monthly average, forwards, settlements', macro: 'Rates, FX, inflation, the economy', odds: 'Prediction-market odds' }
+const BLURB = { tldr: 'Morning briefs and two-minute lessons', fundamentals: 'Stocks, trade, storage and pipelines', egress: 'Pipeline use, apportionment, rail, WCS', wells: 'Montney wells in 3D, benches and supply', cme: 'Monthly average, forwards, settlements', macro: 'Rates, FX, inflation, the economy', odds: 'Prediction-market odds' }
 const labelOf = (k) => VIEWS.find(([x]) => x === k)?.[1] || k
 
 // "More" button with a small menu of the other views. When one of them is open it takes its name.
@@ -430,6 +433,7 @@ function TerminalIn() {
         })()}
         {data && view === 'cme' && <Cme data={data} Card={Card} Seg={Seg} />}
         {data && view === 'fundamentals' && <Fundamentals data={data} go={go} />}
+        {data && view === 'egress' && <Suspense fallback={<p className="iv-empty">Loading egress…</p>}><Egress Card={Card} Seg={Seg} go={go} /></Suspense>}
         {data && view === 'wells' && <Suspense fallback={<p className="iv-empty">Loading the well map…</p>}><Wells Card={Card} Seg={Seg} /></Suspense>}
         {data && view === 'tldr' && <Tldr Card={Card} go={go} open={params.get('d')} />}
         {data && view === 'macro' && <Macro data={data} go={go} />}
@@ -464,6 +468,10 @@ function TerminalIn() {
 // Sources and notes for the view on screen, folded at the foot of every tab
 const uniq = (list) => { const seen = new Set(); return list.filter((x) => x?.name && !seen.has(x.name) && seen.add(x.name)) }
 const NOTES = {
+  egress: ['Pipeline volumes are Canada Energy Regulator monthly figures, turned from thousand cubic metres a day into thousand barrels a day at 6.2898 barrels per cubic metre. Pipeline use is throughput over the capacity the operator had available that month. The three lines are the Mainline at ex-Gretna (all products), Trans Mountain (Burnaby, Sumas and Westridge) and Keystone at Haskett. Smaller lines such as Express and Milk River are not included.',
+    'The Mainline cut is original less accepted nominations for the whole system, as a share of original nominations. A single line can be cut harder than the system.',
+    'WCS and WTI are the daily values Alberta publishes, which it updates weekly for the last 12 months. WCS is implied from futures, not an assessed physical price.',
+    'The files are read twice a week. The regulator publishes pipeline months about two to three months after they end.'],
   wells: ['Montney wells are Alberta wells with a production string in a Montney pool (Petrinex pool codes 0524xxx and 0525xxx) and BC wells with production from formation code 5000. Paths are directional surveys where the regulators have them; the rest are straight-line estimates.',
     'Alberta benches compare 12 points along each lateral with the Alberta Geological Survey Geological Framework of Alberta v4 elevation surfaces. BC wells sit outside those surfaces, so they are placed in the upper, middle or lower third between the Montney and Belloy tops picked in BC wells.',
     'Many Alberta gas wells report to effluent measurement batteries that meter the wet stream as gas, so their condensate is only measured at the gas plant. For those wells the liquids yield is each plant\'s pentanes-plus and condensate per unit of inlet gas over the last 12 months, carried back through the gathering systems by gas volume. It is an estimate, marked as such. BC does not publish plant volumes, so BC wells with no liquids at the well are shown as not reported rather than dry.',
@@ -490,6 +498,12 @@ const NOTES = {
     'Lessons use example numbers, not market prices.'],
   odds: ['Odds are what traders on Kalshi and Polymarket price, not our view. Polymarket odds refresh live; Kalshi with each data run.'],
 }
+const EGRESS_SOURCES = [
+  { name: 'Canada Energy Regulator, pipeline throughput, capacity and apportionment (Open Government Licence – Canada)', url: 'https://open.canada.ca/data/en/dataset/dc343c43-a592-4a27-8ee7-c77df56afb34' },
+  { name: 'Canada Energy Regulator, crude oil exports by rail and by destination', url: 'https://www.cer-rec.gc.ca/en/data-analysis/energy-commodities/crude-oil-petroleum-products/statistics/' },
+  { name: 'Alberta Treasury Board and Finance, WTI and WCS (Open Government Licence – Alberta)', url: 'https://open.alberta.ca/dataset/601d303a-b77b-4cb4-a23e-4f872b9bc96f' },
+  { name: 'US Energy Information Administration, weekly petroleum data and landed cost of imported crude', url: 'https://www.eia.gov/petroleum/data.php' },
+]
 const WELL_SOURCES = [
   { name: 'Alberta Energy Regulator, ST37 list of wells and well geometry', url: 'https://www.aer.ca/data-and-performance-reports/statistical-reports/st37' },
   { name: 'Petrinex, Alberta public data (volumetrics, field and pool codes)', url: 'https://www.petrinex.ca/public-data/apd/' },
@@ -507,10 +521,11 @@ function Notes({ view, data }) {
       : view === 'fundamentals' ? [data.balance?.source, data.storage?.source, { name: 'Canada Energy Regulator: pipelines it regulates', url: 'https://www.cer-rec.gc.ca/en/data-analysis/facilities-we-regulate/' }, { name: 'Natural Earth (base map)', url: 'https://www.naturalearthdata.com/' }]
         : view === 'tldr' ? []
         : view === 'wells' ? WELL_SOURCES
+        : view === 'egress' ? EGRESS_SOURCES
         : view === 'odds' ? (data.predictions?.markets || []).map((m) => ({ name: m.venue, url: m.venue === 'Kalshi' ? 'https://kalshi.com' : 'https://polymarket.com' }))
           : view === 'macro' ? ser(MACRO.map(([id]) => id))
             : [...ser(), ...fut])
-  const notes = view === 'fundamentals' ? [...NOTES.balances, ...NOTES.pipelines] : [...(NOTES[view] || []), ...(['cme', 'odds', 'tldr', 'wells'].includes(view) ? [] : NOTES.prices)]
+  const notes = view === 'fundamentals' ? [...NOTES.balances, ...NOTES.pipelines] : [...(NOTES[view] || []), ...(['cme', 'odds', 'tldr', 'wells', 'egress'].includes(view) ? [] : NOTES.prices)]
   return (
     <details className="iv-notes">
       <summary>Sources and notes <ChevronDown size={15} /></summary>
@@ -1370,6 +1385,10 @@ function Fundamentals({ data, go }) {
       {b && <Block id="stocks" title={FUND.stocks} span={4}><BalanceCard b={b} g="Stocks" /></Block>}
       {b && <Block id="trade" title={FUND.trade} span={4} pin="fund:trade"><BalanceCard b={b} g="Trade" /></Block>}
       {b && <Block id="supply" title={FUND.supply} span={4} pin="fund:supply"><BalanceCard b={b} g="Supply" /></Block>}
+      <Block id="egress" title="Egress" span={12}>
+        <Card title="How full are the lines out of Western Canada?" sub="Monthly throughput, Mainline apportionment, crude by rail and the daily WCS differential" noExport
+          action={<button type="button" className="iv-link" onClick={() => go({ v: 'egress' })}>Open Egress <ArrowRight size={14} /></button>} />
+      </Block>
       {data.storage && <Block id="storage" title="US gas storage" span={4}><GasStorage st={data.storage} /></Block>}
       {b && (
         <Block id="source" title="Source" span={8}>
