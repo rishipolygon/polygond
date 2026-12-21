@@ -1,101 +1,101 @@
 {
- "generated": "2026-12-21T11:23:47.473Z",
+ "generated": "2026-12-21T12:16:21.782Z",
  "readme": "Figures a brief may quote. Daily series: last is the latest close; live quotes are about 10 minutes delayed.",
  "live": {
   "wti": {
    "name": "WTI crude oil futures (NYMEX)",
    "unit": "US$/bbl",
-   "price": 80.86,
+   "price": 80.98,
    "prevSettle": 81.25,
-   "change": -0.39,
-   "changePct": -0.48,
+   "change": -0.27,
+   "changePct": -0.33,
    "dayHigh": 81.33,
    "dayLow": 80.19,
-   "time": "2026-12-21T11:10:00Z",
+   "time": "2026-12-21T12:00:00Z",
    "stale": false
   },
   "brent": {
    "name": "Brent crude oil futures (NYMEX)",
    "unit": "US$/bbl",
-   "price": 88.02,
+   "price": 88,
    "prevSettle": 90.02,
-   "change": -2,
-   "changePct": -2.22,
+   "change": -2.02,
+   "changePct": -2.24,
    "dayHigh": 88.35,
    "dayLow": 87.22,
-   "time": "2026-12-21T11:10:00Z",
+   "time": "2026-12-21T12:00:00Z",
    "stale": false
   },
   "ng": {
    "name": "Henry Hub natural gas futures (NYMEX)",
    "unit": "US$/MMBtu",
-   "price": 3.533,
+   "price": 3.538,
    "prevSettle": 3.571,
-   "change": -0.038,
-   "changePct": -1.06,
-   "dayHigh": 3.535,
+   "change": -0.033,
+   "changePct": -0.92,
+   "dayHigh": 3.548,
    "dayLow": 3.438,
-   "time": "2026-12-21T11:10:00Z",
+   "time": "2026-12-21T12:00:00Z",
    "stale": false
   },
   "rb": {
    "name": "RBOB gasoline futures (NYMEX)",
    "unit": "US$/gal",
-   "price": 2.4585,
+   "price": 2.4581,
    "prevSettle": 2.4526,
-   "change": 0.0059,
-   "changePct": 0.24,
+   "change": 0.0055,
+   "changePct": 0.22,
    "dayHigh": 2.4701,
    "dayLow": 2.4344,
-   "time": "2026-12-21T11:10:00Z",
+   "time": "2026-12-21T12:00:00Z",
    "stale": false
   },
   "ho": {
    "name": "ULSD diesel futures (NYMEX)",
    "unit": "US$/gal",
-   "price": 3.3648,
+   "price": 3.3437,
    "prevSettle": 3.3316,
-   "change": 0.0332,
-   "changePct": 1,
+   "change": 0.0121,
+   "changePct": 0.36,
    "dayHigh": 3.3713,
    "dayLow": 3.3205,
-   "time": "2026-12-21T11:10:00Z",
+   "time": "2026-12-21T12:00:00Z",
    "stale": false
   },
   "cad": {
    "name": "Canadian dollars per US dollar",
    "unit": "C$ per US$",
-   "price": 1.4411,
+   "price": 1.4413,
    "prevSettle": 1.4438,
-   "change": -0.0027,
-   "changePct": -0.19,
+   "change": -0.0025,
+   "changePct": -0.17,
    "dayHigh": 1.4425,
    "dayLow": 1.4396,
-   "time": "2026-12-21T11:20:00Z",
+   "time": "2026-12-21T12:10:00Z",
    "stale": false
   },
   "eur": {
    "name": "US dollars per euro",
    "unit": "US$ per €",
-   "price": 1.071,
+   "price": 1.0709,
    "prevSettle": 1.0731,
-   "change": -0.0021,
-   "changePct": -0.19,
+   "change": -0.0022,
+   "changePct": -0.2,
    "dayHigh": 1.0712,
    "dayLow": 1.0673,
-   "time": "2026-12-21T11:20:00Z",
+   "time": "2026-12-21T12:10:00Z",
    "stale": false
   },
   "dxy": {
    "name": "US dollar index (ICE)",
    "unit": "index",
-   "price": 106.14,
+   "price": 106.15,
    "prevSettle": 106.35,
-   "change": -0.21,
-   "changePct": -0.2,
+   "change": -0.2,
+   "changePct": -0.19,
    "dayHigh": 106.43,
    "dayLow": 106.1,
-   "time": "2026-12-21T11:00:00Z",
+   "time": "2026-12-21T12:00:00Z",
    "stale": false
   },
   "us10y": {
@@ -149,37 +149,37 @@
   "gold": {
    "name": "Gold futures (COMEX)",
    "unit": "US$/oz",
-   "price": 3665.5,
+   "price": 3656,
    "prevSettle": 3677.9,
-   "change": -12.4,
-   "changePct": -0.34,
+   "change": -21.9,
+   "changePct": -0.6,
    "dayHigh": 3686.9,
-   "dayLow": 3657.5,
-   "time": "2026-12-21T11:10:00Z",
+   "dayLow": 3655.6,
+   "time": "2026-12-21T12:00:00Z",
    "stale": false
   },
   "spx": {
    "name": "S&P 500 E-mini futures (CME)",
    "unit": "index",
-   "price": 7402.75,
+   "price": 7412.75,
    "prevSettle": 7215.06,
-   "change": 187.69,
-   "changePct": 2.6,
-   "dayHigh": 7408.25,
+   "change": 197.69,
+   "changePct": 2.74,
+   "dayHigh": 7415.5,
    "dayLow": 7373,
-   "time": "2026-12-21T11:10:00Z",
+   "time": "2026-12-21T12:00:00Z",
    "stale": false
   },
   "vix": {
    "name": "Cboe volatility index",
    "unit": "index",
-   "price": 17.71,
+   "price": 17.57,
    "prevSettle": 17.39,
-   "change": 0.32,
-   "changePct": 1.84,
+   "change": 0.18,
+   "changePct": 1.04,
    "dayHigh": 17.85,
-   "dayLow": 17.66,
-   "time": "2026-12-21T11:05:00Z",
+   "dayLow": 17.56,
+   "time": "2026-12-21T11:55:00Z",
    "stale": false
   },
   "xeg": {
@@ -887,13 +887,13 @@
    "unit": "US$/bbl",
    "freq": "daily",
    "asOf": "2026-12-21",
-   "last": 80.88,
+   "last": 80.98,
    "prev": 81.25,
-   "change": -0.37,
+   "change": -0.27,
    "weekAgo": 77.52,
-   "changeWeek": 3.36,
+   "changeWeek": 3.46,
    "monthAgo": 83.98,
-   "changeMonth": -3.1,
+   "changeMonth": -3,
    "stale": false
   },
   "brent_f1": {
@@ -901,13 +901,13 @@
    "unit": "US$/bbl",
    "freq": "daily",
    "asOf": "2026-12-21",
-   "last": 88.05,
+   "last": 87.99,
    "prev": 90.02,
-   "change": -1.97,
+   "change": -2.03,
    "weekAgo": 84.78,
-   "changeWeek": 3.27,
+   "changeWeek": 3.21,
    "monthAgo": 92.57,
-   "changeMonth": -4.52,
+   "changeMonth": -4.58,
    "stale": false
   },
   "ng_f1": {
@@ -915,13 +915,13 @@
    "unit": "US$/MMBtu",
    "freq": "daily",
    "asOf": "2026-12-21",
-   "last": 3.533,
+   "last": 3.532,
    "prev": 3.571,
-   "change": -0.038,
+   "change": -0.039,
    "weekAgo": 3.939,
-   "changeWeek": -0.406,
+   "changeWeek": -0.407,
    "monthAgo": 3.411,
-   "changeMonth": 0.122,
+   "changeMonth": 0.121,
    "stale": false
   },
   "rb_f1": {
@@ -929,13 +929,13 @@
    "unit": "US$/gal",
    "freq": "daily",
    "asOf": "2026-12-21",
-   "last": 2.4585,
+   "last": 2.4586,
    "prev": 2.4526,
-   "change": 0.0059,
+   "change": 0.006,
    "weekAgo": 2.3373,
-   "changeWeek": 0.1212,
+   "changeWeek": 0.1213,
    "monthAgo": 2.5027,
-   "changeMonth": -0.0442,
+   "changeMonth": -0.0441,
    "stale": false
   },
   "ho_f1": {
@@ -943,13 +943,13 @@
    "unit": "US$/gal",
    "freq": "daily",
    "asOf": "2026-12-21",
-   "last": 3.3648,
+   "last": 3.3436,
    "prev": 3.3316,
-   "change": 0.0332,
+   "change": 0.012,
    "weekAgo": 3.1581,
-   "changeWeek": 0.2067,
+   "changeWeek": 0.1855,
    "monthAgo": 3.9216,
-   "changeMonth": -0.5568,
+   "changeMonth": -0.578,
    "stale": false
   },
   "brent_wti_f": {
@@ -957,13 +957,13 @@
    "unit": "US$/bbl",
    "freq": "daily",
    "asOf": "2026-12-21",
-   "last": 7.17,
+   "last": 7.01,
    "prev": 8.77,
-   "change": -1.6,
+   "change": -1.76,
    "weekAgo": 7.26,
-   "changeWeek": -0.09,
+   "changeWeek": -0.25,
    "monthAgo": 8.59,
-   "changeMonth": -1.42,
+   "changeMonth": -1.58,
    "stale": false
   },
   "crack_321f": {
@@ -971,13 +971,13 @@
    "unit": "US$/bbl",
    "freq": "daily",
    "asOf": "2026-12-21",
-   "last": 35.07,
+   "last": 34.67,
    "prev": 34.07,
-   "change": 1,
+   "change": 0.6,
    "weekAgo": 32.14,
-   "changeWeek": 2.93,
+   "changeWeek": 2.53,
    "monthAgo": 41,
-   "changeMonth": -5.93,
+   "changeMonth": -6.33,
    "stale": false
   },
   "dxy": {
@@ -985,13 +985,13 @@
    "unit": "index",
    "freq": "daily",
    "asOf": "2026-12-21",
-   "last": 106.141,
+   "last": 106.157,
    "prev": 106.29,
-   "change": -0.149,
+   "change": -0.133,
    "weekAgo": 105.92,
-   "changeWeek": 0.221,
+   "changeWeek": 0.237,
    "monthAgo": 103.81,
-   "changeMonth": 2.331,
+   "changeMonth": 2.347,
    "stale": false
   },
   "gold_f1": {
@@ -999,13 +999,13 @@
    "unit": "US$/oz",
    "freq": "daily",
    "asOf": "2026-12-21",
-   "last": 3665.2,
+   "last": 3657,
    "prev": 3677.8999,
-   "change": -12.6999,
+   "change": -20.8999,
    "weekAgo": 3689.6001,
-   "changeWeek": -24.4001,
+   "changeWeek": -32.6001,
    "monthAgo": 3515.3999,
-   "changeMonth": 149.8001,
+   "changeMonth": 141.6001,
    "stale": false
   },
   "spx_f1": {
@@ -1013,13 +1013,13 @@
    "unit": "index",
    "freq": "daily",
    "asOf": "2026-12-21",
-   "last": 7402.5,
+   "last": 7414,
    "prev": 7215.0601,
-   "change": 187.4399,
+   "change": 198.9399,
    "weekAgo": 6991.75,
-   "changeWeek": 410.75,
+   "changeWeek": 422.25,
    "monthAgo": 6935,
-   "changeMonth": 467.5,
+   "changeMonth": 479,
    "stale": false
   },
   "ttf_f1": {
@@ -1041,13 +1041,13 @@
    "unit": "index",
    "freq": "daily",
    "asOf": "2026-12-21",
-   "last": 17.7,
+   "last": 17.58,
    "prev": 17.39,
-   "change": 0.31,
+   "change": 0.19,
    "weekAgo": 24.61,
-   "changeWeek": -6.91,
+   "changeWeek": -7.03,
    "monthAgo": 35.89,
-   "changeMonth": -18.19,
+   "changeMonth": -18.31,
    "stale": false
   },
   "vix3m": {
@@ -1657,13 +1657,13 @@
    "unit": "index",
    "freq": "daily",
    "asOf": "2026-12-21",
-   "last": 67.5,
+   "last": 66.9,
    "prev": 49.2,
-   "change": 18.3,
+   "change": 17.7,
    "weekAgo": 88,
-   "changeWeek": -20.5,
+   "changeWeek": -21.1,
    "monthAgo": 99.7,
-   "changeMonth": -32.2,
+   "changeMonth": -32.8,
    "stale": false
   }
  },
@@ -1674,76 +1674,76 @@
    "structure": "backwardation",
    "spreads": {
     "m1m2": 0.72,
-    "m1m6": 4.61,
-    "m1m12": 10.9
+    "m1m6": 4.69,
+    "m1m12": 11.01
    },
    "months": [
     {
      "contract": "Jan 2027",
-     "settle": 81.6,
+     "settle": 81.7,
      "date": "2026-12-21",
      "prevSettle": 81.25,
      "weekAgo": 77.52
     },
     {
      "contract": "Feb 2027",
-     "settle": 80.88,
+     "settle": 80.98,
      "date": "2026-12-21",
      "prevSettle": 80.69,
      "weekAgo": 76.88
     },
     {
      "contract": "Mar 2027",
-     "settle": 80.16,
+     "settle": 80.25,
      "date": "2026-12-21",
      "prevSettle": 79.91,
      "weekAgo": 76.22
     },
     {
      "contract": "Apr 2027",
-     "settle": 79.22,
+     "settle": 79.29,
      "date": "2026-12-21",
      "prevSettle": 78.94,
      "weekAgo": 75.53
     },
     {
      "contract": "May 2027",
-     "settle": 78.1,
+     "settle": 78.18,
      "date": "2026-12-21",
      "prevSettle": 77.86,
      "weekAgo": 74.83
     },
     {
      "contract": "Jun 2027",
-     "settle": 76.99,
+     "settle": 77.01,
      "date": "2026-12-21",
      "prevSettle": 76.7,
      "weekAgo": 74.09
     },
     {
      "contract": "Jul 2027",
-     "settle": 75.79,
+     "settle": 75.72,
      "date": "2026-12-21",
      "prevSettle": 75.51,
      "weekAgo": 73.33
     },
     {
      "contract": "Aug 2027",
-     "settle": 74.57,
+     "settle": 74.62,
      "date": "2026-12-21",
      "prevSettle": 74.36,
      "weekAgo": 72.55
     },
     {
      "contract": "Sep 2027",
-     "settle": 73.46,
+     "settle": 73.51,
      "date": "2026-12-21",
      "prevSettle": 73.26,
      "weekAgo": 71.77
     },
     {
      "contract": "Oct 2027",
-     "settle": 72.18,
+     "settle": 72.42,
      "date": "2026-12-21",
      "prevSettle": 72.21,
      "weekAgo": 71.02
@@ -1757,7 +1757,7 @@
     },
     {
      "contract": "Dec 2027",
-     "settle": 70.7,
+     "settle": 70.69,
      "date": "2026-12-21",
      "prevSettle": 70.46,
      "weekAgo": 69.74
@@ -1776,28 +1776,28 @@
    "unit": "US$/bbl",
    "structure": "backwardation",
    "spreads": {
-    "m1m2": 2.04,
-    "m1m6": 8.85,
-    "m1m12": 15.21
+    "m1m2": 2.02,
+    "m1m6": 8.8,
+    "m1m12": 15.16
    },
    "months": [
     {
      "contract": "Feb 2027",
-     "settle": 90.09,
+     "settle": 90.04,
      "date": "2026-12-21",
      "prevSettle": 90.02,
      "weekAgo": 84.78
     },
     {
      "contract": "Mar 2027",
-     "settle": 88.05,
+     "settle": 88.02,
      "date": "2026-12-21",
      "prevSettle": 87.8,
      "weekAgo": 83.3
     },
     {
      "contract": "Apr 2027",
-     "settle": 86.01,
+     "settle": 86,
      "date": "2026-12-21",
      "prevSettle": 85.73,
      "weekAgo": 82
@@ -1879,98 +1879,98 @@
    "unit": "US$/MMBtu",
    "structure": "backwardation",
    "spreads": {
-    "m1m2": 0.434,
-    "m1m6": 1.024,
-    "m1m12": -0.371
+    "m1m2": 0.451,
+    "m1m6": 1.029,
+    "m1m12": -0.368
    },
    "months": [
     {
      "contract": "Jan 2027",
-     "settle": 3.532,
+     "settle": 3.531,
      "date": "2026-12-21",
      "prevSettle": 3.571,
      "weekAgo": 3.939
     },
     {
      "contract": "Feb 2027",
-     "settle": 3.098,
+     "settle": 3.08,
      "date": "2026-12-21",
      "prevSettle": 3.114,
      "weekAgo": 3.369
     },
     {
      "contract": "Mar 2027",
-     "settle": 2.287,
+     "settle": 2.278,
      "date": "2026-12-21",
      "prevSettle": 2.319,
      "weekAgo": 2.47
     },
     {
      "contract": "Apr 2027",
-     "settle": 2.265,
+     "settle": 2.256,
      "date": "2026-12-21",
      "prevSettle": 2.296,
      "weekAgo": 2.427
     },
     {
      "contract": "May 2027",
-     "settle": 2.323,
+     "settle": 2.317,
      "date": "2026-12-21",
      "prevSettle": 2.356,
      "weekAgo": 2.478
     },
     {
      "contract": "Jun 2027",
-     "settle": 2.508,
+     "settle": 2.502,
      "date": "2026-12-21",
      "prevSettle": 2.542,
      "weekAgo": 2.647
     },
     {
      "contract": "Jul 2027",
-     "settle": 2.79,
+     "settle": 2.782,
      "date": "2026-12-21",
      "prevSettle": 2.819,
      "weekAgo": 2.893
     },
     {
      "contract": "Aug 2027",
-     "settle": 2.888,
+     "settle": 2.88,
      "date": "2026-12-21",
      "prevSettle": 2.915,
      "weekAgo": 2.978
     },
     {
      "contract": "Sep 2027",
-     "settle": 2.88,
+     "settle": 2.872,
      "date": "2026-12-21",
      "prevSettle": 2.906,
      "weekAgo": 2.968
     },
     {
      "contract": "Oct 2027",
-     "settle": 2.961,
+     "settle": 2.953,
      "date": "2026-12-21",
      "prevSettle": 2.986,
      "weekAgo": 3.049
     },
     {
      "contract": "Nov 2027",
-     "settle": 3.243,
+     "settle": 3.235,
      "date": "2026-12-21",
      "prevSettle": 3.271,
      "weekAgo": 3.325
     },
     {
      "contract": "Dec 2027",
-     "settle": 3.903,
+     "settle": 3.899,
      "date": "2026-12-21",
      "prevSettle": 3.936,
      "weekAgo": 3.989
     },
     {
      "contract": "Jan 2028",
-     "settle": 4.478,
+     "settle": 4.474,
      "date": "2026-12-21",
      "prevSettle": 4.504,
      "weekAgo": 4.542
@@ -1985,7 +1985,7 @@
     "open": 81.26,
     "high": 81.47,
     "low": 80.19,
-    "close": 80.88,
+    "close": 80.98,
     "days": 1,
     "lastDay": "2026-12-21"
    },
@@ -2005,7 +2005,7 @@
     "open": 88.43,
     "high": 88.5,
     "low": 87.22,
-    "close": 88.05,
+    "close": 87.99,
     "days": 1,
     "lastDay": "2026-12-21"
    },
@@ -2025,7 +2025,7 @@
     "open": 3.56,
     "high": 3.56,
     "low": 3.44,
-    "close": 3.533,
+    "close": 3.532,
     "days": 1,
     "lastDay": "2026-12-21"
    },
@@ -2178,23 +2178,23 @@
    "title": "WTI settle on Dec 24",
    "venue": "Kalshi",
    "closes": "2026-12-24T19:30:00Z",
-   "implied": 80.91,
+   "implied": 81.11,
    "rows": [
     {
      "label": "Above $73.00",
      "probabilityPct": 95.4
     },
     {
-     "label": "Above $75.00",
-     "probabilityPct": 93.2
-    },
-    {
-     "label": "Above $77.00",
-     "probabilityPct": 87.7
+     "label": "Above $76.00",
+     "probabilityPct": 90.8
     },
     {
      "label": "Above $79.00",
-     "probabilityPct": 72.6
+     "probabilityPct": 74.8
+    },
+    {
+     "label": "Above $82.00",
+     "probabilityPct": 38.1
     }
    ]
   },
@@ -2211,10 +2211,6 @@
     {
      "label": "Above $3.40",
      "probabilityPct": 14.5
-    },
-    {
-     "label": "Above $3.50",
-     "probabilityPct": 4.5
     }
    ]
   },
@@ -2250,7 +2246,7 @@
    "rows": [
     {
      "label": "Above -0.2%",
-     "probabilityPct": 86
+     "probabilityPct": 86.5
     },
     {
      "label": "Above -0.1%",
@@ -2346,7 +2342,7 @@
    "rows": [
     {
      "label": "1.2m",
-     "probabilityPct": 20
+     "probabilityPct": 19
     },
     {
      "label": "1.3m",
@@ -2354,7 +2350,7 @@
     },
     {
      "label": "2m",
-     "probabilityPct": 3.3
+     "probabilityPct": 2.9
     },
     {
      "label": "1.5m",
@@ -2376,6 +2372,24 @@
   }
  ],
  "news": [
+  {
+   "title": "Houthis Hit Saudi Red Sea Port as Attacks Intensify",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Houthis-Hit-Saudi-Red-Sea-Port-as-Attacks-Intensify.html",
+   "time": "2026-12-21T12:06:26.000Z"
+  },
+  {
+   "title": "Amplitude Energy Confirms Gas Potential at Well off Australia",
+   "source": "Offshore Engineer",
+   "url": "https://www.oedigital.com/news/545243-amplitude-energy-confirms-gas-potential-at-well-off-australia",
+   "time": "2026-12-21T12:01:54.000Z"
+  },
+  {
+   "title": "Japan's TODA Joins Pentland Floating Wind Project as Hexicon Exits",
+   "source": "Offshore Engineer",
+   "url": "https://www.oedigital.com/news/545241-japan-s-toda-joins-pentland-floating-wind-project-as-hexicon-exits",
+   "time": "2026-12-21T11:46:55.000Z"
+  },
   {
    "title": "Viridien Launches OBN Survey Offshore Egypt",
    "source": "Offshore Engineer",
@@ -2497,12 +2511,6 @@
    "time": "2026-12-20T11:00:00.000Z"
   },
   {
-   "title": "Germany May Need 50 New Power Plants to Keep the Lights On",
-   "source": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/Germany-May-Need-50-New-Power-Plants-to-Keep-the-Lights-On.html",
-   "time": "2026-12-20T00:00:00.000Z"
-  },
-  {
    "title": "EU Forces Board Another Russian Shadow Fleet Tanker",
    "source": "Rigzone",
    "url": "https://www.rigzone.com/news/wire/eu_forces_board_another_russian_shadow_fleet_tanker-19-dec-2026-185353-article/?rss=true",
@@ -2513,18 +2521,6 @@
    "source": "Natural Gas Intelligence",
    "url": "https://naturalgasintel.com/news/western-natural-gas-prices-slide-pipeline-relief-remains-uneven/",
    "time": "2026-12-18T22:30:51.000Z"
-  },
-  {
-   "title": "BOE Report Daily Wrap – B.C. opens door to natural gas power generation, Tidewater unveils 2027 guidance and Diamondback closes Double Eagle acquisition",
-   "source": "BOE Report",
-   "url": "https://boereport.com/2026/12/18/boe-report-daily-wrap-b-c-opens-door-to-natural-gas-power-generation-tidewater-unveils-2027-guidance-and-diamondback-closes-double-eagle-acquisition/",
-   "time": "2026-12-18T22:10:01.000Z"
-  },
-  {
-   "title": "Diamondback Energy, Inc. Announces Closing of Double Eagle Acquisition",
-   "source": "BOE Report",
-   "url": "https://boereport.com/2026/12/18/diamondback-energy-inc-announces-closing-of-double-eagle-acquisition-2/",
-   "time": "2026-12-18T21:01:00.000Z"
   }
  ]
 }
