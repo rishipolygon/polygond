@@ -1765,10 +1765,29 @@ em.iv-wchip { cursor: default; }
 .iv-wmap details.iv-wkey summary { font-weight: 600; cursor: pointer; list-style-position: inside; }
 .iv-wmap details.iv-wkey[open] summary { margin-bottom: 2px; }
 
-/* Egress view: summary tiles that do not open anything, and the monthly table on phones */
-.eg-kpi { cursor: default; }
-.eg-kpi:hover { transform: none; }
-.eg-foot { font-size: 0.78rem; line-height: 1.4; color: var(--muted); }
+/* Egress view: the read, WCS and cuts on one axis, spare space, freshness */
+.eg-read dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 2.4rem; margin: 0.3rem 0 0.2rem; }
+.eg-read dt { font-size: 0.82rem; color: var(--muted); }
+.eg-read dd { margin: 0.25rem 0 0; }
+.eg-read dd b { display: block; font-size: 1.22rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.02em; color: var(--au-ink-2); text-wrap: balance; }
+.eg-read dd p { margin: 0.4rem 0 0; font-size: 0.9rem; line-height: 1.55; color: var(--au-text-2); max-width: 62ch; }
+.eg-readout { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; font-size: 0.86rem; color: var(--au-text-2); font-variant-numeric: tabular-nums; }
+.eg-readout b { font-weight: 600; color: var(--au-ink-2); }
+.eg-link { display: block; touch-action: pan-y; }
+.eg-ph { font-size: 12px; font-weight: 600; fill: var(--au-text-2); }
+.eg-note { font-size: 11.5px; fill: var(--muted); }
+.eg-mark { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.eg-wait { fill: var(--au-hover); }
+.eg-bar { fill: var(--muted); opacity: 0.6; }
+.eg-bar.on { opacity: 1; }
+.eg-caps { display: grid; gap: 1.25rem; }
+.eg-caps p { display: flex; justify-content: space-between; gap: 0.6rem; font-size: 0.9rem; color: var(--au-ink-2); }
+.eg-caps p b { font-weight: 600; } .eg-caps p span { font-weight: 600; font-variant-numeric: tabular-nums; }
+.eg-caps small { font-size: 0.78rem; color: var(--muted); }
+.eg-cap { height: 20px; margin: 0.4rem 0; border: 1.5px solid var(--flare); border-radius: 5px; overflow: hidden; }
+.eg-cap i { display: block; height: 100%; background: var(--flare); }
+.eg-checks { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; font-size: 0.88rem; line-height: 1.55; color: var(--au-text-2); max-width: 90ch; }
+.eg-checks b { color: var(--au-ink-2); font-weight: 600; }
 .eg-scroll { overflow-x: auto; }
-.eg-scroll .iv-tbl th, .eg-scroll .iv-tbl td { white-space: nowrap; }
 .eg .iv-tbl th:not(:first-child) { padding-left: 0.6rem; }
+@media (max-width: 760px) { .eg-read dl { grid-template-columns: minmax(0, 1fr); gap: 1.3rem; } .eg-read dd b { font-size: 1.1rem; } }

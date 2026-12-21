@@ -1,15 +1,15 @@
-// Egress: how full the pipelines out of Western Canada are, what the Mainline turned away,
-// and what that did to the WCS differential. Data: public/data/egress.json, built by
+// Egress: a plain read first, then the evidence: pipelines, Mainline cuts and WCS on one time axis,
+// spare space by line, where the barrels go, and how fresh and how sure the numbers are. Data: public/data/egress.json, built by
 // scripts/egress/build.py (Canada Energy Regulator, EIA, Alberta Treasury Board).
 import { useEffect, useMemo, useRef, useState } from 'react'
 import TermChart, { fmt } from './TermChart.jsx'
 import { Block, Board } from './layout.jsx'
 import { useExport } from './exportKit.jsx'
+import { mon, readEgress, totals } from './egressRead.js'
 
 const KBD = 'kb/d', USD = 'US$/bbl'
-const PIPES = [['all', 'All three'], ['Enbridge Mainline', 'Mainline'], ['Trans Mountain', 'Trans Mountain'], ['Keystone', 'Keystone']]
+const PIPES = [['all', 'All'], ['Enbridge Mainline', 'Mainline'], ['Trans Mountain', 'Trans Mountain'], ['Keystone', 'Keystone']]
 const at = (iso, o) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { ...o, timeZone: 'UTC' })
-const mon = (iso) => at(iso, { month: 'short', year: 'numeric' })
 const day = (iso) => at(iso, { month: 'short', day: 'numeric' })
 const n0 = (v) => (v == null ? '—' : Math.round(v).toLocaleString('en-US'))
 const p1 = (v) => (v == null ? '—' : `${v.toFixed(1)}%`)
@@ -26,41 +26,73 @@ const spec = (slug, title, cols, rows, source, extra = {}) => () => ({
   slug, source, ...extra, sheets: [{ name: title.slice(0, 31), title, cols, rows, note: `Source: ${source.name}, ${source.url}` }],
 })
 
-function Tile({ name, when, value, unit, foot }) {
+function ReadCard({ d, Card }) {
+  const list = readEgress(d)
   return (
-    <div className="au-card iv-kpi eg-kpi">
-      <span className="iv-kpi-top"><b>{name}</b><em>{when}</em></span>
-      <span className="iv-kpi-v">{value}<small>{unit}</small></span>
-      <span className="eg-foot">{foot}</span>
-    </div>
+    <Card title="What the data says" sub={`Pipelines through ${mon(d.latest.month)}, WCS through ${day(d.prices_now.date)}. Written from the figures below by fixed rules.`} className="eg-read"
+      exp={() => ({ slug: 'egress-read', source: CER, sheets: [{ name: 'Read', title: 'What the data says', cols: [{ h: 'Question', w: 36 }, { h: 'Answer', w: 50, wrap: true, pw: 2 }, { h: 'Evidence', w: 80, wrap: true, pw: 3 }], rows: list.map((x) => [x.q, x.a, x.why]) }] })}>
+      <dl>{list.map((x) => <div key={x.q}><dt>{x.q}</dt><dd><b>{x.a}</b><p>{x.why}</p></dd></div>)}</dl>
+    </Card>
   )
 }
 
-function Tiles({ d }) {
+// WCS and Mainline cuts on one time axis, one scale each. Months after the last pipeline month are shaded.
+function LinkCard({ d, wcs, Card }) {
   const box = useRef(null)
-  const { latest: l, prices_now: p } = d
-  const list = [
-    { name: 'Pipeline use', when: mon(l.month), value: p1(l.utilization), unit: 'of available', foot: `${n0(l.unfilled)} kb/d left unfilled` },
-    { name: 'Mainline cut', when: mon(l.month), value: p1(l.cut_pct), unit: 'of nominations', foot: `12-month peak ${p1(l.peak_cut_pct)}, ${mon(l.peak_month)}` },
-    { name: 'Crude by rail', when: mon(l.month), value: n0(l.rail), unit: KBD, foot: `${sg(l.rail_change)} kb/d on a year earlier` },
-    { name: 'WCS less WTI', when: day(p.date), value: usd(-p.discount), unit: USD, foot: `Widest in 12 months ${usd(-p.peak)}, ${day(p.peak_date)}` },
-  ]
-  const make = () => ({ title: 'Egress summary', slug: 'egress-summary', source: CER, sheets: [{
-    name: 'Summary', title: 'Egress summary', cols: [{ h: 'Measure', w: 20 }, { h: 'As of', w: 14 }, { h: 'Value', w: 12 }, { h: 'Unit', w: 16 }, { h: 'Note', w: 44 }],
-    rows: list.map((x) => [x.name, x.when, x.value, x.unit, x.foot]), note: `Sources: ${CER.name}; ${ALTA.name}` }] })
-  useExport(true, { node: () => box.current, name: () => 'Egress summary', make })
-  return <div className="iv-kpis" ref={box} style={{ '--n': 4 }}>{list.map((x) => <Tile key={x.name} {...x} />)}</div>
+  const [w, setW] = useState(900)
+  const [h, setH] = useState(null)
+  useEffect(() => {
+    const ro = new ResizeObserver(([e]) => setW(Math.max(280, Math.round(e.contentRect.width))))
+    ro.observe(box.current)
+    return () => ro.disconnect()
+  }, [])
+  const rows = useMemo(() => {
+    const by = {}
+    for (const r of d.monthly) by[r.date] = { date: r.date, cut: r.cut_pct }
+    for (const [k, v] of wcs || []) { const q = `${k.slice(0, 7)}-01`; if (q >= d.monthly[0].date) by[q] = { ...by[q], date: q, diff: v } }
+    return Object.values(by).sort((a, b) => (a.date < b.date ? -1 : 1))
+  }, [d, wcs])
+  const L = 6, R = 52, T1 = 26, H1 = 150, T2 = T1 + H1 + 44, H2 = 110, H = T2 + H2 + 26
+  const step = (w - L - R) / rows.length, x = (i) => L + step * (i + 0.5)
+  const lo = Math.min(-30, ...rows.map((r) => r.diff ?? 0)), top = Math.max(10, ...rows.map((r) => r.cut ?? 0)) * 1.08
+  const y1 = (v) => T1 + (v / lo) * H1, y2 = (v) => T2 + H2 - (v / top) * H2
+  const lastPipe = rows.findIndex((r) => r.date === d.latest.month), tmx = rows.findIndex((r) => r.date === '2024-05-01')
+  const pts = rows.map((r, i) => [i, r.diff]).filter(([, v]) => v != null)
+  const move = (e) => { const b = e.currentTarget.getBoundingClientRect(); setH(Math.max(0, Math.min(rows.length - 1, Math.floor((e.clientX - b.left - L) / step)))) }
+  const avg = (f) => { const a = rows.filter((r) => r.diff != null && r.cut != null && f(r.cut)); return a.length ? a.reduce((q, r) => q + r.diff, 0) / a.length : null }
+  const hi = avg((c) => c >= 5), lo5 = avg((c) => c < 5)
+  const s = rows[h ?? (lastPipe >= 0 ? lastPipe : rows.length - 1)]
+  return (
+    <Card title={hi != null && lo5 != null && hi < lo5 - 1 ? 'WCS is usually weaker when the Mainline cuts' : 'WCS and Mainline cuts, month by month'}
+      sub={hi != null && lo5 != null ? `Since ${mon(rows[0].date)}, WCS averaged ${usd(hi)} to WTI in months with cuts of 5% or more, and ${usd(lo5)} in the rest` : 'By month'}
+      exp={spec('wcs-and-mainline-cuts', 'WCS and Mainline cuts', [D, N('WCS less WTI (US$/bbl)', '0.00', 22), N('Mainline cut (%)', '0.0')], rows.map((r) => [r.date, r.diff ?? null, r.cut ?? null]), { name: `${CER.name}; Alberta Economic Dashboard`, url: CER.url })}>
+      <p className="eg-readout"><b>{mon(s.date)}</b><span>WCS less WTI <b>{usd(s.diff)}</b></span><span>Mainline cut <b>{s.cut == null ? 'not reported yet' : p1(s.cut)}</b></span></p>
+      <div ref={box}>
+        <svg width={w} height={H} viewBox={`0 0 ${w} ${H}`} className="eg-link" role="img" aria-label="Monthly WCS differential and Mainline cuts since 2023" onPointerMove={move} onPointerDown={move} onPointerLeave={(e) => { if (e.pointerType !== 'touch') setH(null) }}>
+          {lastPipe >= 0 && lastPipe < rows.length - 1 && <rect x={x(lastPipe) + step / 2} y={T1 - 8} width={step * (rows.length - 1 - lastPipe)} height={T2 + H2 - T1 + 8} className="eg-wait" />}
+          <text x={L} y={12} className="eg-ph">WCS less WTI, US$/bbl (lower is weaker)</text>
+          {[0, -10, -20, -30].map((v) => <g key={v}><line x1={L} x2={w - R} y1={y1(v)} y2={y1(v)} className="tc-grid" /><text x={w - R + 8} y={y1(v) + 4} className="tc-ax">{v === 0 ? 0 : `−${-v}`}</text></g>)}
+          <text x={L} y={T2 - 14} className="eg-ph">Share of Mainline requests turned away</text>
+          {[0, 10, 20].filter((v) => v < top).map((v) => <g key={v}><line x1={L} x2={w - R} y1={y2(v)} y2={y2(v)} className="tc-grid" /><text x={w - R + 8} y={y2(v) + 4} className="tc-ax">{v}%</text></g>)}
+          {tmx > 0 && <g><line x1={x(tmx) - step / 2} x2={x(tmx) - step / 2} y1={T1 - 6} y2={T2 + H2} className="eg-mark" /><text x={x(tmx) - step / 2 + 6} y={T1 + 10} className="eg-note">{w < 480 ? 'TMX expansion' : 'Trans Mountain expansion opens'}</text></g>}
+          {rows.map((r, i) => r.cut > 0 && <rect key={r.date} x={x(i) - step * 0.36} width={step * 0.72} y={y2(r.cut)} height={T2 + H2 - y2(r.cut)} rx="2" className={`eg-bar${h === i ? ' on' : ''}`} />)}
+          <path d={pts.map(([i, v], k) => `${k ? 'L' : 'M'}${x(i).toFixed(1)},${y1(v).toFixed(1)}`).join('')} className="tc-line" />
+          {h != null && <g className="tc-cross"><line x1={x(h)} x2={x(h)} y1={T1} y2={T2 + H2} />{s.diff != null && <circle cx={x(h)} cy={y1(s.diff)} r="4" />}</g>}
+          {rows.map((r, i) => r.date.slice(5, 7) === '01' && <text key={r.date} x={x(i)} y={H - 6} className="tc-ax" textAnchor={i ? 'middle' : 'start'}>{r.date.slice(0, 4)}</text>)}
+        </svg>
+      </div>
+      <p className="iv-src-note">{lastPipe >= 0 && lastPipe < rows.length - 1 ? 'Shaded: WCS is known but the pipeline data is not out yet. ' : ''}Requests can be padded when shippers expect cuts, so the size of a cut overstates the shortage. This long WCS series is a separate monthly average, so it can differ from the daily chart below.</p>
+    </Card>
+  )
 }
 
 function PipeCard({ d, Card, Seg }) {
   const [sel, setSel] = useState('all')
   const rows = useMemo(() => {
     if (sel !== 'all') return d.pipes.filter((r) => r.pipe === sel)
-    const by = {}
-    for (const r of d.pipes) { const x = (by[r.date] ||= { date: r.date, throughput: 0, capacity: 0, n: 0 }); x.throughput += r.throughput; x.capacity += r.capacity; x.n += 1 }
-    return Object.values(by).filter((x) => x.n === 3).sort((a, b) => (a.date < b.date ? -1 : 1))
+    return totals(d)
   }, [d, sel])
-  const e = rows.at(-1), name = PIPES.find(([k]) => k === sel)[1]
+  const e = rows.at(-1), name = sel === 'all' ? 'All three' : PIPES.find(([k]) => k === sel)[1]
   const lines = [{ key: 't', name: 'Throughput', data: line(rows, 'throughput') }, { key: 'c', name: 'Available capacity', ref: true, data: line(rows, 'capacity') }]
   return (
     <Card title="Throughput against available capacity" sub={`${name}, kb/d · ${p1((e.throughput / e.capacity) * 100)} used in ${mon(e.date)}`}
@@ -74,32 +106,21 @@ function PipeCard({ d, Card, Seg }) {
 }
 
 function NowCard({ d, Card }) {
-  const rows = [...d.pipes_now].sort((a, b) => b.capacity - a.capacity)
+  const rows = [...d.pipes_now].sort((a, b) => b.capacity - a.capacity), max = rows[0].capacity, big = [...rows].sort((a, b) => b.unfilled - a.unfilled)[0]
   return (
-    <Card title="Where the room is" sub={`${mon(d.latest.month)}, kb/d`}
+    <Card title={`Most of the spare space is on ${big.pipe === 'Enbridge Mainline' ? 'the Mainline' : big.pipe}`} sub={`${mon(d.latest.month)}, kb/d`}
       exp={spec('spare-capacity', 'Spare pipeline capacity', [{ h: 'Pipeline', w: 20 }, N('Throughput (kb/d)'), N('Available capacity (kb/d)', '#,##0', 22), N('Used (%)', '0.0'), N('Used, 12 months (%)', '0.0', 18), N('Unfilled (kb/d)')],
         rows.map((r) => [r.pipe, r.throughput, r.capacity, r.utilization, r.utilization_12m, r.unfilled]), CER)}>
-      <table className="iv-tbl">
-        <thead><tr><th>Pipeline</th><th>Used</th><th>12 months</th><th>Unfilled</th></tr></thead>
-        <tbody>
-          {rows.map((r) => <tr key={r.pipe}><td>{r.pipe}<em>{n0(r.throughput)} of {n0(r.capacity)}</em></td><td>{p1(r.utilization)}</td><td>{p1(r.utilization_12m)}</td><td>{n0(r.unfilled)}</td></tr>)}
-          <tr><td>All three<em>{n0(d.latest.throughput)} of {n0(d.latest.capacity)}</em></td><td>{p1(d.latest.utilization)}</td><td /><td>{n0(d.latest.unfilled)}</td></tr>
-        </tbody>
-      </table>
-      <p className="iv-src-note">Unfilled space on one line is not always usable: grade, contract terms and destination limit what can move across.</p>
-    </Card>
-  )
-}
-
-function CutCard({ d, Card }) {
-  const m = d.monthly, l = d.latest
-  const lines = [{ key: 'c', name: 'System', data: line(m, 'cut_pct') }, { key: 'w', name: 'Worst single line', ref: true, data: line(m, 'worst_line_pct') }]
-  return (
-    <Card title="Mainline apportionment" sub={`Share of nominations not accepted, % · peak month ${mon(l.peak_month)}, ${n0(l.peak_cut)} kb/d cut`}
-      exp={spec('mainline-apportionment', 'Mainline apportionment', [D, N('Nominated (kb/d)'), N('Accepted (kb/d)'), N('Cut (kb/d)'), N('Cut (%)', '0.0'), N('Worst single line (%)', '0.0', 20)],
-        m.map((r) => [r.date, r.nominated, r.accepted, r.cut, r.cut_pct, r.worst_line_pct]), CER, { monthly: true, chart: { unit: '%', lines: lines.map(({ name, data }) => ({ name, data })) } })}>
-      <TermChart lines={lines} unit="%" monthly up height={240} area={false} />
-      <p className="iv-src-note">Nominations can be padded when shippers expect cuts, so read the direction before the level.</p>
+      <div className="eg-caps">
+        {rows.map((r) => (
+          <div key={r.pipe}>
+            <p><b>{r.pipe}</b><span>{n0(r.unfilled)} spare</span></p>
+            <div className="eg-cap" style={{ width: `${(r.capacity / max) * 100}%` }}><i style={{ width: `${(r.throughput / r.capacity) * 100}%` }} /></div>
+            <small>{n0(r.throughput)} of {n0(r.capacity)} moved, {p1(r.utilization)}. 12-month average {p1(r.utilization_12m)}.</small>
+          </div>
+        ))}
+      </div>
+      <p className="iv-src-note">Filled is crude moved, outline is space the operator had. Spare space is not always usable: grade, contracts and destination limit it.</p>
     </Card>
   )
 }
@@ -124,38 +145,46 @@ function DiffCard({ d, Card, go }) {
       exp={spec('wcs-daily', 'WCS and WTI, daily', [D, N('WTI (US$/bbl)', '0.00'), N('WCS (US$/bbl)', '0.00'), N('WCS less WTI (US$/bbl)', '0.00', 22)],
         d.prices_daily.map((r) => [r.date, r.wti, r.wcs, -r.discount]), ALTA, { chart: { unit: USD, lines: lines.map(({ name, data }) => ({ name, data })) } })}>
       <TermChart lines={lines} unit={USD} up={lines[0].data.at(-1)[1] >= lines[0].data.at(-2)[1]} height={280} area={false} />
-      <p className="iv-src-note">12-month average {usd(-p.average)}. Alberta implies WCS from traded WTI and WCS futures and updates the file weekly, so the last day can be more than a week old.</p>
-    </Card>
-  )
-}
-
-function TieCard({ d, Card }) {
-  const rows = [...d.prices_monthly].reverse()
-  return (
-    <Card title="Did egress move the differential?" sub="Monthly averages, US$/bbl unless marked"
-      exp={spec('egress-and-wcs', 'Egress and WCS by month', [D, N('WCS less WTI', '0.00'), N('Mainline cut (%)', '0.0'), N('Rail (kb/d)'), N('Landed heavy, US', '0.00', 18), N('Landed heavy less WCS', '0.00', 22)],
-        [...rows].reverse().map((r) => [r.date, -r.discount, r.cut_pct, r.rail, r.landed_heavy, r.heavy_gap]), { name: `${ALTA.name}; ${CER.name}; ${EIA.name}`, url: ALTA.url })}>
-      <div className="eg-scroll">
-        <table className="iv-tbl">
-          <thead><tr><th>Month</th><th>WCS less WTI</th><th>Mainline cut</th><th>Rail, kb/d</th><th>Heavy gap</th></tr></thead>
-          <tbody>{rows.map((r) => <tr key={r.date}><td>{r.month}</td><td>{usd(-r.discount)}</td><td>{p1(r.cut_pct)}</td><td>{n0(r.rail)}</td><td>{usd(r.heavy_gap)}</td></tr>)}</tbody>
-        </table>
-      </div>
-      <p className="iv-src-note">Heavy gap: what US refiners paid, landed, for crude of 20° API or less (EIA), minus WCS at Hardisty. It stands in for the Hardisty to Gulf arb. It is a mix of grades and ports, not a quoted Gulf WCS price. A dash means the source has not reported that month yet.</p>
+      <p className="iv-src-note">12-month average {usd(-p.average)}. Alberta works this out from traded futures and posts it once a week, so the last day can be more than a week old.</p>
     </Card>
   )
 }
 
 function DestCard({ d, Card }) {
-  const rows = d.destinations
+  const m = d.destinations_monthly, rows = d.destinations
+  const lines = [{ key: 'o', name: 'Outside the US', data: line(m, 'Outside the US') }, { key: 'g', name: 'US Gulf Coast', ref: true, data: line(m, 'PADD 3 Gulf Coast') }]
+  const keys = rows.map((r) => r.destination)
   return (
-    <Card title="Where the barrels went" sub={`Canadian crude exports, ${mon(rows[0].month)}, kb/d`}
-      exp={spec('exports-by-destination', 'Exports by destination', [{ h: 'Destination', w: 22 }, N('Volume (kb/d)'), N('Year earlier (kb/d)', '#,##0', 18), N('Change (kb/d)')], rows.map((r) => [r.destination, r.volume, r.year_ago, r.change]), CER)}>
+    <Card title="Overseas buyers against the Gulf Coast" sub="Canadian crude exports, kb/d by month"
+      exp={spec('exports-by-destination', 'Exports by destination', [D, ...keys.map((k) => N(`${k} (kb/d)`, '#,##0', 22))], m.map((r) => [r.date, ...keys.map((k) => r[k])]), CER, { monthly: true, chart: { unit: KBD, lines: lines.map(({ name, data }) => ({ name, data })) } })}>
+      <TermChart lines={lines} unit={KBD} monthly up height={250} area={false} />
       <table className="iv-tbl">
-        <thead><tr><th>Destination</th><th>Volume</th><th>Year earlier</th><th>Change</th></tr></thead>
+        <thead><tr><th>{mon(rows[0].month)}</th><th>Volume</th><th>Year earlier</th><th>Change</th></tr></thead>
         <tbody>{rows.map((r) => <tr key={r.destination}><td>{r.destination}</td><td>{n0(r.volume)}</td><td>{n0(r.year_ago)}</td><td>{sg(r.change)}</td></tr>)}</tbody>
       </table>
       {rows.some((r) => r.volume == null) && <p className="iv-src-note">A dash is a volume the regulator withholds as confidential.</p>}
+    </Card>
+  )
+}
+
+function TrustCard({ d, Card, wcs }) {
+  const x = d.crosscheck, today = Date.now(), old = (iso) => Math.max(0, Math.round((today - Date.parse(iso)) / 864e5))
+  const W = Object.fromEntries((wcs || []).map(([k, v]) => [`${k.slice(0, 7)}-01`, v]))
+  const gap = d.prices_monthly.filter((r) => W[r.date] != null).map((r) => ({ date: r.date, v: Math.abs(-r.discount - W[r.date]) })).sort((a, b) => b.v - a.v)[0]
+  return (
+    <Card title="How fresh, and how sure" sub="Nothing on this view is live. Each source has its own schedule."
+      exp={spec('egress-data-freshness', 'Data freshness', [{ h: 'Data', w: 30 }, { h: 'Source', w: 34 }, { h: 'Covers through', w: 15, date: true }, { h: 'Published', w: 13, date: true }, { h: 'Schedule', w: 34 }], d.sources.map((r) => [r.what, r.who, r.through, r.posted, r.cadence]), CER)}>
+      <div className="eg-scroll">
+        <table className="iv-tbl">
+          <thead><tr><th>Data</th><th>Covers through</th><th>Published</th><th>Schedule</th></tr></thead>
+          <tbody>{d.sources.map((r) => <tr key={r.what}><td>{r.what}<em>{r.who}</em></td><td>{r.monthly ? mon(r.through) : day(r.through)}</td><td>{r.posted ? <>{day(r.posted)}<em>{old(r.posted)} days ago</em></> : '—'}</td><td>{r.cadence}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <ul className="eg-checks">
+        <li><b>Volumes hold up.</b> Canadian exports to the US average {n0(x.cer)} kb/d over the 12 months to {mon(x.to)}. The EIA, counting separately at the US end, gets {n0(x.eia)}: a gap of {Math.abs(x.diff_pct).toFixed(1)}%.</li>
+        <li><b>WCS is an estimate.</b> The daily figure is implied from futures, not a price report.{gap ? ` Alberta's monthly WCS series differs from it by as much as US$${gap.v.toFixed(2)}, in ${mon(gap.date)}. The likely reason is delivery timing: the daily WTI price tracks a later delivery month, not the spot price. Trust the direction more than the cents.` : ''}</li>
+        <li><b>Total use can mislead.</b> A line can turn barrels away while the system shows spare space, because space is tied to grade and route.</li>
+      </ul>
     </Card>
   )
 }
@@ -173,7 +202,7 @@ function UsCard({ d, Card }) {
   )
 }
 
-export default function Egress({ Card, Seg, go }) {
+export default function Egress({ data, Card, Seg, go }) {
   const [d, setD] = useState(null)
   const [err, setErr] = useState(null)
   useEffect(() => {
@@ -184,18 +213,19 @@ export default function Egress({ Card, Seg, go }) {
   }, [])
   if (err) return <p className="iv-empty">The egress data did not load ({err}).</p>
   if (!d) return <p className="iv-empty">Loading egress…</p>
+  const wcs = data?.series?.wcs_wti?.data
   return (
     <div className="iv-stack eg">
-      <Tiles d={d} />
       <Board view="egress">
-        <Block id="pipes" title="Throughput against capacity" span={8}><PipeCard d={d} Card={Card} Seg={Seg} /></Block>
-        <Block id="room" title="Where the room is" span={4}><NowCard d={d} Card={Card} /></Block>
-        <Block id="cuts" title="Mainline apportionment" span={6}><CutCard d={d} Card={Card} /></Block>
-        <Block id="rail" title="Crude exports by rail" span={6}><RailCard d={d} Card={Card} /></Block>
-        <Block id="diff" title="WCS differential" span={12}><DiffCard d={d} Card={Card} go={go} /></Block>
-        <Block id="tie" title="Egress and the differential" span={12}><TieCard d={d} Card={Card} /></Block>
-        <Block id="dest" title="Where the barrels went" span={6}><DestCard d={d} Card={Card} /></Block>
+        <Block id="read" title="What the data says" span={12}><ReadCard d={d} Card={Card} /></Block>
+        <Block id="link" title="WCS and Mainline cuts" span={8}><LinkCard d={d} wcs={wcs} Card={Card} /></Block>
+        <Block id="room" title="Spare space by pipeline" span={4}><NowCard d={d} Card={Card} /></Block>
+        <Block id="diff" title="WCS by day" span={12}><DiffCard d={d} Card={Card} go={go} /></Block>
+        <Block id="dest" title="Where the barrels go" span={6}><DestCard d={d} Card={Card} /></Block>
         <Block id="us" title="US stocks, runs and imports" span={6}><UsCard d={d} Card={Card} /></Block>
+        <Block id="pipes" title="Throughput against capacity" span={6}><PipeCard d={d} Card={Card} Seg={Seg} /></Block>
+        <Block id="rail" title="Crude exports by rail" span={6}><RailCard d={d} Card={Card} /></Block>
+        <Block id="trust" title="How fresh, and how sure" span={12}><TrustCard d={d} Card={Card} wcs={wcs} /></Block>
       </Board>
     </div>
   )

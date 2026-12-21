@@ -1,7 +1,7 @@
 """Egress view of Polygon Intel: download CER, EIA and Alberta files, build public/data/egress.json, check it.
 Usage: python scripts/egress/build.py. Volumes are kb/d, prices US$/bbl.
 A failed download or check stops it before anything is written."""
-import datetime, json, os, subprocess, sys, tempfile, warnings
+import datetime, email.utils, json, os, subprocess, sys, tempfile, warnings
 from concurrent.futures import ThreadPoolExecutor
 import pandas as pd
 warnings.filterwarnings("ignore")
@@ -10,13 +10,18 @@ OUT = os.path.join(ROOT, "public", "data", "egress.json")
 RAW = tempfile.mkdtemp()
 
 # 0. Downloads
+posted = {}
 def get(name, url):
-    subprocess.run(["curl", "-sSfL", "--retry", "3", "-m", "90", "-o", f"{RAW}/{name}", url], check=True)
+    h = subprocess.run(["curl", "-sSfL", "--retry", "2", "--connect-timeout", "20", "-m", "90", "-D", "-", "-o", f"{RAW}/{name}", url],
+                       check=True, capture_output=True, text=True).stdout
+    lm = [l.split(":", 1)[1].strip() for l in h.splitlines() if l.lower().startswith("last-modified:")]
+    if lm: posted[name] = email.utils.parsedate_to_datetime(lm[-1]).strftime("%Y-%m-%d")
 CER, EIA = "https://www.cer-rec.gc.ca/open", "https://www.eia.gov/dnav/pet/hist_xls"
 get("ab.json", "https://open.alberta.ca/api/3/action/package_show?id=601d303a-b77b-4cb4-a23e-4f872b9bc96f")
-ab = json.load(open(f"{RAW}/ab.json"))["result"]["resources"][0]["url"]
+ab_res = json.load(open(f"{RAW}/ab.json"))["result"]["resources"][0]
+ab = ab_res["url"]
 assert ab.startswith("https://open.alberta.ca/"), ab
-jobs = [("ab-indicators.xlsx", ab), ("I000000208.xls", f"{EIA}/I000000208m.xls"),
+jobs = [("ab-indicators.xlsx", ab), ("MCRIMUSCA2.xls", f"{EIA}/MCRIMUSCA2m.xls"),
         ("canadian-crude-oil-exports-rail-monthly.csv", f"{CER}/energy/canadian-crude-oil-exports-rail-monthly.csv"),
         ("crude-oil-exports-by-destination-monthly.csv", f"{CER}/imports-exports/crude-oil-exports-by-destination-monthly.csv")]
 jobs += [(f"{n}.csv", f"{CER}/energy/throughput-capacity/{n}.csv") for n in ["apportionment",
@@ -94,6 +99,13 @@ v = d.pivot_table(index="PADD", columns="date", values="kbd", aggfunc="sum", min
 dest = pd.DataFrame([{"destination": n, "month": dl, "volume": v.at[k, dl], "year_ago": v.at[k, dy],
                       "change": v.at[k, dl] - v.at[k, dy]} for k, n in names.items()]).sort_values("volume", ascending=False)
 
+# Every destination by month since START, for the long view
+dm = v.T[v.columns >= START].rename(columns=names)[list(names.values())].reset_index()
+
+# Mainline by product: is it light or heavy crude that moved?
+mp = ml[g].assign(kind=ml[g]["Product"].map(lambda x: "heavy" if "heavy" in x else "light"))
+mp = (mp.groupby(["Date", "kind"])["Throughput"].sum().unstack() * BBL).reset_index().rename(columns={"Date": "date"})
+
 # 5. EIA weekly: latest, week on week, and against the same week in the prior five years
 series = [("W_EPC0_SAX_YCUOK_MBBL", "Cushing stocks", "million bbl"), ("WCESTP21", "PADD 2 stocks", "million bbl"),
           ("WCESTP31", "PADD 3 stocks", "million bbl"), ("WCRRIP22", "PADD 2 refinery runs", "million b/d"),
@@ -131,10 +143,6 @@ if x.dt.min().day > 3: m = m.iloc[1:]
 j = mon.set_index("date").round(3)
 m["cut_pct"], m["rail"] = j.cut_pct, j.rail
 
-# What a very heavy barrel (20 API or less) cost landed in the US, less WCS at Hardisty
-e = pd.read_excel(f"{RAW}/I000000208.xls", sheet_name="Data 1", header=None, skiprows=3).dropna()
-m["landed_heavy"] = pd.Series(pd.to_numeric(e[1], errors="coerce").values, index=pd.to_datetime(e[0]).dt.strftime("%Y-%m-01"))
-m["heavy_gap"] = m.landed_heavy - m.wcs
 m = m.reset_index(names="date")
 end = x.dt.max()
 m["month"] = pd.to_datetime(m.date).dt.strftime("%b %Y")
@@ -145,12 +153,22 @@ egm = m[m.cut_pct.notna()].iloc[-1]                      # last month with pipel
 price_now = pd.DataFrame([{"date": lt.date, "discount": lt.discount, "wcs": lt.wcs, "wti": lt.wti, "peak": pk.discount,
     "peak_date": pk.date, "egress_month": egm.date, "egress_month_discount": egm.discount, "average": x.discount.mean()}])
 
+# Independent cross-check: CER exports to the US against what the EIA counts arriving, same 12 months.
+# CER withholds some East Coast months, so it should run slightly below the EIA.
+q = pd.read_excel(f"{RAW}/MCRIMUSCA2.xls", sheet_name="Data 1", header=None, skiprows=3).dropna()
+q = pd.Series(q[1].astype(float).values, index=pd.to_datetime(q[0]).dt.strftime("%Y-%m-01"))
+cu = dm.set_index("date").drop(columns=["Outside the US"]).sum(axis=1)
+both = sorted(set(q.index) & set(cu.index))[-12:]
+xc = {"from": both[0], "to": both[-1], "cer": round(cu[both].mean()), "eia": round(q[both].mean())}
+xc["diff_pct"] = round((xc["cer"] / xc["eia"] - 1) * 100, 1)
+
 # 8. Checks: stop before anything is written if a source changed shape or went backwards
 today = datetime.date.today()
 age = lambda s: (today - datetime.date.fromisoformat(s)).days
 def need(ok, msg):
     if not ok: sys.exit("CHECK FAILED: " + msg)
 need(len(now) == 3, "a pipeline is missing in the latest month")
+need(abs(xc["diff_pct"]) < 8, f"CER exports and EIA imports differ by {xc['diff_pct']}%")
 need(last >= "2026-09-01" and age(last) < 300, f"pipeline data ends {last}")
 need(now.utilization.between(40, 105).all(), "pipeline utilization out of range")
 need(L.cut_pct >= -0.1 and L.cut_pct < 60, "Mainline cut out of range")
@@ -163,9 +181,17 @@ need(x.discount.between(0, 70).all(), "WCS discount out of range")
 
 out = {"generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
 for name, t in dict(latest=latest, pipes=pipes, pipes_now=now, monthly=mon, destinations=dest, us=us,
-                    prices_daily=daily, prices_monthly=m, prices_now=price_now).items():
+                    prices_daily=daily, prices_monthly=m, prices_now=price_now,
+                    destinations_monthly=dm, mainline_products=mp).items():
     out[name] = json.loads(t.round(3).to_json(orient="records"))
 for name in ("latest", "prices_now"): out[name] = out[name][0]
+out["crosscheck"] = xc
+out["sources"] = [
+    {"what": "Pipelines and Mainline cuts", "who": "Canada Energy Regulator", "through": last, "monthly": True, "posted": posted.get("apportionment.csv"), "cadence": "Monthly, about two months behind"},
+    {"what": "Rail and export destinations", "who": "Canada Energy Regulator", "through": dl, "monthly": True, "posted": posted.get("canadian-crude-oil-exports-rail-monthly.csv"), "cadence": "Monthly, about two months behind"},
+    {"what": "WCS and WTI by day", "who": "Alberta Treasury Board and Finance", "through": lt.date, "monthly": False, "posted": (ab_res.get("last_modified") or "")[:10] or None, "cadence": "Weekly, daily values"},
+    {"what": "US stocks, runs and imports", "who": "EIA", "through": us.week.min(), "monthly": False, "posted": posted.get("WCESTP21.xls"), "cadence": "Weekly, on Wednesdays"},
+]
 with open(OUT, "w") as fh: json.dump(out, fh, separators=(",", ":"), allow_nan=False)
 print("CHECKS PASSED")
 print(f"pipelines through {last}: {latest.utilization[0]:.1f}% used, {latest.unfilled[0]:.0f} kb/d unfilled, Mainline cut {latest.cut_pct[0]:.1f}%, rail {latest.rail[0]:.0f} kb/d")

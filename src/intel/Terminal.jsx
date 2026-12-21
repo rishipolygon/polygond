@@ -433,7 +433,7 @@ function TerminalIn() {
         })()}
         {data && view === 'cme' && <Cme data={data} Card={Card} Seg={Seg} />}
         {data && view === 'fundamentals' && <Fundamentals data={data} go={go} />}
-        {data && view === 'egress' && <Suspense fallback={<p className="iv-empty">Loading egress…</p>}><Egress Card={Card} Seg={Seg} go={go} /></Suspense>}
+        {data && view === 'egress' && <Suspense fallback={<p className="iv-empty">Loading egress…</p>}><Egress data={data} Card={Card} Seg={Seg} go={go} /></Suspense>}
         {data && view === 'wells' && <Suspense fallback={<p className="iv-empty">Loading the well map…</p>}><Wells Card={Card} Seg={Seg} /></Suspense>}
         {data && view === 'tldr' && <Tldr Card={Card} go={go} open={params.get('d')} />}
         {data && view === 'macro' && <Macro data={data} go={go} />}
@@ -470,7 +470,7 @@ const uniq = (list) => { const seen = new Set(); return list.filter((x) => x?.na
 const NOTES = {
   egress: ['Pipeline volumes are Canada Energy Regulator monthly figures, turned from thousand cubic metres a day into thousand barrels a day at 6.2898 barrels per cubic metre. Pipeline use is throughput over the capacity the operator had available that month. The three lines are the Mainline at ex-Gretna (all products), Trans Mountain (Burnaby, Sumas and Westridge) and Keystone at Haskett. Smaller lines such as Express and Milk River are not included.',
     'The Mainline cut is original less accepted nominations for the whole system, as a share of original nominations. A single line can be cut harder than the system.',
-    'WCS and WTI are the daily values Alberta publishes, which it updates weekly for the last 12 months. WCS is implied from futures, not an assessed physical price.',
+    'Daily WCS and WTI are what Alberta posts each week for the last 12 months. WCS is implied from futures, not an assessed physical price, and the WTI beside it can sit several dollars from the Cushing spot price. The long monthly series is the Alberta Economic Dashboard average.',
     'The files are read twice a week. The regulator publishes pipeline months about two to three months after they end.'],
   wells: ['Montney wells are Alberta wells with a production string in a Montney pool (Petrinex pool codes 0524xxx and 0525xxx) and BC wells with production from formation code 5000. Paths are directional surveys where the regulators have them; the rest are straight-line estimates.',
     'Alberta benches compare 12 points along each lateral with the Alberta Geological Survey Geological Framework of Alberta v4 elevation surfaces. BC wells sit outside those surfaces, so they are placed in the upper, middle or lower third between the Montney and Belloy tops picked in BC wells.',
@@ -502,7 +502,7 @@ const EGRESS_SOURCES = [
   { name: 'Canada Energy Regulator, pipeline throughput, capacity and apportionment (Open Government Licence – Canada)', url: 'https://open.canada.ca/data/en/dataset/dc343c43-a592-4a27-8ee7-c77df56afb34' },
   { name: 'Canada Energy Regulator, crude oil exports by rail and by destination', url: 'https://www.cer-rec.gc.ca/en/data-analysis/energy-commodities/crude-oil-petroleum-products/statistics/' },
   { name: 'Alberta Treasury Board and Finance, WTI and WCS (Open Government Licence – Alberta)', url: 'https://open.alberta.ca/dataset/601d303a-b77b-4cb4-a23e-4f872b9bc96f' },
-  { name: 'US Energy Information Administration, weekly petroleum data and landed cost of imported crude', url: 'https://www.eia.gov/petroleum/data.php' },
+  { name: 'US Energy Information Administration, weekly petroleum data and monthly imports from Canada', url: 'https://www.eia.gov/petroleum/data.php' },
 ]
 const WELL_SOURCES = [
   { name: 'Alberta Energy Regulator, ST37 list of wells and well geometry', url: 'https://www.aer.ca/data-and-performance-reports/statistical-reports/st37' },
