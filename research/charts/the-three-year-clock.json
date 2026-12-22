@@ -1,0 +1,57 @@
+[
+ {
+  "title": "Some lenders want OpenAI's chip debt back in three years, while new utility contracts run a median of twelve",
+  "subtitle": "Length of commitment, years",
+  "source": "Financial Times via TNW, December 2026; Berkeley Lab, August 2026; CoreWeave; TradingView summary of CoreWeave 8-K",
+  "note": "The three-year figure is the shortest term some lenders sought in recent talks, not a signed deal. Utility figures are minimum contract durations in large-load tariffs, by when the tariff was proposed, and can include the ramp period.",
+  "spec": {
+   "type": "hbar",
+   "decimals": 0,
+   "highlight": 0,
+   "labelWidth": 260,
+   "data": [
+    {"label": "OpenAI chip debt, lenders' ask", "value": 3, "display": "3"},
+    {"label": "Chip-backed loan, typical", "value": 5, "display": "5"},
+    {"label": "CoreWeave, Meta loan, Dec 2026", "value": 6, "display": "6"},
+    {"label": "Utility tariffs before 2025", "value": 5, "display": "5"},
+    {"label": "Utility tariffs since 2025", "value": 12, "display": "12"},
+    {"label": "Dominion GS-5", "value": 14, "display": "14"}
+   ]
+  }
+ },
+ {
+  "title": "Losing two years of loan term costs more cash each year than a doubling of the power price",
+  "subtitle": "Extra cash needed per year for a 1 GW AI data centre, billion US dollars",
+  "source": "Polygon Digital arithmetic on Epoch AI's 1 GW cost model, May 2026",
+  "note": "Assumes a loan for 90% of $21.2 billion of servers, repaid in equal annual payments at 7.5%. The rate case moves a five-year loan to 8.5%. The power case doubles Epoch's $594 million energy bill. The shorter loan raises yearly cash, not total cost: total interest falls.",
+  "spec": {
+   "type": "hbar",
+   "decimals": 2,
+   "highlight": 2,
+   "labelWidth": 230,
+   "data": [
+    {"label": "Loan rate up 1 point", "value": 0.126, "display": "$0.13B"},
+    {"label": "Power price doubles", "value": 0.594, "display": "$0.59B"},
+    {"label": "Loan cut from 5 to 3 years", "value": 2.62, "display": "$2.62B"}
+   ]
+  }
+ },
+ {
+  "title": "CoreWeave paid most when the customer contracts ended before the loan did",
+  "subtitle": "Interest margin over SOFR on CoreWeave's 2026 chip-backed loans, percentage points",
+  "source": "CoreWeave releases, March and May 2026; Blockspace via Yahoo Finance, August 2026; TradingView summary of 8-K, December 2026",
+  "note": "SOFR is the US overnight benchmark rate. March is the floating tranche; its fixed tranche priced at about 5.9%. Loans differ in size, rating and customer, so the gaps are not the price of contract length alone.",
+  "spec": {
+   "type": "hbar",
+   "decimals": 2,
+   "highlight": 2,
+   "labelWidth": 260,
+   "data": [
+    {"label": "March, $8.5B, Meta contract", "value": 2.25, "display": "2.25"},
+    {"label": "May, $3.1B, two customers", "value": 4.5, "display": "4.50"},
+    {"label": "August, $2.6B, 3-year contracts", "value": 5.5, "display": "5.50"},
+    {"label": "December, $4.3B, Meta contract", "value": 3.0, "display": "3.00"}
+   ]
+  }
+ }
+]

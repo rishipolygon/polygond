@@ -496,7 +496,13 @@ function artStrandedBarrel() {
   return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${barrels}<line x1="715" x2="1000" y1="320" y2="320" stroke="${INK}" stroke-width="2.4"/><line x1="860" x2="860" y1="320" y2="286" stroke="${INK}" stroke-opacity="0.6" stroke-width="2"/><line x1="848" x2="872" y1="279" y2="270" stroke="${INK}" stroke-width="2.4"/><rect x="834" y="222" width="52" height="40" fill="none" stroke="${INK}" stroke-opacity="0.55" stroke-width="1.8" stroke-dasharray="6 6"/><path d="M1000 302 L1036 338 L1036 302 L1000 338 Z" fill="${INK}" fill-opacity="0.9"/><line x1="1036" x2="1135" y1="320" y2="320" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6" stroke-dasharray="6 6"/>`
 }
 
+function artThreeYearClock() {
+  const ticks = Array.from({ length: 13 }, (_, i) => `<line x1="${715 + i * 35}" x2="${715 + i * 35}" y1="420" y2="${i % 3 === 0 ? 434 : 428}" stroke="${INK}" stroke-opacity="0.4" stroke-width="1.6"/>`).join('')
+  return `<line x1="715" x2="1135" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${ticks}<rect x="715" y="260" width="105" height="44" fill="${INK}"/><rect x="820" y="260" width="70" height="44" fill="none" stroke="${INK}" stroke-opacity="0.55" stroke-width="1.8" stroke-dasharray="6 6"/><rect x="715" y="334" width="420" height="44" fill="${INK}" fill-opacity="0.25"/><line x1="820" x2="820" y1="226" y2="420" stroke="${INK}" stroke-width="2.4"/>`
+}
+
 const ART = {
+  'the-three-year-clock': artThreeYearClock,
   'the-stranded-barrel': artStrandedBarrel,
   'the-backup-switch': artBackupSwitch,
   'the-vacant-slot': artVacantSlot,

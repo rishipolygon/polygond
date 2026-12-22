@@ -1046,7 +1046,24 @@ function StrandedBarrel() {
   )
 }
 
+// The three-year clock: a short solid bar for the chip loan runs out while the utility contract below it keeps going, year after year.
+function ThreeYearClock() {
+  return (
+    <Frame>
+      {Array.from({ length: 13 }, (_, i) => (
+        <line key={i} x1={100 + i * 50} x2={100 + i * 50} y1="330" y2={i % 3 === 0 ? 350 : 342} stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.6" />
+      ))}
+      <line x1="100" y1="330" x2="700" y2="330" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <rect x="100" y="150" width="150" height="54" fill="currentColor" />
+      <rect x="250" y="150" width="100" height="54" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.8" strokeDasharray="6 6" />
+      <rect x="100" y="238" width="600" height="54" fill="currentColor" fillOpacity="0.25" />
+      <line x1="250" y1="110" x2="250" y2="330" stroke="currentColor" strokeWidth="2.4" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-three-year-clock': ThreeYearClock,
   'the-stranded-barrel': StrandedBarrel,
   'the-backup-switch': BackupSwitch,
   'the-vacant-slot': VacantSlot,

@@ -232,5 +232,14 @@
     "alt": "A capped section of large oil pipe lying in a trench at a river crossing in Siberian forest",
     "focus": "60% 60%",
     "ratio": 1.333
+  },
+  "the-three-year-clock": {
+    "source": "File:Technician with laptop working on server rack at NERSC.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Technician_with_laptop_working_on_server_rack_at_NERSC.jpg",
+    "author": "Derrick Coetzee from Berkeley, CA, USA",
+    "license": "CC0",
+    "alt": "A technician with a laptop working on a rack of servers in a data centre",
+    "focus": "50% 50%",
+    "ratio": 1.506
   }
 }

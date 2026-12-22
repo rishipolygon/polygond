@@ -162,6 +162,12 @@
    "slug": "the-stranded-barrel",
    "pillar": "oil-gas",
    "signal": "Russian refinery intake fell about 1.0 mb/d in November (Kpler) while crude output fell 0.76 mb/d and exports rose about 0.07 mb/d (IEA): with Baltic ports near their 2.1 mb/d limit, refinery strikes now cut crude supply, not only diesel"
+  },
+  {
+   "date": "2026-12-22",
+   "slug": "the-three-year-clock",
+   "pillar": "capital",
+   "signal": "Some lenders want OpenAI's chip-backed debt repaid in three years instead of five while the median large-load tariff minimum went from 5 to 12 years: loan length matters more to an AI campus than its power price"
   }
  ]
 }
