@@ -1,0 +1,51 @@
+diff --git a/scripts/build-og-images.mjs b/scripts/build-og-images.mjs
+index 724c74d..73a8d5d 100644
+--- a/scripts/build-og-images.mjs
++++ b/scripts/build-og-images.mjs
+@@ -501,7 +501,14 @@ function artThreeYearClock() {
+   return `<line x1="715" x2="1135" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${ticks}<rect x="715" y="260" width="105" height="44" fill="${INK}"/><rect x="820" y="260" width="70" height="44" fill="none" stroke="${INK}" stroke-opacity="0.55" stroke-width="1.8" stroke-dasharray="6 6"/><rect x="715" y="334" width="420" height="44" fill="${INK}" fill-opacity="0.25"/><line x1="820" x2="820" y1="226" y2="420" stroke="${INK}" stroke-width="2.4"/>`
+ }
+ 
++function artClaimedReactor() {
++  const towers = [725, 835].map((x) => `<path d="M${x} 420 Q${x + 32} 330 ${x + 18} 250 L${x + 80} 250 Q${x + 66} 330 ${x + 98} 420 Z" fill="${INK}" fill-opacity="0.85"/><line x1="${x + 49}" x2="${x + 49}" y1="250" y2="224" stroke="${INK}" stroke-width="2.4"/><rect x="${x + 49}" y="212" width="34" height="19" fill="${INK}"/>`).join('')
++  const units = [0, 1, 2, 3, 4, 5].map((i) => `<rect x="${956 + i * 30}" y="368" width="20" height="52" fill="none" stroke="${INK}" stroke-opacity="0.55" stroke-width="1.8" stroke-dasharray="5 5"/>`).join('')
++  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${towers}${units}`
++}
++
+ const ART = {
++  'the-claimed-reactor': artClaimedReactor,
+   'the-three-year-clock': artThreeYearClock,
+   'the-stranded-barrel': artStrandedBarrel,
+   'the-backup-switch': artBackupSwitch,
+diff --git a/src/lib/covers.jsx b/src/lib/covers.jsx
+index 069a3b7..d789346 100644
+--- a/src/lib/covers.jsx
++++ b/src/lib/covers.jsx
+@@ -1062,7 +1062,27 @@ function ThreeYearClock() {
+   )
+ }
+ 
++// The claimed reactor: two cooling towers already standing, both tagged; the row of small new units beside them is only outlined.
++function ClaimedReactor() {
++  return (
++    <Frame>
++      <line x1="60" y1="340" x2="740" y2="340" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
++      {[110, 280].map((x) => (
++        <g key={x}>
++          <path d={`M${x} 340 Q${x + 46} 220 ${x + 26} 110 L${x + 114} 110 Q${x + 94} 220 ${x + 140} 340 Z`} fill="currentColor" fillOpacity="0.85" />
++          <line x1={x + 70} y1="110" x2={x + 70} y2="76" stroke="currentColor" strokeWidth="2.4" />
++          <rect x={x + 70} y="60" width="46" height="26" fill="currentColor" />
++        </g>
++      ))}
++      {[0, 1, 2, 3, 4, 5].map((i) => (
++        <rect key={i} x={470 + i * 42} y="270" width="28" height="70" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.8" strokeDasharray="6 6" />
++      ))}
++    </Frame>
++  )
++}
++
+ const covers = {
++  'the-claimed-reactor': ClaimedReactor,
+   'the-three-year-clock': ThreeYearClock,
+   'the-stranded-barrel': StrandedBarrel,
+   'the-backup-switch': BackupSwitch,
