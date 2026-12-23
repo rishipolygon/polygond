@@ -1,0 +1,68 @@
+[
+ {
+  "title": "The room left on July 2 was about a third of one year's load growth",
+  "subtitle": "Megawatts, Dominion zone of the PJM grid, 2026",
+  "source": "PJM System Operations, Dec 16, 2026; the growth figure is our arithmetic",
+  "note": "Room left: the added data centre load at which PJM's model of July 2 stopped finding a solution. Growth: average summer load rose from 16,860 MW in 2025 to 18,213 MW in 2026 (to August 31). Average load is not peak load, so the comparison shows scale, not a forecast.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 250,
+   "highlight": 0,
+   "data": [
+    {
+     "label": "Room left on July 2",
+     "value": 450,
+     "display": "~450 MW"
+    },
+    {
+     "label": "Summer load growth, 1 year",
+     "value": 1353,
+     "display": "1,353 MW"
+    }
+   ],
+   "height": 170
+  }
+ },
+ {
+  "title": "PJM asked for relief on its lines 20 times in 2026, after four times in five years",
+  "subtitle": "Transmission loading relief requests issued by PJM, per year",
+  "source": "PJM System Operations, Dec 16, 2026",
+  "note": "A transmission loading relief request asks other grids to cut power sales that load an overstressed line. PJM says the 2026 rise came from controlling flows on one 500 kilovolt line. The 2026 count is as presented on December 16.",
+  "spec": {
+   "type": "bar",
+   "highlight": 5,
+   "data": [
+    {
+     "label": "2021",
+     "value": 0,
+     "display": "0"
+    },
+    {
+     "label": "2022",
+     "value": 1,
+     "display": "1"
+    },
+    {
+     "label": "2023",
+     "value": 0,
+     "display": "0"
+    },
+    {
+     "label": "2024",
+     "value": 1,
+     "display": "1"
+    },
+    {
+     "label": "2025",
+     "value": 2,
+     "display": "2"
+    },
+    {
+     "label": "2026",
+     "value": 20,
+     "display": "20"
+    }
+   ]
+  }
+ }
+]

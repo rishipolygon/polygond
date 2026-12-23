@@ -1081,7 +1081,30 @@ function ClaimedReactor() {
   )
 }
 
+// The first cut: a row of towers fed by one line; the dashed newcomers on the right are cut, the solid ones already standing are not.
+function FirstCut() {
+  return (
+    <Frame>
+      <line x1="60" y1="340" x2="740" y2="340" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <line x1="60" y1="110" x2="520" y2="110" stroke="currentColor" strokeWidth="2.4" />
+      <line x1="520" y1="110" x2="572" y2="72" stroke="currentColor" strokeWidth="2.4" />
+      <line x1="584" y1="110" x2="740" y2="110" stroke="currentColor" strokeOpacity="0.4" strokeWidth="2.4" />
+      <circle cx="520" cy="110" r="7" fill="currentColor" />
+      <circle cx="584" cy="110" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
+      {[90, 200, 310, 420].map((x) => (
+        <g key={x}>
+          <line x1={x + 40} y1="110" x2={x + 40} y2="220" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.8" />
+          <rect x={x} y="220" width="80" height="120" fill="currentColor" fillOpacity="0.85" />
+        </g>
+      ))}
+      <line x1="660" y1="110" x2="660" y2="220" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.8" strokeDasharray="6 6" />
+      <rect x="620" y="220" width="80" height="120" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.8" strokeDasharray="6 6" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-first-cut': FirstCut,
   'the-claimed-reactor': ClaimedReactor,
   'the-three-year-clock': ThreeYearClock,
   'the-stranded-barrel': StrandedBarrel,
