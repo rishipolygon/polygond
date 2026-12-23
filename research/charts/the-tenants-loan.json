@@ -1,0 +1,55 @@
+[
+ {
+  "title": "If Riot cannot borrow, more than a third of its first full year's rent goes back to Anthropic",
+  "subtitle": "Riot's Corsicana lease at full capacity, millions of US dollars a year",
+  "source": "Riot Q3 call and Form 10-Q (via DataCenterFeed), Nov 4, 2026; both bars are our arithmetic",
+  "note": "Rent is $130 per kilowatt a month on 910 MW, before the 3% yearly increases. Repayment is $3.64 billion at 12% in level payments over 15 years. Riot expects to borrow instead.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 250,
+   "highlight": 1,
+   "height": 170,
+   "data": [
+    {
+     "label": "First full year of rent",
+     "value": 1420,
+     "display": "$1,420M"
+    },
+    {
+     "label": "Repaid to the tenant",
+     "value": 534,
+     "display": "$534M"
+    }
+   ]
+  }
+ },
+ {
+  "title": "While the campus is still filling up, interest takes 73% of TeraWulf's rent, even after Anthropic's help",
+  "subtitle": "TeraWulf's Justified Data campus, millions of US dollars a year",
+  "source": "TeraWulf, Dec 16, 2026; TeraWulf slides via Mugglehead, Dec 14, 2026; interest is our arithmetic",
+  "note": "Interest is a full year on $5.25 billion: 8.5625% for TeraWulf and 1.6875% for Anthropic. The last building starts in the second quarter of 2028, so that year's rent is not at its full level. Against average rent of about $950 million a year, TeraWulf's interest is about 47%.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 250,
+   "highlight": 1,
+   "height": 210,
+   "data": [
+    {
+     "label": "Rent modelled for 2028",
+     "value": 612,
+     "display": "$612M"
+    },
+    {
+     "label": "TeraWulf's interest",
+     "value": 449.5,
+     "display": "$450M"
+    },
+    {
+     "label": "Anthropic's share",
+     "value": 88.6,
+     "display": "$89M"
+    }
+   ]
+  }
+ }
+]

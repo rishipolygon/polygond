@@ -512,7 +512,12 @@ function artFirstCut() {
   return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><line x1="710" x2="985" y1="250" y2="250" stroke="${INK}" stroke-width="2.4"/><line x1="985" x2="1022" y1="250" y2="222" stroke="${INK}" stroke-width="2.4"/><line x1="1030" x2="1140" y1="250" y2="250" stroke="${INK}" stroke-opacity="0.4" stroke-width="2.4"/><circle cx="985" cy="250" r="5" fill="${INK}"/><circle cx="1030" cy="250" r="5" fill="none" stroke="${INK}" stroke-width="2"/>${sites}<line x1="1090" x2="1090" y1="250" y2="330" stroke="${INK}" stroke-opacity="0.4" stroke-width="1.8" stroke-dasharray="6 6"/><rect x="1065" y="330" width="50" height="90" fill="none" stroke="${INK}" stroke-opacity="0.55" stroke-width="1.8" stroke-dasharray="6 6"/>`
 }
 
+function artTenantsLoan() {
+  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><rect x="750" y="360" width="110" height="60" fill="none" stroke="${INK}" stroke-opacity="0.6" stroke-width="2"/><rect x="980" y="360" width="110" height="60" fill="${INK}" fill-opacity="0.85"/><rect x="980" y="294" width="110" height="60" fill="${INK}" fill-opacity="0.85"/><path d="M1035 284 C 1010 200, 835 200, 805 344" fill="none" stroke="${INK}" stroke-width="2.4" stroke-dasharray="7 6"/><path d="M797 332 L805 347 L816 334" fill="none" stroke="${INK}" stroke-width="2.4"/>`
+}
+
 const ART = {
+  'the-tenants-loan': artTenantsLoan,
   'the-first-cut': artFirstCut,
   'the-claimed-reactor': artClaimedReactor,
   'the-three-year-clock': artThreeYearClock,

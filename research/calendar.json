@@ -180,6 +180,12 @@
    "slug": "the-first-cut",
    "pillar": "power",
    "signal": "PJM's replay of July 2, 2026 stopped solving with about 450 MW of added Dominion data centre load, and it anticipates possible controlled load shed from summer 2027, while its draft interim service would cut only data centres in service after June 1, 2027"
+  },
+  {
+   "date": "2026-12-23",
+   "slug": "the-tenants-loan",
+   "pillar": "capital",
+   "signal": "AI tenants are funding their landlords: New Era's Dec 23 lease and Riot's Anthropic lease have the tenant spend up to $4M per MW first, with Riot's fallback rent credits at 12%, and Anthropic pays 1.6875 points of TeraWulf's 10.25% coupon"
   }
  ]
 }

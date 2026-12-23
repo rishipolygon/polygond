@@ -1103,7 +1103,22 @@ function FirstCut() {
   )
 }
 
+// The tenant's loan: a small solid base (the landlord's share) carries a stack twice its size, and an arc returns from the stack to the base.
+function TenantsLoan() {
+  return (
+    <Frame>
+      <line x1="60" y1="350" x2="740" y2="350" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <rect x="150" y="270" width="150" height="80" fill="none" stroke="currentColor" strokeOpacity="0.6" strokeWidth="2" />
+      <rect x="480" y="270" width="150" height="80" fill="currentColor" fillOpacity="0.85" />
+      <rect x="480" y="182" width="150" height="80" fill="currentColor" fillOpacity="0.85" />
+      <path d="M555 170 C 520 60, 270 60, 225 250" fill="none" stroke="currentColor" strokeWidth="2.4" strokeDasharray="7 6" />
+      <path d="M216 236 L225 254 L237 239" fill="none" stroke="currentColor" strokeWidth="2.4" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-tenants-loan': TenantsLoan,
   'the-first-cut': FirstCut,
   'the-claimed-reactor': ClaimedReactor,
   'the-three-year-clock': ThreeYearClock,
