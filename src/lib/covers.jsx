@@ -1062,7 +1062,27 @@ function ThreeYearClock() {
   )
 }
 
+// The claimed reactor: two cooling towers already standing, both tagged; the row of small new units beside them is only outlined.
+function ClaimedReactor() {
+  return (
+    <Frame>
+      <line x1="60" y1="340" x2="740" y2="340" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      {[110, 280].map((x) => (
+        <g key={x}>
+          <path d={`M${x} 340 Q${x + 46} 220 ${x + 26} 110 L${x + 114} 110 Q${x + 94} 220 ${x + 140} 340 Z`} fill="currentColor" fillOpacity="0.85" />
+          <line x1={x + 70} y1="110" x2={x + 70} y2="76" stroke="currentColor" strokeWidth="2.4" />
+          <rect x={x + 70} y="60" width="46" height="26" fill="currentColor" />
+        </g>
+      ))}
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <rect key={i} x={470 + i * 42} y="270" width="28" height="70" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.8" strokeDasharray="6 6" />
+      ))}
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-claimed-reactor': ClaimedReactor,
   'the-three-year-clock': ThreeYearClock,
   'the-stranded-barrel': StrandedBarrel,
   'the-backup-switch': BackupSwitch,

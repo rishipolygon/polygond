@@ -501,7 +501,14 @@ function artThreeYearClock() {
   return `<line x1="715" x2="1135" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${ticks}<rect x="715" y="260" width="105" height="44" fill="${INK}"/><rect x="820" y="260" width="70" height="44" fill="none" stroke="${INK}" stroke-opacity="0.55" stroke-width="1.8" stroke-dasharray="6 6"/><rect x="715" y="334" width="420" height="44" fill="${INK}" fill-opacity="0.25"/><line x1="820" x2="820" y1="226" y2="420" stroke="${INK}" stroke-width="2.4"/>`
 }
 
+function artClaimedReactor() {
+  const towers = [725, 835].map((x) => `<path d="M${x} 420 Q${x + 32} 330 ${x + 18} 250 L${x + 80} 250 Q${x + 66} 330 ${x + 98} 420 Z" fill="${INK}" fill-opacity="0.85"/><line x1="${x + 49}" x2="${x + 49}" y1="250" y2="224" stroke="${INK}" stroke-width="2.4"/><rect x="${x + 49}" y="212" width="34" height="19" fill="${INK}"/>`).join('')
+  const units = [0, 1, 2, 3, 4, 5].map((i) => `<rect x="${956 + i * 30}" y="368" width="20" height="52" fill="none" stroke="${INK}" stroke-opacity="0.55" stroke-width="1.8" stroke-dasharray="5 5"/>`).join('')
+  return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>${towers}${units}`
+}
+
 const ART = {
+  'the-claimed-reactor': artClaimedReactor,
   'the-three-year-clock': artThreeYearClock,
   'the-stranded-barrel': artStrandedBarrel,
   'the-backup-switch': artBackupSwitch,

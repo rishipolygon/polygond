@@ -10,16 +10,6 @@
    "art": "research/drafts/the-vacant-slot-art.patch",
    "note": "Reviewed draft (first reviewer hold, fixed; second reviewer fix, applied; all figures confirmed, checks and build passed). Different story and pillar from the-used-plant (capital). Re-check for news after Dec 20 morning before publishing; photo File:Cryptocurrency Mining Farm.jpg.",
    "published": "2026-12-20 evening"
-  },
-  {
-   "date": "2026-12-22",
-   "slot": "evening",
-   "slug": "the-claimed-reactor",
-   "pillar": "ai-infra",
-   "draft": "research/drafts/the-claimed-reactor.md",
-   "charts": "research/charts/the-claimed-reactor.json",
-   "art": "research/drafts/the-claimed-reactor-art.patch",
-   "note": "Finished draft, not second-reviewed; checks and build passed with it in src/posts. Different story and pillar from the-three-year-clock (capital). PJM's 2029/30 auction results are due after 4 p.m. Eastern on Dec 22: update every 'last auction', 'tonight' and 'before the release' line, and the $325 and 6,831 MW context, before publishing. Photo File:Beaver Valley Nuclear Power Plant.jpg."
   }
  ],
  "used_signals": [
@@ -178,6 +168,12 @@
    "slug": "the-three-year-clock",
    "pillar": "capital",
    "signal": "Some lenders want OpenAI's chip-backed debt repaid in three years instead of five while the median large-load tariff minimum went from 5 to 12 years: loan length matters more to an AI campus than its power price"
+  },
+  {
+   "date": "2026-12-22",
+   "slug": "the-claimed-reactor",
+   "pillar": "ai-infra",
+   "signal": "Amazon's 20-year, 1,872 MW Beaver Valley contract adds no new power; a day later PJM cleared 16,313 MW short, and about 4,004 MW of the 9,482 MW widening is capacity committed outside the auction (our arithmetic)"
   }
  ]
 }

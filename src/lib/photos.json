@@ -241,5 +241,14 @@
     "alt": "A technician with a laptop working on a rack of servers in a data centre",
     "focus": "50% 50%",
     "ratio": 1.506
+  },
+  "the-claimed-reactor": {
+    "source": "File:Beaver Valley Nuclear Power Plant.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Beaver_Valley_Nuclear_Power_Plant.jpg",
+    "author": "United States Nuclear Regulatory Commission",
+    "license": "Public domain",
+    "alt": "The Beaver Valley nuclear power plant in Shippingport, Pennsylvania",
+    "focus": "50% 50%",
+    "ratio": 1.498
   }
 }
