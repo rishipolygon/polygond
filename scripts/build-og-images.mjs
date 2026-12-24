@@ -521,7 +521,13 @@ function artPatientLender() {
   return `<line x1="710" x2="1140" y1="250" y2="250" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><line x1="780" x2="780" y1="212" y2="280" stroke="${INK}" stroke-width="2.4"/><rect x="725" y="280" width="110" height="150" rx="46" fill="none" stroke="${INK}" stroke-width="2.4"/><path d="M725 384 H835 A46 46 0 0 1 789 430 H771 A46 46 0 0 1 725 384 Z" fill="${INK}" fill-opacity="0.85"/><line x1="850" x2="925" y1="230" y2="230" stroke="${INK}" stroke-opacity="0.55" stroke-width="1.8" stroke-dasharray="6 8"/>${owed}`
 }
 
+function artQuietClause() {
+  const lines = [212, 236, 260, 308, 332, 356, 380].map((y) => `<line x1="742" x2="878" y1="${y}" y2="${y}" stroke="${INK}" stroke-opacity="0.28" stroke-width="3"/>`).join('')
+  return `<rect x="720" y="180" width="180" height="232" fill="none" stroke="${INK}" stroke-opacity="0.6" stroke-width="2"/>${lines}<rect x="742" y="279" width="136" height="9" fill="${INK}"/><line x1="878" x2="1050" y1="283" y2="283" stroke="${INK}" stroke-width="2" stroke-dasharray="6 7"/><rect x="985" y="307" width="52" height="105" fill="${INK}" fill-opacity="0.3"/><rect x="1050" y="262" width="52" height="150" fill="${INK}" fill-opacity="0.88"/><line x1="962" x2="1130" y1="412" y2="412" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>`
+}
+
 const ART = {
+  'the-quiet-clause': artQuietClause,
   'the-patient-lender': artPatientLender,
   'the-tenants-loan': artTenantsLoan,
   'the-first-cut': artFirstCut,

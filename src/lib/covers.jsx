@@ -1133,7 +1133,25 @@ function PatientLender() {
   )
 }
 
+// The quiet clause: a page of faint lines with one solid line, which leads to the taller of two bars.
+function QuietClause() {
+  return (
+    <Frame>
+      <rect x="130" y="50" width="250" height="310" fill="none" stroke="currentColor" strokeOpacity="0.6" strokeWidth="2" />
+      {[90, 122, 154, 218, 250, 282, 314].map((y) => (
+        <line key={y} x1="160" y1={y} x2="350" y2={y} stroke="currentColor" strokeOpacity="0.28" strokeWidth="4" />
+      ))}
+      <rect x="160" y="180" width="190" height="12" fill="currentColor" />
+      <line x1="350" y1="186" x2="560" y2="186" stroke="currentColor" strokeWidth="2" strokeDasharray="6 7" />
+      <rect x="470" y="220" width="70" height="140" fill="currentColor" fillOpacity="0.3" />
+      <rect x="560" y="160" width="70" height="200" fill="currentColor" fillOpacity="0.88" />
+      <line x1="440" y1="360" x2="670" y2="360" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-quiet-clause': QuietClause,
   'the-patient-lender': PatientLender,
   'the-tenants-loan': TenantsLoan,
   'the-first-cut': FirstCut,

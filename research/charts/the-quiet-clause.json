@@ -1,0 +1,34 @@
+[
+ {
+  "title": "On Stream's planned campus, the state sales tax waiver is worth more than the new fee",
+  "subtitle": "Stream's proposed 500 MW campus in Genesee County, millions of US dollars per MW",
+  "source": "GCEDC cost-benefit analysis, Mar 12, 2026; Governor of New York, Dec 24, 2026",
+  "note": "State tax is the $715.9 million waiver Stream asked for, divided by 500 MW (our arithmetic). The county waiver is the same size again. The fee is the announced minimum.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 250,
+   "highlight": 0,
+   "height": 170,
+   "data": [
+    { "label": "State sales tax (4%)", "value": 1.432, "display": "$1.43M" },
+    { "label": "New community fee", "value": 1.0, "display": "$1.00M" }
+   ]
+  }
+ },
+ {
+  "title": "The wording of the January bill could move one campus's costs by $716 million",
+  "subtitle": "Fee and sales tax on Stream's $19.46 billion plan, millions of US dollars",
+  "source": "Polygon Digital arithmetic on GCEDC, Mar 12, 2026, and Governor of New York, Dec 24, 2026",
+  "note": "The fee is $1 million on each of 500 MW. The first bar assumes the local agency can still waive both the state and the county 4%. The second assumes only the county share can be waived.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 250,
+   "highlight": 1,
+   "height": 170,
+   "data": [
+    { "label": "State waiver survives", "value": 500, "display": "$500M" },
+    { "label": "State waiver ends", "value": 1215.9, "display": "$1,216M" }
+   ]
+  }
+ }
+]
