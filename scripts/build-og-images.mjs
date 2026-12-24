@@ -516,7 +516,13 @@ function artTenantsLoan() {
   return `<line x1="710" x2="1140" y1="420" y2="420" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><rect x="750" y="360" width="110" height="60" fill="none" stroke="${INK}" stroke-opacity="0.6" stroke-width="2"/><rect x="980" y="360" width="110" height="60" fill="${INK}" fill-opacity="0.85"/><rect x="980" y="294" width="110" height="60" fill="${INK}" fill-opacity="0.85"/><path d="M1035 284 C 1010 200, 835 200, 805 344" fill="none" stroke="${INK}" stroke-width="2.4" stroke-dasharray="7 6"/><path d="M797 332 L805 347 L816 334" fill="none" stroke="${INK}" stroke-width="2.4"/>`
 }
 
+function artPatientLender() {
+  const owed = [935, 988, 1041, 1094].map((x, i) => `<rect x="${x}" y="208" width="38" height="42" rx="4" fill="${INK}" fill-opacity="${(0.28 + i * 0.19).toFixed(2)}"/>`).join('')
+  return `<line x1="710" x2="1140" y1="250" y2="250" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><line x1="780" x2="780" y1="212" y2="280" stroke="${INK}" stroke-width="2.4"/><rect x="725" y="280" width="110" height="150" rx="46" fill="none" stroke="${INK}" stroke-width="2.4"/><path d="M725 384 H835 A46 46 0 0 1 789 430 H771 A46 46 0 0 1 725 384 Z" fill="${INK}" fill-opacity="0.85"/><line x1="850" x2="925" y1="230" y2="230" stroke="${INK}" stroke-opacity="0.55" stroke-width="1.8" stroke-dasharray="6 8"/>${owed}`
+}
+
 const ART = {
+  'the-patient-lender': artPatientLender,
   'the-tenants-loan': artTenantsLoan,
   'the-first-cut': artFirstCut,
   'the-claimed-reactor': artClaimedReactor,

@@ -1117,7 +1117,24 @@ function TenantsLoan() {
   )
 }
 
+// The patient lender: a deep cavern under a thin surface line, nearly empty, with the barrels it is owed queued far to the right.
+function PatientLender() {
+  return (
+    <Frame>
+      <line x1="60" y1="120" x2="740" y2="120" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <line x1="180" y1="70" x2="180" y2="160" stroke="currentColor" strokeWidth="2.4" />
+      <rect x="110" y="160" width="140" height="190" rx="60" fill="none" stroke="currentColor" strokeWidth="2.4" />
+      <path d="M110 290 H250 V290 A60 60 0 0 1 190 350 H170 A60 60 0 0 1 110 290 Z" fill="currentColor" fillOpacity="0.85" />
+      <line x1="280" y1="98" x2="470" y2="98" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.8" strokeDasharray="6 8" />
+      {[490, 550, 610, 670].map((x, i) => (
+        <rect key={x} x={x} y="72" width="42" height="48" rx="5" fill="currentColor" fillOpacity={0.28 + i * 0.19} />
+      ))}
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-patient-lender': PatientLender,
   'the-tenants-loan': TenantsLoan,
   'the-first-cut': FirstCut,
   'the-claimed-reactor': ClaimedReactor,

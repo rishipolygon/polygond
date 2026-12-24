@@ -1,0 +1,143 @@
+[
+  {
+    "title": "EIA expects 103 million barrels back by December 2027. The loan contracts may require only about 10 million",
+    "subtitle": "US Strategic Petroleum Reserve, end of month, millions of barrels. December 2026 onward is forecast",
+    "source": "EIA Short-Term Energy Outlook, Dec 8, 2026; DOE solicitations and award sheets, Mar to Oct 2026; lower path is our arithmetic",
+    "note": "The minimum path uses the latest return dates the contracts allow. It starts from EIA's June 2027 level and adds only the April 10 loans, the one group that must be repaid in 2027, at the minimum premium for the last window. It leaves out up to 4 million barrels of hurricane loans and any older loans still owed.",
+    "spec": {
+      "type": "line",
+      "height": 400,
+      "data": {
+        "x": [
+          "Jun 26",
+          "Jul 26",
+          "Aug 26",
+          "Sep 26",
+          "Oct 26",
+          "Nov 26",
+          "Dec 26",
+          "Jan 27",
+          "Feb 27",
+          "Mar 27",
+          "Apr 27",
+          "May 27",
+          "Jun 27",
+          "Jul 27",
+          "Aug 27",
+          "Sep 27",
+          "Oct 27",
+          "Nov 27",
+          "Dec 27"
+        ],
+        "series": [
+          {
+            "name": "EIA forecast",
+            "values": [
+              322.19,
+              304.81,
+              285.57,
+              283.39,
+              281.43,
+              268.76,
+              253.76,
+              241.41,
+              241.41,
+              241.41,
+              241.41,
+              241.41,
+              241.41,
+              258.61,
+              275.81,
+              293.01,
+              310.21,
+              327.41,
+              344.61
+            ]
+          },
+          {
+            "name": "Minimum",
+            "values": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              241.41,
+              241.41,
+              241.41,
+              241.41,
+              246.44,
+              251.46,
+              251.46
+            ],
+            "highlight": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "title": "On the October bid day, paying back late was the only way to profit at Bryan Mound",
+    "subtitle": "Dollars per barrel borrowed for November pickup, WTI futures on October 6, 2026",
+    "source": "DOE solicitation DE-RP96-26PO00006; NYMEX WTI closes via Data 4 The People; costs are our arithmetic",
+    "note": "Cost is the average futures price for the return window times the barrels owed at the minimum premium: 1.075 for April to June 2027, 1.175 for November to December 2029. It leaves out transport, credit, interest and quality differences.",
+    "spec": {
+      "type": "hbar",
+      "labelWidth": 250,
+      "highlight": 2,
+      "height": 200,
+      "data": [
+        {
+          "label": "Sell the barrel now",
+          "value": 88.43,
+          "display": "$88.43"
+        },
+        {
+          "label": "Repay in spring 2027",
+          "value": 88.95,
+          "display": "$88.95"
+        },
+        {
+          "label": "Repay in late 2029",
+          "value": 78.56,
+          "display": "$78.56"
+        }
+      ]
+    }
+  },
+  {
+    "title": "If borrowers use the full time allowed, half the oil is not due until 2029",
+    "subtitle": "Borrowed barrels by latest permitted return year, millions, before premium barrels",
+    "source": "DOE solicitations and award sheets, Mar to Oct 2026; Data 4 The People; yearly totals are our arithmetic",
+    "note": "DOE does not publish the window each borrower chose. On the earliest dates allowed, about 131 million of the 174 million barrels could be repaid by the end of 2027.",
+    "spec": {
+      "type": "bar",
+      "highlight": 2,
+      "height": 280,
+      "data": [
+        {
+          "label": "2027",
+          "value": 8.48,
+          "display": "8.5"
+        },
+        {
+          "label": "2028",
+          "value": 78.58,
+          "display": "78.6"
+        },
+        {
+          "label": "2029",
+          "value": 87.05,
+          "display": "87.1"
+        }
+      ]
+    }
+  }
+]

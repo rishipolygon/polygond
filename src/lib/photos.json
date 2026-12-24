@@ -268,5 +268,14 @@
     "alt": "Switchyard of a high-voltage electric substation",
     "focus": "50% 50%",
     "ratio": 1.333
+  },
+  "the-patient-lender": {
+    "source": "File:United States Strategic Petroleum Reserve 039.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:United_States_Strategic_Petroleum_Reserve_039.jpg",
+    "author": "ENERGY.GOV",
+    "license": "Public domain",
+    "alt": "Large crude oil pipes and valves at a US Strategic Petroleum Reserve site",
+    "focus": "50% 45%",
+    "ratio": 1.25
   }
 }
