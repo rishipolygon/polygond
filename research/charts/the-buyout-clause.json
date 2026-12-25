@@ -1,0 +1,93 @@
+[
+ {
+  "title": "Just over half the megawatts in Pennsylvania's first four deals can meet the power duty with a set payment",
+  "subtitle": "Projected peak demand at full operation, megawatts, by how the site may meet its power duty",
+  "source": "Pennsylvania DEP consent orders, Dec 4, 2026",
+  "note": "The four sites total 4,232 MW. Amazon's Salem site is 1,502 MW and Falls is 713 MW. QTS may pay by formula, but only while new capacity is late for reasons beyond its control.",
+  "spec": {
+   "type": "hbar",
+   "height": 200,
+   "labelWidth": 250,
+   "decimals": 0,
+   "unit": " MW",
+   "highlight": 0,
+   "data": [
+    {
+     "label": "Amazon Salem + Falls: set payment",
+     "value": 2215
+    },
+    {
+     "label": "QTS: new power, or pay while late",
+     "value": 1521
+    },
+    {
+     "label": "Amazon Kline: new power only",
+     "value": 496
+    }
+   ]
+  }
+ },
+ {
+  "title": "Amazon's whole payment costs about what one year of grid capacity does",
+  "subtitle": "US dollars per kilowatt",
+  "source": "Pennsylvania DEP consent orders, Dec 4, 2026; PJM auction report, Dec 22, 2026; PJM special report, May 2026; PJM Inside Lines, Oct 29, 2026; per-kilowatt figures are our arithmetic",
+  "note": "The payment is spread over five years and divided by peak demand. The capacity bars are one year at $337.83 and $555 per megawatt-day of accredited capacity. A plant's owner earns revenue back, so the last bar is a scale, not a like-for-like cost.",
+  "spec": {
+   "type": "hbar",
+   "height": 240,
+   "labelWidth": 230,
+   "decimals": 0,
+   "highlight": 0,
+   "data": [
+    {
+     "label": "Amazon's payment, in total",
+     "value": 135,
+     "display": "$135"
+    },
+    {
+     "label": "One year at PJM's capped price",
+     "value": 123,
+     "display": "$123"
+    },
+    {
+     "label": "One year at the backstop ceiling",
+     "value": 203,
+     "display": "$203"
+    },
+    {
+     "label": "Building a new gas plant",
+     "value": 2200,
+     "display": "$2,200+"
+    }
+   ]
+  }
+ },
+ {
+  "title": "Two Amazon campuses will need more than all the new supply PJM's last auction found",
+  "subtitle": "Megawatts",
+  "source": "PJM 2029/2030 Base Residual Auction Report, Dec 22, 2026; Pennsylvania DEP consent orders, Dec 4, 2026",
+  "note": "Auction bars are accredited capacity from new, uprated and reactivated plants across all of PJM. The campus bar is projected peak demand for Salem and Falls at full operation, which Salem is due to reach at the end of 2033.",
+  "spec": {
+   "type": "hbar",
+   "height": 200,
+   "labelWidth": 230,
+   "decimals": 0,
+   "unit": " MW",
+   "highlight": 2,
+   "data": [
+    {
+     "label": "New supply, 2028/29 auction",
+     "value": 525
+    },
+    {
+     "label": "New supply, 2029/30 auction",
+     "value": 1344
+    },
+    {
+     "label": "Amazon Salem + Falls peak",
+     "value": 2215
+    }
+   ]
+  }
+ }
+]
