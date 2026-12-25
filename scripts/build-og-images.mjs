@@ -526,7 +526,13 @@ function artQuietClause() {
   return `<rect x="720" y="180" width="180" height="232" fill="none" stroke="${INK}" stroke-opacity="0.6" stroke-width="2"/>${lines}<rect x="742" y="279" width="136" height="9" fill="${INK}"/><line x1="878" x2="1050" y1="283" y2="283" stroke="${INK}" stroke-width="2" stroke-dasharray="6 7"/><rect x="985" y="307" width="52" height="105" fill="${INK}" fill-opacity="0.3"/><rect x="1050" y="262" width="52" height="150" fill="${INK}" fill-opacity="0.88"/><line x1="962" x2="1130" y1="412" y2="412" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/>`
 }
 
+function artBuyoutClause() {
+  const bars = [950, 974, 998, 1022, 1046].map((x) => `<line x1="${x}" x2="${x}" y1="230" y2="400" stroke="${INK}" stroke-opacity="0.6" stroke-width="2"/>`).join('')
+  return `<line x1="710" x2="1140" y1="400" y2="400" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><path d="M730 400 V230 H875 V400" fill="none" stroke="${INK}" stroke-width="2.4"/><path d="M875 230 L828 256 V418 L875 400" fill="none" stroke="${INK}" stroke-opacity="0.55" stroke-width="1.8"/><circle cx="780" cy="325" r="22" fill="${INK}" fill-opacity="0.85"/><path d="M926 400 V230 H1070 V400" fill="none" stroke="${INK}" stroke-width="2.4"/>${bars}<path d="M1086 400 C 1096 360, 1096 330, 1090 300 H1134 C 1128 330, 1128 360, 1138 400 Z" fill="none" stroke="${INK}" stroke-opacity="0.7" stroke-width="2" stroke-dasharray="6 7"/>`
+}
+
 const ART = {
+  'the-buyout-clause': artBuyoutClause,
   'the-quiet-clause': artQuietClause,
   'the-patient-lender': artPatientLender,
   'the-tenants-loan': artTenantsLoan,

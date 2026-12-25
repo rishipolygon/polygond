@@ -1150,7 +1150,25 @@ function QuietClause() {
   )
 }
 
+// The buyout clause: two gates in one fence. A small coin opens the left one; the right one waits for a power plant.
+function BuyoutClause() {
+  return (
+    <Frame>
+      <line x1="60" y1="330" x2="740" y2="330" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <path d="M130 330 V150 H310 V330" fill="none" stroke="currentColor" strokeWidth="2.4" />
+      <path d="M310 150 L250 180 V350 L310 330" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.8" />
+      <circle cx="190" cy="250" r="26" fill="currentColor" fillOpacity="0.85" />
+      <path d="M450 330 V150 H630 V330" fill="none" stroke="currentColor" strokeWidth="2.4" />
+      {[480, 510, 540, 570, 600].map((x) => (
+        <line key={x} x1={x} y1="150" x2={x} y2="330" stroke="currentColor" strokeOpacity="0.6" strokeWidth="2" />
+      ))}
+      <path d="M660 330 C 674 280, 674 250, 666 210 H 724 C 716 250, 716 280, 730 330 Z" fill="none" stroke="currentColor" strokeOpacity="0.7" strokeWidth="2" strokeDasharray="6 7" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-buyout-clause': BuyoutClause,
   'the-quiet-clause': QuietClause,
   'the-patient-lender': PatientLender,
   'the-tenants-loan': TenantsLoan,
