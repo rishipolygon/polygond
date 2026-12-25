@@ -1,0 +1,30 @@
+[
+ {"title":"The wells cost more than the debt they can carry",
+  "subtitle":"SM Energy's Eagle Ford assets, millions of US dollars",
+  "source":"BKV prospectus supplement and pro forma accounts, Dec 7, 2026; debt capacity is our arithmetic",
+  "note":"Debt capacity is 2.25 times yearly earnings before interest, tax, depreciation and exploration costs, the top of BKV's longer-term target. Earnings are $421 million over the 12 months to September 2026, or $555 million at the third quarter's pace.",
+  "spec":{"type":"hbar","labelWidth":280,"highlight":2,"height":210,"data":[
+   {"label":"Debt capacity, last 12 months","value":947,"display":"$947M"},
+   {"label":"Debt capacity, latest quarter's pace","value":1249,"display":"$1,249M"},
+   {"label":"Cash price after adjustments","value":1835,"display":"$1,835M"}]}},
+ {"title":"Without the stock sale, BKV's debt moves further from its target",
+  "subtitle":"Net debt as a multiple of yearly earnings, third-quarter 2026 pace",
+  "source":"BKV Q3 results and pro forma accounts; combined ratios are our arithmetic",
+  "note":"The top bar is BKV's reported ratio. The next three add the wells' earnings and the $1,835 million price, before fees. Banpu's $300 million is counted as equity because it converts into shares after a year; it is not yet signed. Target range is 2.0 to 2.25 times.",
+  "spec":{"type":"hbar","labelWidth":280,"highlight":2,"height":290,"data":[
+   {"label":"BKV before the deal","value":2.41,"display":"2.41x"},
+   {"label":"As planned, with $475M of stock","value":2.44,"display":"2.44x"},
+   {"label":"Paid for entirely with debt","value":2.85,"display":"2.85x"},
+   {"label":"With Banpu's $300M","value":2.59,"display":"2.59x"},
+   {"label":"Top of BKV's target","value":2.25,"display":"2.25x"}]}},
+ {"title":"Most of the wells' earnings are spoken for before a power plant sees them",
+  "subtitle":"Eagle Ford assets at the third quarter's pace, millions of US dollars a year",
+  "source":"BKV prospectus supplement, pro forma accounts and Dec 16 release; the remainder is our arithmetic",
+  "note":"Before tax. Spending is the midpoint of BKV's 2027 plan for these wells. Interest is what BKV's accounts assumed with the stock sale completed, so the true figure is likely higher. Banpu's dividend can be paid in extra shares instead of cash. On the last 12 months' earnings the remainder is about $29 million.",
+  "spec":{"type":"hbar","labelWidth":280,"highlight":4,"height":290,"data":[
+   {"label":"Earnings from the wells","value":555,"display":"$555M"},
+   {"label":"Spending to hold output steady","value":247.5,"display":"$248M"},
+   {"label":"Interest on the new debt","value":114.3,"display":"$114M"},
+   {"label":"Banpu's 10% dividend","value":30,"display":"$30M"},
+   {"label":"Left over","value":163.1,"display":"$163M"}]}}
+]

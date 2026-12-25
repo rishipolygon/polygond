@@ -1167,7 +1167,25 @@ function BuyoutClause() {
   )
 }
 
+// The oil detour: a pumpjack on the near side, a dashed line to a power plant not yet built.
+function OilDetour() {
+  return (
+    <Frame>
+      <line x1="60" y1="330" x2="740" y2="330" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <path d="M190 330 L225 205 L260 330 M205 278 H245" fill="none" stroke="currentColor" strokeWidth="2.4" />
+      <line x1="130" y1="232" x2="318" y2="178" stroke="currentColor" strokeWidth="7" />
+      <path d="M130 206 C 112 220, 112 244, 122 260 L140 256 L140 212 Z" fill="currentColor" fillOpacity="0.88" />
+      <line x1="122" y1="260" x2="122" y2="330" stroke="currentColor" strokeWidth="2" />
+      <circle cx="312" cy="286" r="26" fill="currentColor" fillOpacity="0.3" />
+      <line x1="318" y1="178" x2="312" y2="286" stroke="currentColor" strokeWidth="2" />
+      <path d="M356 330 C 400 120, 470 120, 520 330" fill="none" stroke="currentColor" strokeOpacity="0.7" strokeWidth="2" strokeDasharray="6 7" />
+      <path d="M540 330 V240 H640 V330 M656 330 V160 H680 V330" fill="none" stroke="currentColor" strokeOpacity="0.7" strokeWidth="2" strokeDasharray="6 7" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-oil-detour': OilDetour,
   'the-buyout-clause': BuyoutClause,
   'the-quiet-clause': QuietClause,
   'the-patient-lender': PatientLender,

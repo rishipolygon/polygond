@@ -531,7 +531,12 @@ function artBuyoutClause() {
   return `<line x1="710" x2="1140" y1="400" y2="400" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><path d="M730 400 V230 H875 V400" fill="none" stroke="${INK}" stroke-width="2.4"/><path d="M875 230 L828 256 V418 L875 400" fill="none" stroke="${INK}" stroke-opacity="0.55" stroke-width="1.8"/><circle cx="780" cy="325" r="22" fill="${INK}" fill-opacity="0.85"/><path d="M926 400 V230 H1070 V400" fill="none" stroke="${INK}" stroke-width="2.4"/>${bars}<path d="M1086 400 C 1096 360, 1096 330, 1090 300 H1134 C 1128 330, 1128 360, 1138 400 Z" fill="none" stroke="${INK}" stroke-opacity="0.7" stroke-width="2" stroke-dasharray="6 7"/>`
 }
 
+function artOilDetour() {
+  return `<line x1="700" x2="1140" y1="410" y2="410" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><path d="M768 410 L796 300 L824 410 M780 364 H812" fill="none" stroke="${INK}" stroke-width="2.4"/><line x1="720" y1="324" x2="872" y2="278" stroke="${INK}" stroke-width="6"/><path d="M720 300 C 705 312, 705 334, 713 348 L728 344 L728 306 Z" fill="${INK}" fill-opacity="0.88"/><line x1="713" y1="348" x2="713" y2="410" stroke="${INK}" stroke-width="2"/><circle cx="867" cy="370" r="22" fill="${INK}" fill-opacity="0.3"/><line x1="872" y1="278" x2="867" y2="370" stroke="${INK}" stroke-width="2"/><path d="M902 410 C 930 220, 970 220, 1000 410 M1016 410 V330 H1090 V410 M1104 410 V260 H1124 V410" fill="none" stroke="${INK}" stroke-opacity="0.7" stroke-width="2" stroke-dasharray="6 7"/>`
+}
+
 const ART = {
+  'the-oil-detour': artOilDetour,
   'the-buyout-clause': artBuyoutClause,
   'the-quiet-clause': artQuietClause,
   'the-patient-lender': artPatientLender,

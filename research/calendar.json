@@ -27,6 +27,12 @@
    "art": "research/drafts/the-buyout-clause-art.patch",
    "signal": "Amazon can meet Pennsylvania's new-power duty at Salem and Falls (2,215 MW) with $300 million over five years, about $135 per kW, while QTS pays a per-MW formula only when its new supply is late and Kline must secure new capacity",
    "note": "Finished draft, checks and build passed on Dec 24, not second-reviewed. Held because the-quiet-clause filled the Dec 24 evening slot first. Retagged from capital to power. Before publishing: re-open the sources, set the date, check whether Ohio H.B. 176 was signed and any Amazon spending plan, and compare with New York's $1 million per MW fee in the-quiet-clause. The art patch was cut before the-quiet-clause landed, so insert the entries by hand if it does not apply. When it publishes, mark the Amazon Salem, Ohio H.B. 176 and QTS formula signals of Dec 24 used."
+  },
+  {
+   "date": "2026-12-25",
+   "slug": "the-oil-detour",
+   "pillar": "ai-infra",
+   "signal": "BKV's $1.84B oil and gas wells can carry only $0.95B to $1.25B of debt at its own 2.25x target, so the deal meant to fund AI power plants uses borrowing room while the power contract is unsigned"
   }
  ],
  "used_signals": [
