@@ -1,0 +1,48 @@
+diff --git a/scripts/build-og-images.mjs b/scripts/build-og-images.mjs
+index 4ed1c34..cd2c453 100644
+--- a/scripts/build-og-images.mjs
++++ b/scripts/build-og-images.mjs
+@@ -521,7 +521,13 @@ function artPatientLender() {
+   return `<line x1="710" x2="1140" y1="250" y2="250" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><line x1="780" x2="780" y1="212" y2="280" stroke="${INK}" stroke-width="2.4"/><rect x="725" y="280" width="110" height="150" rx="46" fill="none" stroke="${INK}" stroke-width="2.4"/><path d="M725 384 H835 A46 46 0 0 1 789 430 H771 A46 46 0 0 1 725 384 Z" fill="${INK}" fill-opacity="0.85"/><line x1="850" x2="925" y1="230" y2="230" stroke="${INK}" stroke-opacity="0.55" stroke-width="1.8" stroke-dasharray="6 8"/>${owed}`
+ }
+ 
++function artBuyoutClause() {
++  const bars = [950, 974, 998, 1022, 1046].map((x) => `<line x1="${x}" x2="${x}" y1="230" y2="400" stroke="${INK}" stroke-opacity="0.6" stroke-width="2"/>`).join('')
++  return `<line x1="710" x2="1140" y1="400" y2="400" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><path d="M730 400 V230 H875 V400" fill="none" stroke="${INK}" stroke-width="2.4"/><path d="M875 230 L828 256 V418 L875 400" fill="none" stroke="${INK}" stroke-opacity="0.55" stroke-width="1.8"/><circle cx="780" cy="325" r="22" fill="${INK}" fill-opacity="0.85"/><path d="M926 400 V230 H1070 V400" fill="none" stroke="${INK}" stroke-width="2.4"/>${bars}<path d="M1086 400 C 1096 360, 1096 330, 1090 300 H1134 C 1128 330, 1128 360, 1138 400 Z" fill="none" stroke="${INK}" stroke-opacity="0.7" stroke-width="2" stroke-dasharray="6 7"/>`
++}
++
+ const ART = {
++  'the-buyout-clause': artBuyoutClause,
+   'the-patient-lender': artPatientLender,
+   'the-tenants-loan': artTenantsLoan,
+   'the-first-cut': artFirstCut,
+diff --git a/src/lib/covers.jsx b/src/lib/covers.jsx
+index 827c872..1de020d 100644
+--- a/src/lib/covers.jsx
++++ b/src/lib/covers.jsx
+@@ -1133,7 +1133,25 @@ function PatientLender() {
+   )
+ }
+ 
++// The buyout clause: two gates in one fence. A small coin opens the left one; the right one waits for a power plant.
++function BuyoutClause() {
++  return (
++    <Frame>
++      <line x1="60" y1="330" x2="740" y2="330" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
++      <path d="M130 330 V150 H310 V330" fill="none" stroke="currentColor" strokeWidth="2.4" />
++      <path d="M310 150 L250 180 V350 L310 330" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.8" />
++      <circle cx="190" cy="250" r="26" fill="currentColor" fillOpacity="0.85" />
++      <path d="M450 330 V150 H630 V330" fill="none" stroke="currentColor" strokeWidth="2.4" />
++      {[480, 510, 540, 570, 600].map((x) => (
++        <line key={x} x1={x} y1="150" x2={x} y2="330" stroke="currentColor" strokeOpacity="0.6" strokeWidth="2" />
++      ))}
++      <path d="M660 330 C 674 280, 674 250, 666 210 H 724 C 716 250, 716 280, 730 330 Z" fill="none" stroke="currentColor" strokeOpacity="0.7" strokeWidth="2" strokeDasharray="6 7" />
++    </Frame>
++  )
++}
++
+ const covers = {
++  'the-buyout-clause': BuyoutClause,
+   'the-patient-lender': PatientLender,
+   'the-tenants-loan': TenantsLoan,
+   'the-first-cut': FirstCut,
