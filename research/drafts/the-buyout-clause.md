@@ -4,7 +4,7 @@ date: 2026-12-25
 photo: File:Susquehanna Steam Electric Station cooling towers from Nescopeck.JPG
 photo_alt: Cooling towers of the Susquehanna nuclear plant in Salem Township, Pennsylvania
 photo_focus: 50% 50%
-summary: Pennsylvania's first binding deals with data centre builders were announced as proof that AI will bring its own power. We read the signed orders. Two Amazon campuses with 2,215 MW of future demand can meet that duty by paying $300 million over five years, about what one year of grid capacity costs. The other two must secure new supply, but at Amazon's Kline site the penalty for failing is far smaller than the state first proposed.
+summary: Pennsylvania's first binding deals with data centre builders commit them to bring their own power or pay for it. We read the signed orders. Two Amazon campuses with 2,215 MW of future demand can meet that duty by paying $300 million over five years, about what one year of grid capacity costs. The other two must secure new supply, but at Amazon's Kline site the penalty for failing is far smaller than the state first proposed.
 tags: power, capital, ai-infra
 pillar: power
 ---
