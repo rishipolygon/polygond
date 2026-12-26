@@ -1,0 +1,130 @@
+[
+  {
+    "title": "For 2027, producers are planning on oil $12 below the market",
+    "subtitle": "WTI, US dollars per barrel: average price firms use to plan the year ahead, against the spot price while each December survey was open",
+    "source": "Dallas Fed Energy Survey, fourth-quarter editions, 2021 to 2026",
+    "note": "Years are the budget year, so 2027 is the December 2026 survey. The axis does not start at zero. Averages count each firm once, whatever its size.",
+    "spec": {
+      "type": "line",
+      "zero": false,
+      "decimals": 0,
+      "height": 300,
+      "data": {
+        "x": [
+          "2022",
+          "2023",
+          "2024",
+          "2025",
+          "2026",
+          "2027",
+          ""
+        ],
+        "series": [
+          {
+            "name": "2027 spot",
+            "values": [
+              71.43,
+              73.67,
+              69.77,
+              70.66,
+              59.0,
+              84.67,
+              null
+            ]
+          },
+          {
+            "name": "2027 plan",
+            "values": [
+              64,
+              73,
+              71,
+              68,
+              59,
+              73,
+              null
+            ],
+            "highlight": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "title": "Seven in ten shale producers would not change plans if oil beat their budget",
+    "subtitle": "Response if oil stays materially above budget in the first half of 2027, percent of firms",
+    "source": "Dallas Fed Energy Survey, Q4 2026, special question 5 chart data",
+    "note": "29 firms that drilled or completed horizontal oil wells in the past two years. No firm chose adding rigs without adding completions.",
+    "spec": {
+      "type": "hbar",
+      "labelWidth": 250,
+      "highlight": 0,
+      "height": 216,
+      "data": [
+        {
+          "label": "No material change",
+          "value": 72.41,
+          "display": "72%"
+        },
+        {
+          "label": "More drilling and completions",
+          "value": 17.24,
+          "display": "17%"
+        },
+        {
+          "label": "More completions, same rigs",
+          "value": 6.9,
+          "display": "7%"
+        },
+        {
+          "label": "Other",
+          "value": 3.45,
+          "display": "3%"
+        }
+      ]
+    }
+  },
+  {
+    "title": "Oil far above forecast brought about half a million extra barrels a day, by year end",
+    "subtitle": "Lower 48 crude output excluding the Gulf, million barrels per day, 2026: EIA's forecast a year ago against its latest estimate",
+    "source": "EIA Short-Term Energy Outlook, December 2025 and December 2026",
+    "note": "The fourth quarter of 2026 is still partly forecast. The axis does not start at zero.",
+    "spec": {
+      "type": "line",
+      "zero": false,
+      "decimals": 2,
+      "height": 300,
+      "data": {
+        "x": [
+          "Q1 2026",
+          "Q2 2026",
+          "Q3 2026",
+          "Q4 2026",
+          ""
+        ],
+        "series": [
+          {
+            "name": "Forecast a year ago",
+            "values": [
+              11.17,
+              11.11,
+              11.09,
+              11.07,
+              null
+            ]
+          },
+          {
+            "name": "Latest",
+            "values": [
+              11.14,
+              11.43,
+              11.48,
+              11.59,
+              null
+            ],
+            "highlight": true
+          }
+        ]
+      }
+    }
+  }
+]

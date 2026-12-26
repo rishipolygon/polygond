@@ -1184,7 +1184,21 @@ function OilDetour() {
   )
 }
 
+function BudgetBarrel() {
+  return (
+    <Frame>
+      <line x1="60" y1="340" x2="740" y2="340" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <path d="M90 210 L170 150 L240 236 L320 104 L400 176 L480 84 L560 150 L640 96 L710 128" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="2" strokeDasharray="6 7" />
+      <line x1="90" y1="224" x2="710" y2="224" stroke="currentColor" strokeWidth="5" />
+      <path d="M340 246 H460 V340 H340 Z" fill="currentColor" fillOpacity="0.88" />
+      <path d="M332 246 H468 M332 340 H468" stroke="currentColor" strokeWidth="6" />
+      <path d="M340 277 H460 M340 309 H460" stroke="currentColor" strokeOpacity="0.4" strokeWidth="2" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-budget-barrel': BudgetBarrel,
   'the-oil-detour': OilDetour,
   'the-buyout-clause': BuyoutClause,
   'the-quiet-clause': QuietClause,

@@ -535,7 +535,12 @@ function artOilDetour() {
   return `<line x1="700" x2="1140" y1="410" y2="410" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><path d="M768 410 L796 300 L824 410 M780 364 H812" fill="none" stroke="${INK}" stroke-width="2.4"/><line x1="720" y1="324" x2="872" y2="278" stroke="${INK}" stroke-width="6"/><path d="M720 300 C 705 312, 705 334, 713 348 L728 344 L728 306 Z" fill="${INK}" fill-opacity="0.88"/><line x1="713" y1="348" x2="713" y2="410" stroke="${INK}" stroke-width="2"/><circle cx="867" cy="370" r="22" fill="${INK}" fill-opacity="0.3"/><line x1="872" y1="278" x2="867" y2="370" stroke="${INK}" stroke-width="2"/><path d="M902 410 C 930 220, 970 220, 1000 410 M1016 410 V330 H1090 V410 M1104 410 V260 H1124 V410" fill="none" stroke="${INK}" stroke-opacity="0.7" stroke-width="2" stroke-dasharray="6 7"/>`
 }
 
+function artBudgetBarrel() {
+  return `<line x1="700" x2="1140" y1="410" y2="410" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><path d="M715 300 L770 250 L820 322 L875 214 L925 272 L980 198 L1035 252 L1085 208 L1130 234" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 7"/><line x1="715" y1="312" x2="1130" y2="312" stroke="${INK}" stroke-width="5"/><rect x="880" y="332" width="90" height="78" fill="${INK}" fill-opacity="0.88"/><path d="M873 332 H977 M873 410 H977" stroke="${INK}" stroke-width="5"/>`
+}
+
 const ART = {
+  'the-budget-barrel': artBudgetBarrel,
   'the-oil-detour': artOilDetour,
   'the-buyout-clause': artBuyoutClause,
   'the-quiet-clause': artQuietClause,

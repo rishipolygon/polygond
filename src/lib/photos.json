@@ -304,5 +304,14 @@
     "alt": "An oil pumpjack beside a cotton field in Texas",
     "focus": "50% 50%",
     "ratio": 1.553
+  },
+  "the-budget-barrel": {
+    "source": "File:Norton Rig Number 5.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Norton_Rig_Number_5.jpg",
+    "author": "Allan D. Hasty",
+    "license": "CC BY-SA 3.0",
+    "alt": "A land drilling rig at work on a well site",
+    "focus": "50% 40%",
+    "ratio": 1.333
   }
 }
