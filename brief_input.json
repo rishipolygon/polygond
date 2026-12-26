@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-25T17:44:10.973Z",
+ "generated": "2026-12-26T20:43:16.483Z",
  "readme": "Figures a brief may quote. Daily series: last is the latest close; live quotes are about 10 minutes delayed.",
  "live": {
   "wti": {
@@ -78,24 +78,24 @@
    "name": "Canadian dollars per US dollar",
    "unit": "C$ per US$",
    "price": 1.4341,
-   "prevSettle": 1.4367,
-   "change": -0.0026,
-   "changePct": -0.18,
+   "prevSettle": 1.4334,
+   "change": 0.0007,
+   "changePct": 0.05,
    "dayHigh": 1.4348,
    "dayLow": 1.4322,
-   "time": "2026-12-25T17:00:00Z",
+   "time": "2026-12-25T23:00:00Z",
    "stale": false
   },
   "eur": {
    "name": "US dollars per euro",
    "unit": "US$ per €",
-   "price": 1.0716,
+   "price": 1.0704,
    "prevSettle": 1.0675,
-   "change": 0.0041,
-   "changePct": 0.39,
+   "change": 0.0029,
+   "changePct": 0.28,
    "dayHigh": 1.0716,
    "dayLow": 1.0697,
-   "time": "2026-12-25T07:45:00Z",
+   "time": "2026-12-25T22:25:00Z",
    "stale": false
   },
   "dxy": {
@@ -2187,26 +2187,50 @@
  },
  "odds": [
   {
+   "title": "WTI settle on Dec 31",
+   "venue": "Kalshi",
+   "closes": "2026-12-31T19:30:00Z",
+   "implied": 81.11,
+   "rows": [
+    {
+     "label": "Above $72.00",
+     "probabilityPct": 95.1
+    },
+    {
+     "label": "Above $75.00",
+     "probabilityPct": 90.6
+    },
+    {
+     "label": "Above $78.00",
+     "probabilityPct": 80.7
+    },
+    {
+     "label": "Above $81.00",
+     "probabilityPct": 51.2
+    }
+   ]
+  },
+  {
    "title": "US gasoline (AAA) on Dec 30",
    "venue": "Kalshi",
    "closes": "2026-12-31T04:59:00Z",
-   "implied": 3.33,
+   "implied": 3.32,
    "rows": [
     {
      "label": "Above $3.30",
-     "probabilityPct": 90.5
+     "probabilityPct": 78.5
     },
     {
      "label": "Above $3.32",
-     "probabilityPct": 73.5
+     "probabilityPct": 45
     },
     {
      "label": "Above $3.34",
-     "probabilityPct": 42
+     "probabilityPct": 21.5
     },
     {
      "label": "Above $3.36",
-     "probabilityPct": 19.5
+     "probabilityPct": 7.5
     }
    ]
   },
@@ -2222,7 +2246,7 @@
     },
     {
      "label": "Fed maintains rate",
-     "probabilityPct": 11.5
+     "probabilityPct": 10.5
     },
     {
      "label": "Hike >25bps",
@@ -2246,11 +2270,11 @@
     },
     {
      "label": "Above -0.1%",
-     "probabilityPct": 46.5
+     "probabilityPct": 44
     },
     {
      "label": "Above 0%",
-     "probabilityPct": 11.5
+     "probabilityPct": 10.5
     }
    ]
   },
@@ -2286,7 +2310,7 @@
     },
     {
      "label": "50+ bps decrease",
-     "probabilityPct": 0.7
+     "probabilityPct": 0.6
     }
    ]
   },
@@ -2314,11 +2338,11 @@
     },
     {
      "label": "September 30, 2027",
-     "probabilityPct": 16
+     "probabilityPct": 15
     },
     {
      "label": "June 30, 2027",
-     "probabilityPct": 9
+     "probabilityPct": 8.5
     },
     {
      "label": "March 31, 2027",
@@ -2334,19 +2358,19 @@
    "rows": [
     {
      "label": "1.2m",
-     "probabilityPct": 20.5
+     "probabilityPct": 27
     },
     {
      "label": "1.5m",
-     "probabilityPct": 6.6
+     "probabilityPct": 4
     },
     {
      "label": "1.3m",
-     "probabilityPct": 3.5
+     "probabilityPct": 3.6
     },
     {
-     "label": "2m",
-     "probabilityPct": 1.8
+     "label": "1.4m",
+     "probabilityPct": 1.6
     }
    ]
   },
@@ -2364,6 +2388,42 @@
   }
  ],
  "news": [
+  {
+   "title": "The Hidden Cost of the World’s Nuclear Revival",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Alternative-Energy/Nuclear-Power/The-Hidden-Cost-of-the-Worlds-Nuclear-Revival.html",
+   "time": "2026-12-26T20:00:00.000Z"
+  },
+  {
+   "title": "7 Commodities That Could Choke the Clean Energy Boom",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Metals/Commodities/7-Commodities-That-Could-Choke-the-Clean-Energy-Boom.html",
+   "time": "2026-12-26T16:00:00.000Z"
+  },
+  {
+   "title": "Trump Signs Farm Policy Package in Biofuel Boost",
+   "source": "Rigzone",
+   "url": "https://www.rigzone.com/news/wire/trump_signs_farm_policy_package_in_biofuel_boost-26-dec-2026-185403-article/?rss=true",
+   "time": "2026-12-26T11:00:00.000Z"
+  },
+  {
+   "title": "Energy expert cautions against ideological policy changes as B.C. revamps rules",
+   "source": "Pipeline Online",
+   "url": "https://pipelineonline.ca/energy-expert-cautions-against-ideological-policy-changes-as-b-c-revamps-rules/",
+   "time": "2026-12-26T05:37:29.000Z"
+  },
+  {
+   "title": "World’s Largest Wind Farm Begins Operations in North Sea",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Alternative-Energy/Wind-Power/Worlds-Largest-Wind-Farm-Begins-Operations-in-North-Sea.html",
+   "time": "2026-12-25T22:00:00.000Z"
+  },
+  {
+   "title": "Can Nigeria Become an Oil Powerhouse and a Clean Energy Leader?",
+   "source": "OilPrice.com",
+   "url": "https://oilprice.com/Energy/Energy-General/Can-Nigeria-Become-an-Oil-Powerhouse-and-a-Clean-Energy-Leader.html",
+   "time": "2026-12-25T20:00:00.000Z"
+  },
   {
    "title": "Devon Faces $50MM Court Order in Wastewater Row",
    "source": "Rigzone",
@@ -2461,12 +2521,6 @@
    "time": "2026-12-24T18:42:00.000Z"
   },
   {
-   "title": "These Zombie Energy Projects Are Rising From the Dead",
-   "source": "OilPrice.com",
-   "url": "https://oilprice.com/Energy/Energy-General/These-Zombie-Energy-Projects-Are-Rising-From-the-Dead.html",
-   "time": "2026-12-24T18:00:00.000Z"
-  },
-  {
    "title": "Will Grassroots Backlash Slow the Natural Gas-Fueled AI Boom?",
    "source": "Natural Gas Intelligence",
    "url": "https://naturalgasintel.com/news/will-grassroots-backlash-slow-the-natural-gas-fueled-ai-boom/",
@@ -2483,36 +2537,6 @@
    "source": "Natural Gas Intelligence",
    "url": "https://naturalgasintel.com/news/northeast-natural-gas-forwards-hold-february-premium-with-looming-warmth/",
    "time": "2026-12-24T16:58:00.000Z"
-  },
-  {
-   "title": "Carthage Natural Gas Price Weakness Meets New Takeaway Commitments",
-   "source": "Natural Gas Intelligence",
-   "url": "https://naturalgasintel.com/news/carthage-natural-gas-price-weakness-meets-new-takeaway-commitments/",
-   "time": "2026-12-24T16:55:00.000Z"
-  },
-  {
-   "title": "US Expects $45B LNG Sales to Europe Long Term",
-   "source": "Rigzone",
-   "url": "https://www.rigzone.com/news/wire/us_expects_45b_lng_sales_to_europe_long_term-24-dec-2026-185401-article/?rss=true",
-   "time": "2026-12-24T16:24:44.000Z"
-  },
-  {
-   "title": "Venture Global Secures 40 MMt LNG Sales to Asian Buyers",
-   "source": "Rigzone",
-   "url": "https://www.rigzone.com/news/venture_global_secures_40_mmt_lng_sales_to_asian_buyers-24-dec-2026-185400-article/?rss=true",
-   "time": "2026-12-24T16:13:12.000Z"
-  },
-  {
-   "title": "Syria’s Energy Comeback Threatens Russia’s Middle Eastern Ambitions",
-   "source": "OilPrice.com",
-   "url": "https://oilprice.com/Geopolitics/Middle-East/Syrias-Energy-Comeback-Threatens-Russias-Middle-Eastern-Ambitions.html",
-   "time": "2026-12-24T16:00:00.000Z"
-  },
-  {
-   "title": "Nearly 60 Mt/y of LNG Sanctioned in 2026 as Project Moves Ahead Offshore Nigeria",
-   "source": "Natural Gas Intelligence",
-   "url": "https://naturalgasintel.com/news/nearly-60-mty-of-lng-sanctioned-in-2026-as-project-moves-ahead-offshore-nigeria/",
-   "time": "2026-12-24T15:57:00.000Z"
   }
  ]
 }
