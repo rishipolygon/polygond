@@ -331,5 +331,14 @@
     "alt": "Demolition work at an electrical switchyard on the former uranium plant site at Portsmouth, Ohio",
     "focus": "50% 50%",
     "ratio": 1.506
+  },
+  "the-open-dock": {
+    "source": "File:00 0146 LPG liquid gas tanker JOAN.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:00_0146_LPG_liquid_gas_tanker_JOAN.jpg",
+    "author": "W. Bulach",
+    "license": "CC BY-SA 4.0",
+    "alt": "A tanker built to carry liquefied petroleum gas under way",
+    "focus": "50% 50%",
+    "ratio": 1.5
   }
 }

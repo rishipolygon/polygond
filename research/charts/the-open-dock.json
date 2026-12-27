@@ -1,0 +1,137 @@
+[
+ {
+  "title": "US propane stocks went from 7 million barrels above last year to 8.5 million below",
+  "subtitle": "US propane and propylene stocks, million barrels, weeks ending October 2 to December 18, 2026, against the same weeks of 2025",
+  "source": "EIA weekly petroleum data, released December 23, 2026",
+  "note": "Excludes propylene held at terminals. Dates are for 2026; the matching 2025 weeks end one day later. The axis does not start at zero.",
+  "spec": {
+   "type": "line",
+   "zero": false,
+   "decimals": 0,
+   "height": 300,
+   "data": {
+    "x": [
+     "Oct 2",
+     "Oct 9",
+     "Oct 16",
+     "Oct 23",
+     "Oct 30",
+     "Nov 6",
+     "Nov 13",
+     "Nov 20",
+     "Nov 27",
+     "Dec 4",
+     "",
+     "Dec 18"
+    ],
+    "series": [
+     {
+      "name": "2025",
+      "values": [
+       100.501,
+       102.376,
+       103.175,
+       105.681,
+       106.094,
+       105.403,
+       105.361,
+       104.233,
+       103.546,
+       101.77,
+       99.998,
+       99.539
+      ]
+     },
+     {
+      "name": "2026",
+      "values": [
+       107.846,
+       106.375,
+       105.846,
+       105.735,
+       104.108,
+       104.199,
+       104.211,
+       103.191,
+       101.593,
+       100.439,
+       97.216,
+       91.01
+      ],
+      "highlight": true
+     }
+    ]
+   }
+  }
+ },
+ {
+  "title": "The last time docks were added, the spot dock fee collapsed",
+  "subtitle": "Spot terminal fee for US Gulf Coast propane, cents per gallon over the Mont Belvieu price",
+  "source": "Argus Media, December 22, 2026",
+  "note": "Peaks are single assessments and averages cover the year, so compare peaks with peaks. The 2026 average is for the year to date.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 210,
+   "highlight": 3,
+   "height": 250,
+   "decimals": 1,
+   "unit": "c",
+   "data": [
+    {
+     "label": "January 2020 peak",
+     "value": 27
+    },
+    {
+     "label": "2021 average",
+     "value": 4.8
+    },
+    {
+     "label": "2025 average",
+     "value": 6.8
+    },
+    {
+     "label": "March 2026 peak",
+     "value": 52.5
+    },
+    {
+     "label": "2026 average so far",
+     "value": 13
+    }
+   ]
+  }
+ },
+ {
+  "title": "New US docks outrun new US propane, even after allowing for butane",
+  "subtitle": "Expected change, thousand barrels per day: dock capacity due by the third quarter of 2027, and EIA's 2027 average against 2026",
+  "source": "Argus Media, December 22, 2026; EIA Short-Term Energy Outlook, December 2026",
+  "note": "The full 453 covers propane and butane together; 340 is our estimate at the 75% propane share Argus gives for US cargoes. Output is propane from gas plants; EIA expects refinery output to stay flat.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 250,
+   "highlight": 1,
+   "height": 216,
+   "data": [
+    {
+     "label": "New dock capacity (LPG)",
+     "value": 453,
+     "display": "+453"
+    },
+    {
+     "label": "Propane share of new docks",
+     "value": 340,
+     "display": "about +340"
+    },
+    {
+     "label": "Growth in propane output",
+     "value": 200,
+     "display": "+200"
+    },
+    {
+     "label": "Growth in net exports",
+     "value": 180,
+     "display": "+180"
+    }
+   ]
+  }
+ }
+]

@@ -547,7 +547,12 @@ function artBorrowedRating() {
   return `<line x1="700" x2="1140" y1="410" y2="410" stroke="${INK}" stroke-opacity="0.5" stroke-width="1.6"/><rect x="735" y="230" width="76" height="180" fill="${INK}" fill-opacity="0.88"/><path d="M811 254 H1100" stroke="${INK}" stroke-width="5"/><path d="M910 410 V346 H950 V410 M975 410 V312 H1015 V410 M1040 410 V330 H1080 V410" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 7"/><path d="M930 254 V346 M995 254 V312 M1060 254 V330" stroke="${INK}" stroke-opacity="0.6" stroke-width="2"/><circle cx="1100" cy="254" r="8" fill="${INK}"/>`
 }
 
+function artOpenDock() {
+  return `<line x1="700" x2="1140" y1="410" y2="410" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><path d="M712 410 V290 H822 V410 M712 320 H822 M740 320 V410 M794 320 V410" fill="none" stroke="${INK}" stroke-width="2.4"/><path d="M822 302 H872 L900 332" fill="none" stroke="${INK}" stroke-width="4"/><path d="M872 366 H1130 L1106 410 H894 Z" fill="${INK}" fill-opacity="0.88"/><path d="M904 366 A28 28 0 0 1 960 366 M968 366 A28 28 0 0 1 1024 366 M1032 366 A28 28 0 0 1 1088 366" fill="none" stroke="${INK}" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="6 7"/><path d="M1096 366 V322 H1118 V366" fill="none" stroke="${INK}" stroke-width="2.4"/>`
+}
+
 const ART = {
+  'the-open-dock': artOpenDock,
   'the-borrowed-rating': artBorrowedRating,
   'the-off-switch': artOffSwitch,
   'the-budget-barrel': artBudgetBarrel,

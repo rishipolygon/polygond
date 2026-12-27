@@ -1223,7 +1223,21 @@ function BorrowedRating() {
   )
 }
 
+function OpenDock() {
+  return (
+    <Frame>
+      <line x1="60" y1="340" x2="740" y2="340" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <path d="M80 340 V180 H250 V340 M80 222 H250 M122 222 V340 M208 222 V340" fill="none" stroke="currentColor" strokeWidth="3" />
+      <path d="M250 196 H330 L372 238" fill="none" stroke="currentColor" strokeWidth="5" />
+      <path d="M330 284 H720 L684 340 H362 Z" fill="currentColor" fillOpacity="0.88" />
+      <path d="M380 284 A42 42 0 0 1 464 284 M476 284 A42 42 0 0 1 560 284 M572 284 A42 42 0 0 1 656 284" fill="none" stroke="currentColor" strokeOpacity="0.5" strokeWidth="2.4" strokeDasharray="6 7" />
+      <path d="M668 284 V222 H700 V284" fill="none" stroke="currentColor" strokeWidth="3" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-open-dock': OpenDock,
   'the-borrowed-rating': BorrowedRating,
   'the-off-switch': OffSwitch,
   'the-budget-barrel': BudgetBarrel,
