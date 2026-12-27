@@ -1197,7 +1197,21 @@ function BudgetBarrel() {
   )
 }
 
+function OffSwitch() {
+  return (
+    <Frame>
+      <path d="M90 320 V250 M150 320 V230 M210 320 V240 M270 320 V200 M330 320 V170 M390 320 V120 M450 320 V96 M510 320 V88 M570 320 V130 M630 320 V210 M690 320 V236" stroke="currentColor" strokeOpacity="0.32" strokeWidth="16" />
+      <line x1="60" y1="330" x2="740" y2="330" stroke="currentColor" strokeOpacity="0.5" strokeWidth="1.6" />
+      <rect x="336" y="150" width="128" height="180" rx="10" fill="currentColor" fillOpacity="0.88" />
+      <rect x="386" y="178" width="28" height="124" rx="6" fill="none" stroke="currentColor" strokeOpacity="0.4" strokeWidth="2" />
+      <path d="M400 178 V120" stroke="currentColor" strokeWidth="6" />
+      <circle cx="400" cy="108" r="13" fill="none" stroke="currentColor" strokeWidth="5" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-off-switch': OffSwitch,
   'the-budget-barrel': BudgetBarrel,
   'the-oil-detour': OilDetour,
   'the-buyout-clause': BuyoutClause,

@@ -227,6 +227,12 @@
    "slug": "the-budget-barrel",
    "pillar": "oil-gas",
    "signal": "Dallas Fed Q4 survey: firms plan 2027 on $73 WTI, $11.67 under spot, and 72% of 29 shale producers would not change activity if oil beat budget; WTI $36 above EIA's year-ago forecast brought about 0.52 mb/d of extra Lower 48 output by Q4 2026 (our arithmetic)"
+  },
+  {
+   "date": "2026-12-26",
+   "slug": "the-off-switch",
+   "pillar": "power",
+   "signal": "PUCT Project 58000: 12 monthly peaks replace 4 and new 75 MW+ sites pay on at least 85% of contracted demand for 15 years, but existing sites can still dodge; reward per hour off falls from $366 to $139 per MWh (our arithmetic), above a miner's $50 and below an AI tenant's $226 rent"
   }
  ]
 }

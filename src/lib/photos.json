@@ -313,5 +313,14 @@
     "alt": "A land drilling rig at work on a well site",
     "focus": "50% 40%",
     "ratio": 1.333
+  },
+  "the-off-switch": {
+    "source": "File:Transmission towers at sunset in East Texas.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Transmission_towers_at_sunset_in_East_Texas.jpg",
+    "author": "Matthew T Rader",
+    "license": "CC BY-SA 4.0",
+    "alt": "Electricity transmission towers at sunset in East Texas",
+    "focus": "50% 50%",
+    "ratio": 1.499
   }
 }

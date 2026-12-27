@@ -539,7 +539,12 @@ function artBudgetBarrel() {
   return `<line x1="700" x2="1140" y1="410" y2="410" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><path d="M715 300 L770 250 L820 322 L875 214 L925 272 L980 198 L1035 252 L1085 208 L1130 234" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 7"/><line x1="715" y1="312" x2="1130" y2="312" stroke="${INK}" stroke-width="5"/><rect x="880" y="332" width="90" height="78" fill="${INK}" fill-opacity="0.88"/><path d="M873 332 H977 M873 410 H977" stroke="${INK}" stroke-width="5"/>`
 }
 
+function artOffSwitch() {
+  return `<path d="M720 400 V350 M762 400 V336 M804 400 V342 M846 400 V312 M888 400 V290 M930 400 V252 M972 400 V236 M1014 400 V230 M1056 400 V262 M1098 400 V320" stroke="${INK}" stroke-opacity="0.32" stroke-width="12"/><line x1="700" x2="1140" y1="410" y2="410" stroke="${INK}" stroke-opacity="0.5" stroke-width="1.6"/><rect x="878" y="276" width="92" height="134" rx="8" fill="${INK}" fill-opacity="0.88"/><path d="M924 276 V232" stroke="${INK}" stroke-width="5"/><circle cx="924" cy="222" r="10" fill="none" stroke="${INK}" stroke-width="4"/>`
+}
+
 const ART = {
+  'the-off-switch': artOffSwitch,
   'the-budget-barrel': artBudgetBarrel,
   'the-oil-detour': artOilDetour,
   'the-buyout-clause': artBuyoutClause,

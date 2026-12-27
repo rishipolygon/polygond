@@ -1,0 +1,96 @@
+[
+ {
+  "title": "Dodging the peaks still pays a bitcoin miner, but not an AI tenant",
+  "subtitle": "US dollars per megawatt-hour: grid charge saved for each hour switched off, against a guide to what the hour is worth to each user",
+  "source": "Polygon Digital arithmetic from Grid Status (Oncor rate and curtailment hours), TokenPost, ASIC Miner Value and Riot Platforms",
+  "note": "Reward uses Oncor's October 2026 rate and 205 hours a year (old rule) or 541 (new rule). Miner revenue is before power costs. AI rent is per MW of computing load. It is owed even when idle, so it is a floor on what the tenant expects an hour to be worth, not the cost of switching off.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 250,
+   "highlight": 1,
+   "data": [
+    {
+     "label": "Reward, old rule (4 peaks)",
+     "value": 366,
+     "display": "$366"
+    },
+    {
+     "label": "Reward, new rule (12 peaks)",
+     "value": 139,
+     "display": "$139"
+    },
+    {
+     "label": "Bitcoin miner's revenue",
+     "value": 50,
+     "display": "$50"
+    },
+    {
+     "label": "AI tenant's rent alone",
+     "value": 226,
+     "display": "$226"
+    }
+   ]
+  }
+ },
+ {
+  "title": "Same grid, same peaks: a new site pays, an existing one can still get to zero",
+  "subtitle": "Yearly transmission charge per megawatt for a site that switches off at all 12 peaks, US dollars",
+  "source": "PUCT Project 58000 order; Grid Status for Oncor's October 2026 rate; Polygon Digital arithmetic",
+  "note": "Assumes Oncor's October 2026 rate of $6.26 per kW a month holds for a year. New means a site of 75 MW or more seeking a new connection.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 250,
+   "highlight": 2,
+   "data": [
+    {
+     "label": "Existing site",
+     "value": 0,
+     "display": "$0"
+    },
+    {
+     "label": "New site, not yet running",
+     "value": 63852,
+     "display": "$63,852"
+    },
+    {
+     "label": "New site, runs at full contract",
+     "value": 75120,
+     "display": "$75,120"
+    }
+   ]
+  }
+ },
+ {
+  "title": "Twelve peaks take more than twice as many hours to dodge as four",
+  "subtitle": "Hours a year a large user would have to switch off to avoid every peak, based on January 2023 to September 2026",
+  "source": "Grid Status, December 2026",
+  "note": "The hours depend on which demand forecast the user follows.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 250,
+   "highlight": 2,
+   "data": [
+    {
+     "label": "4 peaks, seven-day forecast",
+     "value": 205,
+     "display": "205"
+    },
+    {
+     "label": "4 peaks, next-day forecast",
+     "value": 275,
+     "display": "275"
+    },
+    {
+     "label": "12 peaks, seven-day forecast",
+     "value": 541,
+     "display": "541"
+    },
+    {
+     "label": "12 peaks, next-day forecast",
+     "value": 775,
+     "display": "775"
+    }
+   ]
+  }
+ }
+]
