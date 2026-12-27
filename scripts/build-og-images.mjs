@@ -543,7 +543,12 @@ function artOffSwitch() {
   return `<path d="M720 400 V350 M762 400 V336 M804 400 V342 M846 400 V312 M888 400 V290 M930 400 V252 M972 400 V236 M1014 400 V230 M1056 400 V262 M1098 400 V320" stroke="${INK}" stroke-opacity="0.32" stroke-width="12"/><line x1="700" x2="1140" y1="410" y2="410" stroke="${INK}" stroke-opacity="0.5" stroke-width="1.6"/><rect x="878" y="276" width="92" height="134" rx="8" fill="${INK}" fill-opacity="0.88"/><path d="M924 276 V232" stroke="${INK}" stroke-width="5"/><circle cx="924" cy="222" r="10" fill="none" stroke="${INK}" stroke-width="4"/>`
 }
 
+function artBorrowedRating() {
+  return `<line x1="700" x2="1140" y1="410" y2="410" stroke="${INK}" stroke-opacity="0.5" stroke-width="1.6"/><rect x="735" y="230" width="76" height="180" fill="${INK}" fill-opacity="0.88"/><path d="M811 254 H1100" stroke="${INK}" stroke-width="5"/><path d="M910 410 V346 H950 V410 M975 410 V312 H1015 V410 M1040 410 V330 H1080 V410" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 7"/><path d="M930 254 V346 M995 254 V312 M1060 254 V330" stroke="${INK}" stroke-opacity="0.6" stroke-width="2"/><circle cx="1100" cy="254" r="8" fill="${INK}"/>`
+}
+
 const ART = {
+  'the-borrowed-rating': artBorrowedRating,
   'the-off-switch': artOffSwitch,
   'the-budget-barrel': artBudgetBarrel,
   'the-oil-detour': artOilDetour,

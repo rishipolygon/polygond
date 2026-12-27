@@ -233,6 +233,12 @@
    "slug": "the-off-switch",
    "pillar": "power",
    "signal": "PUCT Project 58000: 12 monthly peaks replace 4 and new 75 MW+ sites pay on at least 85% of contracted demand for 15 years, but existing sites can still dodge; reward per hour off falls from $366 to $139 per MWh (our arithmetic), above a miner's $50 and below an AI tenant's $226 rent"
+  },
+  {
+   "date": "2026-12-27",
+   "slug": "the-borrowed-rating",
+   "pillar": "capital",
+   "signal": "Nvidia guarantees up to $118.0B of others' obligations, $105B of it one 4.25 GW Ohio campus leased to OpenAI; debt plus guarantees is 0.48x annualised operating profit against S&P's 1.5x limit, reached only if profit falls 68% (our arithmetic), but a default and a profit slump would likely coincide"
   }
  ]
 }

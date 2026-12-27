@@ -1210,7 +1210,21 @@ function OffSwitch() {
   )
 }
 
+function BorrowedRating() {
+  return (
+    <Frame>
+      <line x1="60" y1="330" x2="740" y2="330" stroke="currentColor" strokeOpacity="0.5" strokeWidth="1.6" />
+      <rect x="130" y="110" width="110" height="220" fill="currentColor" fillOpacity="0.88" />
+      <path d="M240 140 H640" stroke="currentColor" strokeWidth="6" />
+      <path d="M400 330 V250 H450 V330 M480 330 V210 H530 V330 M560 330 V230 H610 V330" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="2" strokeDasharray="6 7" />
+      <path d="M425 140 V250 M505 140 V210 M585 140 V230" stroke="currentColor" strokeOpacity="0.6" strokeWidth="2" />
+      <circle cx="640" cy="140" r="9" fill="currentColor" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-borrowed-rating': BorrowedRating,
   'the-off-switch': OffSwitch,
   'the-budget-barrel': BudgetBarrel,
   'the-oil-detour': OilDetour,
