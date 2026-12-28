@@ -1,0 +1,63 @@
+[
+ {
+  "title": "Baird's $1.4 billion estimate fits what other buyers agreed to pay",
+  "subtitle": "Value of a 2 GW engine order, billions of US dollars",
+  "source": "Atlas Energy Solutions 10-Q, 3Q 2026; ProPetro 10-Q, 3Q 2026; Baird via Transport Topics; Wells Fargo via Yahoo Finance; Polygon Digital arithmetic",
+  "note": "The two contract bars divide each buyer's commitment by its capacity ($600 and $737 a kilowatt) and apply the result to 2 GW. Caterpillar has not published the value of the Monarch order.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 250,
+   "highlight": 1,
+   "data": [
+    {
+     "label": "At Atlas's March price",
+     "value": 1.2,
+     "display": "$1.2B"
+    },
+    {
+     "label": "Baird, upper estimate",
+     "value": 1.4,
+     "display": "$1.4B"
+    },
+    {
+     "label": "At ProPetro's April price",
+     "value": 1.47,
+     "display": "$1.5B"
+    },
+    {
+     "label": "Wells Fargo, upper estimate",
+     "value": 2.5,
+     "display": "$2.5B"
+    }
+   ]
+  }
+ },
+ {
+  "title": "Two likely buyers have promised to buy as much as Monarch ordered, with no customer named",
+  "subtitle": "Generating capacity, gigawatts",
+  "source": "ProPetro release, April 29, 2026, and 10-Q, 3Q 2026; Atlas Energy Solutions 10-Qs, 1Q and 3Q 2026, and September 25, 2026 release; Caterpillar, January 28, 2026; Polygon Digital arithmetic",
+  "note": "ProPetro: 550 MW ordered before April plus a 1.5 GW agreement, less 510 MW under contract; about 1.1 GW was delivered or on order by September. An option on 600 MW more is left out. About a fifth of what it has delivered or on order is turbines. Atlas: a 1.4 GW agreement, less 328 MW ordered in September that we link to an AI lab. Atlas's other 523 MW is under contract or linked to the same lab.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 250,
+   "highlight": 0,
+   "data": [
+    {
+     "label": "Promised, no named customer",
+     "value": 2.02,
+     "display": "2.0 GW"
+    },
+    {
+     "label": "Ordered, no named customer",
+     "value": 0.59,
+     "display": "0.6 GW"
+    },
+    {
+     "label": "The Monarch order",
+     "value": 2.0,
+     "display": "2.0 GW"
+    }
+   ]
+  }
+ }
+]

@@ -1249,7 +1249,20 @@ function CheapAcre() {
   )
 }
 
+function SecondBuyer() {
+  return (
+    <Frame>
+      <line x1="60" y1="340" x2="740" y2="340" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <rect x="90" y="190" width="190" height="150" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="2" strokeDasharray="6 7" />
+      <rect x="500" y="190" width="190" height="150" fill="currentColor" fillOpacity="0.88" />
+      <path d="M530 190 V150 H560 V190 M600 190 V150 H630 V190" fill="none" stroke="currentColor" strokeWidth="3" />
+      <path d="M190 160 Q390 40 580 126 M556 100 L582 127 L546 134" fill="none" stroke="currentColor" strokeWidth="3" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-second-buyer': SecondBuyer,
   'the-cheap-acre': CheapAcre,
   'the-open-dock': OpenDock,
   'the-borrowed-rating': BorrowedRating,

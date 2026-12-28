@@ -349,5 +349,14 @@
     "alt": "High-voltage transmission towers beside a highway in Ontario",
     "focus": "50% 50%",
     "ratio": 1.5
+  },
+  "the-second-buyer": {
+    "source": "File:FEMA - 42044 - Emergency generators being unloaded from a C-17 in American Samoa.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:FEMA_-_42044_-_Emergency_generators_being_unloaded_from_a_C-17_in_American_Samoa.jpg",
+    "author": "Casey Deshong",
+    "license": "Public domain",
+    "alt": "A large packaged generator being unloaded from a cargo plane in American Samoa",
+    "focus": "40% 50%",
+    "ratio": 1.503
   }
 }

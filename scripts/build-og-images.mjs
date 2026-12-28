@@ -555,7 +555,12 @@ function artCheapAcre() {
   return `<path d="M700 410 L760 380 H1140 L1080 410 Z" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 7"/><path d="M880 410 L940 380 H984 L924 410 Z" fill="${INK}" fill-opacity="0.88"/><path d="M770 396 L790 250 L810 396 M778 340 H802 M762 272 H818 M770 292 H810 M1030 396 L1050 250 L1070 396 M1038 340 H1062 M1022 272 H1078 M1030 292 H1070" fill="none" stroke="${INK}" stroke-width="2.4"/><path d="M818 272 Q920 320 1022 272 M810 292 Q920 344 1030 292" fill="none" stroke="${INK}" stroke-opacity="0.6" stroke-width="2"/>`
 }
 
+function artSecondBuyer() {
+  return `<rect x="720" y="300" width="130" height="100" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 7"/><rect x="980" y="300" width="130" height="100" fill="${INK}" fill-opacity="0.88"/><path d="M1000 300 V272 H1022 V300 M1050 300 V272 H1072 V300 M785 278 Q910 190 1036 254 M1018 236 L1038 255 L1012 260" fill="none" stroke="${INK}" stroke-width="2.4"/>`
+}
+
 const ART = {
+  'the-second-buyer': artSecondBuyer,
   'the-cheap-acre': artCheapAcre,
   'the-open-dock': artOpenDock,
   'the-borrowed-rating': artBorrowedRating,

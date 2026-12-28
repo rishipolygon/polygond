@@ -251,6 +251,12 @@
    "slug": "the-cheap-acre",
    "pillar": "power",
    "signal": "The land under Meta's Louisiana power line is worth about 1.5% of the line, yet Entergy has 41 of 320 tracts and needs the rest by July 2027: the cheapest input is the one behind schedule"
+  },
+  {
+   "date": "2026-12-28",
+   "slug": "the-second-buyer",
+   "pillar": "ai-infra",
+   "signal": "Nscale's paused 2 GW Caterpillar order is resaleable while new gas orders wait until about 2029, and ProPetro's contract writes resale in (75% fee, 85% credit), but ProPetro and Atlas have ordered (0.6 GW) or promised to buy (2.0 GW) with no named customer (our arithmetic)"
   }
  ]
 }
