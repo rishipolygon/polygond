@@ -1236,7 +1236,21 @@ function OpenDock() {
   )
 }
 
+function CheapAcre() {
+  return (
+    <Frame>
+      <line x1="60" y1="340" x2="740" y2="340" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <path d="M60 340 L150 296 H740 L650 340 Z" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="2" strokeDasharray="6 7" />
+      <path d="M342 340 L432 296 H498 L408 340 Z" fill="currentColor" fillOpacity="0.88" />
+      <path d="M160 318 L190 110 L220 318 M172 236 H208 M150 140 H230 M160 170 H220" fill="none" stroke="currentColor" strokeWidth="3" />
+      <path d="M580 318 L610 110 L640 318 M592 236 H628 M570 140 H650 M580 170 H640" fill="none" stroke="currentColor" strokeWidth="3" />
+      <path d="M230 140 Q400 210 570 140 M220 170 Q400 244 580 170" fill="none" stroke="currentColor" strokeOpacity="0.6" strokeWidth="2" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-cheap-acre': CheapAcre,
   'the-open-dock': OpenDock,
   'the-borrowed-rating': BorrowedRating,
   'the-off-switch': OffSwitch,

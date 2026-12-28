@@ -551,7 +551,12 @@ function artOpenDock() {
   return `<line x1="700" x2="1140" y1="410" y2="410" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><path d="M712 410 V290 H822 V410 M712 320 H822 M740 320 V410 M794 320 V410" fill="none" stroke="${INK}" stroke-width="2.4"/><path d="M822 302 H872 L900 332" fill="none" stroke="${INK}" stroke-width="4"/><path d="M872 366 H1130 L1106 410 H894 Z" fill="${INK}" fill-opacity="0.88"/><path d="M904 366 A28 28 0 0 1 960 366 M968 366 A28 28 0 0 1 1024 366 M1032 366 A28 28 0 0 1 1088 366" fill="none" stroke="${INK}" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="6 7"/><path d="M1096 366 V322 H1118 V366" fill="none" stroke="${INK}" stroke-width="2.4"/>`
 }
 
+function artCheapAcre() {
+  return `<path d="M700 410 L760 380 H1140 L1080 410 Z" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 7"/><path d="M880 410 L940 380 H984 L924 410 Z" fill="${INK}" fill-opacity="0.88"/><path d="M770 396 L790 250 L810 396 M778 340 H802 M762 272 H818 M770 292 H810 M1030 396 L1050 250 L1070 396 M1038 340 H1062 M1022 272 H1078 M1030 292 H1070" fill="none" stroke="${INK}" stroke-width="2.4"/><path d="M818 272 Q920 320 1022 272 M810 292 Q920 344 1030 292" fill="none" stroke="${INK}" stroke-opacity="0.6" stroke-width="2"/>`
+}
+
 const ART = {
+  'the-cheap-acre': artCheapAcre,
   'the-open-dock': artOpenDock,
   'the-borrowed-rating': artBorrowedRating,
   'the-off-switch': artOffSwitch,

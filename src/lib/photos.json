@@ -340,5 +340,14 @@
     "alt": "A tanker built to carry liquefied petroleum gas under way",
     "focus": "50% 50%",
     "ratio": 1.5
+  },
+  "the-cheap-acre": {
+    "source": "File:Transmission Towers by Ontario Highway.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Transmission_Towers_by_Ontario_Highway.jpg",
+    "author": "K2HWY",
+    "license": "CC BY 4.0",
+    "alt": "High-voltage transmission towers beside a highway in Ontario",
+    "focus": "50% 50%",
+    "ratio": 1.5
   }
 }

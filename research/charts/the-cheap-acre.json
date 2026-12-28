@@ -1,0 +1,53 @@
+[
+ {
+  "title": "Even at ten times farm value, land is a small part of the line's cost",
+  "subtitle": "Meta-linked Mount Olive to Sarepta line, millions of US dollars",
+  "source": "Entergy Louisiana monitoring report, 2Q 2026; USDA land values via FedRateCalc; Polygon Digital arithmetic",
+  "note": "Land value is 57.6 miles of a 200-foot strip at Louisiana's average farm price of $3,950 an acre. It leaves out timber, homes and damages. The line figure includes substation work.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 250,
+   "highlight": 0,
+   "data": [
+    {
+     "label": "Land, at full farm value",
+     "value": 5.5,
+     "display": "$5.5M"
+    },
+    {
+     "label": "Land, at ten times farm value",
+     "value": 55,
+     "display": "$55M"
+    },
+    {
+     "label": "Whole line, latest estimate",
+     "value": 363.5,
+     "display": "$363.5M"
+    }
+   ]
+  }
+ },
+ {
+  "title": "Entergy needs to sign land almost three times as fast",
+  "subtitle": "Tracts acquired per quarter for the Mount Olive to Sarepta line",
+  "source": "Entergy Louisiana monitoring report, 2Q 2026; Gulf States Newsroom, November 2026; Polygon Digital arithmetic",
+  "note": "Needed pace is the 279 tracts left, spread over the ten months from the end of September 2026 to Entergy's July 2027 target. We assume the November report counts tracts to September 30.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 250,
+   "highlight": 1,
+   "data": [
+    {
+     "label": "Latest quarter",
+     "value": 29,
+     "display": "29"
+    },
+    {
+     "label": "Needed to hit July 2027",
+     "value": 84,
+     "display": "84"
+    }
+   ]
+  }
+ }
+]
