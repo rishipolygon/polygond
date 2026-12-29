@@ -1261,7 +1261,20 @@ function SecondBuyer() {
   )
 }
 
+function FullTank() {
+  return (
+    <Frame>
+      <line x1="60" y1="340" x2="740" y2="340" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <path d="M250 340 V120 Q400 60 550 120 V340 Z" fill="none" stroke="currentColor" strokeWidth="3" />
+      <rect x="262" y="142" width="276" height="188" fill="currentColor" fillOpacity="0.88" />
+      <line x1="220" y1="230" x2="580" y2="230" stroke="currentColor" strokeOpacity="0.45" strokeWidth="2" strokeDasharray="6 7" />
+      <path d="M110 300 H250 M550 300 H690 M640 282 V318 M622 282 H658" fill="none" stroke="currentColor" strokeWidth="3" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-full-tank': FullTank,
   'the-second-buyer': SecondBuyer,
   'the-cheap-acre': CheapAcre,
   'the-open-dock': OpenDock,

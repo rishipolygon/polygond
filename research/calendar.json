@@ -257,6 +257,12 @@
    "slug": "the-second-buyer",
    "pillar": "ai-infra",
    "signal": "Nscale's paused 2 GW Caterpillar order is resaleable while new gas orders wait until about 2029, and ProPetro's contract writes resale in (75% fee, 85% credit), but ProPetro and Atlas have ordered (0.6 GW) or promised to buy (2.0 GW) with no named customer (our arithmetic)"
+  },
+  {
+   "date": "2026-12-29",
+   "slug": "the-full-tank",
+   "pillar": "oil-gas",
+   "signal": "US gas ends winter above its recent spring average in 12 of 16 replayed winters, so after the Dec 28 crash the risk moves from a March shortage to a spring surplus of about 0.2 to 1.5 Bcf/d that gas producers would have to absorb"
   }
  ]
 }

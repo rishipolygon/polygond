@@ -559,7 +559,12 @@ function artSecondBuyer() {
   return `<rect x="720" y="300" width="130" height="100" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 7"/><rect x="980" y="300" width="130" height="100" fill="${INK}" fill-opacity="0.88"/><path d="M1000 300 V272 H1022 V300 M1050 300 V272 H1072 V300 M785 278 Q910 190 1036 254 M1018 236 L1038 255 L1012 260" fill="none" stroke="${INK}" stroke-width="2.4"/>`
 }
 
+function artFullTank() {
+  return `<path d="M810 410 V240 Q920 196 1030 240 V410 Z" fill="none" stroke="${INK}" stroke-width="2.4"/><rect x="820" y="258" width="200" height="144" fill="${INK}" fill-opacity="0.88"/><path d="M784 330 H1056" stroke="${INK}" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 7"/><path d="M720 384 H810 M1030 384 H1120 M1080 370 V398 M1066 370 H1094" fill="none" stroke="${INK}" stroke-width="2.4"/>`
+}
+
 const ART = {
+  'the-full-tank': artFullTank,
   'the-second-buyer': artSecondBuyer,
   'the-cheap-acre': artCheapAcre,
   'the-open-dock': artOpenDock,
