@@ -33,6 +33,12 @@
    "slug": "the-oil-detour",
    "pillar": "ai-infra",
    "signal": "BKV's $1.84B oil and gas wells can carry only $0.95B to $1.25B of debt at its own 2.25x target, so the deal meant to fund AI power plants uses borrowing room while the power contract is unsigned"
+  },
+  {
+   "date": "2026-12-30",
+   "slug": "the-early-load",
+   "pillar": "power",
+   "signal": "AESO's 1,200 MW data centre limit assumed mothballed gas plants return; 951 MW is parked through the winter 2028/29 peak, so the approved load would cut the spare margin from 1,276 to 76 MW before imports and new projects (our arithmetic) while 2029 power is indicated at C$85 against C$21 spot"
   }
  ],
  "used_signals": [

@@ -1284,7 +1284,19 @@ function LongRebate() {
   )
 }
 
+function EarlyLoad() {
+  return (
+    <Frame>
+      <line x1="60" y1="340" x2="740" y2="340" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <rect x="110" y="150" width="200" height="190" fill="currentColor" fillOpacity="0.88" />
+      <path d="M430 340 V230 H520 V340 M560 340 V230 H650 V340 M462 230 V120 H488 V230 M592 230 V120 H618 V230" fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="2" strokeDasharray="6 7" />
+      <path d="M322 285 H408 M390 268 L409 285 L390 302" fill="none" stroke="currentColor" strokeWidth="3" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-early-load': EarlyLoad,
   'the-long-rebate': LongRebate,
   'the-full-tank': FullTank,
   'the-second-buyer': SecondBuyer,

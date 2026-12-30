@@ -1,0 +1,102 @@
+[
+ {
+  "title": "The load Alberta has already approved would use up almost all of its spare winter capacity",
+  "subtitle": "Winter 2028/29 margin over forecast peak demand, existing plants, no imports, megawatts",
+  "source": "AESO Long-Term Adequacy data file, November 2026 (mothball update); AESO large load page; Capital Power, July 8, 2026",
+  "note": "AESO available generation (13,786 MW) less AESO forecast peak (12,510 MW), with three TransAlta units still mothballed. Deductions for data centres are Polygon Digital arithmetic. With imports the first bar is 1,821 MW; with projects that have met AESO's inclusion criteria, and no imports, it is 1,878 MW.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 250,
+   "decimals": 0,
+   "highlight": 2,
+   "data": [
+    {
+     "label": "Before data centres",
+     "value": 1276,
+     "display": "1,276 MW"
+    },
+    {
+     "label": "After Meta's first 250 MW",
+     "value": 1026,
+     "display": "1,026 MW"
+    },
+    {
+     "label": "After all 1,200 MW approved",
+     "value": 76,
+     "display": "76 MW"
+    }
+   ]
+  }
+ },
+ {
+  "title": "Idle gas plants peak at 1,351 MW next winter, more than the 1,200 MW of approved load",
+  "subtitle": "Mothballed gas-fired capacity on AESO's forecast winter peak day, megawatts",
+  "source": "AESO Long-Term Adequacy data file, November 2026 (mothball update)",
+  "note": "Sum of maximum capability for Sundance 6 (401 MW), Sheerness 1 (400 MW), Battle River 4 (155 MW) and Battle River 5 (395 MW) where the notified mothball dates cover the forecast peak day. Excludes an 18 MW biomass unit. Winter 2029/30 assumes no new notices.",
+  "spec": {
+   "type": "bar",
+   "decimals": 0,
+   "highlight": 1,
+   "data": [
+    {
+     "label": "2026/27",
+     "value": 801,
+     "display": "801"
+    },
+    {
+     "label": "2027/28",
+     "value": 1351,
+     "display": "1,351"
+    },
+    {
+     "label": "2028/29",
+     "value": 951,
+     "display": "951"
+    },
+    {
+     "label": "2029/30",
+     "value": 0,
+     "display": "0"
+    }
+   ]
+  }
+ },
+ {
+  "title": "Even the 2029 price would not pay for a plant like Greenlight",
+  "subtitle": "Alberta power, Canadian dollars per megawatt-hour, around the clock",
+  "source": "Get Energy (AESO data), December 28, 2026; TC Energy, December 7, 2026; Pembina, July 2, 2026",
+  "note": "Forwards are TC Energy's indicative flat prices. The Greenlight bar is Polygon Digital's estimate of $93 to $97, plotted at the midpoint: Pembina's expected annual EBITDA grossed up to the whole plant and spread over full output, plus gas at the 2029 AECO forward.",
+  "spec": {
+   "type": "bar",
+   "decimals": 0,
+   "highlight": 3,
+   "data": [
+    {
+     "label": "Dec 21-27 spot",
+     "value": 21.17,
+     "display": "$21"
+    },
+    {
+     "label": "2027 forward",
+     "value": 54.86,
+     "display": "$55"
+    },
+    {
+     "label": "2028 forward",
+     "value": 70.8,
+     "display": "$71"
+    },
+    {
+     "label": "2029 forward",
+     "value": 85.0,
+     "display": "$85"
+    },
+    {
+     "label": "Greenlight est.",
+     "value": 95,
+     "display": "$93-97"
+    }
+   ]
+  }
+ }
+]

@@ -567,7 +567,12 @@ function artLongRebate() {
   return `<line x1="700" x2="1140" y1="410" y2="410" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><path d="M716 410 V250 H770 V410 Z" fill="${INK}" fill-opacity="0.88"/><path d="M790 410 V296 H844 V410 M864 410 V330 H918 V410 M938 410 V358 H992 V410 M1012 410 V378 H1066 V410 M1084 410 V392 H1134 V410" fill="none" stroke="${INK}" stroke-width="2.4"/><path d="M744 224 Q860 230 940 310 T1132 372" fill="none" stroke="${INK}" stroke-opacity="0.6" stroke-width="2" stroke-dasharray="6 7"/>`
 }
 
+function artEarlyLoad() {
+  return `<line x1="700" x2="1140" y1="410" y2="410" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><rect x="726" y="272" width="140" height="138" fill="${INK}" fill-opacity="0.88"/><path d="M948 410 V330 H1012 V410 M1044 410 V330 H1108 V410 M970 330 V250 H990 V330 M1066 330 V250 H1086 V330" fill="none" stroke="${INK}" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 7"/><path d="M876 370 H934 M920 357 L935 370 L920 383" fill="none" stroke="${INK}" stroke-width="2.4"/>`
+}
+
 const ART = {
+  'the-early-load': artEarlyLoad,
   'the-long-rebate': artLongRebate,
   'the-full-tank': artFullTank,
   'the-second-buyer': artSecondBuyer,
