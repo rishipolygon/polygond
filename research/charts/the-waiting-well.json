@@ -1,0 +1,150 @@
+[
+ {
+  "title": "The market pays twice as much for gas in January 2028 as for gas in April 2027",
+  "subtitle": "Henry Hub futures by delivery month, February 2027 to January 2028, US dollars per million British thermal units (MMBtu)",
+  "source": "Farmbucks and TradingView, NYMEX prices, December 29, 2026",
+  "note": "Last traded prices on December 29, not official settlements. The two sources agree to within half a cent.",
+  "spec": {
+   "type": "bar",
+   "decimals": 2,
+   "height": 300,
+   "highlight": 11,
+   "data": [
+    {
+     "label": "Feb",
+     "value": 2.787
+    },
+    {
+     "label": "Mar",
+     "value": 2.179
+    },
+    {
+     "label": "Apr",
+     "value": 2.178
+    },
+    {
+     "label": "May",
+     "value": 2.258
+    },
+    {
+     "label": "Jun",
+     "value": 2.452
+    },
+    {
+     "label": "Jul",
+     "value": 2.749
+    },
+    {
+     "label": "Aug",
+     "value": 2.844
+    },
+    {
+     "label": "Sep",
+     "value": 2.838
+    },
+    {
+     "label": "Oct",
+     "value": 2.916
+    },
+    {
+     "label": "Nov",
+     "value": 3.207
+    },
+    {
+     "label": "Dec",
+     "value": 3.898
+    },
+    {
+     "label": "Jan 28",
+     "value": 4.447
+    }
+   ]
+  }
+ },
+ {
+  "title": "Export plants do not take a big step up until the end of 2027",
+  "subtitle": "US LNG exports by quarter, billion cubic feet per day (Bcf/d); fourth quarter of 2026 onward is EIA forecast",
+  "source": "EIA, Short-Term Energy Outlook, December 8, 2026, Table 5a",
+  "note": "Gross exports of liquefied natural gas. Plants draw slightly more gas than they ship, because they burn some to run.",
+  "spec": {
+   "type": "bar",
+   "decimals": 1,
+   "height": 300,
+   "highlight": 7,
+   "data": [
+    {
+     "label": "Q1 26",
+     "value": 17.8
+    },
+    {
+     "label": "Q2 26",
+     "value": 17.2
+    },
+    {
+     "label": "Q3 26",
+     "value": 17.0
+    },
+    {
+     "label": "Q4 26",
+     "value": 18.7
+    },
+    {
+     "label": "Q1 27",
+     "value": 18.9
+    },
+    {
+     "label": "Q2 27",
+     "value": 18.1
+    },
+    {
+     "label": "Q3 27",
+     "value": 18.4
+    },
+    {
+     "label": "Q4 27",
+     "value": 21.5
+    }
+   ]
+  }
+ },
+ {
+  "title": "More than half of next year's new gas comes from the Permian, where oil pays for the well",
+  "subtitle": "Expected growth in marketed gas output, 2027 average against 2026, billion cubic feet per day (Bcf/d)",
+  "source": "EIA, Short-Term Energy Outlook, December 8, 2026, Table 5a",
+  "note": "Differences are our arithmetic on EIA's rounded annual averages. The Bakken is flat and is left out; offshore and Alaska are excluded.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 190,
+   "decimals": 1,
+   "height": 250,
+   "highlight": 0,
+   "data": [
+    {
+     "label": "Permian",
+     "value": 3.2,
+     "display": "+3.2"
+    },
+    {
+     "label": "Haynesville",
+     "value": 1.2,
+     "display": "+1.2"
+    },
+    {
+     "label": "Rest of Lower 48",
+     "value": 0.7,
+     "display": "+0.7"
+    },
+    {
+     "label": "Appalachia",
+     "value": 0.5,
+     "display": "+0.5"
+    },
+    {
+     "label": "Eagle Ford",
+     "value": 0.5,
+     "display": "+0.5"
+    }
+   ]
+  }
+ }
+]

@@ -563,7 +563,12 @@ function artFullTank() {
   return `<path d="M810 410 V240 Q920 196 1030 240 V410 Z" fill="none" stroke="${INK}" stroke-width="2.4"/><rect x="820" y="258" width="200" height="144" fill="${INK}" fill-opacity="0.88"/><path d="M784 330 H1056" stroke="${INK}" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 7"/><path d="M720 384 H810 M1030 384 H1120 M1080 370 V398 M1066 370 H1094" fill="none" stroke="${INK}" stroke-width="2.4"/>`
 }
 
+function artLongRebate() {
+  return `<line x1="700" x2="1140" y1="410" y2="410" stroke="${INK}" stroke-opacity="0.32" stroke-width="1.6"/><path d="M716 410 V250 H770 V410 Z" fill="${INK}" fill-opacity="0.88"/><path d="M790 410 V296 H844 V410 M864 410 V330 H918 V410 M938 410 V358 H992 V410 M1012 410 V378 H1066 V410 M1084 410 V392 H1134 V410" fill="none" stroke="${INK}" stroke-width="2.4"/><path d="M744 224 Q860 230 940 310 T1132 372" fill="none" stroke="${INK}" stroke-opacity="0.6" stroke-width="2" stroke-dasharray="6 7"/>`
+}
+
 const ART = {
+  'the-long-rebate': artLongRebate,
   'the-full-tank': artFullTank,
   'the-second-buyer': artSecondBuyer,
   'the-cheap-acre': artCheapAcre,

@@ -1273,7 +1273,19 @@ function FullTank() {
   )
 }
 
+function LongRebate() {
+  return (
+    <Frame>
+      <line x1="60" y1="340" x2="740" y2="340" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.6" />
+      <path d="M90 340 V130 H170 V340 Z" fill="currentColor" fillOpacity="0.88" />
+      <path d="M200 340 V190 H280 V340 M310 340 V236 H390 V340 M420 340 V270 H500 V340 M530 340 V296 H610 V340 M640 340 V316 H720 V340" fill="none" stroke="currentColor" strokeWidth="3" />
+      <path d="M130 92 Q300 100 420 210 T716 292" fill="none" stroke="currentColor" strokeOpacity="0.6" strokeWidth="2.4" strokeDasharray="6 7" />
+    </Frame>
+  )
+}
+
 const covers = {
+  'the-long-rebate': LongRebate,
   'the-full-tank': FullTank,
   'the-second-buyer': SecondBuyer,
   'the-cheap-acre': CheapAcre,
