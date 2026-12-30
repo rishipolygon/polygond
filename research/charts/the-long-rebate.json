@@ -1,5 +1,164 @@
 [
- {"title":"In today's money, Google's share of the new tax and the local share swap places","subtitle":"Share of the property tax the project is expected to add over 73 years, percent","source":"Utah Inland Port Authority board presentation, December 28, 2026; Polygon Digital arithmetic","note":"Today's money uses the authority's own 7.46% discount rate. Google's share is the authority's base estimate, not the higher cap. The remaining 1% to 2% pays for a county tax cut and running costs.","spec":{"type":"hbar","labelWidth":240,"height":216,"highlight":2,"unit":"%","decimals":0,"data":[{"label":"Google, plain dollars","value":40},{"label":"Local bodies, plain dollars","value":59},{"label":"Google, today's money","value":59},{"label":"Local bodies, today's money","value":39}]}},
- {"title":"Property tax alone would not reach the guaranteed minimum until 2045","subtitle":"Expected local property tax from the project against the guaranteed local minimum, US$ million a year, 2030 to 2045","source":"Utah Inland Port Authority board presentation, December 28, 2026","note":"We assume the guarantee starts in 2030, the first year of the tax table. The presentation does not say which payments count toward the minimum.","spec":{"type":"line","decimals":0,"height":300,"data":{"x":["2030","2031","2032","2033","2034","2035","2036","2037","2038","2039","2040","2041","2042","2043","2044","2045"],"series":[{"name":"Minimum","values":[26.4,26.4,26.4,26.4,26.4,30.6,30.6,30.6,30.6,30.6,30.6,30.6,30.6,30.6,30.6,30.6]},{"name":"Property tax","highlight":true,"values":[6.255,6.125,6.074,9.533,9.837,11.216,16.184,16.075,16.601,19.982,21.223,22.063,25.853,26.883,27.7,31.596]}]}}},
- {"title":"For tax purposes, a new server loses most of its value in three years","subtitle":"Share of purchase cost that Utah taxes, computer hardware, by year of ownership, percent","source":"Kem C. Gardner Policy Institute, August 2026, using Utah State Tax Commission schedule for 2026","note":"Applies to servers and graphics chips. Buildings follow different rules.","spec":{"type":"bar","height":280,"unit":"%","decimals":0,"highlight":3,"data":[{"label":"Year 1","value":100},{"label":"Year 2","value":62},{"label":"Year 3","value":46},{"label":"Year 4","value":21},{"label":"Year 5","value":9},{"label":"Year 6","value":7}]}}
+ {
+  "title": "In today's money, Google's share of the new tax and the local share swap places",
+  "subtitle": "Share of the property tax the project is expected to add over 73 years, percent",
+  "source": "Utah Inland Port Authority board presentation, December 28, 2026; Polygon Digital arithmetic",
+  "note": "Today's money uses the authority's own 7.46% discount rate. Google's share is the authority's base estimate, not the higher cap. The remaining 1% to 2% pays for a county tax cut and running costs.",
+  "spec": {
+   "type": "hbar",
+   "labelWidth": 240,
+   "height": 216,
+   "highlight": 2,
+   "unit": "%",
+   "decimals": 0,
+   "data": [
+    {
+     "label": "Google, plain dollars",
+     "value": 40
+    },
+    {
+     "label": "Local bodies, plain dollars",
+     "value": 59
+    },
+    {
+     "label": "Google, today's money",
+     "value": 59
+    },
+    {
+     "label": "Local bodies, today's money",
+     "value": 39
+    }
+   ]
+  }
+ },
+ {
+  "title": "Property tax alone would not reach the guaranteed minimum until 2045",
+  "subtitle": "Expected local property tax from the project against the guaranteed local minimum, US$ million a year, 2030 to 2050",
+  "source": "Utah Inland Port Authority board presentation, December 28, 2026",
+  "note": "We assume the guarantee starts in 2030, the first year of the tax table. The presentation does not say which payments count toward the minimum.",
+  "spec": {
+   "type": "line",
+   "decimals": 0,
+   "height": 300,
+   "data": {
+    "x": [
+     "2030",
+     "2031",
+     "2032",
+     "2033",
+     "2034",
+     "2035",
+     "2036",
+     "2037",
+     "2038",
+     "2039",
+     "2040",
+     "2041",
+     "2042",
+     "2043",
+     "2044",
+     "2045",
+     "2046",
+     "2047",
+     "2048",
+     "2049",
+     "2050"
+    ],
+    "series": [
+     {
+      "name": "Minimum",
+      "values": [
+       26.4,
+       26.4,
+       26.4,
+       26.4,
+       26.4,
+       30.6,
+       30.6,
+       30.6,
+       30.6,
+       30.6,
+       30.6,
+       30.6,
+       30.6,
+       30.6,
+       30.6,
+       30.6,
+       30.6,
+       30.6,
+       30.6,
+       30.6,
+       30.6
+      ]
+     },
+     {
+      "name": "Property tax",
+      "highlight": true,
+      "values": [
+       6.255,
+       6.125,
+       6.074,
+       9.533,
+       9.837,
+       11.216,
+       16.184,
+       16.075,
+       16.601,
+       19.982,
+       21.223,
+       22.063,
+       25.853,
+       26.883,
+       27.7,
+       31.596,
+       32.581,
+       32.983,
+       37.323,
+       38.239,
+       40.06
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "title": "For tax purposes, a new server loses most of its value in three years",
+  "subtitle": "Share of purchase cost that Utah taxes, computer hardware, by year of ownership, percent",
+  "source": "Kem C. Gardner Policy Institute, August 2026, using Utah State Tax Commission schedule for 2026",
+  "note": "Applies to servers and graphics chips. Buildings follow different rules.",
+  "spec": {
+   "type": "bar",
+   "height": 280,
+   "unit": "%",
+   "decimals": 0,
+   "highlight": 3,
+   "data": [
+    {
+     "label": "Year 1",
+     "value": 100
+    },
+    {
+     "label": "Year 2",
+     "value": 62
+    },
+    {
+     "label": "Year 3",
+     "value": 46
+    },
+    {
+     "label": "Year 4",
+     "value": 21
+    },
+    {
+     "label": "Year 5",
+     "value": 9
+    },
+    {
+     "label": "Year 6",
+     "value": 7
+    }
+   ]
+  }
+ }
 ]
